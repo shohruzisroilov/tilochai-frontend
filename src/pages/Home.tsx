@@ -7,11 +7,8 @@ import {
   Mic,
   ShieldCheck,
   ChevronRight,
-  MessageSquare,
   Users,
   Flame,
-  History,
-  ArrowRight,
   Clock,
   Gift,
   Crown,
@@ -20,9 +17,6 @@ import {
 } from 'lucide-react';
 
 import HomeHeader from '../components/HomeHeader';
-import SessionRow from '../components/SessionRow';
-import SkeletonRow from '../components/SkeletonRow';
-import HomeReviews from '../components/HomeReviews';
 
 /**
  * Bosh sahifa — Premium Dark UI suhbat markazi.
@@ -263,43 +257,6 @@ export default function Home() {
             <ChevronRight size={18} className="home__board-arrow" />
           </button>
         )}
-
-        {/* ── USER REVIEWS CAROUSEL ── */}
-        <HomeReviews />
-
-        {/* ── RECENT PRACTICE SECTION ── */}
-        <section className="home__section fade-up">
-          <div className="home__section-head">
-            <div className="flex items-center gap-2">
-              <History size={16} className="text-[#A78BFA]" />
-              <span className="home__section-title">Recent Practice</span>
-            </div>
-            <button
-              type="button"
-              className="home__see-all-btn"
-              onClick={() => navigate('statistics', { from: 'home' })}
-            >
-              <span>See all</span>
-              <ArrowRight size={12} />
-            </button>
-          </div>
-
-          {!homeLoaded ? (
-            <div className="home__sessions">
-              {[0, 1, 2].map(i => <SkeletonRow key={i} avatar={40} />)}
-            </div>
-          ) : (recentSessions?.length ?? 0) > 0 ? (
-            <div className="home__sessions">
-              {recentSessions.slice(0, 5).map((s: any) => <SessionRow key={s.id} session={s} />)}
-            </div>
-          ) : (
-            <div className="home__empty">
-              <span className="home__empty-ico"><MessageSquare size={22} /></span>
-              <p className="home__empty-title">{t('home.noSessions')}</p>
-              <p className="home__empty-sub">{t('home.noSessionsSub')}</p>
-            </div>
-          )}
-        </section>
 
         <div className="home__foot" />
       </div>
