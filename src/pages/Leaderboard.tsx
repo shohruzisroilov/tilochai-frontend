@@ -357,7 +357,7 @@ export default function Leaderboard() {
           background: var(--surface); border: 1px solid var(--border);
           border-radius: 18px;
         }
-        .lb-footer { padding-bottom: 8px; }
+        .lb-footer { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
       `}</style>
     </div>
   );

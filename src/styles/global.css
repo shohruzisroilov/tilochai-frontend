@@ -517,6 +517,16 @@ h1, h2, h3 {
 .tab-shell {
   flex: 1; height: 100%;
   display: flex; flex-direction: column; overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 90% 85%, rgba(0, 178, 254, 0.10) 0%, transparent 45%),
+    var(--bg);
+}
+.light .tab-shell {
+  background:
+    radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 90% 85%, rgba(2, 132, 199, 0.08) 0%, transparent 45%),
+    var(--bg);
 }
 .tab-shell__content {
   flex: 1;

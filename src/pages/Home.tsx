@@ -652,7 +652,7 @@ export default function Home() {
         }
         .home__empty-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
         .home__empty-sub { font-size: 12px; color: var(--text-secondary); max-width: 260px; }
-        .home__foot { padding-bottom: 8px; }
+        .home__foot { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
       `}</style>
     </div>
   );

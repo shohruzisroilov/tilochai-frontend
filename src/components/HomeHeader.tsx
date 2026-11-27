@@ -23,9 +23,10 @@ export default function HomeHeader({
   const level = user?.level || 1;
   const shown = Math.max(streak, doneToday ? 1 : 0);
   const isPremium = Boolean(user?.isPremium);
+  const dailyLimit = user?.dailyLimit ?? 15;
   const availableMinutes = isPremium
     ? Infinity
-    : Math.max(0, 15 - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
+    : Math.max(0, dailyLimit - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
 
   return (
     <>
@@ -99,10 +100,11 @@ export default function HomeHeader({
         .hh {
           display: flex; align-items: center; gap: 10px;
           padding: calc(var(--space-2) + env(safe-area-inset-top, 0px)) 14px var(--space-2);
-          border-bottom: 1px solid var(--border);
+          border-bottom: 1px solid var(--glass-border);
           background: var(--chrome-bg);
-          backdrop-filter: blur(16px);
-          -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(24px) saturate(170%);
+          -webkit-backdrop-filter: blur(24px) saturate(170%);
+          box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18), var(--glass-highlight);
           flex-shrink: 0; z-index: 10;
         }
         .hh__avatar-wrapper { position: relative; flex-shrink: 0; }

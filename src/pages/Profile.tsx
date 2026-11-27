@@ -648,7 +648,7 @@ export default function Profile() {
           white-space: nowrap; flex-shrink: 0; margin-right: 4px;
         }
         .profile__chev { color: var(--text-tertiary); flex-shrink: 0; }
-        .profile__footer { padding-bottom: 24px; flex-shrink: 0; }
+        .profile__footer { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
       `}</style>
     </div>
   );
