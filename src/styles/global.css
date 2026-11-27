@@ -528,6 +528,43 @@ h1, h2, h3 {
     radial-gradient(circle at 90% 85%, rgba(2, 132, 199, 0.08) 0%, transparent 45%),
     var(--bg);
 }
+
+/* ─── Unified Liquid Glass Surfaces Across All Pages ────────────────────── */
+.home__progress,
+.home__board,
+.home__empty,
+.listing-card,
+.listings-empty,
+.listings-filters-panel,
+.listings-page__mine-btn,
+.lb-row,
+.lb-podium-card,
+.lb-empty,
+.profile__stats-box,
+.profile__row,
+.profile__menu-card,
+.hh__pill {
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-color: var(--glass-border);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24), var(--glass-highlight);
+}
+.light .home__progress,
+.light .home__board,
+.light .home__empty,
+.light .listing-card,
+.light .listings-empty,
+.light .listings-filters-panel,
+.light .listings-page__mine-btn,
+.light .lb-row,
+.light .lb-podium-card,
+.light .lb-empty,
+.light .profile__stats-box,
+.light .profile__row,
+.light .profile__menu-card,
+.light .hh__pill {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06), var(--glass-highlight);
+}
 .tab-shell__content {
   flex: 1;
   min-height: 0;
