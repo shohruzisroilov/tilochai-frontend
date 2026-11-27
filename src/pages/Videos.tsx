@@ -23,16 +23,18 @@ export default function Videos() {
   const [hasInteracted, setHasInteracted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+  const seedRef = useRef<string>(Math.random().toString(36).slice(2, 10));
 
   const loadVideos = useCallback(async (targetPage = 1, append = false) => {
     if (append) setLoadingMore(true);
     else {
+      seedRef.current = Math.random().toString(36).slice(2, 10);
       setLoading(true);
       setError(false);
     }
 
     try {
-      const res = await getVideos(targetPage, 15, 'for_you');
+      const res = await getVideos(targetPage, 15, 'for_you', seedRef.current);
       const list: VideoItem[] = res.videos || [];
       setVideos((prev) => {
         if (!append) return list;
