@@ -85,8 +85,7 @@ export default function Matching() {
 
   const isTimeout = matchingStatus === 'timeout';
   const isPremium = Boolean(user?.isPremium);
-  const dailyLimit = user?.dailyLimit ?? 15;
-  const availableMins = isPremium ? Infinity : Math.max(0, dailyLimit - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
+  const availableMins = user?.availableMinutes ?? (isPremium ? Infinity : Math.max(0, (user?.dailyLimit ?? 15) - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0));
   const isLimitReached = matchingStatus === 'limit_reached' || (!isPremium && availableMins <= 0);
 
   if (isLimitReached) {

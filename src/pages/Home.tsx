@@ -46,9 +46,9 @@ export default function Home() {
   const screen = useAppStore((s) => s.screen);
   const isPremium = Boolean(user?.isPremium);
   const dailyLimit = user?.dailyLimit ?? 15;
-  const availableMins = isPremium
+  const availableMins = user?.availableMinutes ?? (isPremium
     ? Infinity
-    : Math.max(0, dailyLimit - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
+    : Math.max(0, dailyLimit - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0));
 
   useEffect(() => {
     getMe()
