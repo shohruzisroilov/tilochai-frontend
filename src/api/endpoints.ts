@@ -168,7 +168,7 @@ export const deleteListing = (id: string) =>
 export const recordListingViews = (ids: string[]) =>
   api.post('/listings/views', { ids }).then((r) => r.data);
 
-export const getVideos = (page = 1, limit = 20) =>
-  api.get('/videos', { params: { page, limit } }).then((r) => r.data);
+export const getVideos = (page = 1, limit = 20, band = 'for_you') =>
+  api.get('/videos', { params: { page, limit, band } }).then((r) => r.data);
 
 
