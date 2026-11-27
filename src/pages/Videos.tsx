@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Clapperboard, Play, RefreshCw, AlertCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Clapperboard, Play, RefreshCw, AlertCircle, ChevronUp, ChevronDown } from 'lucide-react';
 import { getVideos } from '../api/endpoints';
 import { tapHaptic } from '../utils/haptics';
 
@@ -13,33 +13,75 @@ interface VideoItem {
 
 export default function Videos() {
   const [videos, setVideos] = useState<VideoItem[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [iframeReadyId, setIframeReadyId] = useState<string | null>(null);
   const [hasInteracted, setHasInteracted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  async function loadVideos() {
-    setLoading(true);
-    setError(false);
+  const loadVideos = useCallback(async (targetPage = 1, append = false) => {
+    if (append) setLoadingMore(true);
+    else {
+      setLoading(true);
+      setError(false);
+    }
+
     try {
-      const res = await getVideos(1, 20, 'for_you');
+      const res = await getVideos(targetPage, 15, 'for_you');
       const list: VideoItem[] = res.videos || [];
-      setVideos(list);
-      setActiveIndex(0);
-      setPlayingId(null);
-      containerRef.current?.scrollTo({ top: 0 });
+      setVideos((prev) => {
+        if (!append) return list;
+        const seen = new Set(prev.map((v) => v.id));
+        return [...prev, ...list.filter((v) => !seen.has(v.id))];
+      });
+      setPage(targetPage);
+      setHasMore(Boolean(res.hasMore));
+      if (!append) {
+        setActiveIndex(0);
+        setPlayingId(null);
+        setIframeReadyId(null);
+        containerRef.current?.scrollTo({ top: 0 });
+      }
     } catch {
-      setError(true);
+      if (!append) setError(true);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    loadVideos();
-  }, []);
+    loadVideos(1, false);
+  }, [loadVideos]);
+
+  const scrollToIndex = useCallback(
+    (idx: number) => {
+      const el = containerRef.current;
+      if (!el || videos.length === 0) return;
+      const clamped = Math.max(0, Math.min(videos.length - 1, idx));
+      el.scrollTo({ top: clamped * el.clientHeight, behavior: 'smooth' });
+    },
+    [videos.length]
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        scrollToIndex(activeIndex + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        scrollToIndex(activeIndex - 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeIndex, scrollToIndex]);
 
   function handleScroll() {
     const el = containerRef.current;
@@ -47,7 +89,12 @@ export default function Videos() {
     const idx = Math.round(el.scrollTop / el.clientHeight);
     if (idx !== activeIndex && videos[idx]) {
       setActiveIndex(idx);
+      setIframeReadyId(null);
       setPlayingId(hasInteracted ? videos[idx].id : null);
+
+      if (hasMore && !loadingMore && idx >= videos.length - 3) {
+        loadVideos(page + 1, true);
+      }
     }
   }
 
@@ -72,7 +119,7 @@ export default function Videos() {
           type="button"
           onClick={() => {
             tapHaptic();
-            loadVideos();
+            loadVideos(1, false);
           }}
           className="px-4 py-2 rounded-xl bg-white/15 text-white text-xs font-semibold flex items-center gap-2 active:scale-95 transition-transform"
         >
@@ -92,6 +139,7 @@ export default function Videos() {
       >
         {videos.map((video, idx) => {
           const isPlaying = playingId === video.id;
+          const isIframeLoaded = iframeReadyId === video.id;
           return (
             <div
               key={video.id}
@@ -99,13 +147,21 @@ export default function Videos() {
             >
               <div className="relative w-full h-full max-w-[440px] mx-auto flex items-center justify-center bg-black">
                 {isPlaying ? (
-                  <iframe
-                    src={`${video.embedUrl}&autoplay=1`}
-                    title={video.title}
-                    className="w-full h-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                  />
+                  <>
+                    {!isIframeLoaded && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black z-0">
+                        <div className="w-8 h-8 border-2 border-white/60 border-t-transparent rounded-full animate-spin" />
+                      </div>
+                    )}
+                    <iframe
+                      src={`${video.embedUrl}&autoplay=1`}
+                      title={video.title}
+                      onLoad={() => setIframeReadyId(video.id)}
+                      className="relative z-10 w-full h-full border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                  </>
                 ) : (
                   <button
                     type="button"
@@ -113,6 +169,7 @@ export default function Videos() {
                     onClick={() => {
                       tapHaptic();
                       setHasInteracted(true);
+                      setIframeReadyId(null);
                       setPlayingId(video.id);
                     }}
                     className="relative w-full h-full group focus:outline-none"
@@ -140,6 +197,34 @@ export default function Videos() {
                     </h3>
                   </div>
                 )}
+
+                {/* Minimal edge navigation so mobile users never get trapped by iframe touch */}
+                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    aria-label="Previous video"
+                    disabled={idx === 0}
+                    onClick={() => {
+                      tapHaptic();
+                      scrollToIndex(idx - 1);
+                    }}
+                    className="w-9 h-9 rounded-full bg-black/45 backdrop-blur-sm border border-white/15 text-white/90 flex items-center justify-center disabled:opacity-20 active:scale-90 transition-transform"
+                  >
+                    <ChevronUp size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next video"
+                    disabled={idx === videos.length - 1}
+                    onClick={() => {
+                      tapHaptic();
+                      scrollToIndex(idx + 1);
+                    }}
+                    className="w-9 h-9 rounded-full bg-black/45 backdrop-blur-sm border border-white/15 text-white/90 flex items-center justify-center disabled:opacity-20 active:scale-90 transition-transform"
+                  >
+                    <ChevronDown size={18} />
+                  </button>
+                </div>
               </div>
             </div>
           );
