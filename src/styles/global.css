@@ -250,7 +250,21 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-#root { height: 100%; display: flex; flex-direction: column; }
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 90% 85%, rgba(0, 178, 254, 0.10) 0%, transparent 45%),
+    var(--bg);
+}
+.light #root {
+  background:
+    radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 90% 85%, rgba(2, 132, 199, 0.08) 0%, transparent 45%),
+    var(--bg);
+}
 button, input, textarea, select {
   font-family: inherit; font-size: inherit;
   color: inherit;
@@ -530,6 +544,11 @@ h1, h2, h3 {
 }
 
 /* ─── Unified Liquid Glass Surfaces Across All Pages ────────────────────── */
+.sr-row,
+.st-card,
+.se-card,
+.pr-card,
+.mt__pill,
 .home__progress,
 .home__board,
 .home__empty,
@@ -549,6 +568,11 @@ h1, h2, h3 {
   border-color: var(--glass-border);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24), var(--glass-highlight);
 }
+.light .sr-row,
+.light .st-card,
+.light .se-card,
+.light .pr-card,
+.light .mt__pill,
 .light .home__progress,
 .light .home__board,
 .light .home__empty,
