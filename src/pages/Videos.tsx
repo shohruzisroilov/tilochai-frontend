@@ -145,9 +145,9 @@ export default function Videos() {
           return (
             <div
               key={video.id}
-              className="relative h-full w-full snap-start shrink-0 flex items-center justify-center bg-black"
+              className="relative h-full w-full snap-start shrink-0 flex items-center justify-center bg-black pb-[calc(82px+env(safe-area-inset-bottom,0px))]"
             >
-              <div className="relative w-full h-full max-w-[440px] mx-auto flex items-center justify-center bg-black">
+              <div className="relative w-full h-full max-w-[440px] mx-auto flex items-center justify-center bg-black rounded-b-2xl overflow-hidden">
                 {isPlaying ? (
                   <>
                     {!isIframeLoaded && (
