@@ -3,7 +3,7 @@ import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { selectionHaptic } from '../utils/haptics';
 import { playTapSound } from '../utils/audio';
-import { Home, Users, Trophy, User } from 'lucide-react';
+import { Home, Users, Clapperboard, Trophy, User } from 'lucide-react';
 
 interface Tab {
   key: string;
@@ -21,6 +21,11 @@ const TABS: Tab[] = [
     key: 'listings',
     label: 'nav.listings',
     icon: <Users size={20} strokeWidth={2.2} />,
+  },
+  {
+    key: 'videos',
+    label: 'nav.videos',
+    icon: <Clapperboard size={20} strokeWidth={2.2} />,
   },
   {
     key: 'leaderboard',

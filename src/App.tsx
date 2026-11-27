@@ -25,6 +25,7 @@ const Statistics = lazyWithRetry(() => import('./pages/Statistics.tsx'));
 const Matching = lazyWithRetry(() => import('./pages/Matching.tsx'));
 const SessionEnd = lazyWithRetry(() => import('./pages/SessionEnd.tsx'));
 const Listings = lazyWithRetry(() => import('./pages/Listings.tsx'));
+const Videos = lazyWithRetry(() => import('./pages/Videos.tsx'));
 const AiTalk = lazyWithRetry(() => import('./pages/AiTalk.tsx'));
 
 
@@ -43,6 +44,7 @@ const SCREENS: Record<string, React.ComponentType<any>> = {
   onboarding: Onboarding,
   home: Home,
   listings: Listings,
+  videos: Videos,
   leaderboard: Leaderboard,
   invite: Invite,
   reviews: Reviews,
@@ -56,7 +58,7 @@ const SCREENS: Record<string, React.ComponentType<any>> = {
   ai_talk: AiTalk,
 };
 
-const TAB_SCREENS = ['home', 'listings', 'leaderboard', 'profile'];
+const TAB_SCREENS = ['home', 'listings', 'videos', 'leaderboard', 'profile'];
 
 function AuthErrorScreen({
   message,
