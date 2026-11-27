@@ -78,22 +78,15 @@ export default function Matching() {
   useEffect(() => {
     if (matchingStatus !== 'searching') { setElapsed(0); return; }
     const id = setInterval(() => {
-      setElapsed((e) => {
-        const next = e + 1;
-        // Auto-timeout after 35s if still searching in public matching queue
-        if (!isPrivateRoom && next >= 35) {
-          useAppStore.getState().setMatchingStatus('timeout');
-          cancel();
-        }
-        return next;
-      });
+      setElapsed((e) => e + 1);
     }, 1000);
     return () => clearInterval(id);
-  }, [matchingStatus, isPrivateRoom, cancel]);
+  }, [matchingStatus]);
 
   const isTimeout = matchingStatus === 'timeout';
   const isPremium = Boolean(user?.isPremium);
-  const availableMins = isPremium ? Infinity : Math.max(0, 15 - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
+  const dailyLimit = user?.dailyLimit ?? 15;
+  const availableMins = isPremium ? Infinity : Math.max(0, dailyLimit - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
   const isLimitReached = matchingStatus === 'limit_reached' || (!isPremium && availableMins <= 0);
 
   if (isLimitReached) {

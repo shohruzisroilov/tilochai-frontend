@@ -122,7 +122,7 @@ export default function Settings() {
     <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)]">
       {/* Topbar */}
       <div className="flex items-center justify-between p-4 pt-3 border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
-        <Button variant="ghost" size="icon" className="rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]" onClick={back}>
+        <Button variant="ghost" size="icon" aria-label="Back" className="rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]" onClick={back}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <h1 className="text-base font-bold text-[var(--text-primary)]">{t(TITLES[section])}</h1>

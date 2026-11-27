@@ -51,9 +51,10 @@ export default function Home() {
   const [limitModalOpen, setLimitModalOpen] = useState(false);
   const screen = useAppStore((s) => s.screen);
   const isPremium = Boolean(user?.isPremium);
+  const dailyLimit = user?.dailyLimit ?? 15;
   const availableMins = isPremium
     ? Infinity
-    : Math.max(0, 15 - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
+    : Math.max(0, dailyLimit - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
 
   useEffect(() => {
     getMe()
@@ -305,7 +306,15 @@ export default function Home() {
 
       {/* ── DAILY LIMIT REACHED MODAL ── */}
       {limitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Today's ${dailyLimit} mins used`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLimitModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in"
+        >
           <div className="w-full max-w-sm rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 flex flex-col items-center text-center space-y-4 shadow-2xl animate-in zoom-in-95">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#00B2FE] text-white flex items-center justify-center shadow-lg shadow-purple-900/40">
               <Gift className="h-8 w-8" />
@@ -313,7 +322,7 @@ export default function Home() {
 
             <div className="space-y-1.5">
               <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
-                Today's 15 mins used!
+                Today's {dailyLimit} mins used!
               </h2>
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Want to keep talking? Get <strong>Premium (26 000 so'm)</strong> for unlimited time, or invite friends to get <strong className="text-[var(--text-primary)]">+15 extra minutes</strong> for each friend!

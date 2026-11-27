@@ -10,21 +10,22 @@ import ConnectionBanner from './components/ConnectionBanner';
 import Toast from './components/Toast';
 import BottomNav from './components/BottomNav';
 import MicPermissionModal from './components/MicPermissionModal';
+import { lazyWithRetry } from './utils/lazyWithRetry';
 
-import Onboarding from './pages/Onboarding.tsx';
-import Home from './pages/Home.tsx';
-import Chat from './pages/Chat.tsx';
-import Leaderboard from './pages/Leaderboard.tsx';
-import Invite from './pages/Invite.tsx';
-import Reviews from './pages/Reviews.tsx';
-import Profile from './pages/Profile.tsx';
-import Settings from './pages/Settings.tsx';
-import Premium from './pages/Premium.tsx';
-import Statistics from './pages/Statistics.tsx';
-import Matching from './pages/Matching.tsx';
-import SessionEnd from './pages/SessionEnd.tsx';
-import Listings from './pages/Listings.tsx';
-import AiTalk from './pages/AiTalk.tsx';
+const Onboarding = lazyWithRetry(() => import('./pages/Onboarding.tsx'));
+const Home = lazyWithRetry(() => import('./pages/Home.tsx'));
+const Chat = lazyWithRetry(() => import('./pages/Chat.tsx'));
+const Leaderboard = lazyWithRetry(() => import('./pages/Leaderboard.tsx'));
+const Invite = lazyWithRetry(() => import('./pages/Invite.tsx'));
+const Reviews = lazyWithRetry(() => import('./pages/Reviews.tsx'));
+const Profile = lazyWithRetry(() => import('./pages/Profile.tsx'));
+const Settings = lazyWithRetry(() => import('./pages/Settings.tsx'));
+const Premium = lazyWithRetry(() => import('./pages/Premium.tsx'));
+const Statistics = lazyWithRetry(() => import('./pages/Statistics.tsx'));
+const Matching = lazyWithRetry(() => import('./pages/Matching.tsx'));
+const SessionEnd = lazyWithRetry(() => import('./pages/SessionEnd.tsx'));
+const Listings = lazyWithRetry(() => import('./pages/Listings.tsx'));
+const AiTalk = lazyWithRetry(() => import('./pages/AiTalk.tsx'));
 
 
 

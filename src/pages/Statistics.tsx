@@ -35,8 +35,11 @@ export default function Statistics() {
 
   const back = () => navigate(screenParams?.from || 'profile');
 
+  const fetchedRangesRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
-    if (cache[range]) return;
+    if (fetchedRangesRef.current.has(range)) return;
+    fetchedRangesRef.current.add(range);
     let alive = true;
     getActivity(range)
       .then((d) => {
@@ -45,12 +48,13 @@ export default function Statistics() {
         setGranByRange((g) => ({ ...g, [range]: d.granularity || 'day' }));
       })
       .catch(() => {
+        fetchedRangesRef.current.delete(range);
         if (!alive) return;
         setCache((c) => ({ ...c, [range]: [] }));
         setGranByRange((g) => ({ ...g, [range]: 'day' }));
       });
     return () => { alive = false; };
-  }, [range, cache]);
+  }, [range]);
 
   const backRef = useRef(back);
   backRef.current = back;

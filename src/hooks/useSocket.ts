@@ -246,6 +246,14 @@ export function useSocket() {
   }, [token]);
 
   useEffect(() => {
+    const win = window as typeof window & { __tilochaiSocketActiveListeners?: number };
+    win.__tilochaiSocketActiveListeners = (win.__tilochaiSocketActiveListeners || 0) + 1;
+    if (win.__tilochaiSocketActiveListeners > 1) {
+      return () => {
+        win.__tilochaiSocketActiveListeners = Math.max(0, (win.__tilochaiSocketActiveListeners || 1) - 1);
+      };
+    }
+
     const handleAppActive = () => {
       if (document.visibilityState === 'visible' && socketInstance) {
         if (!socketInstance.connected) {
@@ -259,6 +267,7 @@ export function useSocket() {
     window.addEventListener('focus', handleAppActive);
 
     return () => {
+      win.__tilochaiSocketActiveListeners = Math.max(0, (win.__tilochaiSocketActiveListeners || 1) - 1);
       window.removeEventListener('online', handleAppActive);
       document.removeEventListener('visibilitychange', handleAppActive);
       window.removeEventListener('focus', handleAppActive);

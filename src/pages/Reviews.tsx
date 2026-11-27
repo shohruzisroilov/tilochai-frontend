@@ -44,6 +44,7 @@ function Stars({
           key={s}
           type="button"
           disabled={readonly}
+          aria-label={`Rate ${s} out of 5 stars`}
           onClick={readonly ? undefined : () => { selectionHaptic(); onChange?.(s); }}
           onMouseEnter={readonly ? undefined : () => setHov(s)}
           onMouseLeave={readonly ? undefined : () => setHov(0)}

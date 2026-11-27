@@ -2,8 +2,6 @@
    Tiloch AI — Brand Color System & Design Tokens
    ═══════════════════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

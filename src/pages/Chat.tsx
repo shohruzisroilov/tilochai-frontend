@@ -325,15 +325,6 @@ export default function Chat() {
       backBtn.show();
       backBtn.onClick(onBack);
     }
-    timerRef.current = setInterval(() => {
-      setElapsed((prev) => {
-        const next = prev + 1;
-        if (!isPremium && maxAllowedSeconds < Infinity && next >= maxAllowedSeconds) {
-          handleLimitReached();
-        }
-        return next;
-      });
-    }, 1000);
 
     const timeoutId = setTimeout(() => {
       if (!useAppStore.getState().partnerConnected) {
@@ -342,7 +333,6 @@ export default function Chat() {
     }, 25000);
 
     return () => {
-      clearInterval(timerRef.current);
       clearTimeout(timeoutId);
       if (backBtn) {
         backBtn.offClick(onBack);
@@ -380,9 +370,10 @@ export default function Chat() {
   }
 
   const isPremium = Boolean(user?.isPremium);
+  const dailyLimit = user?.dailyLimit ?? 15;
   const availableMinutes = isPremium
     ? Infinity
-    : Math.max(0, 15 - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
+    : Math.max(0, dailyLimit - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
   const maxAllowedSeconds = isPremium ? Infinity : Math.max(60, availableMinutes * 60);
 
   const handleLimitReached = useCallback(() => {
@@ -399,6 +390,23 @@ export default function Chat() {
       reason: 'daily_limit',
     });
   }, [ending, session?.id, maxAllowedSeconds, navigate]);
+
+  const handleLimitReachedRef = useRef(handleLimitReached);
+  handleLimitReachedRef.current = handleLimitReached;
+
+  useEffect(() => {
+    if (!partnerConnected) return;
+    timerRef.current = setInterval(() => {
+      setElapsed((prev) => {
+        const next = prev + 1;
+        if (!isPremium && maxAllowedSeconds < Infinity && next >= maxAllowedSeconds) {
+          handleLimitReachedRef.current();
+        }
+        return next;
+      });
+    }, 1000);
+    return () => clearInterval(timerRef.current);
+  }, [partnerConnected, isPremium, maxAllowedSeconds]);
 
   const handlePartnerLeft = useCallback(() => {
     if (ending) return;
