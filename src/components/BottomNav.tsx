@@ -78,13 +78,13 @@ export default function BottomNav({ active }: BottomNavProps) {
       <style>{`
         .bottom-nav {
           position: relative; z-index: 100;
-          border-top: 1px solid var(--border);
+          border-top: 1px solid rgba(255, 255, 255, 0.12);
           background: var(--chrome-bg);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
+          backdrop-filter: blur(24px) saturate(160%);
+          -webkit-backdrop-filter: blur(24px) saturate(160%);
           padding-bottom: env(safe-area-inset-bottom, 0px);
           flex-shrink: 0;
-          box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+          box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
         .bottom-nav__inner {
           display: flex; align-items: center; justify-content: space-around;

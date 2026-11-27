@@ -315,7 +315,7 @@ export default function Home() {
           }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in"
         >
-          <div className="w-full max-w-sm rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 flex flex-col items-center text-center space-y-4 shadow-2xl animate-in zoom-in-95">
+          <div className="w-full max-w-sm rounded-3xl bg-[rgba(18,13,40,0.82)] backdrop-blur-2xl border border-white/15 p-6 flex flex-col items-center text-center space-y-4 shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.15)] animate-in zoom-in-95">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#00B2FE] text-white flex items-center justify-center shadow-lg shadow-purple-900/40">
               <Gift className="h-8 w-8" />
             </div>

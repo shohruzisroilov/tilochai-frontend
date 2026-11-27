@@ -9,14 +9,14 @@
 :root {
   color-scheme: dark;
 
-  /* ─── Premium Dark UI System (Tiloch AI) ────────────────────────────────── */
+  /* ─── Premium Dark Glass UI System (Tiloch AI) ──────────────────────────── */
   --bg:               #070512;   /* Deep navy / almost black */
-  --surface:          #120D28;   /* Dark purple surface card */
-  --bg-secondary:     #120D28;
-  --surface-2:        #181236;   /* Inset panels / chips / hover surfaces */
-  --surface-3:        #22184B;   /* Elevated interactive states */
-  --surface-inset:    #0E0921;
-  --surface-hover:    #1D153F;
+  --surface:          rgba(18, 13, 40, 0.72);   /* Translucent dark purple glass */
+  --bg-secondary:     rgba(18, 13, 40, 0.68);
+  --surface-2:        rgba(28, 20, 62, 0.62);   /* Inset glass panels / chips */
+  --surface-3:        rgba(38, 28, 82, 0.72);   /* Elevated interactive glass */
+  --surface-inset:    rgba(12, 8, 30, 0.75);
+  --surface-hover:    rgba(32, 23, 70, 0.78);
 
   /* Primary Violet & Purple Accents */
   --primary:          #7C3AED;
@@ -69,10 +69,12 @@
   --border:           rgba(139, 92, 246, 0.18);
   --border-strong:    rgba(139, 92, 246, 0.35);
 
-  /* Translucent Chrome & Glassmorphism */
-  --chrome-bg:        rgba(7, 5, 18, 0.94);
-  --chrome-bg-soft:   rgba(7, 5, 18, 0.84);
-  --glass-bg:         rgba(18, 13, 40, 0.78);
+  /* Translucent Chrome & Liquid Glassmorphism */
+  --chrome-bg:        rgba(9, 6, 24, 0.76);
+  --chrome-bg-soft:   rgba(9, 6, 24, 0.66);
+  --glass-bg:         rgba(20, 14, 46, 0.64);
+  --glass-border:     rgba(255, 255, 255, 0.12);
+  --glass-highlight:  inset 0 1px 0 rgba(255, 255, 255, 0.14);
 
   /* Gradients */
   --grad-primary:     linear-gradient(135deg, #7C3AED 0%, #00B2FE 100%);
@@ -206,10 +208,12 @@
   --border:           rgba(139, 92, 246, 0.16);
   --border-strong:    rgba(139, 92, 246, 0.32);
 
-  /* Translucent Chrome & Glassmorphism */
-  --chrome-bg:        rgba(255, 255, 255, 0.90);
-  --chrome-bg-soft:   rgba(255, 255, 255, 0.80);
-  --glass-bg:         rgba(255, 255, 255, 0.92);
+  /* Translucent Chrome & Liquid Glassmorphism */
+  --chrome-bg:        rgba(255, 255, 255, 0.78);
+  --chrome-bg-soft:   rgba(255, 255, 255, 0.68);
+  --glass-bg:         rgba(255, 255, 255, 0.74);
+  --glass-border:     rgba(15, 23, 42, 0.08);
+  --glass-highlight:  inset 0 1px 0 rgba(255, 255, 255, 0.85);
 
   /* Gradients */
   --grad-primary:     linear-gradient(135deg, #7C3AED 0%, #0284C7 100%);
