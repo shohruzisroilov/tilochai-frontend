@@ -67,7 +67,6 @@ export default function BottomNav({ active }: BottomNavProps) {
             >
               <div className="bottom-nav__icon-wrap">
                 {tab.icon}
-                {isActive && <span className="bottom-nav__active-glow" />}
               </div>
               <span className="bottom-nav__label">{t(tab.label)}</span>
             </button>
@@ -130,15 +129,15 @@ export default function BottomNav({ active }: BottomNavProps) {
         }
         .bottom-nav__item:active { transform: scale(0.92); }
         .bottom-nav__item.active {
-          color: #38BDF8;
-          background: rgba(255, 255, 255, 0.14);
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+          color: #A78BFA;
+          background: var(--primary-subtle);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
           font-weight: 700;
         }
         .light .bottom-nav__item.active {
-          color: #0284C7;
-          background: rgba(2, 132, 199, 0.12);
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+          color: var(--primary);
+          background: var(--primary-subtle);
+          box-shadow: none;
         }
 
         .bottom-nav__icon-wrap {
@@ -152,9 +151,6 @@ export default function BottomNav({ active }: BottomNavProps) {
         }
         .bottom-nav__item.active .bottom-nav__icon-wrap {
           transform: translateY(-1px);
-        }
-        .bottom-nav__active-glow {
-          display: none;
         }
         .bottom-nav__label {
           font-size: 10.5px;

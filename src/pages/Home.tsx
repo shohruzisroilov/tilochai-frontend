@@ -1,32 +1,26 @@
 import { useEffect, useState } from 'react';
-import { getMe, getAiStatus, getReviews } from '../api/endpoints';
+import { getMe, getAiStatus } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
-import { getDailyQuota, formatTimeAgo } from '../lib/utils';
+import { getDailyQuota } from '../lib/utils';
 import {
   Mic,
   ShieldCheck,
   ChevronRight,
-  Users,
   Flame,
-  Clock,
   Crown,
-  Sparkles,
   Bot,
-  Star,
-  MessageSquare,
 } from 'lucide-react';
 
 import HomeHeader from '../components/HomeHeader';
 import SessionRow from '../components/SessionRow';
-import Avatar from '../components/Avatar';
 import SkeletonRow from '../components/SkeletonRow';
 import Modal from '../components/Modal';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
 
 /**
- * Bosh sahifa — Premium Dark UI suhbat markazi.
+ * Home — Focused speaking hub: primary partner matching, AI practice, daily progress, and recent sessions.
  */
 export default function Home() {
   const {
@@ -43,8 +37,6 @@ export default function Home() {
     setPartnerPref,
     aiEnabled,
     setAiEnabled,
-    reviewsData,
-    setReviewsData,
   } = useAppStore();
   const t = useT();
 
@@ -52,7 +44,6 @@ export default function Home() {
   const womenOnly = isFemale && partnerPref === 'female';
   const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [showAllSessions, setShowAllSessions] = useState(false);
-  const [reviewsLoaded, setReviewsLoaded] = useState(Boolean(reviewsData));
   const screen = useAppStore((s) => s.screen);
   const { isPremium, dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
 
@@ -70,15 +61,8 @@ export default function Home() {
     getAiStatus()
       .then((res: any) => setAiEnabled(Boolean(res?.enabled)))
       .catch(() => setAiEnabled(false));
-
-    getReviews(1, 5)
-      .then((res) => setReviewsData(res))
-      .catch(() => {})
-      .finally(() => setReviewsLoaded(true));
   }, [screen]);
 
-  const reviewsList = Array.isArray(reviewsData?.reviews) ? reviewsData.reviews.slice(0, 3) : [];
-  const reviewsStats = reviewsData?.stats || null;
   const visibleSessions = showAllSessions ? recentSessions : recentSessions.slice(0, 3);
 
   return (
@@ -90,27 +74,7 @@ export default function Home() {
       />
 
       <div className="home__scroll">
-        {/* Girls Only Safety Filter */}
-        {isFemale && (
-          <button
-            type="button"
-            className={`row${womenOnly ? ' row--on' : ''} fade-up`}
-            onClick={() => { selectionHaptic(); setPartnerPref(womenOnly ? 'any' : 'female'); }}
-            aria-pressed={womenOnly}
-            style={{ marginBottom: '2px' }}
-          >
-            <span className={`row__ico${womenOnly ? ' row__ico--primary' : ''}`}>
-              <ShieldCheck size={18} />
-            </span>
-            <span className="row__text">
-              <span className="row__title">{t('match.pref.womenOnly')}</span>
-              <span className="row__sub">{t('match.pref.womenOnlyHint')}</span>
-            </span>
-            <span className={`switch${womenOnly ? ' switch--on' : ''}`} />
-          </button>
-        )}
-
-        {/* ── HERO FIND PARTNER CARD (Image 1 Left) ── */}
+        {/* ── HERO FIND PARTNER CARD (Primary Focus) ── */}
         <section className="hero fade-up">
           <div className="hero__orb hero__orb--1" aria-hidden="true" />
           <div className="hero__orb hero__orb--2" aria-hidden="true" />
@@ -120,7 +84,7 @@ export default function Home() {
               {isPremium ? (
                 <span className="hero__tag hero__tag--premium">
                   <Crown size={12} className="text-amber-400" />
-                  <span>Premium</span>
+                  <span>Premium • 1-on-1</span>
                 </span>
               ) : (
                 <span className="hero__tag">
@@ -128,56 +92,16 @@ export default function Home() {
                   <span>{isUnlimited ? 'Unlimited free • 1-on-1' : `${dailyLimit}m free daily • 1-on-1`}</span>
                 </span>
               )}
-
-              {isPremium ? (
-                <button
-                  type="button"
-                  className="hero__online-pill hero__online-pill--premium"
-                  onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
-                  aria-label="Unlimited Premium speaking"
-                >
-                  <Sparkles size={11} className="text-amber-400" />
-                  <span>Unlimited time</span>
-                </button>
-              ) : isUnlimited ? (
-                <button
-                  type="button"
-                  className="hero__online-pill"
-                  onClick={() => { tapHaptic('light'); navigate('invite', { from: 'home' }); }}
-                  aria-label="Unlimited time"
-                >
-                  <Sparkles size={11} className="text-[#00B2FE]" />
-                  <span>Unlimited</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="hero__online-pill"
-                  onClick={() => { tapHaptic('light'); navigate('invite', { from: 'home' }); }}
-                  aria-label="Available minutes"
-                >
-                  <Clock size={11} className={availableMins <= 3 ? 'text-amber-400' : 'text-[#00B2FE]'} />
-                  <span>{availableMins}m left today</span>
-                </button>
-              )}
             </div>
 
-            <div className="hero__content-row">
-              <div className="hero__content">
-                <h1 className="hero__title">
-                  Talk to a<br />
-                  <span className="hero__title-highlight">real partner</span>
-                </h1>
-                <p className="hero__sub">
-                  {t('home.ctaSub')}
-                </p>
-              </div>
-
-              <div className="hero__art" aria-hidden="true">
-                <div className="hero__mic-badge">🎙️</div>
-                <div className="hero__bubble hero__bubble--1">💬</div>
-                <div className="hero__bubble hero__bubble--2">💭</div>
-              </div>
+            <div className="hero__content">
+              <h1 className="hero__title">
+                Talk to a{' '}
+                <span className="hero__title-highlight">real partner</span>
+              </h1>
+              <p className="hero__sub">
+                {t('home.ctaSub')}
+              </p>
             </div>
 
             <button
@@ -201,56 +125,24 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── SPEAKING PROGRESS CARD ── */}
-        {homeLoaded && (
+        {/* Girls Only Safety Filter (grouped cleanly right below primary CTA) */}
+        {isFemale && (
           <button
             type="button"
-            className="home__progress-card fade-up"
-            onClick={() => {
-              tapHaptic('light');
-              navigate('statistics', { from: 'home' });
-            }}
+            className={`row${womenOnly ? ' row--on' : ''} fade-up`}
+            onClick={() => { selectionHaptic(); setPartnerPref(womenOnly ? 'any' : 'female'); }}
+            aria-pressed={womenOnly}
           >
-            <div className="home__progress-left">
-              <div className="home__progress-icon">
-                <Flame size={20} className="text-[#FF9F0A]" />
-              </div>
-              <div className="home__progress-text">
-                <div className="home__progress-title">
-                  {stats?.hasPracticedToday ? 'Practiced today!' : 'Daily Practice'}
-                </div>
-                <div className="home__progress-sub">
-                  {(stats?.total_minutes || 0) > 0
-                    ? `${stats.total_minutes} mins total • ${stats?.streakCount || 0} day streak`
-                    : 'Practice 5 mins today to start your streak'}
-                </div>
-              </div>
-            </div>
-            <span className={`home__progress-badge ${stats?.hasPracticedToday ? 'done' : 'todo'}`}>
-              <span>{stats?.hasPracticedToday ? 'Done' : 'Today'}</span>
-              <ChevronRight size={13} strokeWidth={2.5} />
+            <span className={`row__ico${womenOnly ? ' row__ico--primary' : ''}`}>
+              <ShieldCheck size={18} />
             </span>
+            <span className="row__text">
+              <span className="row__title">{t('match.pref.womenOnly')}</span>
+              <span className="row__sub">{t('match.pref.womenOnlyHint')}</span>
+            </span>
+            <span className={`switch${womenOnly ? ' switch--on' : ''}`} />
           </button>
         )}
-
-        {/* ── PARTNER & TEACHER BOARD CARD ── */}
-        <button
-          type="button"
-          className="home__board-card fade-up"
-          onClick={() => {
-            tapHaptic('medium');
-            navigate('listings');
-          }}
-        >
-          <div className="home__board-icon">
-            <Users size={18} />
-          </div>
-          <div className="home__board-text">
-            <span className="home__board-title">{t('home.listingsTitle')}</span>
-            <span className="home__board-sub">{t('home.listingsSub')}</span>
-          </div>
-          <ChevronRight size={18} className="home__board-arrow" />
-        </button>
 
         {/* ── AI VOICE PARTNER CARD (Only if configured in Admin) ── */}
         {aiEnabled && (
@@ -281,6 +173,38 @@ export default function Home() {
               <span className="home__board-sub">Instant voice practice available 24/7</span>
             </div>
             <ChevronRight size={18} className="home__board-arrow" />
+          </button>
+        )}
+
+        {/* ── SPEAKING PROGRESS CARD ── */}
+        {homeLoaded && (
+          <button
+            type="button"
+            className="home__progress-card fade-up"
+            onClick={() => {
+              tapHaptic('light');
+              navigate('statistics', { from: 'home' });
+            }}
+          >
+            <div className="home__progress-left">
+              <div className="home__progress-icon">
+                <Flame size={20} className="text-[#FF9F0A]" />
+              </div>
+              <div className="home__progress-text">
+                <div className="home__progress-title">
+                  {stats?.hasPracticedToday ? 'Practiced today!' : 'Daily Practice'}
+                </div>
+                <div className="home__progress-sub">
+                  {(stats?.total_minutes || 0) > 0
+                    ? `${stats.total_minutes} mins total • ${stats?.streakCount || 0} day streak`
+                    : 'Practice 5 mins today to start your streak'}
+                </div>
+              </div>
+            </div>
+            <span className={`home__progress-badge ${stats?.hasPracticedToday ? 'done' : 'todo'}`}>
+              <span>{stats?.hasPracticedToday ? 'Done' : 'Today'}</span>
+              <ChevronRight size={13} strokeWidth={2.5} />
+            </span>
           </button>
         )}
 
@@ -326,83 +250,6 @@ export default function Home() {
             <div className="home__sessions">
               {visibleSessions.map((s: any) => (
                 <SessionRow key={s.id} session={s} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* ── COMMUNITY REVIEWS SECTION ── */}
-        <section className="home__section fade-up">
-          <div className="home__section-head">
-            <div className="home__reviews-head">
-              <span className="home__section-title">{t('rm.title')}</span>
-              {reviewsStats && reviewsStats.total > 0 && (
-                <span className="home__reviews-rating">
-                  <Star size={11} fill="currentColor" />
-                  <span>{reviewsStats.avg_rating}</span>
-                  <span className="home__reviews-count">({reviewsStats.total})</span>
-                </span>
-              )}
-            </div>
-            <button
-              type="button"
-              className="home__see-all-btn"
-              onClick={() => { tapHaptic('light'); navigate('reviews', { from: 'home' }); }}
-            >
-              <span>{reviewsList.length > 0 ? 'See all' : t('rm.write')}</span>
-              <ChevronRight size={14} />
-            </button>
-          </div>
-
-          {!reviewsLoaded && reviewsList.length === 0 ? (
-            <div className="home__sessions">
-              <SkeletonRow avatar={32} />
-            </div>
-          ) : reviewsList.length === 0 ? (
-            <button
-              type="button"
-              className="home__review-cta"
-              onClick={() => { tapHaptic('light'); navigate('reviews', { from: 'home' }); }}
-            >
-              <div className="home__review-cta-ico">
-                <MessageSquare size={18} />
-              </div>
-              <div className="home__board-text">
-                <span className="home__board-title">{t('rm.write')}</span>
-                <span className="home__board-sub">{t('rm.noReviews')}</span>
-              </div>
-              <ChevronRight size={16} className="home__board-arrow" />
-            </button>
-          ) : (
-            <div className="home__sessions">
-              {reviewsList.map((r: any) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  className="home__review-card"
-                  onClick={() => { tapHaptic('light'); navigate('reviews', { from: 'home' }); }}
-                >
-                  <div className="home__review-top">
-                    <Avatar name={r.display_name} avatarUrl={r.avatar_url} size={32} />
-                    <div className="home__review-meta">
-                      <span className="home__review-name">{r.display_name || t('common.anonymous')}</span>
-                      <span className="home__review-time">{formatTimeAgo(r.created_at, t)}</span>
-                    </div>
-                    <div className="home__review-stars" aria-label={`${r.rating} stars`}>
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Star
-                          key={n}
-                          size={12}
-                          fill={r.rating >= n ? 'currentColor' : 'none'}
-                          strokeWidth={1.8}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  {r.comment && (
-                    <p className="home__review-comment">"{r.comment}"</p>
-                  )}
-                </button>
               ))}
             </div>
           )}
@@ -499,29 +346,12 @@ export default function Home() {
           0%,100% { transform: scale(1); opacity: 1; }
           50% { transform: scale(1.3); opacity: 0.7; }
         }
-        .hero__online-pill {
-          display: inline-flex; align-items: center; gap: 4px;
-          padding: 4px 9px;
-          border-radius: var(--radius-full);
-          background: rgba(16, 185, 129, 0.20);
-          border: 1px solid rgba(16, 185, 129, 0.4);
-          color: #6EE7B7;
-          font-size: 10px; font-weight: 700;
-        }
-        .hero__online-pill--premium {
-          background: rgba(245, 158, 11, 0.22);
-          border-color: rgba(245, 158, 11, 0.5);
-          color: #FDE68A;
-        }
 
-        .hero__content-row {
-          display: flex; align-items: center; justify-content: space-between; gap: 12px;
-        }
-        .hero__content { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+        .hero__content { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
         .hero__title {
           font-family: var(--font-display);
-          font-size: 24px; font-weight: 800;
-          color: #FFFFFF; letter-spacing: -0.02em;
+          font-size: 25px; font-weight: 800;
+          color: #FFFFFF; letter-spacing: -0.025em;
           line-height: 1.15;
         }
         .hero__title-highlight {
@@ -530,33 +360,9 @@ export default function Home() {
           -webkit-text-fill-color: transparent;
         }
         .hero__sub {
-          font-size: 13px; line-height: 1.4;
+          font-size: 13px; line-height: 1.45;
           color: rgba(255, 255, 255, 0.85);
-        }
-
-        .hero__art {
-          position: relative; width: 80px; height: 80px; flex-shrink: 0;
-          display: flex; align-items: center; justify-content: center;
-        }
-        .hero__mic-badge {
-          font-size: 42px;
-          filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
-          animation: micFloat 3s ease-in-out infinite;
-        }
-        @keyframes micFloat {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-4px); }
-        }
-        .hero__bubble {
-          position: absolute;
-          font-size: 18px;
-          filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
-        }
-        .hero__bubble--1 { top: -2px; right: 2px; animation: bubbleFloat 2.6s ease-in-out infinite; }
-        .hero__bubble--2 { bottom: 0px; left: 0px; animation: bubbleFloat 3.2s ease-in-out infinite 0.5s; }
-        @keyframes bubbleFloat {
-          0%, 100% { transform: translateY(0) scale(1); }
-          50% { transform: translateY(-3px) scale(1.08); }
+          max-width: 300px;
         }
 
         /* Hero Main CTA Button */
@@ -721,58 +527,6 @@ export default function Home() {
         .home__empty-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
         .home__empty-sub { font-size: 12px; color: var(--text-secondary); max-width: 260px; }
 
-        /* ── Reviews Section ── */
-        .home__reviews-head { display: inline-flex; align-items: center; gap: 8px; }
-        .home__reviews-rating {
-          display: inline-flex; align-items: center; gap: 3px;
-          padding: 2px 8px; border-radius: var(--radius-full);
-          background: rgba(245, 158, 11, 0.14);
-          border: 1px solid rgba(245, 158, 11, 0.35);
-          color: #FBBF24;
-          font-size: 11px; font-weight: 700;
-        }
-        .home__reviews-count { color: var(--text-secondary); font-weight: 600; }
-        .home__review-card {
-          display: flex; flex-direction: column; gap: 8px;
-          padding: 12px 14px;
-          background: var(--surface);
-          border: 1px solid var(--border);
-          border-radius: 16px;
-          box-shadow: var(--shadow-sm);
-          width: 100%; text-align: left; cursor: pointer;
-          transition: background var(--t), transform var(--t);
-        }
-        .home__review-card:active { background: var(--surface-2); transform: scale(0.99); }
-        .home__review-top { display: flex; align-items: center; gap: 10px; }
-        .home__review-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-        .home__review-name {
-          font-size: 13px; font-weight: 700; color: var(--text-primary);
-          overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
-        .home__review-time { font-size: 11px; color: var(--text-secondary); }
-        .home__review-stars { display: inline-flex; align-items: center; gap: 2px; color: #FBBF24; flex-shrink: 0; }
-        .home__review-comment {
-          font-size: 12px; color: var(--text-secondary); line-height: 1.45;
-          font-style: italic;
-          display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-          margin: 0;
-        }
-        .home__review-cta {
-          display: flex; align-items: center; gap: 12px;
-          padding: 14px 16px;
-          background: var(--surface);
-          border: 1px solid var(--border);
-          border-radius: 18px;
-          width: 100%; text-align: left; cursor: pointer;
-        }
-        .home__review-cta:active { background: var(--surface-2); transform: scale(0.99); }
-        .home__review-cta-ico {
-          width: 36px; height: 36px; border-radius: 12px;
-          display: flex; align-items: center; justify-content: center;
-          background: rgba(245, 158, 11, 0.14);
-          border: 1px solid rgba(245, 158, 11, 0.3);
-          color: #FBBF24; flex-shrink: 0;
-        }
         .home__foot { height: 12px; flex-shrink: 0; }
       `}</style>
     </div>

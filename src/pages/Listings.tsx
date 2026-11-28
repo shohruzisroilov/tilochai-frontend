@@ -22,6 +22,8 @@ import {
   UserCircle,
   ArrowLeft,
   X,
+  Target,
+  UserCheck,
 } from 'lucide-react';
 import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
@@ -900,12 +902,20 @@ export default function Listings(_props: ListingsProps) {
 
                   {/* Target Level & Requirements */}
                   <div className="listing-card__pills">
-                    {item.targetLevel && <span className="pill">🎯 {item.targetLevel}</span>}
+                    {item.targetLevel && (
+                      <span className="pill">
+                        <Target size={11} />
+                        <span>{item.targetLevel}</span>
+                      </span>
+                    )}
                     {item.genderPreference && item.genderPreference !== 'any' && (
                       <span className="pill">
-                        👤 {item.genderPreference === 'female'
-                          ? t('listings.card.onlyWomen')
-                          : t('listings.card.onlyMen')}
+                        <UserCheck size={11} />
+                        <span>
+                          {item.genderPreference === 'female'
+                            ? t('listings.card.onlyWomen')
+                            : t('listings.card.onlyMen')}
+                        </span>
                       </span>
                     )}
                     <span className="pill pill--views" title={t('listings.card.views', { n: item.viewsCount || 0 })}>
@@ -1044,8 +1054,8 @@ export default function Listings(_props: ListingsProps) {
         .listings-page__header-icon {
           width: 40px; height: 40px; border-radius: 12px;
           display: flex; align-items: center; justify-content: center;
-          background: linear-gradient(135deg, #4C1D95 0%, #2E1065 100%);
-          border: 1px solid rgba(139, 92, 246, 0.35);
+          background: var(--grad-primary);
+          box-shadow: var(--primary-shadow);
           color: #FFFFFF; flex-shrink: 0;
         }
         .listings-page__title {
@@ -1283,6 +1293,7 @@ export default function Listings(_props: ListingsProps) {
 
         .listing-card__pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .pill {
+          display: inline-flex; align-items: center; gap: 4px;
           padding: 4px 9px; border-radius: var(--radius-sm); background: var(--bg);
           border: 1px solid var(--border); font-size: 11px; font-weight: 600; color: var(--text-secondary);
         }

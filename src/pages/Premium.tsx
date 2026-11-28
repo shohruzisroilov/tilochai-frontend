@@ -92,7 +92,7 @@ export default function Premium() {
           <ArrowLeft size={20} />
         </button>
         <h1 className="prem-topbar-title">Plans &amp; Premium</h1>
-        <div style={{ width: 38 }} />
+        <div style={{ width: 44 }} />
       </div>
 
       <div className="prem-scroll">
@@ -312,12 +312,13 @@ export default function Premium() {
           flex-shrink: 0; z-index: 10;
         }
         .prem-back {
-          width: 38px; height: 38px; border-radius: 50%;
+          width: 44px; height: 44px; border-radius: 50%;
           display: flex; align-items: center; justify-content: center;
-          color: var(--text-primary); background: var(--surface);
-          border: 1px solid var(--border); cursor: pointer;
+          color: var(--text-primary); background: transparent;
+          border: none; cursor: pointer;
+          transition: transform 0.15s, background 0.15s;
         }
-        .prem-back:active { transform: scale(0.94); }
+        .prem-back:active { transform: scale(0.94); background: var(--surface-2); }
         .prem-topbar-title {
           font-size: 16px; font-weight: 800; color: var(--text-primary);
         }

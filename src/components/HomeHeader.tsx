@@ -70,7 +70,7 @@ export default function HomeHeader({
             <button
               type="button"
               className="hh__pill hh__pill--time"
-              onClick={() => { tapHaptic('light'); navigate('invite', { from: 'home' }); }}
+              onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
               aria-label="Unlimited speaking"
             >
               <Clock size={12} className="text-[var(--accent-cyan)]" />
@@ -80,7 +80,7 @@ export default function HomeHeader({
             <button
               type="button"
               className={`hh__pill hh__pill--time ${availableMinutes <= 3 ? 'hh__pill--low' : ''}`}
-              onClick={() => { tapHaptic('light'); navigate('invite', { from: 'home' }); }}
+              onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
               aria-label="Available minutes today"
             >
               <Clock size={12} style={{ color: availableMinutes <= 3 ? 'var(--warning)' : 'var(--accent-cyan)' }} />
@@ -89,10 +89,15 @@ export default function HomeHeader({
           )}
 
           {shown > 0 && (
-            <div className={`hh__pill hh__pill--streak ${doneToday ? 'hh__pill--streak-active' : ''}`}>
+            <button
+              type="button"
+              className={`hh__pill hh__pill--streak ${doneToday ? 'hh__pill--streak-active' : ''}`}
+              onClick={() => { tapHaptic('light'); navigate('statistics', { from: 'home' }); }}
+              aria-label="Speaking streak"
+            >
               <Flame size={13} strokeWidth={2.5} className="hh__flame-icon" />
               <span className="hh__pill-text">{shown}d</span>
-            </div>
+            </button>
           )}
         </div>
       </header>

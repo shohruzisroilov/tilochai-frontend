@@ -91,18 +91,18 @@ export default function Invite() {
   return (
     <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)] overflow-hidden">
       {/* Top bar */}
-      <div className="flex items-center justify-between px-3 pt-[calc(10px+env(safe-area-inset-top,0px))] pb-2 border-b border-[var(--border)] bg-[var(--chrome-bg)] backdrop-blur-md shrink-0">
+      <div className="flex items-center justify-between px-4 pt-[calc(10px+env(safe-area-inset-top,0px))] pb-2 border-b border-[var(--border)] bg-[var(--chrome-bg)] backdrop-blur-md shrink-0">
         <Button
           variant="ghost"
           size="icon"
-          className="rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]"
+          className="w-11 h-11 rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]"
           onClick={() => { tapHaptic('light'); navigate(screenParams?.from || 'profile'); }}
           aria-label={t('common.goBack')}
         >
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <span className="text-base font-bold text-[var(--text-primary)]">{t('im.title')}</span>
-        <div className="w-10" />
+        <div className="w-11" />
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4 pt-3">

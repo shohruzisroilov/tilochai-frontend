@@ -103,9 +103,9 @@ export default function Statistics() {
   return (
     <div className="stx-page">
       <div className="stx-topbar">
-        <button className="stx-back" onClick={back} aria-label={t('common.goBack')}><ArrowLeft size={20} /></button>
+        <button type="button" className="stx-back" onClick={back} aria-label={t('common.goBack')}><ArrowLeft size={20} /></button>
         <h1 className="stx-topbar-title">{t('profile.stats')}</h1>
-        <div style={{ width: 36 }} />
+        <div style={{ width: 44 }} />
       </div>
 
       <div className="stx-scroll">
@@ -196,10 +196,10 @@ export default function Statistics() {
           z-index: 10;
         }
         .stx-back {
-          width: 38px; height: 38px; border-radius: 50%;
+          width: 44px; height: 44px; border-radius: 50%;
           display: flex; align-items: center; justify-content: center;
-          background: var(--surface); color: var(--text-primary);
-          border: 1px solid var(--border);
+          background: transparent; color: var(--text-primary);
+          border: none; cursor: pointer;
           transition: transform 0.15s, background 0.15s;
         }
         .stx-back:active { transform: scale(0.94); background: var(--surface-2); }

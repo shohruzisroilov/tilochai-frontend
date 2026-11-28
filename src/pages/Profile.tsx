@@ -18,7 +18,6 @@ import {
   Star,
   Users,
   Flame,
-  Pencil,
   Crown,
 } from 'lucide-react';
 
@@ -116,7 +115,7 @@ export default function Profile() {
         <div className="flex items-center justify-between p-4 pt-[calc(14px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
           <button
             type="button"
-            className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-primary)] active:bg-[var(--surface-2)] transition-colors"
+            className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-primary)] active:bg-[var(--surface-2)] transition-colors"
             onClick={() => {
               tapHaptic('light');
               setViewMode('profile');
@@ -126,7 +125,7 @@ export default function Profile() {
             <ArrowLeft size={20} />
           </button>
           <h1 className="text-base font-bold">{t('profile.ratingsModalTitle')}</h1>
-          <div className="w-10" />
+          <div className="w-11" />
         </div>
 
         {/* Scrollable list */}
@@ -185,17 +184,6 @@ export default function Profile() {
             <div className="profile__avatar-ring">
               <Avatar name={user?.displayName || undefined} avatarUrl={user?.avatarUrl || undefined} size={76} isPremium={isPremium} />
             </div>
-            <button
-              type="button"
-              className="profile__avatar-edit-btn"
-              onClick={() => {
-                tapHaptic('light');
-                navigate('settings', { from: 'profile' });
-              }}
-              aria-label="Edit Profile"
-            >
-              <Pencil size={11} />
-            </button>
           </div>
 
           <h1 className="profile__name">{user?.displayName || t('common.anonymous')}</h1>
@@ -244,7 +232,8 @@ export default function Profile() {
 
         {/* 3-Item Quick Stats Grid */}
         <div className="profile__stats-grid">
-          <div
+          <button
+            type="button"
             className="profile__stat-box profile__stat-box--clickable"
             onClick={() => {
               tapHaptic('light');
@@ -256,7 +245,7 @@ export default function Profile() {
             </span>
             <span className="profile__stat-value">{formatPracticeTime(totalMinutes)}</span>
             <span className="profile__stat-label">{t('profile.timeTalked')}</span>
-          </div>
+          </button>
 
           <div className="profile__stat-box">
             <span className="profile__stat-icon profile__stat-icon--users">
@@ -455,26 +444,6 @@ export default function Profile() {
           border-radius: 50%;
           background: linear-gradient(135deg, rgba(124, 58, 237, 0.7), rgba(0, 178, 254, 0.7));
           box-shadow: 0 8px 24px rgba(124, 58, 237, 0.25);
-        }
-        .profile__avatar-edit-btn {
-          position: absolute;
-          bottom: 2px;
-          right: 2px;
-          width: 24px;
-          height: 24px;
-          border-radius: 50%;
-          background: var(--surface-2);
-          border: 1.5px solid var(--primary);
-          color: var(--primary);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-          transition: transform 0.15s ease;
-        }
-        .profile__avatar-edit-btn:active {
-          transform: scale(0.92);
         }
 
         .profile__name {

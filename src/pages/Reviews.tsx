@@ -91,15 +91,15 @@ export default function Reviews() {
   return (
     <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)] overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 pt-[calc(12px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
-        <Button variant="ghost" size="icon" className="rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]" onClick={() => navigate(screenParams?.from || 'profile')}>
+      <div className="flex items-center justify-between px-4 pb-3 pt-[calc(12px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
+        <Button variant="ghost" size="icon" aria-label={t('common.goBack')} className="w-11 h-11 rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]" onClick={() => navigate(screenParams?.from || 'profile')}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <h1 className="text-base font-bold text-[var(--text-primary)]">{t('rm.title')}</h1>
         <Button
           variant="ghost"
           size="icon"
-          className="rounded-full text-[var(--primary)] hover:bg-[var(--surface-2)] active:scale-95"
+          className="w-11 h-11 rounded-full text-[var(--primary)] hover:bg-[var(--surface-2)] active:scale-95"
           onClick={handleOpenWrite}
           aria-label="Write Review"
         >
