@@ -171,4 +171,39 @@ export const recordListingViews = (ids: string[]) =>
 export const getVideos = (page = 1, limit = 20, band = 'for_you', seed?: string) =>
   api.get('/videos', { params: { page, limit, band, seed } }).then((r) => r.data);
 
+// ─── Group Speaking Rooms ────────────────────────────────────────────────────
+export const getGroupRooms = (levelBand = 'all') =>
+  api.get('/group-rooms', { params: { levelBand } }).then((r) => r.data);
+
+export const createGroupRoom = (data: {
+  title: string;
+  topicId?: string;
+  levelBand?: string;
+  maxParticipants?: number;
+  womenOnly?: boolean;
+  currentPart?: number;
+  currentTopicId?: string | null;
+}) => api.post('/group-rooms', data).then((r) => r.data);
+
+export const getGroupRoom = (id: string) =>
+  api.get(`/group-rooms/${id}`).then((r) => r.data);
+
+export const joinGroupRoom = (id: string) =>
+  api.post(`/group-rooms/${id}/join`).then((r) => r.data);
+
+export const joinGroupRoomByCode = (code: string) =>
+  api.post(`/group-rooms/code/${encodeURIComponent(code)}/join`).then((r) => r.data);
+
+export const leaveGroupRoom = (id: string) =>
+  api.post(`/group-rooms/${id}/leave`).then((r) => r.data);
+
+export const muteGroupParticipant = (roomId: string, userId: string, muted: boolean) =>
+  api.post(`/group-rooms/${roomId}/mute`, { userId, muted }).then((r) => r.data);
+
+export const kickGroupParticipant = (roomId: string, userId: string) =>
+  api.post(`/group-rooms/${roomId}/kick`, { userId }).then((r) => r.data);
+
+export const reportGroupParticipant = (roomId: string, reportedUserId: string, reason: string) =>
+  api.post(`/group-rooms/${roomId}/report`, { reportedUserId, reason }).then((r) => r.data);
+
 

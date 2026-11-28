@@ -88,9 +88,13 @@ export function useAuth() {
           null;
 
         const roomCode = startParam?.startsWith('room_') ? startParam.replace('room_', '') : null;
+        const groupCode = startParam?.startsWith('group_') ? startParam.replace('group_', '') : null;
         const wantsMatch = startParam === 'match' || urlParams.get('match') === '1' || Boolean(roomCode);
+        const wantsRooms = startParam === 'rooms' || Boolean(groupCode);
         const wantsMock = startParam === 'mock' || urlParams.get('mock') === '1';
-        if (startParam === 'match' || startParam === 'mock' || roomCode) startParam = null;
+        if (startParam === 'match' || startParam === 'mock' || startParam === 'rooms' || roomCode || groupCode) {
+          startParam = null;
+        }
 
         if (!initData) {
           if (TEST_LOGIN_ALLOWED) {
@@ -159,6 +163,8 @@ export function useAuth() {
         const needsOnboarding = !u.hasOnboarded;
 
         if (needsOnboarding) navigate('onboarding');
+        else if (groupCode) navigate('group_rooms', { joinCode: groupCode });
+        else if (wantsRooms) navigate('group_rooms');
         else if (roomCode) navigate('matching', { roomCode });
         else if (wantsMatch) navigate('matching');
         else navigate('home');

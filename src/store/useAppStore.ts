@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { User, Session } from '../types';
+import { User, Session, GroupRoom, GroupRoomParticipant } from '../types';
 
 const SAVED_KEY = 'suhbatdosh.savedQuestions';
 const savedKey = (it: any) => `${it.part}:${it.topicId}:${it.index ?? 0}`;
@@ -121,6 +121,27 @@ export interface AppState {
   setLivekitCredentials: (token: string | null, url: string | null) => void;
   setSpeakingState: (topicId: string, part: number, index: number) => void;
   clearSession: () => void;
+
+  // Group Speaking Room state
+  groupRoom: GroupRoom | null;
+  groupParticipants: GroupRoomParticipant[];
+  groupMessages: any[];
+  groupLivekitToken: string | null;
+  groupLivekitUrl: string | null;
+  groupRoomsVersion: number;
+  groupNotice: string | null;
+  setGroupRoomSession: (payload: {
+    room: GroupRoom;
+    participants: GroupRoomParticipant[];
+    messages?: any[];
+    livekitToken: string;
+    livekitUrl: string;
+  }) => void;
+  updateGroupRoomState: (room: GroupRoom, participants: GroupRoomParticipant[]) => void;
+  addGroupMessage: (msg: any) => void;
+  clearGroupRoom: () => void;
+  bumpGroupRoomsVersion: () => void;
+  setGroupNotice: (notice: string | null) => void;
 }
 
 const useAppStore = create<AppState>((set) => ({
@@ -235,6 +256,42 @@ const useAppStore = create<AppState>((set) => ({
       speakingPart: 1,
       speakingQuestionIndex: 0,
     }),
+
+  groupRoom: null,
+  groupParticipants: [],
+  groupMessages: [],
+  groupLivekitToken: null,
+  groupLivekitUrl: null,
+  groupRoomsVersion: 0,
+  groupNotice: null,
+
+  setGroupRoomSession: ({ room, participants, messages = [], livekitToken, livekitUrl }) =>
+    set({
+      groupRoom: room,
+      groupParticipants: participants,
+      groupMessages: messages,
+      groupLivekitToken: livekitToken,
+      groupLivekitUrl: livekitUrl,
+      groupNotice: null,
+    }),
+  updateGroupRoomState: (room, participants) =>
+    set((state) => ({
+      groupRoom: state.groupRoom ? { ...state.groupRoom, ...room } : room,
+      groupParticipants: participants,
+    })),
+  addGroupMessage: (msg) =>
+    set((state) => ({ groupMessages: [...state.groupMessages, msg] })),
+  clearGroupRoom: () =>
+    set({
+      groupRoom: null,
+      groupParticipants: [],
+      groupMessages: [],
+      groupLivekitToken: null,
+      groupLivekitUrl: null,
+    }),
+  bumpGroupRoomsVersion: () =>
+    set((state) => ({ groupRoomsVersion: state.groupRoomsVersion + 1 })),
+  setGroupNotice: (groupNotice) => set({ groupNotice }),
 }));
 
 export default useAppStore;

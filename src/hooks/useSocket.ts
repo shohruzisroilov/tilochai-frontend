@@ -45,6 +45,13 @@ function attachListeners(sock: Socket) {
   sock.off('limit_reached');
   sock.off('speaking_topic_changed');
   sock.off('private_room_waiting');
+  sock.off('group_room_updated');
+  sock.off('group_room_closed');
+  sock.off('group_message');
+  sock.off('group_topic_changed');
+  sock.off('group_host_muted');
+  sock.off('group_kicked');
+  sock.off('group_rooms_changed');
   sock.off('connect_error');
   sock.off('error');
 
@@ -65,6 +72,67 @@ function attachListeners(sock: Socket) {
 
   sock.on('speaking_topic_changed', ({ topic_id, part, question_index }) => {
     useAppStore.getState().setSpeakingState(topic_id, part, question_index);
+  });
+
+  sock.on('group_rooms_changed', () => {
+    useAppStore.getState().bumpGroupRoomsVersion();
+  });
+
+  sock.on('group_room_updated', ({ room, participants }) => {
+    const store = useAppStore.getState();
+    if (room && Array.isArray(participants)) {
+      store.updateGroupRoomState(room, participants);
+    }
+  });
+
+  sock.on('group_message', (msg) => {
+    useAppStore.getState().addGroupMessage(msg);
+    if (!msg.is_own) {
+      playMessageSound();
+    }
+  });
+
+  sock.on('group_topic_changed', ({ room_id, topic_id, part, question_index }) => {
+    const store = useAppStore.getState();
+    if (store.groupRoom && store.groupRoom.id === room_id) {
+      store.updateGroupRoomState(
+        {
+          ...store.groupRoom,
+          currentTopicId: topic_id,
+          currentPart: part,
+          currentQuestionIndex: question_index,
+        },
+        store.groupParticipants
+      );
+    }
+  });
+
+  sock.on('group_host_muted', ({ muted }) => {
+    if (muted) {
+      useAppStore.getState().setGroupNotice('The host muted your microphone.');
+    }
+  });
+
+  sock.on('group_room_closed', () => {
+    const store = useAppStore.getState();
+    if (store.screen === 'group_room') {
+      store.clearGroupRoom();
+      store.setGroupNotice('The group room has ended.');
+      store.navigate('group_rooms');
+    }
+  });
+
+  sock.on('group_kicked', ({ reason }) => {
+    const store = useAppStore.getState();
+    if (store.screen === 'group_room') {
+      store.clearGroupRoom();
+      if (reason === 'daily_limit') {
+        store.navigate('session_end', { reason: 'daily_limit' });
+      } else {
+        store.setGroupNotice('You were removed from the room by the host.');
+        store.navigate('group_rooms');
+      }
+    }
   });
 
   sock.on('partner_typing', () => {
@@ -200,11 +268,13 @@ function onReconnect() {
   const sock = socketInstance;
   if (!sock) return;
 
-  const { matchingStatus, partnerPref, screen, session } = useAppStore.getState();
+  const { matchingStatus, partnerPref, screen, session, groupRoom } = useAppStore.getState();
   if (matchingStatus === 'searching') {
     sock.emit('start_matching', { partnerPref: partnerPref || 'any' });
   } else if (screen === 'chat' && session?.id) {
     sock.emit('join_session', { session_id: session.id });
+  } else if (screen === 'group_room' && groupRoom?.id) {
+    sock.emit('join_group_room', { room_id: groupRoom.id });
   }
 }
 
@@ -330,6 +400,30 @@ export function useSocket() {
     socketRef.current?.emit('leave_private_room', { room_code: roomCode });
   }, []);
 
+  const joinGroupSocket = useCallback((roomId: string) => {
+    socketRef.current?.emit('join_group_room', { room_id: roomId });
+  }, []);
+
+  const leaveGroupSocket = useCallback((roomId?: string) => {
+    socketRef.current?.emit('leave_group_room', { room_id: roomId });
+  }, []);
+
+  const sendGroupMessage = useCallback((roomId: string, content: string) => {
+    socketRef.current?.emit('group_send_message', { room_id: roomId, content });
+  }, []);
+
+  const changeGroupTopic = useCallback(
+    (roomId: string, topicId: string | null, part: number, questionIndex: number) => {
+      socketRef.current?.emit('group_change_topic', {
+        room_id: roomId,
+        topic_id: topicId,
+        part,
+        question_index: questionIndex,
+      });
+    },
+    []
+  );
+
   return {
     socket: socketRef.current,
     joinSession,
@@ -340,6 +434,10 @@ export function useSocket() {
     cancelMatching,
     joinPrivateRoom,
     leavePrivateRoom,
+    joinGroupSocket,
+    leaveGroupSocket,
+    sendGroupMessage,
+    changeGroupTopic,
     disconnect,
     changeSpeakingTopic,
   };

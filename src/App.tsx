@@ -27,6 +27,8 @@ const SessionEnd = lazyWithRetry(() => import('./pages/SessionEnd.tsx'));
 const Listings = lazyWithRetry(() => import('./pages/Listings.tsx'));
 const Videos = lazyWithRetry(() => import('./pages/Videos.tsx'));
 const AiTalk = lazyWithRetry(() => import('./pages/AiTalk.tsx'));
+const GroupRooms = lazyWithRetry(() => import('./pages/GroupRooms.tsx'));
+const GroupRoom = lazyWithRetry(() => import('./pages/GroupRoom.tsx'));
 
 
 
@@ -56,9 +58,11 @@ const SCREENS: Record<string, React.ComponentType<any>> = {
   chat: Chat,
   session_end: SessionEnd,
   ai_talk: AiTalk,
+  group_rooms: GroupRooms,
+  group_room: GroupRoom,
 };
 
-const TAB_SCREENS = ['home', 'listings', 'videos', 'leaderboard', 'profile'];
+const TAB_SCREENS = ['home', 'group_rooms', 'listings', 'videos', 'leaderboard', 'profile'];
 
 function AuthErrorScreen({
   message,

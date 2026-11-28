@@ -18,8 +18,8 @@ const TABS: Tab[] = [
     icon: <Home size={20} strokeWidth={2.2} />,
   },
   {
-    key: 'listings',
-    label: 'nav.listings',
+    key: 'group_rooms',
+    label: 'nav.rooms',
     icon: <Users size={20} strokeWidth={2.2} />,
   },
   {

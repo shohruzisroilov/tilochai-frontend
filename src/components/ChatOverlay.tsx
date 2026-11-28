@@ -111,6 +111,11 @@ export default function ChatOverlay({
             <React.Fragment key={msg.id || i}>
               {showTime && <div className="chat-overlay__timesep">{msgTime(timeStr)}</div>}
               <div className={`co-msg ${isOwn ? 'co-msg--own' : 'co-msg--other'}`}>
+                {!isOwn && msg.senderName && (
+                  <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 2, paddingLeft: 4 }}>
+                    {msg.senderName}
+                  </span>
+                )}
                 <div className={`co-bubble ${isOwn ? 'co-bubble--own' : 'co-bubble--other'}`}>
                   <p>{msg.content}</p>
                 </div>
