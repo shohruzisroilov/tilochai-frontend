@@ -1,16 +1,43 @@
 import React from 'react';
-import { Mic } from 'lucide-react';
 
 interface LoadingScreenProps {
   compact?: boolean;
   label?: string;
 }
 
+function TilochMark({ size = 40 }: { size?: number }) {
+  return (
+    <svg
+      width={Math.round((size * 52) / 46)}
+      height={size}
+      viewBox="0 2 52 46"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className="tiloch-mark"
+    >
+      {/* Left arm + vertical stem of the stylized T */}
+      <path
+        d="M 6 5 H 26 Q 29 5 29 8 V 44 Q 29 48 25 48 H 20 Q 16 48 16 44 V 19.5 Q 16 17 13.5 17 H 6 Q 2 17 2 13 V 9 Q 2 5 6 5 Z"
+        fill="currentColor"
+      />
+      {/* Cyan speech-bubble wing completing the T */}
+      <path
+        className="tiloch-mark__bubble"
+        d="M 35 5 H 46 Q 49 5 49 8 V 16 Q 49 19 46 19 H 38.5 L 33.2 24.2 Q 32 25.2 32 23.6 V 8 Q 32 5 35 5 Z"
+        fill="#00B2FE"
+      />
+    </svg>
+  );
+}
+
 export default function LoadingScreen({ compact = false, label }: LoadingScreenProps) {
   if (compact) {
     return (
       <div className="loading-inline" role="status" aria-label={label || 'Loading'}>
-        <div className="loading-spinner" />
+        <div className="loading-inline__mark">
+          <TilochMark size={32} />
+        </div>
         {label && <span className="loading-inline__text">{label}</span>}
         <style>{`
           .loading-inline {
@@ -21,21 +48,23 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
             align-items: center;
             justify-content: center;
             gap: 12px;
+            color: var(--text-primary);
             animation: fadeIn 0.2s ease both;
           }
-          .loading-spinner {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 2.5px solid var(--primary-subtle);
-            border-top-color: var(--primary);
-            border-right-color: var(--accent-cyan);
-            animation: spin 0.75s linear infinite;
+          .loading-inline__mark {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: tilochFloat 1.5s ease-in-out infinite;
           }
           .loading-inline__text {
             font-size: 12px;
             font-weight: 600;
             color: var(--text-secondary);
+          }
+          @keyframes tilochFloat {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.06); opacity: 1; }
           }
         `}</style>
       </div>
@@ -43,19 +72,16 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
   }
 
   return (
-    <div className="loading-screen" role="status" aria-label="Loading Tiloch AI">
+    <div className="loading-screen" role="status" aria-label="Loading Tiloch">
       <div className="loading-brand">
-        <div className="loading-emblem">
-          <div className="loading-orbit" aria-hidden="true" />
-          <div className="loading-logo">
-            <Mic size={28} strokeWidth={2.4} />
-          </div>
+        <div className="tiloch-lockup">
+          <TilochMark size={40} />
+          <span className="tiloch-wordmark">
+            iloch<span className="tiloch-wordmark__dot">.</span>
+          </span>
         </div>
 
-        <div className="loading-copy">
-          <span className="loading-name">Tiloch AI</span>
-          <span className="loading-sub">{label || 'Preparing your speaking space...'}</span>
-        </div>
+        {label && <span className="loading-sub">{label}</span>}
 
         <div className="loading-track" aria-hidden="true">
           <div className="loading-track__bar" />
@@ -71,66 +97,58 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           justify-content: center;
           padding: 24px;
           background:
-            radial-gradient(circle at 50% 42%, var(--primary-subtle) 0%, transparent 58%),
+            radial-gradient(circle at 50% 45%, rgba(55, 20, 182, 0.34) 0%, transparent 60%),
+            var(--bg);
+        }
+        .light .loading-screen {
+          background:
+            radial-gradient(circle at 50% 45%, rgba(124, 58, 237, 0.12) 0%, transparent 60%),
             var(--bg);
         }
         .loading-brand {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 18px;
+          gap: 20px;
           animation: fadeIn 0.28s ease both;
         }
-        .loading-emblem {
-          position: relative;
-          width: 84px;
-          height: 84px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .loading-orbit {
-          position: absolute;
-          inset: 0;
-          border-radius: 26px;
-          padding: 2px;
-          background: linear-gradient(135deg, rgba(124, 58, 237, 0.7), rgba(0, 178, 254, 0.2), rgba(0, 178, 254, 0.75));
-          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-          -webkit-mask-composite: xor;
-          mask-composite: exclude;
-          animation: loadingBreath 2s ease-in-out infinite;
-        }
-        .loading-logo {
-          width: 68px;
-          height: 68px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 21px;
-          background: var(--grad-primary);
-          box-shadow: var(--primary-shadow);
+        .tiloch-lockup {
+          display: inline-flex;
+          align-items: baseline;
           color: #FFFFFF;
+          user-select: none;
         }
-        .loading-copy {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 4px;
-          text-align: center;
+        .light .tiloch-lockup {
+          color: #2E1065;
         }
-        .loading-name {
-          font-size: 18px;
+        .tiloch-mark {
+          display: block;
+          flex-shrink: 0;
+        }
+        .tiloch-mark__bubble {
+          transform-box: fill-box;
+          transform-origin: bottom left;
+          animation: bubblePulse 1.8s ease-in-out infinite;
+        }
+        .tiloch-wordmark {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-size: 46px;
           font-weight: 800;
-          letter-spacing: -0.02em;
-          color: var(--text-primary);
+          line-height: 1;
+          letter-spacing: -0.045em;
+          margin-left: -1px;
+        }
+        .tiloch-wordmark__dot {
+          color: currentColor;
         }
         .loading-sub {
           font-size: 12px;
-          font-weight: 500;
+          font-weight: 600;
           color: var(--text-secondary);
+          margin-top: -6px;
         }
         .loading-track {
-          width: 128px;
+          width: 118px;
           height: 3.5px;
           border-radius: 999px;
           background: var(--surface-3);
@@ -142,13 +160,13 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           inset: 0;
           width: 45%;
           border-radius: 999px;
-          background: var(--grad-primary);
+          background: linear-gradient(90deg, #7C3AED 0%, #00B2FE 100%);
           animation: loadingSlide 1.15s ease-in-out infinite;
         }
 
-        @keyframes loadingBreath {
-          0%, 100% { transform: scale(1); opacity: 0.72; }
-          50% { transform: scale(1.06); opacity: 1; }
+        @keyframes bubblePulse {
+          0%, 100% { transform: scale(1); opacity: 0.92; }
+          50% { transform: scale(1.08); opacity: 1; }
         }
         @keyframes loadingSlide {
           0% { transform: translateX(-110%); }
@@ -156,7 +174,8 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .loading-orbit,
+          .tiloch-mark__bubble,
+          .loading-inline__mark,
           .loading-track__bar {
             animation: none;
           }

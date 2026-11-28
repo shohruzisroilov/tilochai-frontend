@@ -58,24 +58,41 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 18px;
+        gap: 20px;
+        background: radial-gradient(circle at 50% 45%, rgba(55, 20, 182, 0.34) 0%, transparent 60%);
       }
-      .boot-loader__ring {
-        width: 72px;
-        height: 72px;
-        border-radius: 22px;
-        background: linear-gradient(135deg, #7C3AED 0%, #00B2FE 100%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 12px 32px rgba(124, 58, 237, 0.35);
-        animation: bootPulse 1.6s ease-in-out infinite;
+      @media (prefers-color-scheme: light) {
+        .boot-loader {
+          background: radial-gradient(circle at 50% 45%, rgba(124, 58, 237, 0.12) 0%, transparent 60%);
+        }
+      }
+      .boot-lockup {
+        display: inline-flex;
+        align-items: baseline;
+        color: #FFFFFF;
+        user-select: none;
+      }
+      @media (prefers-color-scheme: light) {
+        .boot-lockup { color: #2E1065; }
+      }
+      .boot-wordmark {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 46px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.045em;
+        margin-left: -1px;
+      }
+      .boot-bubble {
+        transform-box: fill-box;
+        transform-origin: bottom left;
+        animation: bootPulse 1.8s ease-in-out infinite;
       }
       .boot-loader__bar {
-        width: 112px;
-        height: 3px;
+        width: 118px;
+        height: 3.5px;
         border-radius: 999px;
-        background: rgba(124, 58, 237, 0.18);
+        background: rgba(124, 58, 237, 0.22);
         overflow: hidden;
         position: relative;
       }
@@ -85,12 +102,12 @@
         inset: 0;
         width: 45%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #7C3AED, #00B2FE);
+        background: linear-gradient(90deg, #7C3AED 0%, #00B2FE 100%);
         animation: bootSlide 1.15s ease-in-out infinite;
       }
       @keyframes bootPulse {
-        0%, 100% { transform: scale(1); opacity: 0.94; }
-        50% { transform: scale(1.05); opacity: 1; }
+        0%, 100% { transform: scale(1); opacity: 0.92; }
+        50% { transform: scale(1.08); opacity: 1; }
       }
       @keyframes bootSlide {
         0% { transform: translateX(-110%); }
@@ -100,13 +117,13 @@
   </head>
   <body>
     <div id="root">
-      <div class="boot-loader" aria-label="Loading Tiloch AI">
-        <div class="boot-loader__ring">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-            <line x1="12" x2="12" y1="19" y2="22"/>
+      <div class="boot-loader" aria-label="Loading Tiloch">
+        <div class="boot-lockup">
+          <svg width="45" height="40" viewBox="0 2 52 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;flex-shrink:0">
+            <path d="M 6 5 H 26 Q 29 5 29 8 V 44 Q 29 48 25 48 H 20 Q 16 48 16 44 V 19.5 Q 16 17 13.5 17 H 6 Q 2 17 2 13 V 9 Q 2 5 6 5 Z" fill="currentColor" />
+            <path class="boot-bubble" d="M 35 5 H 46 Q 49 5 49 8 V 16 Q 49 19 46 19 H 38.5 L 33.2 24.2 Q 32 25.2 32 23.6 V 8 Q 32 5 35 5 Z" fill="#00B2FE" />
           </svg>
+          <span class="boot-wordmark">iloch.</span>
         </div>
         <div class="boot-loader__bar"></div>
       </div>
