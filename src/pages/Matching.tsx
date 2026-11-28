@@ -5,8 +5,6 @@ import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { Users, RotateCcw, Megaphone, MessageSquare, KeyRound, Sparkles, Gift, Bot } from 'lucide-react';
 import { getDailyQuota } from '../lib/utils';
-import { getGroupRooms } from '../api/endpoints';
-import { GroupRoom } from '../types';
 
 const SPEAKING_TIPS = [
   "💡 Icebreaker: Ask your partner where they are from and what they do!",
@@ -31,17 +29,6 @@ export default function Matching() {
   const started = useRef(false);
   const [elapsed, setElapsed] = useState(0);
   const [tipIndex, setTipIndex] = useState(0);
-  const [openGroupCount, setOpenGroupCount] = useState(0);
-
-  useEffect(() => {
-    getGroupRooms('all')
-      .then((res) => {
-        const list: GroupRoom[] = Array.isArray(res?.rooms) ? res.rooms : [];
-        const withSeats = list.filter((r) => r.participantCount < r.maxParticipants);
-        setOpenGroupCount(withSeats.length);
-      })
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     const tipInterval = setInterval(() => {
@@ -154,19 +141,6 @@ export default function Matching() {
             <p className="mt__desc">{t('match.noneDesc')}</p>
           </div>
 
-          {openGroupCount > 0 && (
-            <button
-              className="w-full h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs flex items-center justify-center gap-2 active:scale-[0.98] transition-transform mb-2"
-              onClick={() => {
-                cancel();
-                navigate('group_rooms');
-              }}
-            >
-              <Users size={16} />
-              <span>Join a Live Group Room ({openGroupCount} open)</span>
-            </button>
-          )}
-
           {aiEnabled && (
             <button
               className="w-full h-12 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-purple-900/40 active:scale-[0.98] transition-transform mb-2"
@@ -275,25 +249,6 @@ export default function Matching() {
           <Sparkles size={14} className="text-accent flex-shrink-0" />
           <span>{SPEAKING_TIPS[tipIndex]}</span>
         </div>
-
-        {/* If searching for >= 10 seconds and a Group Room is open, offer instant join */}
-        {!isPrivateRoom && openGroupCount > 0 && elapsed >= 10 && (
-          <div className="w-full p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
-            <span className="text-xs text-[var(--text-secondary)] font-medium text-center">
-              {openGroupCount === 1 ? '1 Group Room is live right now!' : `${openGroupCount} Group Rooms are live right now!`}
-            </span>
-            <button
-              className="w-full h-10 rounded-xl bg-emerald-500 text-black font-extrabold text-xs flex items-center justify-center gap-2 active:scale-98 transition-transform"
-              onClick={() => {
-                cancel();
-                navigate('group_rooms');
-              }}
-            >
-              <Users size={15} />
-              <span>Join Group Speaking Room</span>
-            </button>
-          </div>
-        )}
 
         {/* If searching for >= 15 seconds, offer instant switch to AI Partner if configured */}
         {!isPrivateRoom && aiEnabled && elapsed >= 15 && (

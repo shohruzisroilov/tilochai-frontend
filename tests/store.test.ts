@@ -30,45 +30,4 @@ describe('Frontend App Store (Zustand)', () => {
     const state = useAppStore.getState();
     assert.equal(state.partnerPref, 'female');
   });
-
-  it('should manage Group Room session state cleanly', () => {
-    useAppStore.getState().setGroupRoomSession({
-      room: {
-        id: 'room-1',
-        code: 'ABCD1234',
-        title: 'Free Talk',
-        topicId: 'free_talk',
-        levelBand: 'all',
-        maxParticipants: 5,
-        womenOnly: false,
-        hostId: 'usr_1',
-        status: 'active',
-        participantCount: 1,
-      },
-      participants: [
-        { userId: 'usr_1', displayName: 'Ali', level: 3, role: 'host' },
-      ],
-      messages: [],
-      livekitToken: 'lk-token',
-      livekitUrl: 'wss://lk.example.com',
-    });
-
-    let state = useAppStore.getState();
-    assert.equal(state.groupRoom?.id, 'room-1');
-    assert.equal(state.groupParticipants.length, 1);
-
-    useAppStore.getState().addGroupMessage({
-      id: 'm1',
-      sender_id: 'usr_1',
-      content: 'Hello everyone!',
-      sent_at: new Date().toISOString(),
-    });
-    assert.equal(useAppStore.getState().groupMessages.length, 1);
-
-    useAppStore.getState().clearGroupRoom();
-    state = useAppStore.getState();
-    assert.equal(state.groupRoom, null);
-    assert.equal(state.groupParticipants.length, 0);
-    assert.equal(state.groupLivekitToken, null);
-  });
 });

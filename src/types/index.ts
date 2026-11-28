@@ -77,65 +77,11 @@ export interface Message {
   id: string;
   sender_id: string;
   senderId?: string;
-  senderName?: string;
-  senderAvatarUrl?: string | null;
   content: string;
   sent_at: string;
   sentAt?: string;
   is_own?: boolean;
   isOwn?: boolean;
-}
-
-export type GroupLevelBand = 'all' | 'beginner' | 'intermediate' | 'advanced';
-
-export interface GroupRoomParticipant {
-  id?: string;
-  userId: string;
-  role?: 'host' | 'speaker';
-  isMutedByHost?: boolean;
-  joinedAt?: string;
-  billingStartedAt?: string | null;
-  displayName: string;
-  username?: string | null;
-  avatarUrl?: string | null;
-  level: number;
-  gender?: string | null;
-  isPremium?: boolean;
-}
-
-export interface GroupRoom {
-  id: string;
-  code: string;
-  title: string;
-  topicId: string;
-  levelBand: GroupLevelBand;
-  maxParticipants: number;
-  womenOnly: boolean;
-  hostId: string | null;
-  livekitRoomName?: string;
-  currentPart?: number;
-  currentTopicId?: string | null;
-  currentQuestionIndex?: number;
-  status: string;
-  activeStartedAt?: string | null;
-  startedAt?: string;
-  shareLink?: string | null;
-  participantCount: number;
-  host?: {
-    id: string;
-    displayName: string;
-    avatarUrl?: string | null;
-    level: number;
-    isPremium?: boolean;
-  } | null;
-  participants?: GroupRoomParticipant[];
-}
-
-export interface GroupClubSchedule {
-  primeHour: number;
-  isLiveWindow: boolean;
-  minutesUntilNext: number;
-  timeLabel: string;
 }
 
 export interface SavedQuestion {

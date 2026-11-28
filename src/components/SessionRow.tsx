@@ -1,4 +1,4 @@
-import { Clock, ChevronRight, Bot, Users } from 'lucide-react';
+import { Clock, ChevronRight, Bot } from 'lucide-react';
 import React from 'react';
 import { useT } from '../i18n';
 import Avatar from './Avatar';
@@ -57,7 +57,6 @@ export default function SessionRow({ session: s }: SessionRowProps) {
   const t = useT();
   const dur = duration(s.started_at, s.ended_at);
   const isAi = s.kind === 'ai';
-  const isGroup = s.kind === 'group';
   const partnerName = isAi
     ? (t('ai.partnerName') || 'Tiloch AI')
     : (s.partner_name || s.partnerName || 'Speaking Partner');
@@ -69,10 +68,6 @@ export default function SessionRow({ session: s }: SessionRowProps) {
         {isAi ? (
           <div className="session-row__ai-badge">
             <Bot size={18} className="text-white" />
-          </div>
-        ) : isGroup ? (
-          <div className="session-row__ai-badge" style={{ background: 'linear-gradient(135deg, #00B2FE 0%, #7C3AED 100%)' }}>
-            <Users size={17} className="text-white" />
           </div>
         ) : (
           <Avatar name={partnerName} avatarUrl={avatarUrl} size={38} isPremium={Boolean(s.partner_is_premium || s.partnerIsPremium)} />

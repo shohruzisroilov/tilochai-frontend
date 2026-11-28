@@ -64,7 +64,6 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
 
     // bottom navigation
     'nav.home': 'Home',
-    'nav.rooms': 'Rooms',
     'nav.listings': 'Listings',
     'nav.videos': 'Shorts',
     'nav.leaderboard': 'Ranking',

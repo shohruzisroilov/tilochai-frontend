@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { getMe, getAiStatus, getReviews, getGroupRooms, joinGroupRoom } from '../api/endpoints';
+import { getMe, getAiStatus, getReviews } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
-import { tapHaptic, selectionHaptic, notifyHaptic } from '../utils/haptics';
+import { tapHaptic, selectionHaptic } from '../utils/haptics';
 import { getDailyQuota, formatTimeAgo } from '../lib/utils';
-import { GroupClubSchedule, GroupRoom } from '../types';
 import {
   Mic,
   ShieldCheck,
@@ -18,14 +17,12 @@ import {
   Bot,
   Star,
   MessageSquare,
-  Plus,
 } from 'lucide-react';
 
 import HomeHeader from '../components/HomeHeader';
 import SessionRow from '../components/SessionRow';
 import Avatar from '../components/Avatar';
 import SkeletonRow from '../components/SkeletonRow';
-import CreateRoomModal, { QUICK_ROOM_TOPICS } from '../components/CreateRoomModal';
 
 /**
  * Bosh sahifa — Premium Dark UI suhbat markazi.
@@ -47,8 +44,6 @@ export default function Home() {
     setAiEnabled,
     reviewsData,
     setReviewsData,
-    groupRoomsVersion,
-    setGroupRoomSession,
   } = useAppStore();
   const t = useT();
 
@@ -57,11 +52,6 @@ export default function Home() {
   const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [showAllSessions, setShowAllSessions] = useState(false);
   const [reviewsLoaded, setReviewsLoaded] = useState(Boolean(reviewsData));
-  const [liveRooms, setLiveRooms] = useState<GroupRoom[]>([]);
-  const [clubSchedule, setClubSchedule] = useState<GroupClubSchedule | null>(null);
-  const [createRoomOpen, setCreateRoomOpen] = useState(false);
-  const [createPresetTopic, setCreatePresetTopic] = useState<string | undefined>(undefined);
-  const [joiningRoomId, setJoiningRoomId] = useState<string | null>(null);
   const screen = useAppStore((s) => s.screen);
   const { isPremium, dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
 
@@ -84,55 +74,6 @@ export default function Home() {
       .catch(() => {})
       .finally(() => setReviewsLoaded(true));
   }, [screen]);
-
-  useEffect(() => {
-    getGroupRooms('all')
-      .then((res) => {
-        setLiveRooms(Array.isArray(res?.rooms) ? res.rooms : []);
-        if (res?.clubSchedule) setClubSchedule(res.clubSchedule);
-      })
-      .catch(() => {});
-  }, [screen, groupRoomsVersion]);
-
-  async function handleQuickJoinRoom(room: GroupRoom) {
-    if (joiningRoomId) return;
-    if (!isUnlimited && availableMins <= 0) {
-      setLimitModalOpen(true);
-      return;
-    }
-    tapHaptic('medium');
-    setJoiningRoomId(room.id);
-    try {
-      const res = await joinGroupRoom(room.id);
-      notifyHaptic('success');
-      setGroupRoomSession({
-        room: res.room,
-        participants: res.participants || [],
-        messages: res.messages || [],
-        livekitToken: res.livekitToken,
-        livekitUrl: res.livekitUrl,
-      });
-      navigate('group_room', { roomId: res.room.id });
-    } catch (err: any) {
-      if (err?.response?.data?.code === 'DAILY_LIMIT_REACHED') {
-        setLimitModalOpen(true);
-      } else {
-        navigate('group_rooms');
-      }
-    } finally {
-      setJoiningRoomId(null);
-    }
-  }
-
-  function handleOpenCreateRoom(topicId?: string) {
-    if (!isUnlimited && availableMins <= 0) {
-      setLimitModalOpen(true);
-      return;
-    }
-    tapHaptic('light');
-    setCreatePresetTopic(topicId);
-    setCreateRoomOpen(true);
-  }
 
   const reviewsList = Array.isArray(reviewsData?.reviews) ? reviewsData.reviews.slice(0, 3) : [];
   const reviewsStats = reviewsData?.stats || null;
@@ -256,130 +197,6 @@ export default function Home() {
               <ChevronRight size={17} strokeWidth={2.6} />
             </button>
           </div>
-        </section>
-
-        {/* ── GROUP SPEAKING ROOMS HUB (Visible immediately on Home) ── */}
-        <section className="home__section fade-up">
-          <div className="home__section-head">
-            <div className="flex items-center gap-2">
-              <span className="home__section-title">Group Speaking</span>
-              {liveRooms.length > 0 ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  {liveRooms.length} live
-                </span>
-              ) : clubSchedule ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00B2FE]/15 text-[#38BDF8] border border-[#00B2FE]/30">
-                  Club {clubSchedule.timeLabel}
-                </span>
-              ) : null}
-            </div>
-            <button
-              type="button"
-              className="home__see-all-btn"
-              onClick={() => { tapHaptic('light'); navigate('group_rooms'); }}
-            >
-              <span>See all</span>
-              <ChevronRight size={14} />
-            </button>
-          </div>
-
-          {liveRooms.length > 0 ? (
-            <div className="space-y-2.5">
-              {liveRooms.slice(0, 2).map((room) => {
-                const isFull = room.participantCount >= room.maxParticipants;
-                return (
-                  <div
-                    key={room.id}
-                    className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3.5 flex items-center justify-between gap-3 shadow-sm"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 mb-0.5">
-                        <span className="text-[10px] font-extrabold text-[#38BDF8] uppercase">
-                          {room.levelBand === 'all' ? 'All Levels' : room.levelBand}
-                        </span>
-                        <span className="text-[10px] text-[var(--text-tertiary)]">•</span>
-                        <span className="text-[10px] font-bold text-[var(--text-secondary)]">
-                          {room.participantCount}/{room.maxParticipants} online
-                        </span>
-                      </div>
-                      <div className="text-sm font-extrabold text-[var(--text-primary)] truncate">
-                        {room.title}
-                      </div>
-                      <div className="flex items-center gap-1.5 mt-1.5">
-                        <div className="flex -space-x-1.5">
-                          {(room.participants || []).slice(0, 4).map((p) => (
-                            <div key={p.userId} className="ring-1 ring-[#0E0A22] rounded-full">
-                              <Avatar name={p.displayName} avatarUrl={p.avatarUrl || undefined} size={22} />
-                            </div>
-                          ))}
-                        </div>
-                        <span className="text-[11px] text-[var(--text-secondary)] truncate">
-                          {room.host?.displayName || 'Speaker'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={isFull || Boolean(joiningRoomId)}
-                      onClick={() => handleQuickJoinRoom(room)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0 active:scale-95 transition-transform ${
-                        isFull
-                          ? 'bg-white/10 text-[var(--text-secondary)]'
-                          : 'bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white shadow-md shadow-purple-900/30'
-                      }`}
-                    >
-                      {joiningRoomId === room.id ? 'Joining…' : isFull ? 'Full' : 'Join'}
-                    </button>
-                  </div>
-                );
-              })}
-
-              <button
-                type="button"
-                onClick={() => handleOpenCreateRoom(undefined)}
-                className="w-full py-2.5 px-3 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-[var(--text-primary)] flex items-center justify-center gap-1.5 active:scale-[0.98]"
-              >
-                <Plus size={14} className="text-[#38BDF8]" />
-                <span>Open your own room</span>
-              </button>
-            </div>
-          ) : (
-            <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 space-y-3 shadow-sm">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <div className="text-sm font-extrabold text-[var(--text-primary)]">
-                    Talk in small groups (3–6)
-                  </div>
-                  <div className="text-xs text-[var(--text-secondary)]">
-                    Less pressure than 1-on-1 • Mic starts off
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleOpenCreateRoom(undefined)}
-                  className="px-3 py-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white text-xs font-extrabold flex items-center gap-1 shrink-0 active:scale-95"
-                >
-                  <Plus size={14} strokeWidth={2.8} />
-                  <span>Open</span>
-                </button>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {QUICK_ROOM_TOPICS.slice(0, 3).map((qt) => (
-                  <button
-                    key={qt.id}
-                    type="button"
-                    onClick={() => handleOpenCreateRoom(qt.id)}
-                    className="px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-[var(--text-secondary)] active:scale-95"
-                  >
-                    + {qt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </section>
 
         {/* ── SPEAKING PROGRESS CARD ── */}
@@ -591,13 +408,6 @@ export default function Home() {
 
         <div className="home__foot" />
       </div>
-
-      <CreateRoomModal
-        isOpen={createRoomOpen}
-        initialTopicId={createPresetTopic}
-        onClose={() => setCreateRoomOpen(false)}
-        onLimitReached={() => setLimitModalOpen(true)}
-      />
 
       {/* ── DAILY LIMIT REACHED MODAL ── */}
       {limitModalOpen && (
