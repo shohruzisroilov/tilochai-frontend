@@ -55,15 +55,15 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
           <section className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#3813A8] via-[#200B68] to-[#0B337A] border border-purple-500/35 text-white shadow-2xl space-y-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/30 border border-white/15 text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span>Telegram Mini App - 15 free minutes daily</span>
+              <span>Telegramda jonli speaking amaliyoti</span>
             </div>
 
             <div className="space-y-2.5">
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-                Practice speaking English with real people
+                Ingliz tilida erkin gapirishni bugundan boshlang
               </h1>
               <p className="text-sm text-white/85 leading-relaxed">
-                Get matched 1-on-1 by English level (A1-C2) for live voice conversations, find dedicated partners on the board, and sharpen listening with captioned English Shorts - right inside Telegram.
+                So&lsquo;z va grammatika bilasiz, lekin gapirishga kelganda to&lsquo;xtab qolasizmi? Tilochda o&lsquo;z darajangizga mos haqiqiy suhbatdosh bilan jonli gaplashing va speaking qo&lsquo;rquvini yenging.
               </p>
             </div>
 
@@ -75,7 +75,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
                 className="flex-1 min-h-[48px] px-5 rounded-full bg-white text-[#350CA8] font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-transform"
               >
                 <Send size={16} />
-                <span>Open Tiloch in Telegram</span>
+                <span>Telegramda boshlash</span>
               </a>
               <button
                 type="button"
@@ -83,21 +83,21 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
                 className="min-h-[48px] px-4 rounded-full bg-white/15 border border-white/25 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform"
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copied ? 'Link copied' : 'Copy link'}</span>
+                <span>{copied ? 'Nusxalandi' : 'Havolani nusxalash'}</span>
               </button>
             </div>
           </section>
 
           {/* What Tiloch Offers */}
-          <section aria-label="Core capabilities" className="grid grid-cols-1 gap-3">
+          <section aria-label="Imkoniyatlar" className="grid grid-cols-1 gap-3">
             <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
               <div className="w-10 h-10 rounded-xl bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center shrink-0">
                 <Mic size={19} />
               </div>
               <div className="space-y-0.5">
-                <h2 className="text-sm font-bold text-[var(--text-primary)]">1-on-1 Live Voice Practice</h2>
+                <h2 className="text-sm font-bold text-[var(--text-primary)]">Jonli 1-ga-1 suhbatlar</h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Voice-only matching based on your CEFR level (A1 to C2), with guided speaking prompts and a girls-only filter for women.
+                  Darajangizga (A1-C2) mos suhbatdosh bilan ovozli gaplashing. Suhbat mavzulari tayyor, ayollar uchun esa faqat ayollar bilan gaplashish filtri bor.
                 </p>
               </div>
             </div>
@@ -107,9 +107,9 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
                 <Users size={19} />
               </div>
               <div className="space-y-0.5">
-                <h2 className="text-sm font-bold text-[var(--text-primary)]">Partner &amp; Teacher Listings</h2>
+                <h2 className="text-sm font-bold text-[var(--text-primary)]">Sheriklar va ustozlar taxtasi</h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Browse or post requests for regular speaking partners, IELTS prep buddies, teachers, or students and message directly on Telegram.
+                  IELTS yoki kundalik muloqot uchun doimiy speaking sherik toping va to&lsquo;g&lsquo;ridan-to&lsquo;g&lsquo;ri Telegramda bog&lsquo;laning.
                 </p>
               </div>
             </div>
@@ -119,38 +119,38 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
                 <Clapperboard size={19} />
               </div>
               <div className="space-y-0.5">
-                <h2 className="text-sm font-bold text-[var(--text-primary)]">English Shorts With Captions</h2>
+                <h2 className="text-sm font-bold text-[var(--text-primary)]">Qisqa inglizcha videolar (Shorts)</h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Short spoken-English videos matched to your level with English captions turned on by default for daily listening practice.
+                  Jonli talaffuz va kundalik iboralarni darajangizga mos qisqa inglizcha videolar orqali odatga aylantiring.
                 </p>
               </div>
             </div>
           </section>
 
           {/* Compact Trust & FAQ */}
-          <section aria-label="Frequently Asked Questions" className="rounded-2xl p-5 bg-[var(--surface)] border border-[var(--border)] space-y-4">
+          <section aria-label="Ko'p so'raladigan savollar" className="rounded-2xl p-5 bg-[var(--surface)] border border-[var(--border)] space-y-4">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
               <ShieldCheck size={14} className="text-[var(--primary)]" />
-              <span>How Tiloch Works</span>
+              <span>Ko&lsquo;p so&lsquo;raladigan savollar</span>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <h3 className="font-bold text-[var(--text-primary)]">Is Tiloch free to use?</h3>
+                <h3 className="font-bold text-[var(--text-primary)]">Tilochdan foydalanish bepulmi?</h3>
                 <p className="text-[var(--text-secondary)] mt-0.5 leading-relaxed">
-                  Yes. Every account gets 15 free speaking minutes every day, plus +15 bonus minutes for each friend who joins via your invite link. Optional unlimited Premium is also available.
+                  Ha. Har kuni 15 daqiqa bepul gaplashish vaqti beriladi, do&lsquo;st taklif qilganda esa har bir do&lsquo;st uchun +15 bonus daqiqa qo&lsquo;shiladi. Cheksiz suhbat uchun ixtiyoriy Premium ham mavjud.
                 </p>
               </div>
               <div>
-                <h3 className="font-bold text-[var(--text-primary)]">Do I need to download another app?</h3>
+                <h3 className="font-bold text-[var(--text-primary)]">Alohida ilova yuklash kerakmi?</h3>
                 <p className="text-[var(--text-secondary)] mt-0.5 leading-relaxed">
-                  No. Tiloch opens directly inside Telegram as a Mini App - open @{BOT_USERNAME} and tap Start.
+                  Yo&lsquo;q. Tiloch to&lsquo;g&lsquo;ridan-to&lsquo;g&lsquo;ri Telegram ichida @{BOT_USERNAME} orqali ochiladi.
                 </p>
               </div>
               <div>
-                <h3 className="font-bold text-[var(--text-primary)]">How do you keep calls safe?</h3>
+                <h3 className="font-bold text-[var(--text-primary)]">Suhbatlar xavfsizmi?</h3>
                 <p className="text-[var(--text-secondary)] mt-0.5 leading-relaxed">
-                  Calls are audio-first by default, women can enable the Girls only filter, and you can block or report any partner in one tap so you never match again.
+                  Suhbatlar ovozli tarzda boshlanadi, ayollar faqat ayollar bilan gaplashish rejimini yoqishi mumkin va istalgan foydalanuvchini bir bosishda bloklash yoki shikoyat qilish imkoni bor.
                 </p>
               </div>
             </div>
