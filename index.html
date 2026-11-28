@@ -7,25 +7,71 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#090D14" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)" />
-    <title>Tiloch AI — English Speaking Partner</title>
+    <title>Tiloch - Practice English Speaking With Real Partners on Telegram</title>
     <meta
       name="description"
-      content="Practise speaking English with real people. Get matched with a partner in seconds and improve your speaking skills."
+      content="Practice spoken English 1-on-1 with level-matched partners, browse partner &amp; teacher listings, and watch English Shorts with captions. 15 free minutes daily inside Telegram."
     />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://tilochai.vercel.app/" />
 
-    <!-- The app itself only ever runs inside Telegram's webview, but its URL gets
-         pasted into chats and channels. These are what renders there. No og:image is
-         declared on purpose: pointing at a file that does not exist produces a broken
-         card, which looks worse than the text-only one Telegram falls back to. -->
+    <!-- Open Graph / Social link previews when shared in Telegram, Instagram, or web chats -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Tiloch AI" />
-    <meta property="og:title" content="Tiloch AI — English Speaking Partner" />
+    <meta property="og:site_name" content="Tiloch" />
+    <meta property="og:url" content="https://tilochai.vercel.app/" />
+    <meta property="og:title" content="Tiloch - Practice English Speaking With Real Partners" />
     <meta
       property="og:description"
-      content="Practise speaking English with real people. Get matched in seconds and improve your speaking skills."
+      content="1-on-1 live English voice practice matched to your level, partner listings, and English Shorts with captions. 15 free minutes every day inside Telegram."
     />
     <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Tiloch - Practice English Speaking With Real Partners" />
+    <meta
+      name="twitter:description"
+      content="Practice spoken English 1-on-1 with real people inside Telegram. 15 free minutes daily."
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Tiloch",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Telegram, Android, iOS, Web",
+            "url": "https://tilochai.vercel.app/",
+            "description": "Telegram Mini App for 1-on-1 English speaking practice with level-matched partners, partner listings, and captioned English Shorts.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "UZS"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is Tiloch free for English speaking practice?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Every account receives 15 free speaking minutes every day, plus +15 bonus minutes for each friend invited."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I need to install another app to use Tiloch?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Tiloch runs directly inside Telegram via @tilochaibot with no extra app download required."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -128,6 +174,13 @@
         <div class="boot-loader__bar"></div>
       </div>
     </div>
+    <noscript>
+      <div style="padding:32px 20px;max-width:560px;margin:0 auto;font-family:sans-serif;line-height:1.5">
+        <h1>Tiloch - Practice English Speaking With Real Partners</h1>
+        <p>Talk 1-on-1 with English learners matched to your level, find partners on the board, and watch English Shorts with captions directly inside Telegram.</p>
+        <p><a href="https://t.me/tilochaibot">Open @tilochaibot in Telegram</a></p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

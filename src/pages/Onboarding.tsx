@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Loader2, Sparkles } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { updateMe } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -41,11 +41,18 @@ export default function Onboarding() {
     <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)] overflow-hidden">
       {/* Top Bar with brand and Skip */}
       <div className="px-4 pb-4 pt-[calc(16px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 flex items-center justify-between bg-[var(--chrome-bg)] backdrop-blur-md">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#00B2FE] text-white flex items-center justify-center font-black text-xs shadow-md shadow-purple-900/30">
-            <Sparkles size={16} />
-          </div>
-          <span className="font-extrabold text-sm tracking-tight text-[var(--text-primary)]">Tiloch AI</span>
+        <div className="inline-flex items-baseline select-none">
+          <svg width="22" height="19" viewBox="0 2 52 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path
+              d="M 6 5 H 26 Q 29 5 29 8 V 44 Q 29 48 25 48 H 20 Q 16 48 16 44 V 19.5 Q 16 17 13.5 17 H 6 Q 2 17 2 13 V 9 Q 2 5 6 5 Z"
+              fill="currentColor"
+            />
+            <path
+              d="M 35 5 H 46 Q 49 5 49 8 V 16 Q 49 19 46 19 H 38.5 L 33.2 24.2 Q 32 25.2 32 23.6 V 8 Q 32 5 35 5 Z"
+              fill="#00B2FE"
+            />
+          </svg>
+          <span className="font-extrabold text-[22px] leading-none tracking-[-0.045em] -ml-0.5 text-[var(--text-primary)]">iloch.</span>
         </div>
 
         <button

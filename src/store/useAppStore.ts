@@ -44,8 +44,10 @@ export interface AppState {
    * background, so the launch signature it handed us is old — and reloading inside
    * that same webview hands back the very same one. Only closing gets a fresh launch.
    */
-  appErrorAction: 'reload' | 'reopen';
-  setAppError: (error: string | null, action?: 'reload' | 'reopen') => void;
+  appErrorAction: 'reload' | 'reopen' | 'open_telegram';
+  setAppError: (error: string | null, action?: 'reload' | 'reopen' | 'open_telegram') => void;
+  pendingStartParam: string | null;
+  setPendingStartParam: (param: string | null) => void;
   micErrorModal: { isOpen: boolean; errorMsg?: string } | null;
   setMicErrorModal: (modal: { isOpen: boolean; errorMsg?: string } | null) => void;
 
@@ -134,6 +136,8 @@ const useAppStore = create<AppState>((set) => ({
   appError: null,
   appErrorAction: 'reload',
   setAppError: (appError, appErrorAction = 'reload') => set({ appError, appErrorAction }),
+  pendingStartParam: null,
+  setPendingStartParam: (pendingStartParam) => set({ pendingStartParam }),
   micErrorModal: null,
   setMicErrorModal: (micErrorModal) => set({ micErrorModal }),
 

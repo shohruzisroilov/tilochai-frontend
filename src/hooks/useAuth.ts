@@ -38,7 +38,7 @@ function waitForInitData(timeoutMs = 5000): Promise<string> {
 }
 
 export function useAuth() {
-  const { token, user, setToken, setUser, setAuthLoading, setStats, setRecentSessions, navigate, setAppError } =
+  const { token, user, setToken, setUser, setAuthLoading, setStats, setRecentSessions, navigate, setAppError, setPendingStartParam } =
     useAppStore();
 
   useEffect(() => {
@@ -78,8 +78,15 @@ export function useAuth() {
 
         const urlParams = new URLSearchParams(window.location.search);
 
-        // initData yuklanishini kutamiz (iOS da kechikishi mumkin)
-        let initData = await waitForInitData(5000);
+        const tgPlatform = (window.Telegram?.WebApp as any)?.platform;
+        const inTelegramWebview = Boolean(
+          window.Telegram?.WebApp?.initData ||
+            (tgPlatform && tgPlatform !== 'unknown')
+        );
+
+        // Inside Telegram WebViews (especially iOS), initData can arrive slightly after script load.
+        // Outside Telegram (regular browsers / crawlers), skip waiting 5 seconds and render PublicLanding.
+        let initData = inTelegramWebview ? await waitForInitData(3500) : '';
 
         let startParam =
           window.Telegram?.WebApp?.initDataUnsafe?.start_param ||
@@ -98,8 +105,9 @@ export function useAuth() {
             const userId = testUserParam || '1';
             initData = `test:${userId}`;
           } else {
-            // Production: Telegram initData topilmadi
-            throw new Error(translate(undefined, 'auth.notInTelegram'));
+            setPendingStartParam(startParam);
+            setAppError(translate(undefined, 'auth.notInTelegram'), 'open_telegram');
+            return;
           }
         }
 

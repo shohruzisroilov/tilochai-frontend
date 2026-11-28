@@ -10,6 +10,7 @@ import ConnectionBanner from './components/ConnectionBanner';
 import Toast from './components/Toast';
 import BottomNav from './components/BottomNav';
 import MicPermissionModal from './components/MicPermissionModal';
+import PublicLanding from './components/PublicLanding';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 
 const Onboarding = lazyWithRetry(() => import('./pages/Onboarding.tsx'));
@@ -117,15 +118,20 @@ function AuthErrorScreen({
 }
 
 function TelegramApp() {
-  const { screen, navigate, isAuthLoading, appError, appErrorAction, user } =
+  const { screen, navigate, isAuthLoading, appError, appErrorAction, pendingStartParam, user } =
     useAppStore();
   useAuth();
   useSocket();
 
   if (isAuthLoading) return <LoadingScreen />;
 
-  // Auth xato bo'ldi va user yo'q — retry screen ko'rsat
-  if (appError && !user) return <AuthErrorScreen message={appError} action={appErrorAction} />;
+  // Visitors opening the URL outside Telegram see the product overview + deep link into @tilochaibot
+  if (appError && !user) {
+    if (appErrorAction === 'open_telegram') {
+      return <PublicLanding startParam={pendingStartParam} />;
+    }
+    return <AuthErrorScreen message={appError} action={appErrorAction} />;
+  }
 
   const ScreenComponent = SCREENS[screen] || Home;
   const showTabs = TAB_SCREENS.includes(screen);
