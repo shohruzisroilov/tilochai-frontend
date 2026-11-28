@@ -5,6 +5,7 @@ import { Flame, ChevronDown, Clock, Crown } from 'lucide-react';
 import { User } from '../types';
 import useAppStore from '../store/useAppStore';
 import { tapHaptic } from '../utils/haptics';
+import { getDailyQuota } from '../lib/utils';
 
 interface HomeHeaderProps {
   user: User | null;
@@ -22,11 +23,7 @@ export default function HomeHeader({
 
   const level = user?.level || 1;
   const shown = Math.max(streak, doneToday ? 1 : 0);
-  const isPremium = Boolean(user?.isPremium);
-  const dailyLimit = user?.dailyLimit ?? 15;
-  const availableMinutes = isPremium
-    ? Infinity
-    : Math.max(0, dailyLimit - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
+  const { isPremium, isUnlimited, availableMinutes } = getDailyQuota(user);
 
   return (
     <>
@@ -74,6 +71,16 @@ export default function HomeHeader({
             >
               <Crown size={12} className="text-amber-400" />
               <span className="hh__pill-text text-amber-300 font-bold">VIP</span>
+            </button>
+          ) : isUnlimited ? (
+            <button
+              type="button"
+              className="hh__pill hh__pill--time"
+              onClick={() => { tapHaptic('light'); navigate('invite', { from: 'home' }); }}
+              aria-label="Unlimited speaking"
+            >
+              <Clock size={12} className="text-[#00B2FE]" />
+              <span className="hh__pill-text">∞</span>
             </button>
           ) : (
             <button

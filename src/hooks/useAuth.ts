@@ -148,6 +148,7 @@ export function useAuth() {
         // Fetch stats and recent sessions safely without blocking user sign-in on timeout
         try {
           const meData = await getMe();
+          if (meData?.user) setUser(meData.user);
           if (meData?.stats) setStats(meData.stats);
           if (meData?.recentSessions) setRecentSessions(meData.recentSessions);
         } catch (meErr) {

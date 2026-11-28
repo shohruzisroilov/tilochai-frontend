@@ -4,6 +4,7 @@ import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { tapHaptic } from '../utils/haptics';
+import { getDailyQuota } from '../lib/utils';
 import Avatar from '../components/Avatar';
 import {
   ArrowLeft,
@@ -104,9 +105,8 @@ export default function Profile() {
 
 
 
-  const isPremium = !!user?.isPremium;
+  const { isPremium, isUnlimited, availableMinutes } = getDailyQuota(user);
   const premiumUntil = formatDate(user?.premiumUntil);
-  const availableMinutes = user?.availableMinutes ?? Math.max(0, 15 - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
 
   const level = user?.level || 1;
   const avgRatingNum = Number(stats.avg_rating || 0).toFixed(1);
@@ -243,7 +243,7 @@ export default function Profile() {
                 }}
               >
                 <Crown size={12} className="text-amber-400" />
-                <span>Get Premium • {availableMinutes}m</span>
+                <span>{isUnlimited ? 'Get Premium' : `Get Premium • ${availableMinutes}m`}</span>
               </button>
             )}
           </div>

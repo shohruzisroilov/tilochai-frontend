@@ -31,7 +31,8 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
 }
 
 export default function SessionEnd() {
-  const { session, screenParams, navigate, clearSession, setMatchingStatus } = useAppStore();
+  const { user, session, screenParams, navigate, clearSession, setMatchingStatus } = useAppStore();
+  const dailyLimit = user?.dailyLimit && user.dailyLimit > 0 ? user.dailyLimit : 15;
   const t = useT();
   const LABELS = ['', t('se.rate.1'), t('se.rate.2'), t('se.rate.3'), t('se.rate.4'), t('se.rate.5')];
   const [rating, setRating]       = useState(0);
@@ -109,14 +110,14 @@ export default function SessionEnd() {
         <div className="end-head">
           <h2>
             {reason === 'daily_limit'
-              ? 'Daily 15m Limit Reached'
+              ? `Daily ${dailyLimit}m Limit Reached`
               : reason === 'partner_left'
               ? t('se.partnerLeft')
               : t('se.complete')}
           </h2>
           <p>
             {reason === 'daily_limit'
-              ? 'Your free 15 minutes of speaking time for today has ended. Upgrade to Unlimited Premium (26 000 so\'m) or invite friends to get +15 bonus minutes!'
+              ? `Your free ${dailyLimit} minutes of speaking time for today has ended. Upgrade to Unlimited Premium (26 000 so'm) or invite friends to get +15 bonus minutes!`
               : reason === 'partner_left'
               ? t('se.partnerLeftDesc', { name: partnerName })
               : t('se.greatConv', { name: partnerName })}

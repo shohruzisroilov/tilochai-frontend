@@ -371,10 +371,12 @@ export default function Chat() {
 
   const isPremium = Boolean(user?.isPremium);
   const dailyLimit = user?.dailyLimit ?? 15;
-  const availableMinutes = isPremium
+  const isUnlimited = isPremium || dailyLimit <= 0;
+  const computedMins = Math.max(0, dailyLimit - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
+  const availableMinutes = isUnlimited
     ? Infinity
-    : Math.max(0, dailyLimit - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
-  const maxAllowedSeconds = isPremium ? Infinity : Math.max(60, availableMinutes * 60);
+    : (typeof user?.availableMinutes === 'number' ? user.availableMinutes : computedMins);
+  const maxAllowedSeconds = isUnlimited ? Infinity : Math.max(60, availableMinutes * 60);
 
   const handleLimitReached = useCallback(() => {
     if (ending) return;
@@ -516,11 +518,11 @@ export default function Chat() {
         </div>
       )}
 
-      {/* 15m limit countdown warning when <= 60s remain */}
+      {/* Limit countdown warning when <= 60s remain */}
       {remainingSeconds <= 60 && remainingSeconds > 0 && (
         <div className="call-limit-banner fade-down">
           <Clock size={13} />
-          <span>{remainingSeconds}s remaining before 15m limit</span>
+          <span>{remainingSeconds}s remaining before {dailyLimit}m limit</span>
         </div>
       )}
 

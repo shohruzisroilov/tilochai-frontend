@@ -4,6 +4,7 @@ import { useSocket } from '../hooks/useSocket';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { Users, RotateCcw, Megaphone, MessageSquare, KeyRound, Sparkles, Gift, Bot } from 'lucide-react';
+import { getDailyQuota } from '../lib/utils';
 
 const SPEAKING_TIPS = [
   "💡 Icebreaker: Ask your partner where they are from and what they do!",
@@ -84,9 +85,8 @@ export default function Matching() {
   }, [matchingStatus]);
 
   const isTimeout = matchingStatus === 'timeout';
-  const isPremium = Boolean(user?.isPremium);
-  const availableMins = user?.availableMinutes ?? (isPremium ? Infinity : Math.max(0, (user?.dailyLimit ?? 15) - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0));
-  const isLimitReached = matchingStatus === 'limit_reached' || (!isPremium && availableMins <= 0);
+  const { dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
+  const isLimitReached = matchingStatus === 'limit_reached' || (!isUnlimited && availableMins <= 0);
 
   if (isLimitReached) {
     return (
@@ -97,9 +97,9 @@ export default function Matching() {
           </div>
 
           <div className="mt__copy">
-            <h2 className="mt__title">15 Minutes Used Today!</h2>
+            <h2 className="mt__title">{dailyLimit} Minutes Used Today!</h2>
             <p className="mt__desc">
-              Your free 15 minutes of speaking time for today has ended.
+              Your free {dailyLimit} minutes of speaking time for today has ended.
               Get <strong>Unlimited Premium (26 000 so'm)</strong> or invite friends to get <strong className="text-[var(--text-primary)]">+15 bonus minutes</strong> for each friend!
             </p>
           </div>

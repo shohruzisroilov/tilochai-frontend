@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { getMe, getAiStatus } from '../api/endpoints';
+import { getMe, getAiStatus, getReviews } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
+import { getDailyQuota, formatTimeAgo } from '../lib/utils';
 import {
   Mic,
   ShieldCheck,
@@ -14,9 +15,14 @@ import {
   Crown,
   Sparkles,
   Bot,
+  Star,
+  MessageSquare,
 } from 'lucide-react';
 
 import HomeHeader from '../components/HomeHeader';
+import SessionRow from '../components/SessionRow';
+import Avatar from '../components/Avatar';
+import SkeletonRow from '../components/SkeletonRow';
 
 /**
  * Bosh sahifa — Premium Dark UI suhbat markazi.
@@ -34,21 +40,20 @@ export default function Home() {
     setHomeLoaded,
     partnerPref,
     setPartnerPref,
-    waitingCount,
     aiEnabled,
     setAiEnabled,
+    reviewsData,
+    setReviewsData,
   } = useAppStore();
   const t = useT();
 
   const isFemale = user?.gender === 'female';
   const womenOnly = isFemale && partnerPref === 'female';
   const [limitModalOpen, setLimitModalOpen] = useState(false);
+  const [showAllSessions, setShowAllSessions] = useState(false);
+  const [reviewsLoaded, setReviewsLoaded] = useState(Boolean(reviewsData));
   const screen = useAppStore((s) => s.screen);
-  const isPremium = Boolean(user?.isPremium);
-  const dailyLimit = user?.dailyLimit ?? 15;
-  const availableMins = user?.availableMinutes ?? (isPremium
-    ? Infinity
-    : Math.max(0, dailyLimit - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0));
+  const { isPremium, dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
 
   useEffect(() => {
     getMe()
@@ -63,7 +68,16 @@ export default function Home() {
     getAiStatus()
       .then((res: any) => setAiEnabled(Boolean(res?.enabled)))
       .catch(() => setAiEnabled(false));
+
+    getReviews(1, 5)
+      .then((res) => setReviewsData(res))
+      .catch(() => {})
+      .finally(() => setReviewsLoaded(true));
   }, [screen]);
+
+  const reviewsList = Array.isArray(reviewsData?.reviews) ? reviewsData.reviews.slice(0, 3) : [];
+  const reviewsStats = reviewsData?.stats || null;
+  const visibleSessions = showAllSessions ? recentSessions : recentSessions.slice(0, 3);
 
   return (
     <div className="home">
@@ -109,7 +123,7 @@ export default function Home() {
               ) : (
                 <span className="hero__tag">
                   <span className="hero__live-dot" />
-                  <span>15m free daily • 1-on-1</span>
+                  <span>{isUnlimited ? 'Unlimited free • 1-on-1' : `${dailyLimit}m free daily • 1-on-1`}</span>
                 </span>
               )}
 
@@ -122,6 +136,16 @@ export default function Home() {
                 >
                   <Sparkles size={11} className="text-amber-400" />
                   <span>Unlimited time</span>
+                </button>
+              ) : isUnlimited ? (
+                <button
+                  type="button"
+                  className="hero__online-pill"
+                  onClick={() => { tapHaptic('light'); navigate('invite', { from: 'home' }); }}
+                  aria-label="Unlimited time"
+                >
+                  <Sparkles size={11} className="text-[#00B2FE]" />
+                  <span>Unlimited</span>
                 </button>
               ) : (
                 <button
@@ -159,7 +183,7 @@ export default function Home() {
               className="hero__main-btn"
               onClick={() => {
                 tapHaptic('heavy');
-                if (!isPremium && availableMins <= 0) {
+                if (!isUnlimited && availableMins <= 0) {
                   setLimitModalOpen(true);
                 } else {
                   navigate('matching');
@@ -257,6 +281,130 @@ export default function Home() {
             <ChevronRight size={18} className="home__board-arrow" />
           </button>
         )}
+
+        {/* ── RECENT PRACTICE SECTION ── */}
+        <section className="home__section fade-up">
+          <div className="home__section-head">
+            <span className="home__section-title">{t('home.recent')}</span>
+            {recentSessions.length > 3 ? (
+              <button
+                type="button"
+                className="home__see-all-btn"
+                onClick={() => { tapHaptic('light'); setShowAllSessions((v) => !v); }}
+              >
+                <span>{showAllSessions ? t('listings.showLess') : `See all (${recentSessions.length})`}</span>
+                <ChevronRight size={14} style={{ transform: showAllSessions ? 'rotate(90deg)' : undefined, transition: 'transform 0.15s' }} />
+              </button>
+            ) : recentSessions.length > 0 ? (
+              <button
+                type="button"
+                className="home__see-all-btn"
+                onClick={() => { tapHaptic('light'); navigate('statistics', { from: 'home' }); }}
+              >
+                <span>{t('profile.stats')}</span>
+                <ChevronRight size={14} />
+              </button>
+            ) : null}
+          </div>
+
+          {!homeLoaded ? (
+            <div className="home__sessions">
+              <SkeletonRow avatar={38} />
+              <SkeletonRow avatar={38} />
+            </div>
+          ) : recentSessions.length === 0 ? (
+            <div className="home__empty">
+              <div className="home__empty-ico">
+                <Mic size={20} />
+              </div>
+              <div className="home__empty-title">{t('home.noSessions')}</div>
+              <div className="home__empty-sub">{t('home.noSessionsSub')}</div>
+            </div>
+          ) : (
+            <div className="home__sessions">
+              {visibleSessions.map((s: any) => (
+                <SessionRow key={s.id} session={s} />
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* ── COMMUNITY REVIEWS SECTION ── */}
+        <section className="home__section fade-up">
+          <div className="home__section-head">
+            <div className="home__reviews-head">
+              <span className="home__section-title">{t('rm.title')}</span>
+              {reviewsStats && reviewsStats.total > 0 && (
+                <span className="home__reviews-rating">
+                  <Star size={11} fill="currentColor" />
+                  <span>{reviewsStats.avg_rating}</span>
+                  <span className="home__reviews-count">({reviewsStats.total})</span>
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              className="home__see-all-btn"
+              onClick={() => { tapHaptic('light'); navigate('reviews', { from: 'home' }); }}
+            >
+              <span>{reviewsList.length > 0 ? 'See all' : t('rm.write')}</span>
+              <ChevronRight size={14} />
+            </button>
+          </div>
+
+          {!reviewsLoaded && reviewsList.length === 0 ? (
+            <div className="home__sessions">
+              <SkeletonRow avatar={32} />
+            </div>
+          ) : reviewsList.length === 0 ? (
+            <button
+              type="button"
+              className="home__review-cta"
+              onClick={() => { tapHaptic('light'); navigate('reviews', { from: 'home' }); }}
+            >
+              <div className="home__review-cta-ico">
+                <MessageSquare size={18} />
+              </div>
+              <div className="home__board-text">
+                <span className="home__board-title">{t('rm.write')}</span>
+                <span className="home__board-sub">{t('rm.noReviews')}</span>
+              </div>
+              <ChevronRight size={16} className="home__board-arrow" />
+            </button>
+          ) : (
+            <div className="home__sessions">
+              {reviewsList.map((r: any) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  className="home__review-card"
+                  onClick={() => { tapHaptic('light'); navigate('reviews', { from: 'home' }); }}
+                >
+                  <div className="home__review-top">
+                    <Avatar name={r.display_name} avatarUrl={r.avatar_url} size={32} />
+                    <div className="home__review-meta">
+                      <span className="home__review-name">{r.display_name || t('common.anonymous')}</span>
+                      <span className="home__review-time">{formatTimeAgo(r.created_at, t)}</span>
+                    </div>
+                    <div className="home__review-stars" aria-label={`${r.rating} stars`}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star
+                          key={n}
+                          size={12}
+                          fill={r.rating >= n ? 'currentColor' : 'none'}
+                          strokeWidth={1.8}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  {r.comment && (
+                    <p className="home__review-comment">"{r.comment}"</p>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
 
         <div className="home__foot" />
       </div>
@@ -609,7 +757,60 @@ export default function Home() {
         }
         .home__empty-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
         .home__empty-sub { font-size: 12px; color: var(--text-secondary); max-width: 260px; }
-        .home__foot { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+
+        /* ── Reviews Section ── */
+        .home__reviews-head { display: inline-flex; align-items: center; gap: 8px; }
+        .home__reviews-rating {
+          display: inline-flex; align-items: center; gap: 3px;
+          padding: 2px 8px; border-radius: var(--radius-full);
+          background: rgba(245, 158, 11, 0.14);
+          border: 1px solid rgba(245, 158, 11, 0.35);
+          color: #FBBF24;
+          font-size: 11px; font-weight: 700;
+        }
+        .home__reviews-count { color: var(--text-secondary); font-weight: 600; }
+        .home__review-card {
+          display: flex; flex-direction: column; gap: 8px;
+          padding: 12px 14px;
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: 16px;
+          box-shadow: var(--shadow-sm);
+          width: 100%; text-align: left; cursor: pointer;
+          transition: background var(--t), transform var(--t);
+        }
+        .home__review-card:active { background: var(--surface-2); transform: scale(0.99); }
+        .home__review-top { display: flex; align-items: center; gap: 10px; }
+        .home__review-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+        .home__review-name {
+          font-size: 13px; font-weight: 700; color: var(--text-primary);
+          overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .home__review-time { font-size: 11px; color: var(--text-secondary); }
+        .home__review-stars { display: inline-flex; align-items: center; gap: 2px; color: #FBBF24; flex-shrink: 0; }
+        .home__review-comment {
+          font-size: 12px; color: var(--text-secondary); line-height: 1.45;
+          font-style: italic;
+          display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+          margin: 0;
+        }
+        .home__review-cta {
+          display: flex; align-items: center; gap: 12px;
+          padding: 14px 16px;
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: 18px;
+          width: 100%; text-align: left; cursor: pointer;
+        }
+        .home__review-cta:active { background: var(--surface-2); transform: scale(0.99); }
+        .home__review-cta-ico {
+          width: 36px; height: 36px; border-radius: 12px;
+          display: flex; align-items: center; justify-content: center;
+          background: rgba(245, 158, 11, 0.14);
+          border: 1px solid rgba(245, 158, 11, 0.3);
+          color: #FBBF24; flex-shrink: 0;
+        }
+        .home__foot { height: 12px; flex-shrink: 0; }
       `}</style>
     </div>
   );

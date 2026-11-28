@@ -24,9 +24,11 @@ export default function Invite() {
         setInvite(data);
         if (user && data?.bonusMinutes != null) {
           const used = user.dailyMinutes || 0;
-          const avail = user.isPremium ? Infinity : Math.max(0, 15 - used) + data.bonusMinutes;
+          const limit = data.dailyFreeMinutes ?? user.dailyLimit ?? 15;
+          const avail = (user.isPremium || limit <= 0) ? Infinity : Math.max(0, limit - used) + data.bonusMinutes;
           setUser({
             ...user,
+            dailyLimit: limit,
             bonusMinutes: data.bonusMinutes,
             availableMinutes: avail,
             referralCount: data.referralCount ?? user.referralCount,

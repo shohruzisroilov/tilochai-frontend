@@ -149,7 +149,8 @@ function attachListeners(sock: Socket) {
     if (u) {
       const newBonus = data.bonusMinutes;
       const used = u.dailyMinutes || 0;
-      const newAvail = u.isPremium ? Infinity : Math.max(0, 15 - used) + newBonus;
+      const limit = u.dailyLimit ?? 15;
+      const newAvail = (u.isPremium || limit <= 0) ? Infinity : Math.max(0, limit - used) + newBonus;
       store.setUser({
         ...u,
         bonusMinutes: newBonus,

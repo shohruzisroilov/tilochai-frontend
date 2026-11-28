@@ -8,21 +8,11 @@ import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
 import Avatar from '../components/Avatar';
 import SkeletonRow from '../components/SkeletonRow';
+import { formatTimeAgo } from '../lib/utils';
 import { ArrowLeft, Star, MessageSquarePlus, Clock, Check, Edit3 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import ReviewPrompt from '../components/ReviewPrompt';
-
-function timeAgo(dateStr: string, t: any) {
-  if (!dateStr) return '';
-  const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
-  if (diff < 60) return t('time.justNow');
-  if (diff < 3600) return t('time.minAgo', { n: Math.floor(diff / 60) });
-  if (diff < 86400) return t('time.hourAgo', { n: Math.floor(diff / 3600) });
-  const d = Math.floor(diff / 86400);
-  if (d < 7) return t('time.dayAgo', { n: d });
-  return new Date(dateStr).toLocaleDateString([], { day: 'numeric', month: 'short' });
-}
 
 function Stars({
   value,
@@ -221,7 +211,7 @@ export default function Reviews() {
                   <Avatar name={r.display_name} size={36} />
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold truncate text-[var(--text-primary)]">{r.display_name || t('common.anonymous')}</div>
-                    <div className="text-[10px] text-[var(--text-secondary)] font-medium">{timeAgo(r.created_at, t)}</div>
+                    <div className="text-[10px] text-[var(--text-secondary)] font-medium">{formatTimeAgo(r.created_at, t)}</div>
                   </div>
                   <Stars value={r.rating} readonly size={13} />
                 </div>

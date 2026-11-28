@@ -128,10 +128,11 @@ export interface IeltsTestStatus {
 }
 
 export interface AppReview {
-  id: number;
+  id: string | number;
   rating: number;
   comment?: string;
   display_name?: string;
+  avatar_url?: string;
   username?: string;
   created_at: string;
 }
