@@ -132,12 +132,12 @@ export default function Invite() {
             {/* Stats */}
             <Card className="p-4 flex items-center justify-around text-center bg-[var(--surface)] border-[var(--border)] rounded-2xl shadow-md">
               <div className="flex flex-col items-center gap-0.5">
-                <span className="text-2xl font-black text-[var(--text-primary)] font-mono">{loaded ? count : '—'}</span>
+                <span className="text-2xl font-black text-[var(--text-primary)] font-mono">{loaded ? count : '-'}</span>
                 <span className="text-xs text-[var(--text-secondary)] font-semibold">{t('im.invited')}</span>
               </div>
               <div className="w-px h-8 bg-[var(--border)]" />
               <div className="flex flex-col items-center gap-0.5">
-                <span className="text-2xl font-black text-[#34D399] font-mono">{loaded ? `+${invite?.bonusMinutes ?? count * 15}m` : '—'}</span>
+                <span className="text-2xl font-black text-[#34D399] font-mono">{loaded ? `+${invite?.bonusMinutes ?? count * 15}m` : '-'}</span>
                 <span className="text-xs text-[var(--text-secondary)] font-semibold">{t('im.daysEarned')}</span>
               </div>
             </Card>

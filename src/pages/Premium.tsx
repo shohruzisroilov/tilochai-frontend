@@ -113,10 +113,10 @@ export default function Premium() {
           <p className="prem-hero__sub">
             {isPremium
               ? expiryStr
-                ? `Your VIP membership is active until ${expiryStr}.`
-                : 'You have unlimited daily talk time and VIP priority matching.'
+                ? `Your Premium membership is active until ${expiryStr}.`
+                : 'You have unlimited daily talk time and priority matching.'
               : isUnlimited
-              ? `Enjoy unlimited free speaking, or upgrade for VIP priority matching (${AMOUNT_UZS}/month).`
+              ? `Enjoy unlimited free speaking, or upgrade for priority matching (${AMOUNT_UZS}/month).`
               : `Practice free for ${freeMins} minutes every day, or upgrade to talk without limits for ${AMOUNT_UZS}/month.`}
           </p>
         </div>
@@ -181,9 +181,9 @@ export default function Premium() {
 
             <div className="prem-tier-header">
               <div>
-                <span className="prem-tier-tag prem-tier-tag--gold">VIP Plan</span>
+                <span className="prem-tier-tag prem-tier-tag--gold">Unlimited</span>
                 <h3 className="prem-tier-name text-amber-300 flex items-center gap-1.5">
-                  <Crown size={18} className="text-amber-400" /> Premium VIP
+                  <Crown size={18} className="text-amber-400" /> Premium
                 </h3>
               </div>
               <div className="prem-tier-price">
@@ -199,11 +199,11 @@ export default function Premium() {
               </li>
               <li>
                 <Zap size={16} className="prem-feat-icon text-amber-400" />
-                <span><strong>Priority matching</strong> — connect faster</span>
+                <span><strong>Priority matching</strong> - connect faster</span>
               </li>
               <li>
                 <Crown size={16} className="prem-feat-icon text-amber-400" />
-                <span><strong>Golden Crown VIP</strong> badge on your profile</span>
+                <span><strong>Crown badge</strong> on your profile</span>
               </li>
               <li>
                 <CheckCircle2 size={16} className="prem-feat-icon text-amber-400" />

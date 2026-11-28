@@ -1385,7 +1385,7 @@ export const PART3: Part3Topic[] = [
     title: 'Family Dynamics & Elderly Care',
     questions: [
       'Is family important in your country?',
-      'Who should be responsible to care for the elderly — family or government?',
+      'Who should be responsible to care for the elderly - family or government?',
       'How has average family size changed in your country in recent decades?',
       'What role do grandparents play in family life in your country?',
       'What are the benefits and drawbacks of multi-generational households?',

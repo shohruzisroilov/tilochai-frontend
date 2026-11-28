@@ -99,7 +99,7 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false }
     >
       {renderContent()}
 
-      {/* Crisp vector VIP crown badge with deep contrast */}
+      {/* Crisp vector Premium crown badge with deep contrast */}
       <div
         style={{
           position: 'absolute',
@@ -117,7 +117,7 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false }
           zIndex: 3,
           boxSizing: 'border-box',
         }}
-        title="VIP Member"
+        title="Premium Member"
       >
         <Crown
           size={iconSize}

@@ -36,10 +36,11 @@
   --btn-text: #FFFFFF;
   --link-color: #60A5FA;
 
-  /* VIP / Amber semantic tokens (readable in both dark and light) */
+  /* Premium / Amber semantic tokens (readable in both dark and light) */
   --vip-text: #FBBF24;
   --vip-bg: rgba(245, 158, 11, 0.16);
   --vip-border: rgba(245, 158, 11, 0.38);
+  --skeleton-highlight: rgba(255, 255, 255, 0.08);
 
   /* Electric Cyan / Blue Accent */
   --accent-cyan: #00B2FE;
@@ -188,10 +189,11 @@
   --btn-text: #FFFFFF;
   --link-color: #2563EB;
 
-  /* VIP / Amber semantic tokens (high contrast on light background) */
+  /* Premium / Amber semantic tokens (high contrast on light background) */
   --vip-text: #B45309;
   --vip-bg: rgba(245, 158, 11, 0.12);
   --vip-border: rgba(217, 119, 6, 0.35);
+  --skeleton-highlight: rgba(15, 23, 42, 0.06);
 
   /* Electric Cyan / Blue Accent */
   --accent-cyan: #0284C7;
@@ -739,8 +741,8 @@ h3 {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
-  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  background: linear-gradient(90deg, transparent, var(--skeleton-highlight), transparent);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
 }
 
 /* ─── Tab Shell ──────────────────────────────────────────────────────────── */

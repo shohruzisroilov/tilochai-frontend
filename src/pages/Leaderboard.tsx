@@ -35,11 +35,6 @@ function Row({ row, index, me, valueText, isRated }: { row: any; index: number; 
       <div className="lb-row__info">
         <div className="lb-row__name-line">
           <span className="lb-row__nametext">{name}</span>
-          {Boolean(row.is_premium) && (
-            <span className="inline-flex items-center px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
-              VIP
-            </span>
-          )}
           {isMe && <span className="lb-you">{t('lb.you')}</span>}
         </div>
         {LEVEL_CODE[row.level] && (

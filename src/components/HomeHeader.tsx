@@ -47,12 +47,6 @@ export default function HomeHeader({
         >
           <div className="hh__name-row">
             <span className="hh__name">{user?.displayName || t('common.anonymous')}</span>
-            {isPremium && (
-              <span className="hh__vip-tag">
-                <Crown size={9} className="fill-current" />
-                <span>VIP</span>
-              </span>
-            )}
             <span className="hh__level-pill">
               {t(`level.${level}`)}
               <ChevronDown size={10} style={{ marginLeft: 2, opacity: 0.8 }} />
@@ -67,10 +61,10 @@ export default function HomeHeader({
               type="button"
               className="hh__pill hh__pill--vip"
               onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
-              aria-label="Premium VIP"
+              aria-label="Premium"
             >
               <Crown size={12} />
-              <span className="hh__pill-text hh__pill-text--vip">VIP</span>
+              <span className="hh__pill-text hh__pill-text--vip">Premium</span>
             </button>
           ) : isUnlimited ? (
             <button
@@ -169,13 +163,6 @@ export default function HomeHeader({
           border-color: var(--vip-border);
           background: var(--vip-bg);
           color: var(--vip-text);
-        }
-        .hh__vip-tag {
-          display: inline-flex; align-items: center; gap: 3px;
-          padding: 2px 6px; border-radius: var(--radius-full);
-          font-size: 9px; font-weight: 800; flex-shrink: 0;
-          background: var(--vip-bg); color: var(--vip-text);
-          border: 1px solid var(--vip-border);
         }
         .hh__pill-text--vip {
           color: var(--vip-text);

@@ -136,18 +136,20 @@ function TelegramApp() {
       <Toast />
       <MicPermissionModal />
       <ErrorBoundary resetKey={screen}>
-        <Suspense fallback={<LoadingScreen />}>
-          {showTabs ? (
-            <div className="tab-shell">
-              <div className="tab-shell__content">
+        {showTabs ? (
+          <div className="tab-shell">
+            <div className="tab-shell__content">
+              <Suspense fallback={<LoadingScreen compact />}>
                 <ScreenComponent navigate={navigate} />
-              </div>
-              <BottomNav active={screen} />
+              </Suspense>
             </div>
-          ) : (
+            <BottomNav active={screen} />
+          </div>
+        ) : (
+          <Suspense fallback={<LoadingScreen compact />}>
             <ScreenComponent navigate={navigate} />
-          )}
-        </Suspense>
+          </Suspense>
+        )}
       </ErrorBoundary>
     </>
   );

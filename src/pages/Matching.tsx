@@ -9,7 +9,7 @@ import { getDailyQuota } from '../lib/utils';
 
 const SPEAKING_TIPS = [
   "💡 Icebreaker: Ask your partner where they are from and what they do!",
-  "💡 Tip: Don't worry about grammar mistakes — fluency and confidence come first.",
+  "💡 Tip: Don't worry about grammar mistakes - fluency and confidence come first.",
   "💡 Icebreaker: 'What's the best movie or series you've watched recently?'",
   "💡 Tip: Speak in full sentences and ask 'Why?' or 'What about you?' to keep it going.",
   "💡 Icebreaker: 'If you could travel anywhere tomorrow, where would you go?'",

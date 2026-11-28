@@ -102,8 +102,19 @@ export default function Videos() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center h-full bg-black text-white gap-3">
-        <div className="w-8 h-8 border-2 border-white/60 border-t-transparent rounded-full animate-spin" />
+      <div className="flex flex-col items-center justify-center h-full bg-black text-white p-3" aria-busy="true" aria-label="Loading videos">
+        <div className="relative w-full h-full max-w-[440px] mx-auto rounded-2xl bg-white/[0.04] border border-white/10 overflow-hidden flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full border-2 border-white/20 border-t-white/80 animate-spin" />
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-2">
+            <div className="w-11 h-11 rounded-full bg-white/[0.06]" />
+            <div className="w-11 h-11 rounded-full bg-white/[0.06]" />
+          </div>
+          <div className="absolute bottom-5 inset-x-4 space-y-2">
+            <div className="h-3 w-24 rounded-full bg-white/10 animate-pulse" />
+            <div className="h-4 w-3/4 rounded-full bg-white/15 animate-pulse" />
+            <div className="h-4 w-1/2 rounded-full bg-white/10 animate-pulse" />
+          </div>
+        </div>
       </div>
     );
   }

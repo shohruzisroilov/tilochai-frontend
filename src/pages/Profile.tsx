@@ -337,7 +337,7 @@ export default function Profile() {
             </span>
             <div className="profile__row-text">
               <span className="profile__row-title">Plans &amp; Premium</span>
-              <span className="profile__row-sub">{isPremium ? 'Unlimited VIP Active' : 'Unlimited Speaking (26,000 soʻm)'}</span>
+              <span className="profile__row-sub">{isPremium ? 'Unlimited Premium Active' : 'Unlimited Speaking (26,000 soʻm)'}</span>
             </div>
             <Chevron />
           </button>

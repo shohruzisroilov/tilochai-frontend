@@ -547,18 +547,6 @@ export default function Chat() {
             <div className="call-header__info">
               <span className="call-header__name">
                 {session?.partnerName || 'Partner'}
-                {Boolean(session?.partnerIsPremium) && (
-                  <span
-                    className="ml-1.5 inline-flex items-center px-1.5 py-0.5 text-[10px] font-black rounded-full"
-                    style={{
-                      background: 'var(--vip-bg)',
-                      color: 'var(--vip-text)',
-                      border: '1px solid var(--vip-border)',
-                    }}
-                  >
-                    VIP
-                  </span>
-                )}
               </span>
               <div className="call-header__level-pill">
                 <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" className="call-level-bars" aria-hidden="true">

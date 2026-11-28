@@ -120,7 +120,7 @@ export default function Home() {
               {isPremium ? (
                 <span className="hero__tag hero__tag--premium">
                   <Crown size={12} className="text-amber-400" />
-                  <span>VIP Member</span>
+                  <span>Premium</span>
                 </span>
               ) : (
                 <span className="hero__tag">
@@ -134,7 +134,7 @@ export default function Home() {
                   type="button"
                   className="hero__online-pill hero__online-pill--premium"
                   onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
-                  aria-label="Unlimited VIP speaking"
+                  aria-label="Unlimited Premium speaking"
                 >
                   <Sparkles size={11} className="text-amber-400" />
                   <span>Unlimited time</span>
