@@ -21,11 +21,6 @@ export const getActivity = (range = 'week') =>
 // ─── Invite / Referral ──────────────────────────────────────────────────────
 export const getInvite = () => api.get('/invite').then((r) => r.data);
 
-// ─── Payments (Telegram Stars) ───────────────────────────────────────────────
-export const getPremiumPlans = () => api.get('/payments/plans').then((r) => r.data);
-export const createStarsInvoice = (plan: string) =>
-  api.post('/payments/stars/invoice', { plan }).then((r) => r.data);
-
 // ─── Leaderboard ────────────────────────────────────────────────────────────
 export const getLeaderboard = (scope = 'all') =>
   api.get(`/leaderboard${scope && scope !== 'all' ? `?scope=${scope}` : ''}`).then((r) => r.data);
@@ -54,27 +49,12 @@ export const submitReview = (rating: number, comment: string) =>
 // ─── AI Speaking Partner ───────────────────────────────────────────────────
 export const getAiStatus = () => api.get('/ai-partner/status').then((r) => r.data);
 
-export const sendAIPartnerTurn = (payload: {
-  text?: string;
-  topic?: string | null;
-  audioBase64?: string;
-  audioMimeType?: string;
-  history?: Array<{ role: 'user' | 'assistant'; content: string }>;
-  userLevel?: string;
-}) => api.post('/ai-partner/chat', payload).then((r) => r.data);
-
 export const saveVocabularyItem = (payload: {
   word: string;
   meaning?: string;
   example?: string;
   category?: string;
 }) => api.post('/ai-partner/vocabulary', payload).then((r) => r.data);
-
-export const getVocabularyItems = () =>
-  api.get('/ai-partner/vocabulary').then((r) => r.data);
-
-export const deleteVocabularyItem = (id: number) =>
-  api.delete(`/ai-partner/vocabulary/${id}`).then((r) => r.data);
 
 export const getTTSAudio = (text: string, role?: 'examiner') =>
   api.post('/ai-partner/tts', { text, role }).then((r) => r.data);

@@ -49,9 +49,6 @@ export interface AppState {
   micErrorModal: { isOpen: boolean; errorMsg?: string } | null;
   setMicErrorModal: (modal: { isOpen: boolean; errorMsg?: string } | null) => void;
 
-  isSubscribed: boolean;
-  setIsSubscribed: (val: boolean) => void;
-
   stats: {
     total_sessions: number;
     total_minutes: number;
@@ -80,9 +77,6 @@ export interface AppState {
   reviewsData: any;
   setReviewsData: (data: any) => void;
 
-  ieltsStatus: any;
-  setIeltsStatus: (status: any) => void;
-
   matchingStatus: string;
   setMatchingStatus: (status: string) => void;
   waitingCount: number;
@@ -94,9 +88,6 @@ export interface AppState {
 
   aiEnabled: boolean;
   setAiEnabled: (enabled: boolean) => void;
-
-  callMode: 'free' | 'ielts';
-  setCallMode: (mode: 'free' | 'ielts') => void;
 
   session: Session | null;
   messages: any[];
@@ -146,9 +137,6 @@ const useAppStore = create<AppState>((set) => ({
   micErrorModal: null,
   setMicErrorModal: (micErrorModal) => set({ micErrorModal }),
 
-  isSubscribed: true,
-  setIsSubscribed: (isSubscribed) => set({ isSubscribed }),
-
   stats: { total_sessions: 0, total_minutes: 0, unique_partners: 0, avg_rating: '0.0', rating_count: 0 },
   recentSessions: [],
   homeLoaded: false,
@@ -166,9 +154,6 @@ const useAppStore = create<AppState>((set) => ({
   reviewsData: null,
   setReviewsData: (reviewsData) => set({ reviewsData }),
 
-  ieltsStatus: null,
-  setIeltsStatus: (ieltsStatus) => set({ ieltsStatus }),
-
   matchingStatus: 'idle',
   setMatchingStatus: (matchingStatus) => set({ matchingStatus }),
   waitingCount: 0,
@@ -180,9 +165,6 @@ const useAppStore = create<AppState>((set) => ({
 
   aiEnabled: false,
   setAiEnabled: (aiEnabled) => set({ aiEnabled }),
-
-  callMode: 'free',
-  setCallMode: (callMode) => set({ callMode }),
 
   session: null,
   messages: [],

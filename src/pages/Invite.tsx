@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { getInvite } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { useT } from '../i18n';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
-import { ArrowLeft, Award, Check, Copy, Gift, Medal, Send, Trophy } from 'lucide-react';
+import { ArrowLeft, Award, Check, Copy, Gift, Medal, RotateCcw, Send, Trophy } from 'lucide-react';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 
@@ -18,28 +18,33 @@ export default function Invite() {
 
   const loaded = invite !== null;
 
-  useEffect(() => {
+  const loadInvite = useCallback(() => {
+    setError('');
     getInvite()
       .then((data) => {
         setInvite(data);
-        if (user && data?.bonusMinutes != null) {
-          const used = user.dailyMinutes || 0;
-          const limit = data.dailyFreeMinutes ?? user.dailyLimit ?? 15;
-          const avail = (user.isPremium || limit <= 0) ? Infinity : Math.max(0, limit - used) + data.bonusMinutes;
+        const currentUser = useAppStore.getState().user;
+        if (currentUser && data?.bonusMinutes != null) {
+          const used = currentUser.dailyMinutes || 0;
+          const limit = data.dailyFreeMinutes ?? currentUser.dailyLimit ?? 15;
+          const avail = (currentUser.isPremium || limit <= 0) ? Infinity : Math.max(0, limit - used) + data.bonusMinutes;
           setUser({
-            ...user,
+            ...currentUser,
             dailyLimit: limit,
             bonusMinutes: data.bonusMinutes,
             availableMinutes: avail,
-            referralCount: data.referralCount ?? user.referralCount,
+            referralCount: data.referralCount ?? currentUser.referralCount,
           });
         }
       })
       .catch(() => {
-        if (!invite) setError(t('im.error'));
+        if (!useAppStore.getState().invite) setError(t('im.error'));
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [setInvite, setUser, t]);
+
+  useEffect(() => {
+    loadInvite();
+  }, [loadInvite]);
 
   const link = invite?.referralLink || '';
   const count = invite?.referralCount || 0;
@@ -68,9 +73,9 @@ export default function Invite() {
     if (!link) return;
     try {
       if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(link).catch(() => {});
+        navigator.clipboard.writeText(link).catch(() => { });
       }
-    } catch (e) {}
+    } catch (e) { }
     notifyHaptic('success');
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -111,7 +116,17 @@ export default function Invite() {
         </div>
 
         {error && !loaded ? (
-          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-400 text-center font-medium">{error}</div>
+          <div className="p-4 rounded-2xl bg-[var(--danger-bg)] border border-[var(--danger-border)] text-xs text-[var(--danger-text)] text-center font-medium flex flex-col items-center gap-3">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => { tapHaptic('light'); loadInvite(); }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--text-primary)] font-bold active:scale-95 transition-transform"
+            >
+              <RotateCcw size={14} />
+              <span>Retry</span>
+            </button>
+          </div>
         ) : (
           <>
             {/* Stats */}
@@ -186,7 +201,7 @@ export default function Invite() {
       </div>
 
       {/* CTA */}
-      <div className="p-4 pb-8 border-t border-[var(--border)] bg-[var(--chrome-bg)] backdrop-blur-md shrink-0">
+      <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] border-t border-[var(--border)] bg-[var(--chrome-bg)] backdrop-blur-md shrink-0">
         <Button onClick={handleShare} disabled={!loaded || !link} className="w-full h-12 bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white font-bold text-sm rounded-xl shadow-lg shadow-purple-900/30" size="lg">
           <Send className="h-4 w-4 mr-2" />
           <span>{t('im.share')}</span>

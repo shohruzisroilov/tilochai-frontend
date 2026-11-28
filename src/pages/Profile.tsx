@@ -24,8 +24,6 @@ import {
 
 const SUPPORT_URL = 'https://t.me/Shohruz_Isroilov';
 
-const LEVELS = [1, 2, 3, 4, 5, 6];
-
 
 function openSupport() {
   const wa = window.Telegram?.WebApp;
@@ -48,13 +46,8 @@ function formatPracticeTime(minutes: number): string {
   return `${h}h ${m}m`;
 }
 
-function Chevron({ open = false }: { open?: boolean }) {
-  return (
-    <ChevronRight
-      size={14}
-      className={`profile__chev${open ? ' profile__chev--open' : ''}`}
-    />
-  );
+function Chevron() {
+  return <ChevronRight size={14} className="profile__chev" />;
 }
 
 interface RatingItem {
@@ -323,24 +316,6 @@ export default function Profile() {
             <span className="profile__row-val">{avgRatingNum} ★</span>
             <Chevron />
           </button>
-
-          <button
-            type="button"
-            className="profile__row"
-            onClick={() => {
-              tapHaptic('light');
-              navigate('listings');
-            }}
-          >
-            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--cyan">
-              <Users size={18} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-title">{t('home.listingsTitle')}</span>
-              <span className="profile__row-sub">{t('home.listingsSub')}</span>
-            </div>
-            <Chevron />
-          </button>
         </div>
 
         {/* Section 2: Community & Invites */}
@@ -461,7 +436,7 @@ export default function Profile() {
           min-height: 0;
           overflow-y: auto;
           -webkit-overflow-scrolling: touch;
-          padding: 12px 16px calc(115px + env(safe-area-inset-bottom, 0px));
+          padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(115px + env(safe-area-inset-bottom, 0px));
           display: flex; flex-direction: column; gap: 14px;
         }
 
@@ -542,12 +517,11 @@ export default function Profile() {
         }
         .profile__status-badge:active { transform: scale(0.96); opacity: 0.85; }
         .profile__status-badge--premium {
-          background: rgba(245, 158, 11, 0.12);
-          border-color: rgba(245, 158, 11, 0.4);
-          color: #D97706;
-          cursor: default;
+          background: var(--vip-bg);
+          border-color: var(--vip-border);
+          color: var(--vip-text);
+          cursor: pointer;
         }
-        .profile__clock-icon { color: #00B2FE; }
         .profile__crown-icon { color: #F59E0B; }
 
         .profile__stats-grid {
@@ -577,7 +551,6 @@ export default function Profile() {
         }
         .profile__stat-icon--time  { background: var(--primary-subtle); color: var(--primary); }
         .profile__stat-icon--users { background: var(--soft-cyan); color: var(--accent-cyan); }
-        .profile__stat-icon--star  { background: rgba(245, 158, 11, 0.18); color: #F59E0B; }
         .profile__stat-icon--flame { background: rgba(239, 68, 68, 0.18); color: #F97316; }
 
         .profile__stat-value {

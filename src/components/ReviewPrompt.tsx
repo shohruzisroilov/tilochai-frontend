@@ -32,6 +32,7 @@ export default function ReviewPrompt({ forceShow = false, onClose }: ReviewPromp
   const [comment, setComment] = useState('');
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
     if (forceShow) {
@@ -52,12 +53,14 @@ export default function ReviewPrompt({ forceShow = false, onClose }: ReviewPromp
     if (!rating || sending) return;
     tapHaptic('medium');
     setSending(true);
+    setSubmitError('');
     try {
       await submitReview(rating, comment.trim() || '');
       markDismissed();
       setDone(true);
       if (onClose) setTimeout(onClose, 1400);
-    } catch {
+    } catch (e: any) {
+      setSubmitError(e?.response?.data?.error || 'Could not send review. Please try again.');
       setSending(false);
     }
   }
@@ -124,6 +127,10 @@ export default function ReviewPrompt({ forceShow = false, onClose }: ReviewPromp
             />
             <span className="rp-char-counter">{comment.length}/500</span>
           </div>
+
+          {submitError && (
+            <p className="text-xs text-rose-400 text-center font-medium">{submitError}</p>
+          )}
 
           <button className="rp-submit-btn" onClick={send} disabled={sending}>
             {sending ? <Loader2 size={18} className="animate-spin" /> : t('rp.send')}

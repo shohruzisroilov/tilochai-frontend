@@ -11,7 +11,6 @@ import {
   Users,
   Flame,
   Clock,
-  Gift,
   Crown,
   Sparkles,
   Bot,
@@ -23,6 +22,8 @@ import HomeHeader from '../components/HomeHeader';
 import SessionRow from '../components/SessionRow';
 import Avatar from '../components/Avatar';
 import SkeletonRow from '../components/SkeletonRow';
+import Modal from '../components/Modal';
+import DailyLimitPrompt from '../components/DailyLimitPrompt';
 
 /**
  * Bosh sahifa — Premium Dark UI suhbat markazi.
@@ -56,6 +57,7 @@ export default function Home() {
   const { isPremium, dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
 
   useEffect(() => {
+    if (screen !== 'home') return;
     getMe()
       .then((d) => {
         setStats(d.stats);
@@ -256,8 +258,8 @@ export default function Home() {
             type="button"
             className="home__board-card fade-up"
             style={{
-              background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.12) 0%, rgba(0, 178, 254, 0.12) 100%)',
-              borderColor: 'rgba(124, 58, 237, 0.35)',
+              background: 'var(--primary-subtle)',
+              borderColor: 'var(--border-strong)',
             }}
             onClick={() => {
               tapHaptic('heavy');
@@ -267,9 +269,9 @@ export default function Home() {
             <div
               className="home__board-icon"
               style={{
-                background: 'linear-gradient(135deg, #7C3AED 0%, #00B2FE 100%)',
+                background: 'var(--grad-primary)',
                 color: '#FFFFFF',
-                boxShadow: '0 4px 12px rgba(124, 58, 237, 0.35)',
+                boxShadow: 'var(--primary-shadow)',
               }}
             >
               <Bot size={18} />
@@ -410,65 +412,26 @@ export default function Home() {
       </div>
 
       {/* ── DAILY LIMIT REACHED MODAL ── */}
-      {limitModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Today's ${dailyLimit} mins used`}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setLimitModalOpen(false);
-          }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in"
-        >
-          <div className="w-full max-w-sm rounded-3xl bg-[rgba(18,13,40,0.82)] backdrop-blur-2xl border border-white/15 p-6 flex flex-col items-center text-center space-y-4 shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.15)] animate-in zoom-in-95">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#00B2FE] text-white flex items-center justify-center shadow-lg shadow-purple-900/40">
-              <Gift className="h-8 w-8" />
-            </div>
-
-            <div className="space-y-1.5">
-              <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
-                Today's {dailyLimit} mins used!
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                Want to keep talking? Get <strong>Premium (26 000 so'm)</strong> for unlimited time, or invite friends to get <strong className="text-[var(--text-primary)]">+15 extra minutes</strong> for each friend!
-              </p>
-            </div>
-
-            <div className="w-full space-y-2 pt-2">
-              <button
-                type="button"
-                className="w-full h-12 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-black font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/30 active:scale-[0.98] transition-transform"
-                onClick={() => {
-                  setLimitModalOpen(false);
-                  navigate('premium', { from: 'home' });
-                }}
-              >
-                <span>Get Unlimited Premium</span>
-              </button>
-
-              <button
-                type="button"
-                className="w-full h-11 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-primary)] font-bold text-xs flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
-                onClick={() => {
-                  setLimitModalOpen(false);
-                  navigate('invite', { from: 'home' });
-                }}
-              >
-                <Gift size={16} />
-                <span>Invite Friends (+15m Bonus)</span>
-              </button>
-
-              <button
-                type="button"
-                className="w-full py-2.5 text-xs text-[var(--text-secondary)] font-semibold active:opacity-70"
-                onClick={() => setLimitModalOpen(false)}
-              >
-                Maybe tomorrow
-              </button>
-            </div>
-          </div>
+      <Modal
+        isOpen={limitModalOpen}
+        onClose={() => setLimitModalOpen(false)}
+        label={`Today's ${dailyLimit} mins used`}
+      >
+        <div className="w-full max-w-sm rounded-3xl bg-[var(--surface)] border border-[var(--border-strong)] p-6 shadow-[var(--shadow-lg)] animate-in zoom-in-95">
+          <DailyLimitPrompt
+            dailyLimit={dailyLimit}
+            onPremium={() => {
+              setLimitModalOpen(false);
+              navigate('premium', { from: 'home' });
+            }}
+            onInvite={() => {
+              setLimitModalOpen(false);
+              navigate('invite', { from: 'home' });
+            }}
+            onDismiss={() => setLimitModalOpen(false)}
+          />
         </div>
-      )}
+      </Modal>
 
       <style>{`
         /* ── Page Shell ── */

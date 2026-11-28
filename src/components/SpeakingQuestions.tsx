@@ -3,7 +3,7 @@ import useAppStore from '../store/useAppStore';
 import { useSocket } from '../hooks/useSocket';
 import { PART1, PART3, topicsForPart, findTopic } from '../constants/speakingTopics';
 import { useT } from '../i18n';
-import { selectionHaptic, tapHaptic } from '../utils/haptics';
+import { selectionHaptic, tapHaptic, notifyHaptic } from '../utils/haptics';
 import { playNewQuestionSound, playStarSound, playTimerDoneSound, playTapSound } from '../utils/audio';
 import {
   Bell,
@@ -74,14 +74,17 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
   const [query, setQuery] = useState('');
   const [pendingPartnerChange, setPendingPartnerChange] = useState(false);
 
-  // Today's featured question
-  const [featured, setFeatured] = useState({
-    part: 1,
-    topicId: 'accommodation',
-    topicTitle: 'Daily Life',
-    question: 'What do you like most about your city?',
-    hint: 'Try to speak for 1–2 minutes.',
-    index: 0,
+  // Today's featured question (aligned with PART1[0] so tapping opens the matching topic)
+  const [featured, setFeatured] = useState(() => {
+    const firstTopic = PART1[0];
+    return {
+      part: 1,
+      topicId: firstTopic?.id || 'accommodation',
+      topicTitle: firstTopic?.title || 'Accommodation',
+      question: firstTopic?.questions?.[0] || 'Tell me about the kind of accommodation you live in.',
+      hint: 'Try to speak for 1–2 minutes.',
+      index: 0,
+    };
   });
 
   const viewRef = useRef(view);
@@ -130,7 +133,7 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
           clearInterval(timerRef.current);
           setTimerRunning(false);
           playTimerDoneSound();
-          (window as any).Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success');
+          notifyHaptic('success');
           return 0;
         }
         return prev - 1;
@@ -253,7 +256,9 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
 
   const handleSelectFeatured = () => {
     selectionHaptic();
+    setPendingPartnerChange(false);
     applySelection(featured.topicId, featured.part, featured.index);
+    setView('questions');
   };
 
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -908,14 +913,14 @@ const css = `
     width: 100%;
     display: flex; align-items: center; justify-content: center; gap: 6px;
     padding: 10px 14px; border-radius: 14px;
-    background: rgba(59, 130, 246, 0.18);
-    border: 1px solid rgba(122, 184, 255, 0.4);
-    color: #cfe3ff;
+    background: var(--primary-subtle);
+    border: 1px solid var(--border-strong);
+    color: var(--primary);
     font-size: 13px; font-weight: 700;
     animation: sqBannerIn 0.2s ease both;
     transition: transform 0.1s, background 0.12s;
   }
-  .sq-banner:active { transform: scale(0.98); background: rgba(59, 130, 246, 0.28); }
+  .sq-banner:active { transform: scale(0.98); }
   @keyframes sqBannerIn {
     from { opacity: 0; transform: translateY(-6px); }
     to { opacity: 1; transform: translateY(0); }

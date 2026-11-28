@@ -40,7 +40,7 @@ export default function Onboarding() {
   return (
     <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)] overflow-hidden">
       {/* Top Bar with brand and Skip */}
-      <div className="p-4 pt-10 border-b border-[var(--border)] shrink-0 flex items-center justify-between bg-[var(--chrome-bg)] backdrop-blur-md">
+      <div className="px-4 pb-4 pt-[calc(16px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 flex items-center justify-between bg-[var(--chrome-bg)] backdrop-blur-md">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#00B2FE] text-white flex items-center justify-center font-black text-xs shadow-md shadow-purple-900/30">
             <Sparkles size={16} />
@@ -52,7 +52,7 @@ export default function Onboarding() {
           type="button"
           onClick={() => handleFinish(3)}
           disabled={loading}
-          className="text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-2.5 py-1 rounded-lg hover:bg-[var(--surface-2)] transition-colors active:scale-95"
+          className="min-h-[44px] px-3 flex items-center text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--surface-2)] transition-colors active:scale-95"
         >
           {t('common.skip')}
         </button>
@@ -116,7 +116,7 @@ export default function Onboarding() {
       </div>
 
       {/* Action Footer */}
-      <div className="p-4 pb-8 border-t border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md">
+      <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] border-t border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md">
         <Button
           onClick={() => handleFinish(level)}
           disabled={loading}

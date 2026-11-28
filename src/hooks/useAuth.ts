@@ -38,7 +38,7 @@ function waitForInitData(timeoutMs = 5000): Promise<string> {
 }
 
 export function useAuth() {
-  const { token, user, setToken, setUser, setAuthLoading, setStats, setRecentSessions, navigate, setAppError, setIsSubscribed } =
+  const { token, user, setToken, setUser, setAuthLoading, setStats, setRecentSessions, navigate, setAppError } =
     useAppStore();
 
   useEffect(() => {
@@ -89,7 +89,6 @@ export function useAuth() {
 
         const roomCode = startParam?.startsWith('room_') ? startParam.replace('room_', '') : null;
         const wantsMatch = startParam === 'match' || urlParams.get('match') === '1' || Boolean(roomCode);
-        const wantsMock = startParam === 'mock' || urlParams.get('mock') === '1';
         if (startParam === 'match' || startParam === 'mock' || roomCode) startParam = null;
 
         if (!initData) {
@@ -141,9 +140,6 @@ export function useAuth() {
 
         setToken(authResult.token);
         setUser(authResult.user);
-        if (typeof authResult.isSubscribed === 'boolean') {
-          setIsSubscribed(authResult.isSubscribed);
-        }
 
         // Fetch stats and recent sessions safely without blocking user sign-in on timeout
         try {

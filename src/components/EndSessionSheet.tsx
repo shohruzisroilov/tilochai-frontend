@@ -1,4 +1,5 @@
 import React from 'react';
+import Modal from './Modal';
 import { useT } from '../i18n';
 
 interface EndSessionSheetProps {
@@ -10,22 +11,37 @@ interface EndSessionSheetProps {
 export default function EndSessionSheet({ onConfirm, onCancel, isEnding }: EndSessionSheetProps) {
   const t = useT();
   return (
-    <div className="end-sheet-overlay" onClick={onCancel}>
-      <div className="end-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="end-sheet__handle" />
-        <h3>{t('es.title')}</h3>
-        <p>{t('es.desc')}</p>
-        <button className="end-sheet__confirm" onClick={onConfirm}>
-          {isEnding ? t('es.ending') : t('es.end')}
-        </button>
-        <button className="btn-secondary" onClick={onCancel}>
-          {t('es.keep')}
-        </button>
-      </div>
+    <Modal
+      isOpen
+      onClose={isEnding ? undefined : onCancel}
+      backdropClassName="end-sheet-overlay"
+      className="end-sheet"
+      labelledBy="end-sheet-title"
+      describedBy="end-sheet-desc"
+    >
+      <div className="end-sheet__handle" aria-hidden="true" />
+      <h3 id="end-sheet-title">{t('es.title')}</h3>
+      <p id="end-sheet-desc">{t('es.desc')}</p>
+      <button
+        type="button"
+        className="btn-destructive"
+        onClick={onConfirm}
+        disabled={isEnding}
+      >
+        {isEnding ? t('es.ending') : t('es.end')}
+      </button>
+      <button
+        type="button"
+        className="btn-secondary"
+        onClick={onCancel}
+        disabled={isEnding}
+      >
+        {t('es.keep')}
+      </button>
 
       <style>{`
         .end-sheet-overlay {
-          position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+          position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
           backdrop-filter: blur(6px);
           display: flex; align-items: flex-end;
           z-index: 100; animation: fadeIn 0.2s ease;
@@ -43,19 +59,9 @@ export default function EndSessionSheet({ onConfirm, onCancel, isEnding }: EndSe
           width: 40px; height: 4px; border-radius: 2px;
           background: var(--border-strong); margin: 12px auto var(--space-2);
         }
-        .end-sheet h3 { font-size: var(--text-md); font-weight: var(--weight-bold); letter-spacing: -0.3px; }
+        .end-sheet h3 { font-size: var(--text-md); font-weight: var(--weight-bold); letter-spacing: -0.3px; color: var(--text-primary); }
         .end-sheet p  { font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5; }
-        .end-sheet__confirm {
-          display: flex; align-items: center; justify-content: center;
-          width: 100%; padding: var(--space-4);
-          background: var(--btn-bg); color: var(--btn-text);
-          border-radius: var(--radius-md);
-          font-size: var(--text-base); font-weight: var(--weight-bold);
-          box-shadow: 0 4px 16px rgba(0, 168, 255, 0.3);
-          transition: opacity var(--t), transform var(--t);
-        }
-        .end-sheet__confirm:active { opacity: 0.85; transform: scale(0.98); }
       `}</style>
-    </div>
+    </Modal>
   );
 }

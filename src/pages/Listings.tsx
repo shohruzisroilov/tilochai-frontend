@@ -261,9 +261,21 @@ export default function Listings(_props: ListingsProps) {
     return () => clearTimeout(timer);
   }, [search]);
 
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
   function showToast(type: 'success' | 'error', text: string) {
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     setToastMsg({ type, text });
-    setTimeout(() => setToastMsg(null), 4000);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+      toastTimerRef.current = null;
+    }, 4000);
   }
 
   function openCreateModal() {
@@ -362,8 +374,23 @@ export default function Listings(_props: ListingsProps) {
     }
   }
 
+  function confirmAction(message: string): Promise<boolean> {
+    const showConfirm = window.Telegram?.WebApp?.showConfirm;
+    if (typeof showConfirm === 'function') {
+      return new Promise((resolve) => {
+        try {
+          showConfirm(message, (ok: boolean) => resolve(Boolean(ok)));
+        } catch {
+          resolve(window.confirm(message));
+        }
+      });
+    }
+    return Promise.resolve(window.confirm(message));
+  }
+
   async function handleDeleteListing(id: string) {
-    if (!window.confirm(t('listings.confirmDelete'))) return;
+    const confirmed = await confirmAction(t('listings.confirmDelete'));
+    if (!confirmed) return;
     tapHaptic('medium');
     try {
       await deleteListing(id);
@@ -639,7 +666,8 @@ export default function Listings(_props: ListingsProps) {
               aria-label={t('listings.tab.mine')}
               onClick={() => { selectionHaptic(); setActiveTab(isMine ? 'all' : 'my'); }}
             >
-              <UserCircle size={18} />
+              <UserCircle size={16} />
+              <span>My posts</span>
               {pendingCount > 0 && <span className="listings-page__mine-dot">{pendingCount}</span>}
             </button>
 
@@ -649,7 +677,7 @@ export default function Listings(_props: ListingsProps) {
               onClick={openCreateModal}
             >
               <Edit size={15} strokeWidth={2.4} />
-              <span>Post</span>
+              <span>{t('listings.new')}</span>
             </button>
           </div>
         </div>
@@ -987,7 +1015,7 @@ export default function Listings(_props: ListingsProps) {
         }
 
         .listings-toast {
-          position: fixed; top: 16px; left: 16px; right: 16px; z-index: 2000;
+          position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 16px; right: 16px; z-index: 2000;
           padding: 12px 16px; border-radius: 14px; font-size: 13px; font-weight: 600;
           display: flex; align-items: center; gap: 10px;
           box-shadow: 0 8px 24px rgba(0,0,0,0.18);
@@ -1030,9 +1058,10 @@ export default function Listings(_props: ListingsProps) {
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .listings-page__mine-btn {
-          width: 38px; height: 38px; border-radius: 12px;
+          height: 40px; padding: 0 10px; border-radius: 12px;
           border: 1px solid var(--border); background: var(--surface);
-          color: var(--text-secondary); display: flex; align-items: center; justify-content: center;
+          color: var(--text-secondary); display: flex; align-items: center; justify-content: center; gap: 5px;
+          font-size: 12px; font-weight: 700; white-space: nowrap;
           position: relative; cursor: pointer; transition: all 0.2s var(--ease-out); flex-shrink: 0;
         }
         .listings-page__mine-btn.active {
@@ -1279,41 +1308,12 @@ export default function Listings(_props: ListingsProps) {
         }
         .btn-toggle-active.active { background: var(--soft-green); color: var(--success); border-color: rgba(33, 184, 135, 0.3); }
         .btn-icon {
-          width: 34px; height: 34px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+          width: 40px; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border);
           background: var(--bg); color: var(--text-secondary); display: flex; align-items: center; justify-content: center;
           cursor: pointer;
         }
         .btn-icon--danger { color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
 
-        /* Modal Overlay & Sheet */
-        .listings-modal-overlay {
-          position: fixed; inset: 0; z-index: 1000;
-          background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(8px);
-          display: flex; align-items: flex-end; justify-content: center;
-          animation: fadeIn 0.2s var(--ease-out);
-        }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        .listings-modal {
-          width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
-          background: var(--bg-secondary); border-top-left-radius: var(--radius-xl); border-top-right-radius: var(--radius-xl);
-          border: 1px solid var(--border); border-bottom: none;
-          padding: 20px; display: flex; flex-direction: column; gap: 16px;
-          box-shadow: var(--shadow-lg);
-          animation: slideUp 0.25s var(--ease-out);
-        }
-        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-
-        .listings-modal__header {
-          display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 12px;
-        }
-        .listings-modal__header h3 { font-size: 17px; font-weight: 800; color: var(--text-primary); margin: 0; }
-        .listings-modal__close {
-          width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--bg);
-          color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer;
-        }
-
-        .listings-modal__body { display: flex; flex-direction: column; gap: 14px; }
         .form-group { display: flex; flex-direction: column; gap: 6px; }
         .form-row { display: flex; gap: 10px; }
         .flex-1 { flex: 1; }

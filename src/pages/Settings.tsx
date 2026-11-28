@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { useMutation } from '@tanstack/react-query';
 import { updateMe, updateNotifications } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { selectionHaptic, tapHaptic } from '../utils/haptics';
-import { ArrowLeft, ChevronRight, Gauge, User, Bell, Check, Loader2, Mic, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Gauge, User, Bell, Check, Loader2, Mic, Volume2, VolumeX, Square } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { notifyHaptic } from '../utils/haptics';
@@ -36,8 +36,15 @@ export default function Settings() {
   const initialSection = (screenParams?.section as any) || 'menu';
   const [section, setSection] = useState<'menu' | 'level' | 'gender' | 'notifications' | 'mic'>(initialSection);
   const [micStatus, setMicStatus] = useState<'idle' | 'testing' | 'ok' | 'fail'>('idle');
-  const [micVolume, setMicVolume] = useState(0);
+  const [micBars, setMicBars] = useState<number[]>(() => new Array(16).fill(0));
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const prevUserRef = useRef(user);
+  const streamRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const stopTimerRef = useRef<number | null>(null);
 
   const level = user?.level || 1;
   const gender = user?.gender || null;
@@ -47,7 +54,13 @@ export default function Settings() {
   const updateProfileMutation = useMutation({
     mutationFn: (patch: Record<string, any>) => updateMe(patch),
     onSuccess: (data) => {
+      setSaveError(null);
       if (data?.user) setUser(data.user);
+    },
+    onError: () => {
+      if (prevUserRef.current) setUser(prevUserRef.current);
+      setSaveError('Failed to save changes. Please try again.');
+      notifyHaptic('error');
     },
   });
 
@@ -55,13 +68,20 @@ export default function Settings() {
   const updateNotifMutation = useMutation({
     mutationFn: (prefs: Record<string, any>) => updateNotifications(prefs),
     onSuccess: (data) => {
+      setSaveError(null);
       if (data?.user) setUser(data.user);
+    },
+    onError: () => {
+      setSaveError('Failed to update notification settings. Please try again.');
+      notifyHaptic('error');
     },
   });
 
   function pickLevel(v: number) {
     if (!user || v === level) return;
     selectionHaptic();
+    setSaveError(null);
+    prevUserRef.current = user;
     setUser({ ...user, level: v }); // optimistic update
     updateProfileMutation.mutate({ level: v });
   }
@@ -70,6 +90,8 @@ export default function Settings() {
     const next = v === 'skip' ? null : v;
     if (!user || next === gender) return;
     selectionHaptic();
+    setSaveError(null);
+    prevUserRef.current = user;
     setUser({ ...user, gender: next }); // optimistic update
     updateProfileMutation.mutate({ gender: next ?? '' });
   }
@@ -77,11 +99,44 @@ export default function Settings() {
   function toggleNotif(field: string, value: boolean) {
     if (updateNotifMutation.isPending) return;
     selectionHaptic();
+    setSaveError(null);
     updateNotifMutation.mutate({ [field]: value });
   }
 
+  function cleanupMicResources() {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (stopTimerRef.current !== null) {
+      window.clearTimeout(stopTimerRef.current);
+      stopTimerRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      audioCtxRef.current.close().catch(() => {});
+      audioCtxRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    setMicBars(new Array(16).fill(0));
+  }
+
+  useEffect(() => {
+    return () => cleanupMicResources();
+  }, []);
+
+  useEffect(() => {
+    if (section !== 'mic') {
+      cleanupMicResources();
+      setMicStatus('idle');
+    }
+  }, [section]);
+
   function back() {
     tapHaptic('light');
+    cleanupMicResources();
     // If opened directly into a sub-section from another screen (e.g. from home to level)
     if (screenParams?.section && section === screenParams.section) {
       navigate(screenParams?.from || 'profile');
@@ -93,26 +148,59 @@ export default function Settings() {
   }
 
   async function testMic() {
-    if (micStatus === 'testing') return;
+    if (micStatus === 'testing') {
+      cleanupMicResources();
+      notifyHaptic('success');
+      setMicStatus('ok');
+      return;
+    }
     tapHaptic('light');
+    cleanupMicResources();
     setMicStatus('testing');
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error('Unsupported');
       }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.getTracks().forEach((track) => track.stop());
-      notifyHaptic('success');
-      setMicStatus('ok');
-      setTimeout(() => setMicStatus('idle'), 3500);
+      streamRef.current = stream;
+
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        const ctx = new AudioCtx();
+        audioCtxRef.current = ctx;
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.72;
+        src.connect(analyser);
+        const bins = new Uint8Array(analyser.frequencyBinCount);
+
+        const tick = () => {
+          analyser.getByteFrequencyData(bins);
+          const bars: number[] = [];
+          for (let i = 0; i < 16; i++) {
+            const val = bins[Math.min(i + 1, bins.length - 1)] || 0;
+            bars.push(Math.min(100, Math.round((val / 180) * 100)));
+          }
+          setMicBars(bars);
+          rafRef.current = requestAnimationFrame(tick);
+        };
+        rafRef.current = requestAnimationFrame(tick);
+      }
+
+      stopTimerRef.current = window.setTimeout(() => {
+        cleanupMicResources();
+        notifyHaptic('success');
+        setMicStatus('ok');
+      }, 4500);
     } catch {
+      cleanupMicResources();
       notifyHaptic('error');
       setMicStatus('fail');
       setMicErrorModal({
         isOpen: true,
         errorMsg: 'Microphone access is needed for live calls. Please grant permission in your device/Telegram settings.',
       });
-      setTimeout(() => setMicStatus('idle'), 3500);
     }
   }
 
@@ -121,7 +209,7 @@ export default function Settings() {
   return (
     <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)]">
       {/* Topbar */}
-      <div className="flex items-center justify-between p-4 pt-3 border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
+      <div className="flex items-center justify-between px-4 pb-3 pt-[calc(12px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
         <Button variant="ghost" size="icon" aria-label="Back" className="rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]" onClick={back}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
@@ -130,6 +218,11 @@ export default function Settings() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-[calc(40px+env(safe-area-inset-bottom,0px))]">
+        {saveError && (
+          <div className="p-3 rounded-xl bg-[var(--danger-bg)] border border-[var(--danger-border)] text-xs text-[var(--danger-text)] font-medium text-center">
+            {saveError}
+          </div>
+        )}
         {/* Main Menu */}
         {section === 'menu' && (
           <div className="space-y-3">
@@ -217,7 +310,7 @@ export default function Settings() {
                 </div>
                 <div
                   className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 ease-in-out shrink-0 ${
-                    soundOn ? 'bg-[#00A8FF]' : 'bg-[var(--surface-3)]'
+                    soundOn ? 'bg-[var(--primary)]' : 'bg-[var(--surface-3)]'
                   }`}
                 >
                   <div
@@ -435,22 +528,38 @@ export default function Settings() {
                 <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-[260px]">
                   {micStatus === 'ok'
                     ? 'Your microphone is detected and ready for voice calls.'
+                    : micStatus === 'testing'
+                    ? 'Speak normally to watch the audio bars react in real time.'
                     : micStatus === 'fail'
                     ? 'Please grant microphone access in Telegram / device settings.'
-                    : 'Tap the button below to test your audio input.'}
+                    : 'Tap below to capture live audio levels from your microphone.'}
                 </p>
               </div>
 
+              {micStatus === 'testing' && (
+                <div
+                  className="w-full max-w-[240px] h-12 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] flex items-end justify-center gap-1 py-2"
+                  aria-label="Live microphone input level"
+                >
+                  {micBars.map((levelPct, idx) => (
+                    <span
+                      key={idx}
+                      className="flex-1 rounded-full bg-gradient-to-t from-[#7C3AED] to-[#00B2FE] transition-[height] duration-75"
+                      style={{ height: `${Math.max(14, levelPct)}%` }}
+                    />
+                  ))}
+                </div>
+              )}
+
               <Button
                 type="button"
-                className="w-full font-bold mt-2 bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white hover:opacity-95"
+                className="w-full font-bold mt-1 bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white hover:opacity-95"
                 onClick={testMic}
-                disabled={micStatus === 'testing'}
               >
                 {micStatus === 'testing' ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Testing…
+                    <Square className="w-3.5 h-3.5 mr-2 fill-current" />
+                    Stop Test
                   </>
                 ) : micStatus === 'ok' ? (
                   'Test Again'

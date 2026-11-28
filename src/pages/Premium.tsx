@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import useAppStore from '../store/useAppStore';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
+import { getDailyQuota } from '../lib/utils';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -9,9 +10,9 @@ import {
   Check,
   Send,
   Users,
-  Clock,
   Sparkles,
   Zap,
+  ChevronDown,
 } from 'lucide-react';
 
 const CARD_NUMBER = '9860190110799466';
@@ -22,6 +23,7 @@ const ADMIN_USERNAME = 'Shohruz_Isroilov';
 export default function Premium() {
   const { user, navigate, screenParams } = useAppStore();
   const [copied, setCopied] = useState(false);
+  const [showRenew, setShowRenew] = useState(false);
 
   const back = () => navigate(screenParams?.from || 'home');
   const backRef = useRef(back);
@@ -76,13 +78,17 @@ export default function Premium() {
     }
   }
 
-  const isPremium = Boolean(user?.isPremium);
+  const { isPremium, dailyLimit, isUnlimited } = getDailyQuota(user);
+  const freeMins = dailyLimit > 0 ? dailyLimit : 15;
+  const expiryStr = user?.premiumUntil
+    ? new Date(user.premiumUntil).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
+    : null;
 
   return (
     <div className="prem-page">
       {/* Top Bar */}
       <div className="prem-topbar">
-        <button className="prem-back" onClick={back} aria-label="Go Back">
+        <button type="button" className="prem-back" onClick={() => { tapHaptic('light'); back(); }} aria-label="Go Back">
           <ArrowLeft size={20} />
         </button>
         <h1 className="prem-topbar-title">Plans &amp; Premium</h1>
@@ -106,59 +112,71 @@ export default function Premium() {
           </h2>
           <p className="prem-hero__sub">
             {isPremium
-              ? 'You have unlimited daily talk time and VIP priority matching. Enjoy your practice!'
-              : 'Practice free for 15 minutes every day, or upgrade to talk as much as you want for 26,000 so\'m/month.'}
+              ? expiryStr
+                ? `Your VIP membership is active until ${expiryStr}.`
+                : 'You have unlimited daily talk time and VIP priority matching.'
+              : isUnlimited
+              ? `Enjoy unlimited free speaking, or upgrade for VIP priority matching (${AMOUNT_UZS}/month).`
+              : `Practice free for ${freeMins} minutes every day, or upgrade to talk without limits for ${AMOUNT_UZS}/month.`}
           </p>
         </div>
 
         {/* Pricing Cards Grid */}
         <div className="prem-cards-grid">
-          {/* FREE PLAN */}
-          <div className="prem-tier-card prem-tier-card--free">
-            <div className="prem-tier-header">
-              <div>
-                <span className="prem-tier-tag">Free Plan</span>
-                <h3 className="prem-tier-name">Standard Free</h3>
+          {/* FREE PLAN — shown only for non-premium users */}
+          {!isPremium && (
+            <div className="prem-tier-card prem-tier-card--free">
+              <div className="prem-tier-header">
+                <div>
+                  <span className="prem-tier-tag">Free Plan</span>
+                  <h3 className="prem-tier-name">Standard Free</h3>
+                </div>
+                <div className="prem-tier-price">
+                  <span className="prem-tier-amount">0</span>
+                  <span className="prem-tier-period">soʻm</span>
+                </div>
               </div>
-              <div className="prem-tier-price">
-                <span className="prem-tier-amount">0</span>
-                <span className="prem-tier-period">soʻm</span>
-              </div>
+
+              <ul className="prem-features-list">
+                <li>
+                  <CheckCircle2 size={16} className="prem-feat-icon text-emerald-400" />
+                  <span>
+                    {isUnlimited ? (
+                      <><strong>Unlimited free</strong> speaking right now</>
+                    ) : (
+                      <><strong>{freeMins} free minutes</strong> every single day</>
+                    )}
+                  </span>
+                </li>
+                <li>
+                  <CheckCircle2 size={16} className="prem-feat-icon text-emerald-400" />
+                  <span>Talk with real partners anytime</span>
+                </li>
+                <li>
+                  <Users size={16} className="prem-feat-icon text-sky-400" />
+                  <span>Invite friends to get <strong>+15 bonus minutes</strong> each</span>
+                </li>
+              </ul>
+
+              <button
+                type="button"
+                className="prem-tier-btn prem-tier-btn--free"
+                onClick={() => {
+                  tapHaptic('light');
+                  navigate('invite', { from: 'premium' });
+                }}
+              >
+                <Users size={16} />
+                <span>Invite Friends (+15m)</span>
+              </button>
             </div>
-
-            <ul className="prem-features-list">
-              <li>
-                <CheckCircle2 size={16} className="prem-feat-icon text-emerald-400" />
-                <span><strong>15 free minutes</strong> every single day</span>
-              </li>
-              <li>
-                <CheckCircle2 size={16} className="prem-feat-icon text-emerald-400" />
-                <span>Talk with real partners anytime</span>
-              </li>
-              <li>
-                <Users size={16} className="prem-feat-icon text-sky-400" />
-                <span>Invite friends to get <strong>+15 bonus minutes</strong> each</span>
-              </li>
-            </ul>
-
-            <button
-              type="button"
-              className="prem-tier-btn prem-tier-btn--free"
-              onClick={() => {
-                tapHaptic('light');
-                navigate('invite', { from: 'premium' });
-              }}
-            >
-              <Users size={16} />
-              <span>Invite Friends (+15m)</span>
-            </button>
-          </div>
+          )}
 
           {/* PREMIUM PLAN */}
           <div className="prem-tier-card prem-tier-card--premium">
             <div className="prem-premium-ribbon">
               <Crown size={12} />
-              <span>Most Popular</span>
+              <span>{isPremium ? 'Active Plan' : 'Most Popular'}</span>
             </div>
 
             <div className="prem-tier-header">
@@ -193,65 +211,89 @@ export default function Premium() {
               </li>
             </ul>
 
-            {/* Bank Card Box */}
-            <div className="prem-bank-card" onClick={handleCopyCard}>
-              <div className="prem-bank-card__top">
-                <span className="prem-bank-card__chip">Uzcard / Humo</span>
-                <span className="prem-bank-card__badge">{AMOUNT_UZS}</span>
-              </div>
+            {isPremium && (
+              <button
+                type="button"
+                className="prem-tier-btn prem-tier-btn--free"
+                onClick={() => {
+                  tapHaptic('light');
+                  setShowRenew((v) => !v);
+                }}
+              >
+                <span>{showRenew ? 'Hide Renewal Details' : 'Extend / Renew Membership'}</span>
+                <ChevronDown
+                  size={16}
+                  style={{
+                    transform: showRenew ? 'rotate(180deg)' : 'rotate(0deg)',
+                    transition: 'transform 0.2s ease',
+                  }}
+                />
+              </button>
+            )}
 
-              <div className="prem-bank-card__num-row">
-                <span className="prem-bank-card__num">
-                  {CARD_NUMBER.replace(/(\d{4})/g, '$1 ').trim()}
-                </span>
-              </div>
+            {(!isPremium || showRenew) && (
+              <>
+                {/* Bank Card Box */}
+                <div className="prem-bank-card" onClick={handleCopyCard}>
+                  <div className="prem-bank-card__top">
+                    <span className="prem-bank-card__chip">Uzcard / Humo</span>
+                    <span className="prem-bank-card__badge">{AMOUNT_UZS}</span>
+                  </div>
 
-              <div className="prem-bank-card__bot">
-                <div>
-                  <span className="prem-bank-card__sublabel">Card Holder</span>
-                  <p className="prem-bank-card__holder">{CARD_HOLDER}</p>
+                  <div className="prem-bank-card__num-row">
+                    <span className="prem-bank-card__num">
+                      {CARD_NUMBER.replace(/(\d{4})/g, '$1 ').trim()}
+                    </span>
+                  </div>
+
+                  <div className="prem-bank-card__bot">
+                    <div>
+                      <span className="prem-bank-card__sublabel">Card Holder</span>
+                      <p className="prem-bank-card__holder">{CARD_HOLDER}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleCopyCard();
+                      }}
+                      className={`prem-copy-btn ${copied ? 'copied' : ''}`}
+                    >
+                      {copied ? <Check size={14} /> : <Copy size={14} />}
+                      <span>{copied ? 'Copied!' : 'Copy Card'}</span>
+                    </button>
+                  </div>
                 </div>
+
+                {/* Instruction Steps */}
+                <div className="prem-steps">
+                  <div className="prem-step">
+                    <span className="prem-step__num">1</span>
+                    <p>Transfer <strong>{AMOUNT_UZS}</strong> to the card above</p>
+                  </div>
+                  <div className="prem-step">
+                    <span className="prem-step__num">2</span>
+                    <p>Take a screenshot of your payment receipt</p>
+                  </div>
+                  <div className="prem-step">
+                    <span className="prem-step__num">3</span>
+                    <p>Send the receipt on Telegram to <strong>@{ADMIN_USERNAME}</strong></p>
+                  </div>
+                </div>
+
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleCopyCard();
-                  }}
-                  className={`prem-copy-btn ${copied ? 'copied' : ''}`}
+                  className="prem-cta-btn"
+                  onClick={handleSendReceipt}
                 >
-                  {copied ? <Check size={14} /> : <Copy size={14} />}
-                  <span>{copied ? 'Copied!' : 'Copy Card'}</span>
+                  <Send size={18} />
+                  <span>Send Receipt to Admin</span>
                 </button>
-              </div>
-            </div>
-
-            {/* Instruction Steps */}
-            <div className="prem-steps">
-              <div className="prem-step">
-                <span className="prem-step__num">1</span>
-                <p>Transfer <strong>{AMOUNT_UZS}</strong> to the card above</p>
-              </div>
-              <div className="prem-step">
-                <span className="prem-step__num">2</span>
-                <p>Take a screenshot of your payment receipt</p>
-              </div>
-              <div className="prem-step">
-                <span className="prem-step__num">3</span>
-                <p>Send the receipt on Telegram to <strong>@{ADMIN_USERNAME}</strong></p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="prem-cta-btn"
-              onClick={handleSendReceipt}
-            >
-              <Send size={18} />
-              <span>Send Receipt to Admin</span>
-            </button>
-            <p className="prem-note">
-              Your Premium will be activated right after the admin verifies your receipt.
-            </p>
+                <p className="prem-note">
+                  Your Premium will be activated right after the admin verifies your receipt.
+                </p>
+              </>
+            )}
           </div>
         </div>
       </div>

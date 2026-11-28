@@ -117,7 +117,7 @@ function AuthErrorScreen({
 }
 
 function TelegramApp() {
-  const { screen, navigate, isAuthLoading, appError, appErrorAction, user, isSubscribed, setIsSubscribed } =
+  const { screen, navigate, isAuthLoading, appError, appErrorAction, user } =
     useAppStore();
   useAuth();
   useSocket();

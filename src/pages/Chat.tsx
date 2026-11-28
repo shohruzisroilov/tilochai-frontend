@@ -12,7 +12,8 @@ import SpeakingQuestions from '../components/SpeakingQuestions';
 import { useT } from '../i18n';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 import { playCallEndSound } from '../utils/audio';
-import { AlertCircle, AlertTriangle, X, Lightbulb, ChevronRight, ArrowLeft, Clock, Volume2 } from 'lucide-react';
+import { getDailyQuota } from '../lib/utils';
+import { AlertCircle, AlertTriangle, X, Clock, Volume2 } from 'lucide-react';
 
 function fmt(s: number): string {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -310,6 +311,8 @@ export default function Chat() {
   }, []);
 
   const timerRef = useRef<any>(null);
+  const elapsedRef = useRef(0);
+  elapsedRef.current = elapsed;
 
   useEffect(() => {
     if (session?.id) joinSession(session.id);
@@ -369,13 +372,7 @@ export default function Chat() {
     navigate('session_end', { sessionId: session?.id, elapsed });
   }
 
-  const isPremium = Boolean(user?.isPremium);
-  const dailyLimit = user?.dailyLimit ?? 15;
-  const isUnlimited = isPremium || dailyLimit <= 0;
-  const computedMins = Math.max(0, dailyLimit - (user?.dailyMinutes || 0)) + (user?.bonusMinutes || 0);
-  const availableMinutes = isUnlimited
-    ? Infinity
-    : (typeof user?.availableMinutes === 'number' ? user.availableMinutes : computedMins);
+  const { isPremium, dailyLimit, isUnlimited, availableMinutes } = getDailyQuota(user);
   const maxAllowedSeconds = isUnlimited ? Infinity : Math.max(60, availableMinutes * 60);
 
   const handleLimitReached = useCallback(() => {
@@ -401,14 +398,14 @@ export default function Chat() {
     timerRef.current = setInterval(() => {
       setElapsed((prev) => {
         const next = prev + 1;
-        if (!isPremium && maxAllowedSeconds < Infinity && next >= maxAllowedSeconds) {
+        if (!isUnlimited && maxAllowedSeconds < Infinity && next >= maxAllowedSeconds) {
           handleLimitReachedRef.current();
         }
         return next;
       });
     }, 1000);
     return () => clearInterval(timerRef.current);
-  }, [partnerConnected, isPremium, maxAllowedSeconds]);
+  }, [partnerConnected, isUnlimited, maxAllowedSeconds]);
 
   const handlePartnerLeft = useCallback(() => {
     if (ending) return;
@@ -417,10 +414,10 @@ export default function Chat() {
     if (session?.id) {
       try { endSession(session.id); } catch {}
     }
-    navigate('session_end', { sessionId: session?.id, elapsed, reason: 'partner_left' });
-  }, [ending, session?.id, elapsed, navigate]);
+    navigate('session_end', { sessionId: session?.id, elapsed: elapsedRef.current, reason: 'partner_left' });
+  }, [ending, session?.id, navigate]);
 
-  const remainingSeconds = !isPremium && maxAllowedSeconds < Infinity ? Math.max(0, maxAllowedSeconds - elapsed) : Infinity;
+  const remainingSeconds = !isUnlimited && maxAllowedSeconds < Infinity ? Math.max(0, maxAllowedSeconds - elapsed) : Infinity;
 
   const unread = showChat ? 0 : Math.max(0, messages.length - lastSeenCount);
   useEffect(() => {
@@ -551,8 +548,15 @@ export default function Chat() {
               <span className="call-header__name">
                 {session?.partnerName || 'Partner'}
                 {Boolean(session?.partnerIsPremium) && (
-                  <span className="ml-1.5 inline-flex items-center px-1.5 py-0.5 text-[10px] font-black rounded-full bg-gradient-to-r from-amber-500/20 to-yellow-500/20 text-amber-400 border border-amber-500/40">
-                    👑 VIP
+                  <span
+                    className="ml-1.5 inline-flex items-center px-1.5 py-0.5 text-[10px] font-black rounded-full"
+                    style={{
+                      background: 'var(--vip-bg)',
+                      color: 'var(--vip-text)',
+                      border: '1px solid var(--vip-border)',
+                    }}
+                  >
+                    VIP
                   </span>
                 )}
               </span>
@@ -766,16 +770,16 @@ export default function Chat() {
           display: flex; align-items: center; justify-content: center; gap: var(--space-2);
           margin: var(--space-0-5) var(--space-4) var(--space-1-5);
           padding: var(--space-2) var(--space-3);
-          background: rgba(255,149,0,0.12);
-          border: 1px solid rgba(255,149,0,0.22);
+          background: var(--warning-bg);
+          border: 1px solid rgba(245, 158, 11, 0.3);
           border-radius: 12px;
           font-size: var(--text-sm); font-weight: var(--weight-semi);
-          color: #ffb454;
+          color: var(--warning);
         }
         .call-waiting-spinner {
           width: 13px; height: 13px; border-radius: 50%;
-          border: 2px solid rgba(255,180,84,0.35);
-          border-top-color: #ffb454;
+          border: 2px solid rgba(245, 158, 11, 0.35);
+          border-top-color: var(--warning);
           animation: spin 0.8s linear infinite;
         }
 

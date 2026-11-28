@@ -6,6 +6,8 @@ import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
 import { playStarSound } from '../utils/audio';
 import ReportSheet from '../components/ReportSheet';
+import DailyLimitPrompt from '../components/DailyLimitPrompt';
+import { getDailyQuota } from '../lib/utils';
 import { Star, Check, Flag, PartyPopper, LogOut, Clock } from 'lucide-react';
 
 function Stars({ value, onChange }: { value: number; onChange: (v: number) => void }) {
@@ -32,7 +34,7 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
 
 export default function SessionEnd() {
   const { user, session, screenParams, navigate, clearSession, setMatchingStatus } = useAppStore();
-  const dailyLimit = user?.dailyLimit && user.dailyLimit > 0 ? user.dailyLimit : 15;
+  const { dailyLimit } = getDailyQuota(user);
   const t = useT();
   const LABELS = ['', t('se.rate.1'), t('se.rate.2'), t('se.rate.3'), t('se.rate.4'), t('se.rate.5')];
   const [rating, setRating]       = useState(0);
@@ -158,35 +160,31 @@ export default function SessionEnd() {
           </div>
         )}
 
-        {!submitted ? (
-          <div className="end-rate fade-up">
-            <p className="end-rate-title">{t('se.rate')}</p>
-            {rating > 0 && <p className="end-rate-label">{LABELS[rating]}</p>}
-            <Stars value={rating} onChange={setRating} />
-            <button className="btn-primary" onClick={handleRate} disabled={!rating || loading}>
-              {loading ? t('se.submitting') : t('se.submit')}
-            </button>
-            <button className="end-skip" onClick={() => setSubmitted(true)}>{t('se.skip')}</button>
-          </div>
-        ) : (
-          <div className="end-thanks fade-up">
-            <p>{t('se.thanks')}</p>
-          </div>
+        {!isAi && (
+          !submitted ? (
+            <div className="end-rate fade-up">
+              <p className="end-rate-title">{t('se.rate')}</p>
+              {rating > 0 && <p className="end-rate-label">{LABELS[rating]}</p>}
+              <Stars value={rating} onChange={setRating} />
+              <button className="btn-primary" onClick={handleRate} disabled={!rating || loading}>
+                {loading ? t('se.submitting') : t('se.submit')}
+              </button>
+              <button className="end-skip" onClick={() => setSubmitted(true)}>{t('se.skip')}</button>
+            </div>
+          ) : (
+            <div className="end-thanks fade-up">
+              <p>{t('se.thanks')}</p>
+            </div>
+          )
         )}
 
         <div className="end-actions fade-up" style={{ width: '100%', marginTop: 12 }}>
           {reason === 'daily_limit' ? (
-            <>
-              <button
-                className="w-full h-12 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-black font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/30 active:scale-[0.98] transition-transform mb-2"
-                onClick={() => navigate('premium', { from: 'session_end' })}
-              >
-                <span>Get Unlimited Premium</span>
-              </button>
-              <button className="btn-primary" onClick={() => navigate('invite', { from: 'session_end' })}>
-                Invite Friends (+15m Bonus)
-              </button>
-            </>
+            <DailyLimitPrompt
+              dailyLimit={dailyLimit}
+              onPremium={() => navigate('premium', { from: 'session_end' })}
+              onInvite={() => navigate('invite', { from: 'session_end' })}
+            />
           ) : (
             <button className="btn-primary" onClick={goMatch}>{t('se.findAnother')}</button>
           )}
@@ -217,7 +215,8 @@ export default function SessionEnd() {
       <style>{`
         .end-screen {
           display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-          padding: 32px 16px 40px; flex: 1; background: var(--bg);
+          padding: calc(28px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px));
+          flex: 1; background: var(--bg);
           overflow-y: auto; overflow-x: hidden; width: 100%; position: relative;
         }
         .end-body {

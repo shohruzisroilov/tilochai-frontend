@@ -32,28 +32,30 @@ export default function Statistics() {
   const [range, setRange] = useState('week');
   const [cache, setCache] = useState<Record<string, any[]>>({});
   const [granByRange, setGranByRange] = useState<Record<string, string>>({});
+  const [activityError, setActivityError] = useState<Record<string, boolean>>({});
 
   const back = () => navigate(screenParams?.from || 'profile');
 
   const fetchedRangesRef = useRef<Set<string>>(new Set());
 
-  useEffect(() => {
-    if (fetchedRangesRef.current.has(range)) return;
-    fetchedRangesRef.current.add(range);
-    let alive = true;
-    getActivity(range)
+  function fetchRange(targetRange: string) {
+    if (fetchedRangesRef.current.has(targetRange)) return;
+    fetchedRangesRef.current.add(targetRange);
+    setActivityError((e) => ({ ...e, [targetRange]: false }));
+    getActivity(targetRange)
       .then((d) => {
-        if (!alive) return;
-        setCache((c) => ({ ...c, [range]: d.buckets || [] }));
-        setGranByRange((g) => ({ ...g, [range]: d.granularity || 'day' }));
+        setCache((c) => ({ ...c, [targetRange]: d.buckets || [] }));
+        setGranByRange((g) => ({ ...g, [targetRange]: d.granularity || 'day' }));
       })
       .catch(() => {
-        fetchedRangesRef.current.delete(range);
-        if (!alive) return;
-        setCache((c) => ({ ...c, [range]: [] }));
-        setGranByRange((g) => ({ ...g, [range]: 'day' }));
+        fetchedRangesRef.current.delete(targetRange);
+        setActivityError((e) => ({ ...e, [targetRange]: true }));
       });
-    return () => { alive = false; };
+  }
+
+  useEffect(() => {
+    fetchRange(range);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [range]);
 
   const backRef = useRef(back);
@@ -137,7 +139,19 @@ export default function Statistics() {
             </div>
           )}
 
-          {buckets === null ? (
+          {activityError[range] && buckets === null ? (
+            <div className="stx-empty" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <span>{t('common.errorLoad')}</span>
+              <button
+                type="button"
+                className="stx-seg-btn stx-seg-btn--on"
+                style={{ flex: 'none', padding: '8px 16px' }}
+                onClick={() => fetchRange(range)}
+              >
+                Retry
+              </button>
+            </div>
+          ) : buckets === null ? (
             <div className="stx-chart stx-chart--skel">
               {[0, 1, 2, 3, 4, 5, 6].map((i) => (
                 <div className="stx-bar-col" key={i}>

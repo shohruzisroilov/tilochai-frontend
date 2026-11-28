@@ -3,7 +3,8 @@ import { useMatch } from '../hooks/useMatch';
 import { useSocket } from '../hooks/useSocket';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
-import { Users, RotateCcw, Megaphone, MessageSquare, KeyRound, Sparkles, Gift, Bot } from 'lucide-react';
+import { Users, RotateCcw, Megaphone, MessageSquare, KeyRound, Sparkles, Bot } from 'lucide-react';
+import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import { getDailyQuota } from '../lib/utils';
 
 const SPEAKING_TIPS = [
@@ -92,36 +93,13 @@ export default function Matching() {
     return (
       <div className="mt">
         <div className="mt__body scale-in">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#00B2FE] text-white flex items-center justify-center shadow-lg shadow-purple-900/40">
-            <Gift size={32} />
-          </div>
-
-          <div className="mt__copy">
-            <h2 className="mt__title">{dailyLimit} Minutes Used Today!</h2>
-            <p className="mt__desc">
-              Your free {dailyLimit} minutes of speaking time for today has ended.
-              Get <strong>Unlimited Premium (26 000 so'm)</strong> or invite friends to get <strong className="text-[var(--text-primary)]">+15 bonus minutes</strong> for each friend!
-            </p>
-          </div>
-
-          <button
-            className="w-full h-12 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-black font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/30 active:scale-[0.98] transition-transform"
-            onClick={() => navigate('premium', { from: 'matching' })}
-          >
-            <span>Get Unlimited Premium</span>
-          </button>
-
-          <button
-            className="btn-primary flex items-center justify-center gap-2 w-full"
-            onClick={() => navigate('invite', { from: 'matching' })}
-          >
-            <Gift size={18} />
-            <span>Invite Friends (+15m)</span>
-          </button>
-
-          <button className="btn-quiet" onClick={() => navigate('home')}>
-            {t('common.goBack')}
-          </button>
+          <DailyLimitPrompt
+            dailyLimit={dailyLimit}
+            onPremium={() => navigate('premium', { from: 'matching' })}
+            onInvite={() => navigate('invite', { from: 'matching' })}
+            onDismiss={() => navigate('home')}
+            dismissLabel={t('common.goBack')}
+          />
         </div>
         <Styles />
       </div>
@@ -252,12 +230,12 @@ export default function Matching() {
 
         {/* If searching for >= 15 seconds, offer instant switch to AI Partner if configured */}
         {!isPrivateRoom && aiEnabled && elapsed >= 15 && (
-          <div className="w-full p-3.5 rounded-2xl bg-gradient-to-r from-purple-900/30 to-blue-900/30 border border-purple-500/30 flex flex-col items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
+          <div className="w-full p-3.5 rounded-2xl bg-[var(--primary-subtle)] border border-[var(--border-strong)] flex flex-col items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
             <span className="text-xs text-[var(--text-secondary)] font-medium text-center">
               Don't want to wait? Practice with AI Voice Partner right now!
             </span>
             <button
-              className="w-full h-10 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md shadow-purple-900/30 active:scale-98 transition-transform"
+              className="w-full h-11 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-[var(--primary-shadow)] active:scale-98 transition-transform"
               onClick={() => {
                 cancel();
                 navigate('ai_talk');
@@ -341,13 +319,6 @@ const Styles = React.memo(function Styles() {
       }
       @keyframes dialScan { to { transform: rotate(360deg); } }
 
-      .mt__glyph {
-        width: 68px; height: 68px; border-radius: var(--radius-full);
-        display: flex; align-items: center; justify-content: center;
-        background: var(--soft-yellow); color: #B45309;
-        border: 1px solid rgba(255, 200, 87, 0.4);
-      }
-
       .mt__copy { display: flex; flex-direction: column; gap: var(--space-1-5); }
       .mt__title {
         font-family: var(--font-display);
@@ -356,10 +327,6 @@ const Styles = React.memo(function Styles() {
         display: flex; align-items: flex-end; justify-content: center; gap: 5px;
       }
       .mt__desc { font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.55; }
-      .mt__fine {
-        font-size: var(--text-xs); color: var(--text-secondary);
-        margin-top: calc(var(--space-2) * -1);
-      }
 
       .mt__dots { display: inline-flex; gap: 3px; padding-bottom: 6px; }
       .mt__dots i {

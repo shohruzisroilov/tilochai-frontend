@@ -110,7 +110,7 @@ export default function Reviews() {
       <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-[calc(40px+env(safe-area-inset-bottom,0px))]">
         {/* Current user's own review status (if submitted) */}
         {myReview ? (
-          <Card className="p-4 space-y-3 bg-gradient-to-br from-purple-950/20 to-blue-950/20 border border-purple-500/30 rounded-2xl shadow-sm">
+          <Card className="p-4 space-y-3 bg-[var(--surface)] border border-[var(--border-strong)] rounded-2xl shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black tracking-tight text-[var(--text-primary)]">Your Review</span>
               <span
@@ -161,11 +161,11 @@ export default function Reviews() {
         ) : (
           <button
             type="button"
-            className="w-full h-11 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md shadow-purple-900/30 active:scale-98 transition-transform"
+            className="w-full h-11 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-[var(--primary-shadow)] active:scale-98 transition-transform"
             onClick={handleOpenWrite}
           >
             <MessageSquarePlus size={16} />
-            <span>Fikr qoldirish (Write a Review)</span>
+            <span>{t('rm.write')}</span>
           </button>
         )}
 

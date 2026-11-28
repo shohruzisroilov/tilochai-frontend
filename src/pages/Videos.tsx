@@ -156,7 +156,7 @@ export default function Videos() {
                       </div>
                     )}
                     <iframe
-                      src={`${video.embedUrl}&autoplay=1`}
+                      src={`${video.embedUrl}${video.embedUrl.includes('?') ? '&' : '?'}autoplay=1`}
                       title={video.title}
                       onLoad={() => setIframeReadyId(video.id)}
                       className="relative z-10 w-full h-full border-0"
@@ -210,9 +210,9 @@ export default function Videos() {
                       tapHaptic();
                       scrollToIndex(idx - 1);
                     }}
-                    className="w-9 h-9 rounded-full bg-black/45 backdrop-blur-sm border border-white/15 text-white/90 flex items-center justify-center disabled:opacity-20 active:scale-90 transition-transform"
+                    className="w-11 h-11 rounded-full bg-black/45 backdrop-blur-sm border border-white/15 text-white/90 flex items-center justify-center disabled:opacity-20 active:scale-90 transition-transform"
                   >
-                    <ChevronUp size={18} />
+                    <ChevronUp size={20} />
                   </button>
                   <button
                     type="button"
@@ -222,9 +222,9 @@ export default function Videos() {
                       tapHaptic();
                       scrollToIndex(idx + 1);
                     }}
-                    className="w-9 h-9 rounded-full bg-black/45 backdrop-blur-sm border border-white/15 text-white/90 flex items-center justify-center disabled:opacity-20 active:scale-90 transition-transform"
+                    className="w-11 h-11 rounded-full bg-black/45 backdrop-blur-sm border border-white/15 text-white/90 flex items-center justify-center disabled:opacity-20 active:scale-90 transition-transform"
                   >
-                    <ChevronDown size={18} />
+                    <ChevronDown size={20} />
                   </button>
                 </div>
               </div>

@@ -95,38 +95,6 @@ export interface SavedQuestion {
   savedAt: string;
 }
 
-export interface IeltsCriterion {
-  band: string;
-  comment: string;
-}
-
-export interface IeltsFeedback {
-  overall: string;
-  fluency: IeltsCriterion;
-  lexical: IeltsCriterion;
-  grammar: IeltsCriterion;
-  pronunciation: IeltsCriterion;
-  partNotes: {
-    part1: string;
-    part2: string;
-    part3: string;
-  };
-  fixes: Array<{
-    said: string;
-    better: string;
-    why: string;
-  }>;
-  advice: string;
-}
-
-export interface IeltsTestStatus {
-  active: boolean;
-  free_trials_left: number;
-  premium_daily_left: number;
-  can_start: boolean;
-  reason?: string;
-}
-
 export interface AppReview {
   id: string | number;
   rating: number;

@@ -48,8 +48,8 @@ export default function HomeHeader({
           <div className="hh__name-row">
             <span className="hh__name">{user?.displayName || t('common.anonymous')}</span>
             {isPremium && (
-              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-black bg-gradient-to-r from-amber-500/20 to-yellow-500/20 text-amber-400 border border-amber-500/40 shrink-0">
-                <Crown size={9} className="fill-amber-400 text-amber-300" />
+              <span className="hh__vip-tag">
+                <Crown size={9} className="fill-current" />
                 <span>VIP</span>
               </span>
             )}
@@ -65,12 +65,12 @@ export default function HomeHeader({
           {isPremium ? (
             <button
               type="button"
-              className="hh__pill hh__pill--time border-amber-500/40 bg-amber-500/10"
+              className="hh__pill hh__pill--vip"
               onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
               aria-label="Premium VIP"
             >
-              <Crown size={12} className="text-amber-400" />
-              <span className="hh__pill-text text-amber-300 font-bold">VIP</span>
+              <Crown size={12} />
+              <span className="hh__pill-text hh__pill-text--vip">VIP</span>
             </button>
           ) : isUnlimited ? (
             <button
@@ -79,7 +79,7 @@ export default function HomeHeader({
               onClick={() => { tapHaptic('light'); navigate('invite', { from: 'home' }); }}
               aria-label="Unlimited speaking"
             >
-              <Clock size={12} className="text-[#00B2FE]" />
+              <Clock size={12} className="text-[var(--accent-cyan)]" />
               <span className="hh__pill-text">∞</span>
             </button>
           ) : (
@@ -89,7 +89,7 @@ export default function HomeHeader({
               onClick={() => { tapHaptic('light'); navigate('invite', { from: 'home' }); }}
               aria-label="Available minutes today"
             >
-              <Clock size={12} className={availableMinutes <= 3 ? 'text-amber-400' : 'text-[#00B2FE]'} />
+              <Clock size={12} style={{ color: availableMinutes <= 3 ? 'var(--warning)' : 'var(--accent-cyan)' }} />
               <span className="hh__pill-text">{availableMinutes}m</span>
             </button>
           )}
@@ -164,6 +164,21 @@ export default function HomeHeader({
         .hh__pill--time {
           border-color: rgba(0, 178, 254, 0.3);
           background: rgba(0, 178, 254, 0.08);
+        }
+        .hh__pill--vip {
+          border-color: var(--vip-border);
+          background: var(--vip-bg);
+          color: var(--vip-text);
+        }
+        .hh__vip-tag {
+          display: inline-flex; align-items: center; gap: 3px;
+          padding: 2px 6px; border-radius: var(--radius-full);
+          font-size: 9px; font-weight: 800; flex-shrink: 0;
+          background: var(--vip-bg); color: var(--vip-text);
+          border: 1px solid var(--vip-border);
+        }
+        .hh__pill-text--vip {
+          color: var(--vip-text);
         }
         .hh__pill--low {
           border-color: rgba(245, 158, 11, 0.45);

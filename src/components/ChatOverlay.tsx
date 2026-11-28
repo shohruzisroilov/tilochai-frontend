@@ -165,7 +165,7 @@ export default function ChatOverlay({
 
         .chat-overlay__header {
           display: flex; align-items: center; justify-content: space-between;
-          padding: var(--space-4) var(--space-4) var(--space-3);
+          padding: calc(var(--space-3) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-3);
           border-bottom: 1px solid var(--border);
           flex-shrink: 0;
         }
@@ -173,7 +173,7 @@ export default function ChatOverlay({
           font-size: var(--text-md); font-weight: var(--weight-bold); letter-spacing: -0.3px;
         }
         .chat-overlay__close {
-          width: 32px; height: 32px; border-radius: 50%;
+          width: 40px; height: 40px; border-radius: 50%;
           background: var(--bg-secondary); color: var(--text-secondary);
           display: flex; align-items: center; justify-content: center;
           transition: opacity var(--t);

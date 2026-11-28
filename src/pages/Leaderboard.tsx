@@ -9,7 +9,7 @@ import { Flame, Star, Trophy, Crown, Calendar, BarChart3 } from 'lucide-react';
 
 const LEVEL_CODE: Record<number, string> = { 1: 'A1', 2: 'A2', 3: 'B1', 4: 'B2', 5: 'C1', 6: 'C2' };
 
-function Row({ row, index, me, valueText }: { row: any; index: number; me: any; valueText: React.ReactNode }) {
+function Row({ row, index, me, valueText, isRated }: { row: any; index: number; me: any; valueText: React.ReactNode; isRated?: boolean }) {
   const t = useT();
   const isMe = me && row.id === me;
   const name = row.display_name || row.username || t('common.anonymous');
@@ -47,7 +47,11 @@ function Row({ row, index, me, valueText }: { row: any; index: number; me: any; 
         )}
       </div>
       <div className="lb-row__value-col">
-        <Flame size={14} className="text-[#FF9F0A]" />
+        {isRated ? (
+          <Star size={14} fill="currentColor" className="text-[#F59E0B]" />
+        ) : (
+          <Flame size={14} className="text-[#FF9F0A]" />
+        )}
         <span className="lb-row__value">{valueText}</span>
       </div>
     </div>
@@ -94,7 +98,7 @@ export default function Leaderboard() {
 
   return (
     <div className="lb">
-      {/* Header Banner with Podium Illustration */}
+      {/* Header */}
       <div className="lb-head">
         <div className="lb-head__left">
           <div className="lb-head__icon">
@@ -104,11 +108,6 @@ export default function Leaderboard() {
             <h1 className="lb-title">{t('lb.title')}</h1>
             <p className="lb-sub">{t('lb.subtitle')}</p>
           </div>
-        </div>
-
-        <div className="lb-head__podium" aria-hidden="true">
-          <div className="lb-head__podium-trophy">🏆</div>
-          <div className="lb-head__podium-block">1</div>
         </div>
       </div>
 
@@ -163,6 +162,7 @@ export default function Leaderboard() {
                 index={i}
                 me={user?.id}
                 valueText={formatValue(row)}
+                isRated={tab === 'rated'}
               />
             ))}
           </div>
@@ -197,27 +197,6 @@ export default function Leaderboard() {
         }
         .lb-title { font-size: 22px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; }
         .lb-sub { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
-
-        .lb-head__podium {
-          display: flex; flex-direction: column; align-items: center;
-          position: relative; padding-right: 8px;
-        }
-        .lb-head__podium-trophy {
-          font-size: 28px; filter: drop-shadow(0 4px 12px rgba(245, 158, 11, 0.5));
-          animation: podiumPulse 2.8s ease-in-out infinite;
-        }
-        @keyframes podiumPulse {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-3px); }
-        }
-        .lb-head__podium-block {
-          width: 42px; height: 26px; border-radius: 8px 8px 0 0;
-          background: linear-gradient(180deg, #4F46E5 0%, #312E81 100%);
-          border: 1px solid rgba(139, 92, 246, 0.4);
-          color: #FFFFFF; font-size: 12px; font-weight: 800;
-          display: flex; align-items: center; justify-content: center;
-          box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
-        }
 
         /* ── Scope Filter ── */
         .lb-scope {

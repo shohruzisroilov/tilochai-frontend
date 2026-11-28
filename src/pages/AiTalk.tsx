@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Bot } from 'lucide-react';
 import useAppStore from '../store/useAppStore';
 import { createAiConversation, recordAiPartnerSession } from '../api/endpoints';
+import { getDailyQuota } from '../lib/utils';
 import { useVoiceConversation } from '../hooks/useVoiceConversation';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { useT } from '../i18n';
@@ -46,6 +47,10 @@ export default function AiTalk() {
   const startedAtRef = useRef(Date.now());
   const wpmSamplesRef = useRef<number[]>([]);
   const recordedRef = useRef(false);
+  const elapsedRef = useRef(0);
+  elapsedRef.current = elapsed;
+  const userRef = useRef(user);
+  userRef.current = user;
   const messagesRef = useRef<any[]>([]);
   messagesRef.current = messages;
 
@@ -102,17 +107,14 @@ export default function AiTalk() {
   //
   // The free daily allowance is counted in minutes, so the clock still runs and is
   // still reported. Premium accounts are not capped, so nothing cuts them off.
+  // Session timer + daily quota check (including bonus minutes)
   useEffect(() => {
     const timer = setInterval(() => {
       setElapsed((prev) => {
         const next = prev + 1;
-        if (!user?.isPremium) {
-          const used = user?.dailyMinutes || 0;
-          const limit = user?.dailyLimit || 0;
-          const remaining = Math.max(0, (limit - used) * 60);
-          if (limit > 0 && remaining > 0 && next >= remaining) {
-            setTimeout(() => finish(true), 0);
-          }
+        const quota = getDailyQuota(userRef.current);
+        if (!quota.isUnlimited && next >= quota.availableMinutes * 60) {
+          setTimeout(() => finish(true), 0);
         }
         return next;
       });
@@ -120,14 +122,14 @@ export default function AiTalk() {
 
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.isPremium, user?.dailyMinutes, user?.dailyLimit]);
+  }, []);
 
-  const recordSession = useCallback(async () => {
-    if (recordedRef.current) return;
+  const recordSession = useCallback(async (): Promise<any> => {
+    if (recordedRef.current) return null;
     recordedRef.current = true;
 
     const durationSeconds = Math.round((Date.now() - startedAtRef.current) / 1000);
-    if (durationSeconds < 20) return;
+    if (durationSeconds < 20) return null;
 
     try {
       const res = await recordAiPartnerSession({
@@ -140,21 +142,31 @@ export default function AiTalk() {
       });
       if (res?.user) updateUser(res.user);
       else if (res?.addedMinutes) {
-        updateUser({ dailyMinutes: (user?.dailyMinutes || 0) + res.addedMinutes });
+        updateUser({ dailyMinutes: (userRef.current?.dailyMinutes || 0) + res.addedMinutes });
       }
+      return res?.stats || null;
     } catch {
       /* the minutes are not worth blocking the exit over */
+      return null;
     }
-  }, [updateUser, user?.dailyMinutes]);
+  }, [updateUser]);
 
   const finish = useCallback(
     async (limitReached = false) => {
       if (ending) return;
       setEnding(true);
-      await recordSession();
-      if (limitReached) {
-        useAppStore.setState({ matchingStatus: 'limit_reached' });
-        navigate('matching');
+      const aiStats = await recordSession();
+      const duration = Math.max(
+        elapsedRef.current,
+        Math.round((Date.now() - startedAtRef.current) / 1000)
+      );
+      if (limitReached || duration >= 20) {
+        navigate('session_end', {
+          isAi: true,
+          elapsed: duration,
+          aiStats,
+          reason: limitReached ? 'daily_limit' : undefined,
+        });
         return;
       }
       navigate('home');
@@ -192,17 +204,18 @@ export default function AiTalk() {
 
   if (!aiEnabled) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[100dvh] bg-[#080C14] text-white p-6 text-center">
-        <div className="w-16 h-16 rounded-full bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-4 shadow-lg shadow-purple-900/30">
+      <div className="flex flex-col items-center justify-center min-h-[100dvh] bg-[var(--bg)] text-[var(--text-primary)] p-6 text-center">
+        <div className="w-16 h-16 rounded-full bg-[var(--primary-subtle)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--primary)] mb-4 shadow-[var(--primary-shadow)]">
           <Bot size={32} />
         </div>
         <h2 className="text-xl font-bold mb-2">AI Partner Unavailable</h2>
-        <p className="text-sm text-slate-400 max-w-xs mb-6">
+        <p className="text-sm text-[var(--text-secondary)] max-w-xs mb-6">
           AI Speaking Partner has not been configured by the administrator yet.
         </p>
         <button
+          type="button"
           onClick={() => navigate('home')}
-          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 text-white font-bold text-sm shadow-md active:scale-95 transition-transform"
+          className="px-6 py-3 min-h-[44px] rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white font-bold text-sm shadow-[var(--primary-shadow)] active:scale-95 transition-transform"
         >
           Go Back Home
         </button>
