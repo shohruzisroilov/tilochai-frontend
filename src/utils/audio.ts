@@ -1,29 +1,115 @@
 /**
- * High-performance, zero-latency synthesized audio feedback for Tiloch.
+ * Centralized Audio UX & Sound Design Manager for Tiloch.
  *
- * Uses the Web Audio API to generate soft, crisp, modern micro-sounds
- * without loading any external audio files. Respects user sound preference.
+ * Uses the Web Audio API to synthesize soft, harmonically cohesive micro-sounds
+ * with zero external audio assets, respecting per-category user preferences and
+ * master volume, and guarding against overlapping call ringtones or autoplay locks.
  */
 
+export type SoundCategory = 'ui' | 'call' | 'notification';
+
+export interface SoundSettings {
+  uiSounds: boolean;
+  callSounds: boolean;
+  notificationSounds: boolean;
+  masterVolume: number; // 0..1
+}
+
+const SETTINGS_KEY = 'tiloch_sound_settings';
+const LEGACY_KEY = 'tiloch_sound_enabled';
+
+const DEFAULT_SETTINGS: SoundSettings = {
+  uiSounds: true,
+  callSounds: true,
+  notificationSounds: true,
+  masterVolume: 0.85,
+};
+
 let sharedAudioCtx: AudioContext | null = null;
+let ringbackTimer: number | null = null;
+let ringbackTimeout: number | null = null;
+let incomingTimer: number | null = null;
+let incomingTimeout: number | null = null;
+let gestureHooked = false;
+
+export function getSoundSettings(): SoundSettings {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        uiSounds: parsed.uiSounds !== false,
+        callSounds: parsed.callSounds !== false,
+        notificationSounds: parsed.notificationSounds !== false,
+        masterVolume:
+          typeof parsed.masterVolume === 'number'
+            ? Math.max(0, Math.min(1, parsed.masterVolume))
+            : DEFAULT_SETTINGS.masterVolume,
+      };
+    }
+    const legacy = localStorage.getItem(LEGACY_KEY);
+    if (legacy === 'false') {
+      return { uiSounds: false, callSounds: false, notificationSounds: false, masterVolume: 0.85 };
+    }
+  } catch {}
+  return { ...DEFAULT_SETTINGS };
+}
+
+export function updateSoundSettings(patch: Partial<SoundSettings>): SoundSettings {
+  const next: SoundSettings = {
+    ...getSoundSettings(),
+    ...patch,
+  };
+  next.masterVolume = Math.max(0, Math.min(1, Number(next.masterVolume) || 0));
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+    const anyOn = (next.uiSounds || next.callSounds || next.notificationSounds) && next.masterVolume > 0;
+    localStorage.setItem(LEGACY_KEY, anyOn ? 'true' : 'false');
+  } catch {}
+  if (!next.callSounds || next.masterVolume <= 0) {
+    stopAllCallLoops();
+  }
+  return next;
+}
 
 export function isSoundEnabled(): boolean {
-  try {
-    const val = localStorage.getItem('tiloch_sound_enabled');
-    return val !== 'false'; // default is true
-  } catch {
-    return true;
-  }
+  const s = getSoundSettings();
+  return s.masterVolume > 0 && (s.uiSounds || s.callSounds || s.notificationSounds);
 }
 
 export function setSoundEnabled(enabled: boolean) {
-  try {
-    localStorage.setItem('tiloch_sound_enabled', enabled ? 'true' : 'false');
-  } catch {}
+  updateSoundSettings({
+    uiSounds: enabled,
+    callSounds: enabled,
+    notificationSounds: enabled,
+  });
+}
+
+function canPlay(category: SoundCategory): number {
+  const s = getSoundSettings();
+  if (s.masterVolume <= 0) return 0;
+  if (category === 'ui' && !s.uiSounds) return 0;
+  if (category === 'call' && !s.callSounds) return 0;
+  if (category === 'notification' && !s.notificationSounds) return 0;
+  return s.masterVolume;
+}
+
+function hookGestureUnlock() {
+  if (gestureHooked || typeof window === 'undefined') return;
+  gestureHooked = true;
+  const unlock = () => {
+    if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+  };
+  window.addEventListener('pointerdown', unlock, { passive: true });
+  window.addEventListener('touchstart', unlock, { passive: true });
+  window.addEventListener('keydown', unlock, { passive: true });
 }
 
 function getAudioContext(): AudioContext | null {
   try {
+    hookGestureUnlock();
     const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
     if (!AudioCtx) return null;
     if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
@@ -38,282 +124,286 @@ function getAudioContext(): AudioContext | null {
   }
 }
 
-/**
- * Pre-warms the AudioContext on user gesture so subsequent sounds play
- * instantaneously without browser autoplay delay.
- */
+/** Pre-warms AudioContext on user gesture so sounds play with zero delay. */
 export function warmAudio() {
   getAudioContext();
 }
 
-/**
- * 1. Match Found: Crystal bright bell "ting!" chime
- */
-export function playMatchChime() {
-  if (!isSoundEnabled()) return;
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
+function playTone(
+  ctx: AudioContext,
+  opts: {
+    freq: number;
+    endFreq?: number;
+    type?: OscillatorType;
+    startOffset?: number;
+    duration: number;
+    peakGain: number;
+    attack?: number;
+  }
+) {
+  const now = ctx.currentTime + (opts.startOffset ?? 0);
+  const attack = opts.attack ?? 0.012;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
 
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const gain1 = ctx.createGain();
-    const gain2 = ctx.createGain();
+  osc.type = opts.type ?? 'sine';
+  osc.frequency.setValueAtTime(opts.freq, now);
+  if (opts.endFreq && opts.endFreq > 0) {
+    osc.frequency.exponentialRampToValueAtTime(opts.endFreq, now + opts.duration);
+  }
 
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(1318.51, now); // E6
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(Math.max(0.001, opts.peakGain), now + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + opts.duration);
 
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(2637.02, now); // E7 harmonic
-
-    gain1.gain.setValueAtTime(0, now);
-    gain1.gain.linearRampToValueAtTime(0.35, now + 0.015);
-    gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
-
-    gain2.gain.setValueAtTime(0, now);
-    gain2.gain.linearRampToValueAtTime(0.18, now + 0.015);
-    gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
-
-    osc1.connect(gain1);
-    osc2.connect(gain2);
-    gain1.connect(ctx.destination);
-    gain2.connect(ctx.destination);
-
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + 0.8);
-    osc2.stop(now + 0.8);
-  } catch {}
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + opts.duration + 0.02);
 }
 
-/**
- * 2. Subtle Tap: Soft, premium organic micro-pop for buttons & tabs
- */
+/* ─── UI SOUND EFFECTS ──────────────────────────────────────────────────── */
+
 export function playTapSound() {
-  if (!isSoundEnabled()) return;
+  const vol = canPlay('ui');
+  if (!vol) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
-    const now = ctx.currentTime;
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(560, now);
-    osc.frequency.exponentialRampToValueAtTime(180, now + 0.04);
-
-    gain.gain.setValueAtTime(0.15, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.05);
+    playTone(ctx, { freq: 540, endFreq: 190, duration: 0.042, peakGain: 0.13 * vol, attack: 0.005 });
   } catch {}
 }
 
-/**
- * 3. Mic Toggle: Upward chirp when unmuting, warm downward blip when muting
- */
-export function playMicToggleSound(unmuted: boolean) {
-  if (!isSoundEnabled()) return;
+export function playConfirmSound() {
+  const vol = canPlay('ui');
+  if (!vol) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
-    const now = ctx.currentTime;
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'sine';
-    if (unmuted) {
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(840, now + 0.07);
-    } else {
-      osc.frequency.setValueAtTime(780, now);
-      osc.frequency.exponentialRampToValueAtTime(420, now + 0.07);
-    }
-
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.18, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.09);
+    playTone(ctx, { freq: 523.25, duration: 0.11, peakGain: 0.16 * vol });
+    playTone(ctx, { freq: 783.99, startOffset: 0.06, duration: 0.16, peakGain: 0.18 * vol });
   } catch {}
 }
 
-/**
- * 4. Call End: Soft descending two-tone chime
- */
-export function playCallEndSound() {
-  if (!isSoundEnabled()) return;
+export function playModalOpenSound() {
+  const vol = canPlay('ui');
+  if (!vol) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
-    const now = ctx.currentTime;
-
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const gain1 = ctx.createGain();
-    const gain2 = ctx.createGain();
-
-    // First tone (G5: 784Hz)
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(783.99, now);
-    gain1.gain.setValueAtTime(0, now);
-    gain1.gain.linearRampToValueAtTime(0.25, now + 0.01);
-    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-
-    // Second tone (E5: 659Hz)
-    osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(523.25, now + 0.14); // C5
-    gain2.gain.setValueAtTime(0, now + 0.14);
-    gain2.gain.linearRampToValueAtTime(0.22, now + 0.15);
-    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-
-    osc1.connect(gain1);
-    gain1.connect(ctx.destination);
-    osc2.connect(gain2);
-    gain2.connect(ctx.destination);
-
-    osc1.start(now);
-    osc1.stop(now + 0.17);
-    osc2.start(now + 0.14);
-    osc2.stop(now + 0.45);
+    playTone(ctx, { freq: 420, endFreq: 640, duration: 0.09, peakGain: 0.11 * vol, attack: 0.01 });
   } catch {}
 }
 
-/**
- * 5. Star / Bookmark / Rating ding: Harmonious golden chime (scales with 1..5 stars)
- */
+export function playModalCloseSound() {
+  const vol = canPlay('ui');
+  if (!vol) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    playTone(ctx, { freq: 560, endFreq: 370, duration: 0.085, peakGain: 0.1 * vol, attack: 0.008 });
+  } catch {}
+}
+
+export function playSuccessSound() {
+  const vol = canPlay('ui');
+  if (!vol) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    playTone(ctx, { freq: 523.25, duration: 0.12, peakGain: 0.16 * vol });
+    playTone(ctx, { freq: 659.25, startOffset: 0.065, duration: 0.14, peakGain: 0.17 * vol });
+    playTone(ctx, { freq: 783.99, startOffset: 0.13, duration: 0.24, peakGain: 0.2 * vol });
+  } catch {}
+}
+
+export function playErrorSound() {
+  const vol = canPlay('ui');
+  if (!vol) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    playTone(ctx, { freq: 240, endFreq: 200, type: 'triangle', duration: 0.11, peakGain: 0.16 * vol });
+    playTone(ctx, { freq: 195, endFreq: 160, type: 'triangle', startOffset: 0.1, duration: 0.14, peakGain: 0.15 * vol });
+  } catch {}
+}
+
 export function playStarSound(starIndex = 3) {
-  if (!isSoundEnabled()) return;
+  const vol = canPlay('ui');
+  if (!vol) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
-    const now = ctx.currentTime;
-
-    // Harmonic pentatonic frequencies (C6, D6, E6, G6, C7)
     const pitches = [1046.5, 1174.66, 1318.51, 1567.98, 2093.0];
     const freq = pitches[Math.max(0, Math.min(starIndex - 1, pitches.length - 1))];
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.28, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.4);
+    playTone(ctx, { freq, duration: 0.34, peakGain: 0.22 * vol });
   } catch {}
 }
 
-/**
- * 6. New Question: Card shuffle / whoosh arpeggio
- */
 export function playNewQuestionSound() {
-  if (!isSoundEnabled()) return;
+  const vol = canPlay('ui');
+  if (!vol) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
-    const now = ctx.currentTime;
-
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(880, now);
-    osc1.frequency.exponentialRampToValueAtTime(1318.5, now + 0.1);
-
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(1046.5, now + 0.04);
-    osc2.frequency.exponentialRampToValueAtTime(1567.98, now + 0.14);
-
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.2, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
-
-    osc1.connect(gain);
-    osc2.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc1.start(now);
-    osc1.stop(now + 0.28);
-    osc2.start(now + 0.04);
-    osc2.stop(now + 0.28);
+    playTone(ctx, { freq: 880, endFreq: 1318.5, duration: 0.16, peakGain: 0.15 * vol });
+    playTone(ctx, { freq: 1046.5, endFreq: 1567.98, type: 'triangle', startOffset: 0.045, duration: 0.2, peakGain: 0.13 * vol });
   } catch {}
 }
 
-/**
- * 7. Message: Chat bubble notification pop
- */
+/* ─── CALL & SPEAKING SOUNDS ────────────────────────────────────────────── */
+
+export function playMatchChime() {
+  const vol = canPlay('call');
+  if (!vol) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    playTone(ctx, { freq: 1318.51, duration: 0.68, peakGain: 0.28 * vol });
+    playTone(ctx, { freq: 2637.02, type: 'triangle', duration: 0.45, peakGain: 0.13 * vol });
+  } catch {}
+}
+
+export function playPartnerJoinedSound() {
+  const vol = canPlay('call');
+  if (!vol) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    playTone(ctx, { freq: 659.25, duration: 0.14, peakGain: 0.18 * vol });
+    playTone(ctx, { freq: 880, startOffset: 0.08, duration: 0.24, peakGain: 0.2 * vol });
+  } catch {}
+}
+
+export function playMicToggleSound(unmuted: boolean) {
+  const vol = canPlay('call');
+  if (!vol) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (unmuted) {
+      playTone(ctx, { freq: 520, endFreq: 840, duration: 0.08, peakGain: 0.16 * vol });
+    } else {
+      playTone(ctx, { freq: 780, endFreq: 420, duration: 0.08, peakGain: 0.16 * vol });
+    }
+  } catch {}
+}
+
+export function playCallEndSound() {
+  const vol = canPlay('call');
+  if (!vol) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    playTone(ctx, { freq: 783.99, duration: 0.15, peakGain: 0.22 * vol });
+    playTone(ctx, { freq: 523.25, startOffset: 0.12, duration: 0.28, peakGain: 0.2 * vol });
+  } catch {}
+}
+
+export function playCallDeclinedSound() {
+  const vol = canPlay('call');
+  if (!vol) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    playTone(ctx, { freq: 440, duration: 0.14, peakGain: 0.18 * vol });
+    playTone(ctx, { freq: 329.63, startOffset: 0.15, duration: 0.22, peakGain: 0.18 * vol });
+  } catch {}
+}
+
+export function stopOutgoingRingback() {
+  if (ringbackTimer !== null) {
+    clearInterval(ringbackTimer);
+    ringbackTimer = null;
+  }
+  if (ringbackTimeout !== null) {
+    clearTimeout(ringbackTimeout);
+    ringbackTimeout = null;
+  }
+}
+
+export function startOutgoingRingback() {
+  stopOutgoingRingback();
+  const playPulse = () => {
+    const vol = canPlay('call');
+    if (!vol) return;
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      playTone(ctx, { freq: 440, duration: 0.9, peakGain: 0.11 * vol, attack: 0.03 });
+      playTone(ctx, { freq: 480, duration: 0.9, peakGain: 0.09 * vol, attack: 0.03 });
+    } catch {}
+  };
+  playPulse();
+  ringbackTimer = window.setInterval(playPulse, 3200);
+  ringbackTimeout = window.setTimeout(stopOutgoingRingback, 35_000);
+}
+
+export function stopIncomingRingtone() {
+  if (incomingTimer !== null) {
+    clearInterval(incomingTimer);
+    incomingTimer = null;
+  }
+  if (incomingTimeout !== null) {
+    clearTimeout(incomingTimeout);
+    incomingTimeout = null;
+  }
+}
+
+export function startIncomingRingtone() {
+  stopIncomingRingtone();
+  const playMotif = () => {
+    const vol = canPlay('call');
+    if (!vol) return;
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      playTone(ctx, { freq: 659.25, duration: 0.18, peakGain: 0.22 * vol });
+      playTone(ctx, { freq: 783.99, startOffset: 0.14, duration: 0.18, peakGain: 0.22 * vol });
+      playTone(ctx, { freq: 987.77, startOffset: 0.28, duration: 0.34, peakGain: 0.24 * vol });
+    } catch {}
+  };
+  playMotif();
+  incomingTimer = window.setInterval(playMotif, 2400);
+  incomingTimeout = window.setTimeout(stopIncomingRingtone, 30_000);
+}
+
+export function stopAllCallLoops() {
+  stopOutgoingRingback();
+  stopIncomingRingtone();
+}
+
+/* ─── NOTIFICATION SOUNDS ───────────────────────────────────────────────── */
+
 export function playMessageSound() {
-  if (!isSoundEnabled()) return;
+  const vol = canPlay('notification');
+  if (!vol) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
-    const now = ctx.currentTime;
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(698.46, now); // F5
-    osc.frequency.exponentialRampToValueAtTime(987.77, now + 0.06); // B5
-
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.25, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.2);
+    playTone(ctx, { freq: 698.46, endFreq: 987.77, duration: 0.16, peakGain: 0.2 * vol });
   } catch {}
 }
 
-/**
- * 8. Timer Done: Double bell alert when 60s cue card prep finishes
- */
-export function playTimerDoneSound() {
-  if (!isSoundEnabled()) return;
+export function playNotificationSound() {
+  const vol = canPlay('notification');
+  if (!vol) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
-    const now = ctx.currentTime;
+    playTone(ctx, { freq: 783.99, duration: 0.14, peakGain: 0.18 * vol });
+    playTone(ctx, { freq: 987.77, startOffset: 0.09, duration: 0.22, peakGain: 0.19 * vol });
+  } catch {}
+}
 
+export function playTimerDoneSound() {
+  const vol = canPlay('notification');
+  if (!vol) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
     [0, 0.18].forEach((offset) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, now + offset);
-
-      gain.gain.setValueAtTime(0, now + offset);
-      gain.gain.linearRampToValueAtTime(0.3, now + offset + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.25);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.26);
+      playTone(ctx, { freq: 880, startOffset: offset, duration: 0.24, peakGain: 0.24 * vol });
     });
   } catch {}
 }

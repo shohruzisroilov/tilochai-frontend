@@ -1,7 +1,7 @@
 import React from 'react';
 import { useT } from '../i18n';
 import { tapHaptic } from '../utils/haptics';
-import { playMicToggleSound, playCallEndSound, playTapSound } from '../utils/audio';
+import { playMicToggleSound, playTapSound } from '../utils/audio';
 
 function MicIcon({ off }: { off: boolean }) {
   if (off) {
@@ -101,7 +101,7 @@ export default function CallControls({
   };
   const handleEnd = () => {
     tapHaptic('medium');
-    playCallEndSound();
+    playTapSound();
     onEnd();
   };
   const handleChat = () => {

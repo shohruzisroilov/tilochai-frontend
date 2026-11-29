@@ -11,7 +11,7 @@ import Avatar from '../components/Avatar';
 import SpeakingQuestions from '../components/SpeakingQuestions';
 import { useT } from '../i18n';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
-import { playCallEndSound } from '../utils/audio';
+import { playCallEndSound, playPartnerJoinedSound, stopAllCallLoops } from '../utils/audio';
 import { getDailyQuota } from '../lib/utils';
 import { AlertCircle, AlertTriangle, X, Clock, Volume2 } from 'lucide-react';
 
@@ -365,10 +365,12 @@ export default function Chat() {
   async function handleEnd() {
     if (ending) return;
     setEnding(true);
+    stopAllCallLoops();
 
     if (session?.id) {
       try { await endSession(session.id); } catch {}
     }
+    playCallEndSound();
     navigate('session_end', { sessionId: session?.id, elapsed });
   }
 
@@ -410,6 +412,8 @@ export default function Chat() {
   const handlePartnerLeft = useCallback(() => {
     if (ending) return;
     setEnding(true);
+    stopAllCallLoops();
+    playCallEndSound();
     notifyHaptic('warning');
     if (session?.id) {
       try { endSession(session.id); } catch {}
@@ -425,7 +429,11 @@ export default function Chat() {
   }, [showChat, messages.length]);
 
   useEffect(() => {
-    if (partnerConnected) notifyHaptic('success');
+    if (partnerConnected) {
+      stopAllCallLoops();
+      playPartnerJoinedSound();
+      notifyHaptic('success');
+    }
   }, [partnerConnected]);
 
   if (connectionTimeout) {

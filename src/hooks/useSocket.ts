@@ -2,7 +2,14 @@ import { useEffect, useRef, useCallback } from 'react';
 import { io, Socket } from 'socket.io-client';
 import useAppStore from '../store/useAppStore';
 import { getSession } from '../api/endpoints';
-import { playMatchChime, playMessageSound } from '../utils/audio';
+import {
+  playCallDeclinedSound,
+  playMatchChime,
+  playMessageSound,
+  playNotificationSound,
+  startIncomingRingtone,
+  stopAllCallLoops,
+} from '../utils/audio';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 
 /**
@@ -103,6 +110,7 @@ function attachListeners(sock: Socket) {
     if (store.screen === 'chat') return;
 
     // Play pleasant "ting!" chime and trigger success haptic
+    stopAllCallLoops();
     playMatchChime();
     notifyHaptic('success');
 
@@ -164,6 +172,7 @@ function attachListeners(sock: Socket) {
   sock.on('friend_request', (data: any) => {
     const store = useAppStore.getState();
     store.bumpFriendsRefresh();
+    playNotificationSound();
     tapHaptic('light');
     if (data?.from?.displayName) {
       store.setAppError(`${data.from.displayName} sent you a Speaking Friend request`);
@@ -173,6 +182,7 @@ function attachListeners(sock: Socket) {
   sock.on('friend_accepted', (data: any) => {
     const store = useAppStore.getState();
     store.bumpFriendsRefresh();
+    playNotificationSound();
     notifyHaptic('success');
     if (data?.displayName) {
       store.setAppError(`${data.displayName} is now your Speaking Friend!`);
@@ -184,6 +194,7 @@ function attachListeners(sock: Socket) {
     store.bumpFriendsRefresh();
     window.dispatchEvent(new CustomEvent('tiloch:friend_message', { detail: data }));
     if (!(store.friendsModalOpen && store.activeFriendId === data?.senderId)) {
+      playMessageSound();
       tapHaptic('light');
       if (data?.senderName) {
         store.setAppError(`${data.senderName}: ${String(data.body || '').slice(0, 48)}`);
@@ -193,13 +204,15 @@ function attachListeners(sock: Socket) {
 
   sock.on('friend_call_invite', (data: any) => {
     if (!data?.roomCode || !data?.from) return;
-    playMatchChime();
+    startIncomingRingtone();
     notifyHaptic('success');
     useAppStore.getState().setIncomingCallInvite(data);
   });
 
   sock.on('friend_call_declined', (data: any) => {
     const store = useAppStore.getState();
+    stopAllCallLoops();
+    playCallDeclinedSound();
     store.setAppError(`${data?.byName || 'Your friend'} is busy right now`);
     if (store.screen === 'matching' && store.screenParams?.roomCode?.startsWith('fr_')) {
       store.navigate('friends');

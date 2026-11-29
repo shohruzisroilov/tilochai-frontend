@@ -1,6 +1,7 @@
 import React from 'react';
 import Modal from './Modal';
 import { useT } from '../i18n';
+import { playTapSound } from '../utils/audio';
 
 interface EndSessionSheetProps {
   onConfirm: () => void;
@@ -33,7 +34,10 @@ export default function EndSessionSheet({ onConfirm, onCancel, isEnding }: EndSe
       <button
         type="button"
         className="btn-secondary"
-        onClick={onCancel}
+        onClick={() => {
+          playTapSound();
+          onCancel();
+        }}
         disabled={isEnding}
       >
         {t('es.keep')}

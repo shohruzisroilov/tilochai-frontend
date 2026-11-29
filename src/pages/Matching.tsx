@@ -7,6 +7,7 @@ import { Users, RotateCcw, Megaphone, MessageSquare, KeyRound, Sparkles, Bot, Ph
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import { getDailyQuota } from '../lib/utils';
 import { getFriends, sendFriendCallInvite, sendFriendRequest } from '../api/endpoints';
+import { startOutgoingRingback, stopOutgoingRingback } from '../utils/audio';
 
 const SPEAKING_TIPS = [
   "💡 Icebreaker: Ask your partner where they are from and what they do!",
@@ -41,6 +42,16 @@ export default function Matching() {
     }, 6000);
     return () => clearInterval(tipInterval);
   }, []);
+
+  useEffect(() => {
+    const rc = screenParams?.roomCode;
+    if (rc?.startsWith('fr_') && matchingStatus === 'searching') {
+      startOutgoingRingback();
+    } else {
+      stopOutgoingRingback();
+    }
+    return () => stopOutgoingRingback();
+  }, [screenParams?.roomCode, matchingStatus]);
 
   useEffect(() => {
     if (screenParams?.roomCode) return;

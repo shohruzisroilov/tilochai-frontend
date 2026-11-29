@@ -1,12 +1,18 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { PhoneCall, PhoneOff } from 'lucide-react';
 import Avatar from './Avatar';
 import useAppStore from '../store/useAppStore';
 import { declineFriendCallInvite } from '../api/endpoints';
 import { tapHaptic } from '../utils/haptics';
+import { playCallDeclinedSound, playConfirmSound, stopAllCallLoops } from '../utils/audio';
 
 export default function IncomingCallBanner() {
   const { incomingCallInvite, setIncomingCallInvite, navigate } = useAppStore();
+
+  useEffect(() => {
+    if (!incomingCallInvite) stopAllCallLoops();
+    return () => stopAllCallLoops();
+  }, [incomingCallInvite]);
 
   if (!incomingCallInvite) return null;
 
@@ -37,6 +43,8 @@ export default function IncomingCallBanner() {
           type="button"
           onClick={() => {
             tapHaptic('light');
+            stopAllCallLoops();
+            playCallDeclinedSound();
             setIncomingCallInvite(null);
             declineFriendCallInvite(from.id).catch(() => {});
           }}
@@ -49,6 +57,8 @@ export default function IncomingCallBanner() {
           type="button"
           onClick={() => {
             tapHaptic('medium');
+            stopAllCallLoops();
+            playConfirmSound();
             setIncomingCallInvite(null);
             navigate('matching', { roomCode });
           }}

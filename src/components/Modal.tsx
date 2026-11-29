@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useCallback } from 'react';
+import { playModalOpenSound, playModalCloseSound } from '../utils/audio';
 
 /**
  * Accessible shell for the app's overlays.
@@ -50,6 +51,16 @@ export default function Modal({
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      playModalOpenSound();
+    } else if (!isOpen && wasOpenRef.current) {
+      playModalCloseSound();
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen]);
 
   const requestClose = useCallback(() => {
     if (dismissible) onClose?.();

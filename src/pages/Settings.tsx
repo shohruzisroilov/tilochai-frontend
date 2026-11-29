@@ -9,7 +9,15 @@ import { ArrowLeft, ChevronRight, Gauge, User, Bell, Check, Loader2, Mic, Volume
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { notifyHaptic } from '../utils/haptics';
-import { isSoundEnabled, setSoundEnabled, playTapSound } from '../utils/audio';
+import {
+  getSoundSettings,
+  isSoundEnabled,
+  playConfirmSound,
+  playNotificationSound,
+  playPartnerJoinedSound,
+  playTapSound,
+  updateSoundSettings,
+} from '../utils/audio';
 
 const LEVELS = [{ value: 1 }, { value: 2 }, { value: 3 }, { value: 4 }, { value: 5 }, { value: 6 }];
 
@@ -24,6 +32,7 @@ const TITLES: Record<string, string> = {
   level: 'settings.levelTitle',
   gender: 'settings.genderTitle',
   notifications: 'settings.notifTitle',
+  sound: 'Sound & Audio',
   mic: 'Audio & Microphone',
 };
 
@@ -34,10 +43,11 @@ export default function Settings() {
   useTelegramBackButton(() => back());
 
   const initialSection = (screenParams?.section as any) || 'menu';
-  const [section, setSection] = useState<'menu' | 'level' | 'gender' | 'notifications' | 'mic'>(initialSection);
+  const [section, setSection] = useState<'menu' | 'level' | 'gender' | 'notifications' | 'sound' | 'mic'>(initialSection);
   const [micStatus, setMicStatus] = useState<'idle' | 'testing' | 'ok' | 'fail'>('idle');
   const [micBars, setMicBars] = useState<number[]>(() => new Array(16).fill(0));
-  const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
+  const [soundCfg, setSoundCfg] = useState(() => getSoundSettings());
+  const soundOn = isSoundEnabled();
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const prevUserRef = useRef(user);
@@ -289,11 +299,9 @@ export default function Settings() {
               type="button"
               className="w-full text-left p-4 cursor-pointer hover:bg-[var(--surface-2)] transition-all active:scale-[0.99] border-[var(--border)] bg-[var(--surface)] shadow-md rounded-2xl"
               onClick={() => {
-                selectionHaptic();
-                const next = !soundOn;
-                setSoundOn(next);
-                setSoundEnabled(next);
-                if (next) playTapSound();
+                tapHaptic('light');
+                playTapSound();
+                setSection('sound');
               }}
             >
               <div className="flex items-center gap-3.5">
@@ -305,20 +313,12 @@ export default function Settings() {
                     {t('settings.soundTitle')}
                   </div>
                   <div className="text-xs text-[var(--text-secondary)] truncate">
-                    {soundOn ? t('settings.soundEnabled') : t('settings.soundDisabled')}
+                    {soundOn
+                      ? `Volume ${Math.round(soundCfg.masterVolume * 100)}% · UI, Calls, Alerts`
+                      : t('settings.soundDisabled')}
                   </div>
                 </div>
-                <div
-                  className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 ease-in-out shrink-0 ${
-                    soundOn ? 'bg-[var(--primary)]' : 'bg-[var(--surface-3)]'
-                  }`}
-                >
-                  <div
-                    className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-200 ease-in-out ${
-                      soundOn ? 'translate-x-5' : 'translate-x-0'
-                    }`}
-                  />
-                </div>
+                <ChevronRight className="h-4 w-4 text-[#64748B]" />
               </div>
             </Card>
 
@@ -568,6 +568,99 @@ export default function Settings() {
                 )}
               </Button>
             </Card>
+          </div>
+        )}
+
+        {/* Sound & Audio Section */}
+        {section === 'sound' && (
+          <div className="space-y-3 animate-in fade-in duration-200">
+            <Card className="p-4 border-[var(--border)] bg-[var(--surface)] rounded-2xl space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-[var(--text-primary)]">Master Volume</span>
+                <span className="text-xs font-extrabold text-[var(--primary)] num">
+                  {Math.round(soundCfg.masterVolume * 100)}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={Math.round(soundCfg.masterVolume * 100)}
+                onChange={(e) => {
+                  const v = Number(e.target.value) / 100;
+                  setSoundCfg(updateSoundSettings({ masterVolume: v }));
+                }}
+                className="w-full accent-[#7C3AED] cursor-pointer"
+                aria-label="Master volume"
+              />
+            </Card>
+
+            {[
+              {
+                key: 'uiSounds' as const,
+                title: 'Sound Effects',
+                desc: 'Button taps, modals, and confirmations',
+                test: playConfirmSound,
+              },
+              {
+                key: 'callSounds' as const,
+                title: 'Call Sounds',
+                desc: 'Ringtones, mic mute/unmute, and call end',
+                test: playPartnerJoinedSound,
+              },
+              {
+                key: 'notificationSounds' as const,
+                title: 'Notification Sounds',
+                desc: 'Incoming messages and friend requests',
+                test: playNotificationSound,
+              },
+            ].map((item) => {
+              const enabled = soundCfg[item.key];
+              return (
+                <Card
+                  key={item.key}
+                  as="button"
+                  type="button"
+                  className="w-full text-left p-4 cursor-pointer hover:bg-[var(--surface-2)] transition-all active:scale-[0.99] border-[var(--border)] bg-[var(--surface)] rounded-2xl"
+                  onClick={() => {
+                    selectionHaptic();
+                    const next = updateSoundSettings({ [item.key]: !enabled });
+                    setSoundCfg(next);
+                    if (!enabled) item.test();
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-[var(--text-primary)]">{item.title}</div>
+                      <div className="text-xs text-[var(--text-secondary)]">{item.desc}</div>
+                    </div>
+                    <div
+                      className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 shrink-0 ${
+                        enabled ? 'bg-[var(--primary)]' : 'bg-[var(--surface-3)]'
+                      }`}
+                    >
+                      <div
+                        className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-200 ${
+                          enabled ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+
+            <Button
+              type="button"
+              className="w-full font-bold bg-[var(--primary)] text-white rounded-2xl h-11"
+              onClick={() => {
+                tapHaptic('light');
+                playConfirmSound();
+              }}
+            >
+              Test Sound
+            </Button>
           </div>
         )}
       </div>
