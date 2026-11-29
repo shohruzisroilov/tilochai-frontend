@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { rateSession, sendFriendRequest } from '../api/endpoints';
+import { useEffect, useState } from 'react';
+import { rateSession, sendFriendRequest, trackEvent } from '../api/endpoints';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -8,7 +8,7 @@ import { playStarSound } from '../utils/audio';
 import ReportSheet from '../components/ReportSheet';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import { getDailyQuota } from '../lib/utils';
-import { Star, Check, Flag, PartyPopper, LogOut, Clock, UserPlus } from 'lucide-react';
+import { Star, Check, Flag, PartyPopper, LogOut, Clock, UserPlus, Gift } from 'lucide-react';
 
 function Stars({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   const [hov, setHov] = useState(0);
@@ -60,6 +60,11 @@ export default function SessionEnd() {
   }
 
   useTelegramBackButton(handleGoHome);
+
+  useEffect(() => {
+    trackEvent('call_ended', { isAi: Boolean(isAi), reason: String(reason || 'ended') });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const dur = (() => {
     if (screenParams?.elapsed) return screenParams.elapsed;
@@ -175,8 +180,21 @@ export default function SessionEnd() {
               <button className="end-skip" onClick={() => setSubmitted(true)}>{t('se.skip')}</button>
             </div>
           ) : (
-            <div className="end-thanks fade-up">
+            <div className="end-thanks fade-up space-y-2">
               <p>{t('se.thanks')}</p>
+              {rating >= 4 && reason !== 'daily_limit' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    tapHaptic('light');
+                    navigate('invite', { from: 'session_end' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold active:scale-95 transition-transform"
+                >
+                  <Gift size={13} />
+                  <span>Enjoyed it? Invite a friend (+15m)</span>
+                </button>
+              )}
             </div>
           )
         )}
