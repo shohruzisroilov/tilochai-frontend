@@ -174,4 +174,9 @@ export const sendFriendCallInvite = (friendUserId: string) =>
 export const declineFriendCallInvite = (friendUserId: string) =>
   api.post(`/friends/${friendUserId}/call-decline`).then((r) => r.data);
 
+export const getLobby = () => api.get('/lobby').then((r) => r.data);
+
+export const connectLobbyPartner = (targetUserId: string) =>
+  api.post(`/lobby/connect/${targetUserId}`).then((r) => r.data);
+
 
