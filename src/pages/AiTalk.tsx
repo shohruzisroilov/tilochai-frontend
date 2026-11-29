@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Bot } from 'lucide-react';
 import useAppStore from '../store/useAppStore';
-import { createAiConversation, recordAiPartnerSession } from '../api/endpoints';
+import { createAiConversation, recordAiPartnerSession, trackEvent } from '../api/endpoints';
 import { getDailyQuota } from '../lib/utils';
 import { useVoiceConversation } from '../hooks/useVoiceConversation';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
@@ -62,7 +62,10 @@ export default function AiTalk() {
 
     createAiConversation()
       .then((res: any) => {
-        if (!cancelled && res?.conversation) setConversationId(res.conversation.id);
+        if (!cancelled && res?.conversation) {
+          setConversationId(res.conversation.id);
+          trackEvent('ai_talk_start');
+        }
       })
       .catch(() => {
         if (!cancelled) setStartFailed(true);

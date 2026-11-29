@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import useAppStore from '../store/useAppStore';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 import { getDailyQuota } from '../lib/utils';
+import { trackEvent } from '../api/endpoints';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -30,6 +31,7 @@ export default function Premium() {
   backRef.current = back;
 
   useEffect(() => {
+    trackEvent('premium_view', { from: screenParams?.from || 'unknown' });
     const backBtn = window.Telegram?.WebApp?.BackButton;
     let handleBack: (() => void) | undefined;
     if (backBtn) {

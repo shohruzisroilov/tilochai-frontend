@@ -184,4 +184,18 @@ export const getBlockedUsers = () => api.get('/blocks').then((r) => r.data);
 export const unblockUser = (blockedUserId: string) =>
   api.delete(`/blocks/${blockedUserId}`).then((r) => r.data);
 
+export const trackEvent = (
+  event:
+    | 'onboarding_complete'
+    | 'lobby_call_tap'
+    | 'match_start'
+    | 'match_found'
+    | 'call_connected'
+    | 'call_ended'
+    | 'ai_talk_start'
+    | 'limit_hit'
+    | 'premium_view',
+  meta?: Record<string, string | number | boolean>
+) => api.post('/events', { event, meta }).catch(() => {});
+
 

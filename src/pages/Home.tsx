@@ -4,6 +4,7 @@ import {
   getAiStatus,
   getLobby,
   connectLobbyPartner,
+  trackEvent,
 } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -112,9 +113,11 @@ export default function Home() {
   async function handleLobbyConnect(partnerId: string) {
     tapHaptic('medium');
     if (!isUnlimited && availableMins <= 0) {
+      trackEvent('limit_hit', { source: 'lobby' });
       setLimitModalOpen(true);
       return;
     }
+    trackEvent('lobby_call_tap');
     if (!(await ensureMicPermission())) return;
     setConnectingId(partnerId);
     try {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
-import { updateMe } from '../api/endpoints';
+import { updateMe, trackEvent } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
@@ -29,6 +29,7 @@ export default function Onboarding() {
     try {
       const result = await updateMe({ level: chosenLevel });
       setUser(result.user);
+      trackEvent('onboarding_complete', { level: chosenLevel });
       navigate('home');
     } catch (e: any) {
       setError(e.response?.data?.error || t('ob.error'));
