@@ -175,7 +175,7 @@ export default function Home() {
               className={`shrink-0 h-9 px-3.5 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition-colors ${womenOnly
                 ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
                 : 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
-              }`}
+                }`}
             >
               <ShieldCheck size={14} />
               <span>{t('match.pref.womenOnly')}</span>
