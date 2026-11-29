@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getMe, getMyRatings } from '../api/endpoints';
+import { getMe, getMyRatings, updateMe } from '../api/endpoints';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -9,13 +9,17 @@ import Avatar from '../components/Avatar';
 import {
   ArrowLeft,
   BarChart2,
+  Check,
   ChevronRight,
   Clock,
   Gift,
+  Globe,
   LifeBuoy,
   MessageSquare,
+  Pencil,
   SlidersHorizontal,
   Star,
+  User as UserIcon,
   Users,
   Flame,
   Crown,
@@ -64,6 +68,25 @@ export default function Profile() {
   const [viewMode, setViewMode] = useState<'profile' | 'ratings'>('profile');
   const [ratingsList, setRatingsList] = useState<RatingItem[]>([]);
   const [loadingRatings, setLoadingRatings] = useState(false);
+  const [editingBio, setEditingBio] = useState(false);
+  const [bioDraft, setBioDraft] = useState('');
+  const [savingBio, setSavingBio] = useState(false);
+
+  async function saveBio() {
+    if (savingBio) return;
+    setSavingBio(true);
+    try {
+      const nextBio = bioDraft.trim();
+      const res = await updateMe({ bio: nextBio || null });
+      if (res?.user) setUser(res.user);
+      setEditingBio(false);
+      tapHaptic('light');
+    } catch {
+      // keep editing state on failure
+    } finally {
+      setSavingBio(false);
+    }
+  }
 
   useTelegramBackButton(() => {
     if (viewMode === 'ratings') {
@@ -180,6 +203,49 @@ export default function Profile() {
       <div className="profile__scroll">
         {/* User Hero Header */}
         <div className="profile__hero">
+          {/* SpeakPal-style editable topic / status bubble */}
+          <div className="mb-3 flex justify-center w-full">
+            {editingBio ? (
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--primary)] w-full max-w-[260px]">
+                <input
+                  type="text"
+                  maxLength={80}
+                  value={bioDraft}
+                  onChange={(e) => setBioDraft(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') saveBio(); }}
+                  placeholder="any topic?"
+                  className="flex-1 min-w-0 bg-transparent text-xs font-semibold text-[var(--text-primary)] outline-none"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  disabled={savingBio}
+                  onClick={saveBio}
+                  className="px-2 py-1 rounded-lg bg-[var(--primary)] text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
+                >
+                  <Check size={12} />
+                  <span>Save</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  tapHaptic('light');
+                  setBioDraft(user?.bio || '');
+                  setEditingBio(true);
+                }}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] active:scale-95 transition-transform"
+              >
+                <span className="truncate max-w-[190px]">{user?.bio || 'any topic?'}</span>
+                <span className="text-[var(--primary)] font-bold inline-flex items-center gap-0.5 text-[11px]">
+                  <Pencil size={11} />
+                  <span>Edit</span>
+                </span>
+              </button>
+            )}
+          </div>
+
           <div className="profile__avatar-wrap">
             <div className="profile__avatar-ring">
               <Avatar name={user?.displayName || undefined} avatarUrl={user?.avatarUrl || undefined} size={76} isPremium={isPremium} />
@@ -264,6 +330,57 @@ export default function Profile() {
               {longestStreak > streakCount ? `Streak (Best ${longestStreak})` : 'Day Streak'}
             </span>
           </div>
+        </div>
+
+        {/* Information (SpeakPal-style profile info card) */}
+        <div className="profile__section-header">
+          <UserIcon size={13} className="text-[#8B5CF6]" />
+          <span>Information</span>
+        </div>
+        <div className="profile__card">
+          <div className="profile__row" style={{ cursor: 'default' }}>
+            <div className="profile__row-icon profile__row-icon--purple">
+              <Globe size={16} />
+            </div>
+            <div className="profile__row-body">
+              <span className="profile__row-sub">Native language</span>
+              <span className="profile__row-title">{user?.nativeLang || 'Uzbek'}</span>
+            </div>
+          </div>
+          <div className="profile__divider" />
+          <button
+            type="button"
+            className="profile__row"
+            onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile' }); }}
+          >
+            <div className="profile__row-icon profile__row-icon--blue">
+              <BarChart2 size={16} />
+            </div>
+            <div className="profile__row-body">
+              <span className="profile__row-sub">English level</span>
+              <span className="profile__row-title">
+                {user?.level ? ({ 1: 'A1 (Beginner)', 2: 'A2 (Elementary)', 3: 'B1 (Intermediate)', 4: 'B2 (Upper intermediate)', 5: 'C1 (Advanced)', 6: 'C2 (Proficient)' }[user.level] || `Level ${user.level}`) : 'B1 (Intermediate)'}
+              </span>
+            </div>
+            <ChevronRight size={16} className="profile__chevron" />
+          </button>
+          <div className="profile__divider" />
+          <button
+            type="button"
+            className="profile__row"
+            onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile' }); }}
+          >
+            <div className="profile__row-icon profile__row-icon--gold">
+              <UserIcon size={16} />
+            </div>
+            <div className="profile__row-body">
+              <span className="profile__row-sub">Gender</span>
+              <span className="profile__row-title">
+                {user?.gender === 'male' ? 'Male' : user?.gender === 'female' ? 'Female' : 'Not set'}
+              </span>
+            </div>
+            <ChevronRight size={16} className="profile__chevron" />
+          </button>
         </div>
 
         {/* Section 1: Activity & Progress */}

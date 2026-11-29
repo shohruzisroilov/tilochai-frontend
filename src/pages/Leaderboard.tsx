@@ -143,6 +143,14 @@ export default function Leaderboard() {
         </button>
       </div>
 
+      {/* SpeakPal-style motivational banner */}
+      <div className="mx-4 mt-2.5 mb-1 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white flex items-center gap-3 shadow-sm">
+        <Trophy size={18} className="shrink-0 opacity-95" />
+        <span className="text-xs font-bold leading-snug">
+          Make a conversation to get into the rankings.
+        </span>
+      </div>
+
       <div className="lb-scroll">
         {!loaded ? (
           <div className="lb-list">

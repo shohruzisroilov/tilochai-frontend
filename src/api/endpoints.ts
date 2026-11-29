@@ -179,4 +179,9 @@ export const getLobby = () => api.get('/lobby').then((r) => r.data);
 export const connectLobbyPartner = (targetUserId: string) =>
   api.post(`/lobby/connect/${targetUserId}`).then((r) => r.data);
 
+export const getBlockedUsers = () => api.get('/blocks').then((r) => r.data);
+
+export const unblockUser = (blockedUserId: string) =>
+  api.delete(`/blocks/${blockedUserId}`).then((r) => r.data);
+
 

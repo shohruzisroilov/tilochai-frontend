@@ -6,6 +6,7 @@ import {
   PhoneCall,
   Search,
   Send,
+  ShieldOff,
   UserMinus,
   UserPlus,
   Users,
@@ -17,6 +18,7 @@ import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { tapHaptic } from '../utils/haptics';
 import {
+  getBlockedUsers,
   getFriendMessages,
   getFriends,
   removeFriend,
@@ -24,6 +26,7 @@ import {
   sendFriendCallInvite,
   sendFriendMessage,
   sendFriendRequest,
+  unblockUser,
 } from '../api/endpoints';
 
 const LEVEL_CODE: Record<number, string> = {
@@ -81,11 +84,19 @@ export default function Friends() {
   const selectedFriendId = screen === 'friend_chat' ? (screenParams?.friendId || null) : null;
   const openChatPage = (friendId: string) => navigate('friend_chat', { friendId });
   const closeChatPage = () => navigate('friends');
-  const [tab, setTab] = useState<'friends' | 'requests' | 'recent'>('friends');
+  const [tab, setTab] = useState<'friends' | 'requests' | 'calls' | 'blocked'>('friends');
   const [loading, setLoading] = useState(true);
   const [friends, setFriends] = useState<FriendItem[]>([]);
   const [incoming, setIncoming] = useState<RequestItem[]>([]);
   const [outgoing, setOutgoing] = useState<RequestItem[]>([]);
+  const [blockedUsers, setBlockedUsers] = useState<Array<{
+    userId: string;
+    displayName: string;
+    avatarUrl?: string | null;
+    level?: number;
+    isPremium?: boolean;
+    blockedAt: string;
+  }>>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
@@ -106,12 +117,13 @@ export default function Friends() {
 
   useEffect(() => {
     let cancelled = false;
-    getFriends()
-      .then((data) => {
+    Promise.all([getFriends(), getBlockedUsers().catch(() => ({ blocked: [] }))])
+      .then(([data, blockedData]) => {
         if (cancelled) return;
         setFriends(data?.friends || []);
         setIncoming(data?.incomingRequests || []);
         setOutgoing(data?.outgoingRequests || []);
+        setBlockedUsers(blockedData?.blocked || []);
       })
       .catch(() => {})
       .finally(() => {
@@ -262,6 +274,20 @@ export default function Friends() {
     }
   }
 
+  async function handleUnblock(blockedUserId: string) {
+    tapHaptic();
+    setBusyId(`unblock:${blockedUserId}`);
+    try {
+      await unblockUser(blockedUserId);
+      setBlockedUsers((prev) => prev.filter((b) => b.userId !== blockedUserId));
+      setAppError('User unblocked');
+    } catch {
+      setAppError('Could not unblock user');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   const q = search.trim().toLowerCase();
   const filteredFriends = q
     ? friends.filter((f) => f.displayName.toLowerCase().includes(q))
@@ -269,31 +295,59 @@ export default function Friends() {
   const onlineFriends = filteredFriends.filter((f) => f.online);
   const offlineFriends = filteredFriends.filter((f) => !f.online);
 
+  const friendIds = new Set(friends.map((f) => f.userId));
   const friendOrPendingIds = new Set<string>([
     ...friends.map((f) => f.userId),
     ...incoming.map((r) => r.userId),
     ...outgoing.map((r) => r.userId),
   ]);
-  const pastPartners: Array<{
-    partnerId: string;
-    sessionId: string;
-    name: string;
-    avatarUrl?: string;
-    isPremium?: boolean;
+
+  const callHistoryGroups: Array<{
+    monthLabel: string;
+    items: Array<{
+      sessionId: string;
+      partnerId: string;
+      name: string;
+      avatarUrl?: string;
+      isPremium?: boolean;
+      dateLabel: string;
+      minutes: number;
+      isFriend: boolean;
+      isPending: boolean;
+    }>;
   }> = [];
-  const seenPast = new Set<string>();
+  const monthGroupMap = new Map<string, typeof callHistoryGroups[0]['items']>();
   for (const s of recentSessions || []) {
     if (s.kind === 'ai' || !s.partner_id) continue;
-    if (friendOrPendingIds.has(s.partner_id) || seenPast.has(s.partner_id)) continue;
-    seenPast.add(s.partner_id);
-    pastPartners.push({
-      partnerId: s.partner_id,
+    const rawDate = s.ended_at || s.started_at || new Date().toISOString();
+    const dt = new Date(rawDate);
+    const monthLabel = Number.isNaN(dt.getTime())
+      ? 'Recent'
+      : dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const dateLabel = Number.isNaN(dt.getTime())
+      ? 'Recently'
+      : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) +
+        ', ' +
+        dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const minutes = Math.max(1, Math.round((s.duration_seconds || 0) / 60));
+    const list = monthGroupMap.get(monthLabel) || [];
+    list.push({
       sessionId: s.id,
+      partnerId: s.partner_id,
       name: s.partner_name || 'Speaking Partner',
       avatarUrl: s.partner_avatar_url,
       isPremium: Boolean(s.partner_is_premium),
+      dateLabel,
+      minutes,
+      isFriend: friendIds.has(s.partner_id),
+      isPending: !friendIds.has(s.partner_id) && friendOrPendingIds.has(s.partner_id),
     });
+    monthGroupMap.set(monthLabel, list);
   }
+  for (const [monthLabel, items] of monthGroupMap.entries()) {
+    callHistoryGroups.push({ monthLabel, items });
+  }
+  const totalCallsCount = callHistoryGroups.reduce((acc, g) => acc + g.items.length, 0);
 
   // ── FULL-SCREEN FRIEND CHAT ──
   if (activeFriend) {
@@ -486,11 +540,11 @@ export default function Friends() {
         </div>
 
         {/* Segmented Tabs */}
-        <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
           <button
             type="button"
             onClick={() => setTab('friends')}
-            className={`h-8 rounded-xl text-xs font-bold transition-colors ${
+            className={`h-8 rounded-xl text-[11px] font-bold transition-colors ${
               tab === 'friends'
                 ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
                 : 'text-[var(--text-secondary)]'
@@ -501,7 +555,7 @@ export default function Friends() {
           <button
             type="button"
             onClick={() => setTab('requests')}
-            className={`h-8 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center gap-1 ${
+            className={`h-8 rounded-xl text-[11px] font-bold transition-colors inline-flex items-center justify-center gap-1 ${
               tab === 'requests'
                 ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
                 : 'text-[var(--text-secondary)]'
@@ -516,14 +570,25 @@ export default function Friends() {
           </button>
           <button
             type="button"
-            onClick={() => setTab('recent')}
-            className={`h-8 rounded-xl text-xs font-bold transition-colors ${
-              tab === 'recent'
+            onClick={() => setTab('calls')}
+            className={`h-8 rounded-xl text-[11px] font-bold transition-colors ${
+              tab === 'calls'
                 ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
                 : 'text-[var(--text-secondary)]'
             }`}
           >
-            Past ({pastPartners.length})
+            Calls ({totalCallsCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('blocked')}
+            className={`h-8 rounded-xl text-[11px] font-bold transition-colors ${
+              tab === 'blocked'
+                ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            Blocked
           </button>
         </div>
       </header>
@@ -547,17 +612,17 @@ export default function Friends() {
                   No Speaking Friends yet
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Talk with someone 1-on-1 or add partners from the Past tab to message and call when they are online.
+                  Talk with someone 1-on-1 or add partners from the Calls tab to message and call when they are online.
                 </p>
               </div>
               <div className="flex items-center justify-center gap-2 pt-1">
-                {pastPartners.length > 0 && (
+                {totalCallsCount > 0 && (
                   <button
                     type="button"
-                    onClick={() => setTab('recent')}
+                    onClick={() => setTab('calls')}
                     className="h-10 px-4 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold"
                   >
-                    Add Past Partners
+                    Recent Calls
                   </button>
                 )}
                 <button
@@ -792,36 +857,114 @@ export default function Friends() {
               </>
             )}
           </div>
-        ) : pastPartners.length === 0 ? (
+        ) : tab === 'calls' ? (
+          callHistoryGroups.length === 0 ? (
+            <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
+              No human calls yet. Start a conversation from Lobby!
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {callHistoryGroups.map((group) => (
+                <div key={group.monthLabel} className="space-y-2">
+                  <div className="text-[13px] font-extrabold text-[var(--text-primary)] px-1">
+                    {group.monthLabel}
+                  </div>
+                  <div className="space-y-2">
+                    {group.items.map((c) => (
+                      <div
+                        key={c.sessionId}
+                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)]"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <Avatar
+                            name={c.name}
+                            avatarUrl={c.avatarUrl}
+                            size={42}
+                            isPremium={c.isPremium}
+                          />
+                          <div className="min-w-0">
+                            <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+                              {c.name}
+                            </div>
+                            <div className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                              {c.dateLabel}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <div className="text-right leading-tight">
+                            <div className="text-sm font-extrabold text-[var(--text-primary)]">{c.minutes}</div>
+                            <div className="text-[10px] font-semibold text-[var(--text-secondary)]">min</div>
+                          </div>
+                          {c.isFriend ? (
+                            <button
+                              type="button"
+                              onClick={() => openChatPage(c.partnerId)}
+                              className="h-8 px-3 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-transform"
+                            >
+                              <MessageCircle size={13} />
+                              <span>Chat</span>
+                            </button>
+                          ) : c.isPending ? (
+                            <span className="text-[11px] font-bold text-[var(--text-secondary)] px-2">
+                              Pending
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={busyId === c.partnerId}
+                              onClick={() => handleQuickAdd(c.partnerId, c.sessionId)}
+                              className="h-8 px-3 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-transform"
+                            >
+                              <UserPlus size={13} />
+                              <span>Add</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        ) : blockedUsers.length === 0 ? (
           <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
-            Everyone you talked with recently is already added or pending!
+            No blocked users.
           </div>
         ) : (
           <div className="space-y-2">
-            {pastPartners.map((p) => (
+            {blockedUsers.map((b) => (
               <div
-                key={p.partnerId}
+                key={b.userId}
                 className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)]"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Avatar
-                    name={p.name}
-                    avatarUrl={p.avatarUrl}
+                    name={b.displayName}
+                    avatarUrl={b.avatarUrl || undefined}
                     size={40}
-                    isPremium={p.isPremium}
+                    isPremium={b.isPremium}
                   />
-                  <span className="text-sm font-bold text-[var(--text-primary)] truncate">
-                    {p.name}
-                  </span>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+                      {b.displayName}
+                    </div>
+                    {b.level && (
+                      <div className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                        {LEVEL_CODE[b.level] || 'B1'}
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <button
                   type="button"
-                  disabled={busyId === p.partnerId}
-                  onClick={() => handleQuickAdd(p.partnerId, p.sessionId)}
-                  className="h-9 px-3.5 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold inline-flex items-center gap-1.5 shrink-0 active:scale-95 transition-transform"
+                  disabled={busyId === `unblock:${b.userId}`}
+                  onClick={() => handleUnblock(b.userId)}
+                  className="h-9 px-3.5 rounded-full bg-[var(--surface-2)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold inline-flex items-center gap-1.5 shrink-0 active:scale-95 transition-transform"
                 >
-                  <UserPlus size={14} />
-                  <span>Add Friend</span>
+                  <ShieldOff size={14} />
+                  <span>Unblock</span>
                 </button>
               </div>
             ))}
