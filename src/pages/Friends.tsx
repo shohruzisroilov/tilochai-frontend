@@ -68,6 +68,7 @@ interface RequestItem {
 
 export default function Friends() {
   const {
+    screen,
     screenParams,
     friendsRefreshKey,
     bumpFriendsRefresh,
@@ -77,9 +78,9 @@ export default function Friends() {
     setAppError,
   } = useAppStore();
 
-  const [selectedFriendId, setSelectedFriendId] = useState<string | null>(
-    screenParams?.friendId || null
-  );
+  const selectedFriendId = screen === 'friend_chat' ? (screenParams?.friendId || null) : null;
+  const openChatPage = (friendId: string) => navigate('friend_chat', { friendId });
+  const closeChatPage = () => navigate('friends');
   const [tab, setTab] = useState<'friends' | 'requests' | 'recent'>('friends');
   const [loading, setLoading] = useState(true);
   const [friends, setFriends] = useState<FriendItem[]>([]);
@@ -96,18 +97,11 @@ export default function Friends() {
   const [confirmUnfriend, setConfirmUnfriend] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (screenParams?.friendId) {
-      setSelectedFriendId(screenParams.friendId);
-    }
-  }, [screenParams?.friendId]);
-
   useTelegramBackButton(() => {
     if (selectedFriendId) {
-      setSelectedFriendId(null);
+      closeChatPage();
       return;
     }
-    navigate('home');
   });
 
   useEffect(() => {
@@ -257,7 +251,7 @@ export default function Friends() {
     setBusyId(`unfriend:${selectedFriendId}`);
     try {
       await removeFriend(selectedFriendId);
-      setSelectedFriendId(null);
+      closeChatPage();
       bumpFriendsRefresh();
       setAppError('Removed from Speaking Friends');
     } catch {
@@ -311,10 +305,10 @@ export default function Friends() {
               type="button"
               onClick={() => {
                 tapHaptic('light');
-                setSelectedFriendId(null);
+                closeChatPage();
               }}
               className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--surface-2)] text-[var(--text-primary)] shrink-0"
-              aria-label="Back to friends"
+              aria-label="Back to chats"
             >
               <ArrowLeft size={18} />
             </button>
@@ -468,32 +462,19 @@ export default function Friends() {
     );
   }
 
-  // ── FULL-SCREEN FRIENDS HUB ──
+  // ── FULL-SCREEN CHATS / FRIENDS PAGE ──
   return (
-    <div className="flex flex-col h-[100dvh] bg-[var(--bg)]">
+    <div className="flex flex-col h-full bg-[var(--bg)]">
       {/* Header */}
-      <header className="px-4 pt-3 pb-3 bg-[var(--surface)] border-b border-[var(--border)] space-y-3 shrink-0">
+      <header className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3 bg-[var(--surface)] border-b border-[var(--border)] space-y-3 shrink-0">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                tapHaptic('light');
-                navigate('home');
-              }}
-              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--surface-2)] text-[var(--text-primary)]"
-              aria-label="Back"
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <div>
-              <h1 className="text-base font-extrabold text-[var(--text-primary)] leading-tight">
-                Speaking Friends
-              </h1>
-              <p className="text-[11px] text-[var(--text-secondary)]">
-                Call friends when online · message anytime
-              </p>
-            </div>
+          <div>
+            <h1 className="text-lg font-extrabold text-[var(--text-primary)] leading-tight">
+              Chats
+            </h1>
+            <p className="text-[11px] text-[var(--text-secondary)]">
+              Call online friends · message anytime
+            </p>
           </div>
 
           {onlineFriends.length > 0 && (
@@ -548,7 +529,7 @@ export default function Friends() {
       </header>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4 pb-[calc(28px+env(safe-area-inset-bottom,0px))] space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 pb-[calc(96px+env(safe-area-inset-bottom,0px))] space-y-4">
         {loading ? (
           <div className="space-y-2.5">
             <SkeletonRow avatar={42} />
@@ -617,7 +598,7 @@ export default function Friends() {
                       >
                         <button
                           type="button"
-                          onClick={() => setSelectedFriendId(f.userId)}
+                          onClick={() => openChatPage(f.userId)}
                           className="flex items-center gap-3 min-w-0 flex-1 text-left"
                         >
                           <div className="relative shrink-0">
@@ -658,7 +639,7 @@ export default function Friends() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => setSelectedFriendId(f.userId)}
+                            onClick={() => openChatPage(f.userId)}
                             className="w-9 h-9 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-primary)] flex items-center justify-center"
                             aria-label={`Message ${f.displayName}`}
                           >
@@ -685,7 +666,7 @@ export default function Friends() {
                       >
                         <button
                           type="button"
-                          onClick={() => setSelectedFriendId(f.userId)}
+                          onClick={() => openChatPage(f.userId)}
                           className="flex items-center gap-3 min-w-0 flex-1 text-left"
                         >
                           <Avatar
@@ -713,7 +694,7 @@ export default function Friends() {
 
                         <button
                           type="button"
-                          onClick={() => setSelectedFriendId(f.userId)}
+                          onClick={() => openChatPage(f.userId)}
                           className="h-9 px-3.5 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-primary)] text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
                         >
                           <MessageCircle size={13} />

@@ -354,6 +354,24 @@ export default function Profile() {
             className="profile__row"
             onClick={() => {
               tapHaptic('light');
+              navigate('listings', { from: 'profile' });
+            }}
+          >
+            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--cyan">
+              <Users size={18} />
+            </span>
+            <div className="profile__row-text">
+              <span className="profile__row-title">{t('nav.listings')}</span>
+              <span className="profile__row-sub">Find steady speaking buddies &amp; teachers</span>
+            </div>
+            <Chevron />
+          </button>
+
+          <button
+            type="button"
+            className="profile__row"
+            onClick={() => {
+              tapHaptic('light');
               navigate('reviews');
             }}
           >

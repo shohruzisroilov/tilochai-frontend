@@ -335,7 +335,7 @@ export default function Home() {
                         ? async () => {
                             tapHaptic('light');
                             if (isFriend) {
-                              navigate('friends', { friendId: pid });
+                              navigate('friend_chat', { friendId: pid });
                               return;
                             }
                             if (isPending) {

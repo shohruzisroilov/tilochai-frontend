@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import useAppStore from '../store/useAppStore';
-import { useT } from '../i18n';
 import { selectionHaptic } from '../utils/haptics';
 import { playTapSound } from '../utils/audio';
-import { Home, Users, Clapperboard, Trophy, User } from 'lucide-react';
+import { getFriends } from '../api/endpoints';
+import { Home, MessageCircle, Clapperboard, Trophy, User } from 'lucide-react';
 
 interface Tab {
   key: string;
@@ -14,27 +14,27 @@ interface Tab {
 const TABS: Tab[] = [
   {
     key: 'home',
-    label: 'nav.home',
+    label: 'Home',
     icon: <Home size={20} strokeWidth={2.2} />,
   },
   {
-    key: 'listings',
-    label: 'nav.listings',
-    icon: <Users size={20} strokeWidth={2.2} />,
+    key: 'friends',
+    label: 'Chats',
+    icon: <MessageCircle size={20} strokeWidth={2.2} />,
   },
   {
     key: 'videos',
-    label: 'nav.videos',
+    label: 'Shorts',
     icon: <Clapperboard size={20} strokeWidth={2.2} />,
   },
   {
     key: 'leaderboard',
-    label: 'nav.leaderboard',
+    label: 'Ranking',
     icon: <Trophy size={20} strokeWidth={2.2} />,
   },
   {
     key: 'profile',
-    label: 'nav.profile',
+    label: 'Profile',
     icon: <User size={20} strokeWidth={2.2} />,
   },
 ];
@@ -44,8 +44,18 @@ interface BottomNavProps {
 }
 
 export default function BottomNav({ active }: BottomNavProps) {
-  const { navigate } = useAppStore();
-  const t = useT();
+  const { navigate, friendsRefreshKey, token } = useAppStore();
+  const [chatsBadge, setChatsBadge] = useState(0);
+
+  useEffect(() => {
+    if (!token) return;
+    getFriends()
+      .then((res) => {
+        const total = Number(res?.unreadTotal || 0) + Number(res?.pendingCount || 0);
+        setChatsBadge(total);
+      })
+      .catch(() => {});
+  }, [token, friendsRefreshKey, active]);
 
   return (
     <nav className="bottom-nav">
@@ -67,8 +77,13 @@ export default function BottomNav({ active }: BottomNavProps) {
             >
               <div className="bottom-nav__icon-wrap">
                 {tab.icon}
+                {tab.key === 'friends' && chatsBadge > 0 && (
+                  <span className="bottom-nav__badge">
+                    {chatsBadge > 9 ? '9+' : chatsBadge}
+                  </span>
+                )}
               </div>
-              <span className="bottom-nav__label">{t(tab.label)}</span>
+              <span className="bottom-nav__label">{tab.label}</span>
             </button>
           );
         })}
@@ -158,6 +173,24 @@ export default function BottomNav({ active }: BottomNavProps) {
           letter-spacing: 0.01em;
           line-height: 1.1;
           transition: color 0.18s var(--ease-out);
+        }
+        .bottom-nav__badge {
+          position: absolute;
+          top: -3px;
+          right: -7px;
+          min-width: 16px;
+          height: 16px;
+          padding: 0 4px;
+          border-radius: 9999px;
+          background: #EF4444;
+          color: #FFFFFF;
+          font-size: 9.5px;
+          font-weight: 800;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          line-height: 1;
+          border: 1.5px solid var(--bg);
         }
       `}</style>
     </nav>

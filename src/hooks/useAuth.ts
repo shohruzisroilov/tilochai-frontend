@@ -166,7 +166,7 @@ export function useAuth() {
         if (needsOnboarding) navigate('onboarding');
         else if (roomCode) navigate('matching', { roomCode });
         else if (wantsMatch) navigate('matching');
-        else if (friendIdParam) navigate('friends', { friendId: friendIdParam });
+        else if (friendIdParam) navigate('friend_chat', { friendId: friendIdParam });
         else navigate('home');
       } catch (err: any) {
         const tgLang = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code;

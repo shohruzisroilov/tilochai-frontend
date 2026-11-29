@@ -134,7 +134,7 @@ function useListingViews(ids: string[], enabled: boolean) {
 }
 
 export default function Listings(_props: ListingsProps) {
-  const { user } = useAppStore();
+  const { user, navigate } = useAppStore();
   const t = useT();
 
   const [activeTab, setActiveTab] = useState<TabKey>('all');
@@ -191,7 +191,9 @@ export default function Listings(_props: ListingsProps) {
     if (isModalOpen) {
       tapHaptic('light');
       setIsModalOpen(false);
+      return;
     }
+    navigate?.('profile');
   });
 
   useListingViews(
@@ -651,9 +653,17 @@ export default function Listings(_props: ListingsProps) {
           <div className="listings-page__header">
         <div className="listings-page__header-top">
           <div className="listings-page__header-title-wrap">
-            <div className="listings-page__header-icon">
-              <Users size={19} />
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                tapHaptic('light');
+                navigate?.('profile');
+              }}
+              className="listings-page__header-icon"
+              aria-label="Back to Profile"
+            >
+              <ArrowLeft size={18} />
+            </button>
             <div className="flex-1 min-w-0 flex flex-col justify-center py-0.5">
               <h1 className="listings-page__title">{t('listings.title')}</h1>
               <p className="listings-page__sub">{t('listings.subtitle')}</p>
