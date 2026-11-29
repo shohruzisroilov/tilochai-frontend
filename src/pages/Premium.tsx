@@ -133,7 +133,7 @@ export default function Premium() {
                 </div>
                 <div className="prem-tier-price">
                   <span className="prem-tier-amount">0</span>
-                  <span className="prem-tier-period">soʻm</span>
+                  <span className="prem-tier-period">UZS</span>
                 </div>
               </div>
 
@@ -188,7 +188,7 @@ export default function Premium() {
               </div>
               <div className="prem-tier-price">
                 <span className="prem-tier-amount text-amber-300">26 000</span>
-                <span className="prem-tier-period">soʻm / month</span>
+                <span className="prem-tier-period">UZS / month</span>
               </div>
             </div>
 

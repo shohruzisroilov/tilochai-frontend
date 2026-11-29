@@ -32,8 +32,8 @@ const TITLES: Record<string, string> = {
   level: 'settings.levelTitle',
   gender: 'settings.genderTitle',
   notifications: 'settings.notifTitle',
-  sound: 'Sound & Audio',
-  mic: 'Audio & Microphone',
+  sound: 'Sound Effects',
+  mic: 'Microphone Test',
 };
 
 export default function Settings() {
@@ -355,7 +355,7 @@ export default function Settings() {
                       ? 'Testing Microphone…'
                       : micStatus === 'fail'
                       ? 'Permission Needed'
-                      : 'Audio & Microphone'}
+                      : 'Microphone Test'}
                   </div>
                   <div className="text-xs text-[var(--text-secondary)] truncate">
                     {micStatus === 'ok'

@@ -213,7 +213,7 @@ export default function SessionEnd() {
               {friendStatus === 'accepted' ? (
                 <>
                   <Check size={16} />
-                  <span>Speaking Friend Added</span>
+                  <span>Friend Added</span>
                 </>
               ) : friendStatus === 'pending' ? (
                 <>
@@ -223,12 +223,12 @@ export default function SessionEnd() {
               ) : (
                 <>
                   <UserPlus size={16} />
-                  <span>{friendStatus === 'sending' ? 'Sending...' : 'Add Speaking Friend'}</span>
+                  <span>{friendStatus === 'sending' ? 'Sending...' : 'Add Friend'}</span>
                 </>
               )}
             </button>
           )}
-          <button className="btn-secondary" style={{ marginTop: 8 }} onClick={handleGoHome}>{t('se.goHome')}</button>
+          <button className="btn-secondary" style={{ marginTop: 8 }} onClick={handleGoHome}>Back to Lobby</button>
         </div>
 
         {!isAi && (reportDone ? (

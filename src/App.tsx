@@ -19,14 +19,12 @@ const Home = lazyWithRetry(() => import('./pages/Home.tsx'));
 const Chat = lazyWithRetry(() => import('./pages/Chat.tsx'));
 const Leaderboard = lazyWithRetry(() => import('./pages/Leaderboard.tsx'));
 const Invite = lazyWithRetry(() => import('./pages/Invite.tsx'));
-const Reviews = lazyWithRetry(() => import('./pages/Reviews.tsx'));
 const Profile = lazyWithRetry(() => import('./pages/Profile.tsx'));
 const Settings = lazyWithRetry(() => import('./pages/Settings.tsx'));
 const Premium = lazyWithRetry(() => import('./pages/Premium.tsx'));
 const Statistics = lazyWithRetry(() => import('./pages/Statistics.tsx'));
 const Matching = lazyWithRetry(() => import('./pages/Matching.tsx'));
 const SessionEnd = lazyWithRetry(() => import('./pages/SessionEnd.tsx'));
-const Listings = lazyWithRetry(() => import('./pages/Listings.tsx'));
 const Videos = lazyWithRetry(() => import('./pages/Videos.tsx'));
 const AiTalk = lazyWithRetry(() => import('./pages/AiTalk.tsx'));
 const Friends = lazyWithRetry(() => import('./pages/Friends.tsx'));
@@ -46,11 +44,9 @@ const queryClient = new QueryClient({
 const SCREENS: Record<string, React.ComponentType<any>> = {
   onboarding: Onboarding,
   home: Home,
-  listings: Listings,
   videos: Videos,
   leaderboard: Leaderboard,
   invite: Invite,
-  reviews: Reviews,
   profile: Profile,
   settings: Settings,
   premium: Premium,

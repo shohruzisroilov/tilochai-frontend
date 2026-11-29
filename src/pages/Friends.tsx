@@ -198,7 +198,7 @@ export default function Friends() {
       await respondFriendRequest(reqId, action);
       bumpFriendsRefresh();
       if (action === 'accept') {
-        setAppError('Added to Speaking Friends!');
+        setAppError('Added to Friends!');
         setTab('friends');
       }
     } catch (err: any) {
@@ -214,7 +214,7 @@ export default function Friends() {
     try {
       const res = await sendFriendRequest({ partnerId, sessionId });
       bumpFriendsRefresh();
-      setAppError(res?.status === 'accepted' ? 'Speaking Friend added!' : 'Friend request sent!');
+      setAppError(res?.status === 'accepted' ? 'Friend added!' : 'Friend request sent!');
     } catch (err: any) {
       setAppError(err?.response?.data?.error || 'Could not send request');
     } finally {
@@ -265,7 +265,7 @@ export default function Friends() {
       await removeFriend(selectedFriendId);
       closeChatPage();
       bumpFriendsRefresh();
-      setAppError('Removed from Speaking Friends');
+      setAppError('Removed from Friends');
     } catch {
       setAppError('Could not remove friend');
     } finally {
@@ -609,7 +609,7 @@ export default function Friends() {
               </div>
               <div className="space-y-1">
                 <h2 className="text-sm font-extrabold text-[var(--text-primary)]">
-                  No Speaking Friends yet
+                  No Friends yet
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   Talk with someone 1-on-1 or add partners from the Calls tab to message and call when they are online.

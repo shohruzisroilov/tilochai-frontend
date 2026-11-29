@@ -15,7 +15,6 @@ import {
   Gift,
   Globe,
   LifeBuoy,
-  MessageSquare,
   Pencil,
   SlidersHorizontal,
   Star,
@@ -401,7 +400,7 @@ export default function Profile() {
               <BarChart2 size={18} />
             </span>
             <div className="profile__row-text">
-              <span className="profile__row-title">Detailed Statistics</span>
+              <span className="profile__row-title">Activity &amp; Stats</span>
               <span className="profile__row-sub">Practice charts and talk history</span>
             </div>
             <Chevron />
@@ -416,7 +415,7 @@ export default function Profile() {
               <Star size={18} />
             </span>
             <div className="profile__row-text">
-              <span className="profile__row-title">{t('profile.ratingsModalTitle')}</span>
+              <span className="profile__row-title">My Feedback</span>
               <span className="profile__row-sub">{ratingCount} partner reviews received</span>
             </div>
             <span className="profile__row-val">{avgRatingNum} ★</span>
@@ -443,7 +442,7 @@ export default function Profile() {
             </span>
             <div className="profile__row-text">
               <span className="profile__row-title">Plans &amp; Premium</span>
-              <span className="profile__row-sub">{isPremium ? 'Unlimited Premium Active' : 'Unlimited Speaking (26,000 soʻm)'}</span>
+              <span className="profile__row-sub">{isPremium ? 'Unlimited Premium Active' : 'Unlimited Speaking (26,000 UZS)'}</span>
             </div>
             <Chevron />
           </button>
@@ -462,42 +461,6 @@ export default function Profile() {
             <div className="profile__row-text">
               <span className="profile__row-title">{t('nav.invite')}</span>
               <span className="profile__row-sub">{t('profile.inviteSub')}</span>
-            </div>
-            <Chevron />
-          </button>
-
-          <button
-            type="button"
-            className="profile__row"
-            onClick={() => {
-              tapHaptic('light');
-              navigate('listings', { from: 'profile' });
-            }}
-          >
-            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--cyan">
-              <Users size={18} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-title">{t('nav.listings')}</span>
-              <span className="profile__row-sub">Find steady speaking buddies &amp; teachers</span>
-            </div>
-            <Chevron />
-          </button>
-
-          <button
-            type="button"
-            className="profile__row"
-            onClick={() => {
-              tapHaptic('light');
-              navigate('reviews');
-            }}
-          >
-            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--violet">
-              <MessageSquare size={18} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-title">{t('profile.reviews')}</span>
-              <span className="profile__row-sub">{t('profile.reviewsSub')}</span>
             </div>
             <Chevron />
           </button>

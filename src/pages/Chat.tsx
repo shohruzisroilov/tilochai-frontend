@@ -594,7 +594,7 @@ export default function Chat() {
                   playConfirmSound();
                   bumpFriendsRefresh();
                   setAppError(
-                    res?.status === 'accepted' ? 'Speaking Friend added!' : 'Friend request sent!'
+                    res?.status === 'accepted' ? 'Friend added!' : 'Friend request sent!'
                   );
                 } catch (err: any) {
                   setAppError(err?.response?.data?.error || 'Could not add friend');
@@ -605,7 +605,7 @@ export default function Chat() {
                   ? 'bg-rose-500/15 border-rose-500/40 text-rose-500'
                   : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-primary)]'
               }`}
-              aria-label="Add Speaking Friend"
+              aria-label="Add Friend"
             >
               <Heart size={18} fill={friendSent ? 'currentColor' : 'none'} />
             </button>
