@@ -51,15 +51,11 @@ export interface AppState {
   micErrorModal: { isOpen: boolean; errorMsg?: string } | null;
   setMicErrorModal: (modal: { isOpen: boolean; errorMsg?: string } | null) => void;
 
-  friendsModalOpen: boolean;
-  activeFriendId: string | null;
   friendsRefreshKey: number;
   incomingCallInvite: {
     roomCode: string;
     from: { id: string; displayName: string; avatarUrl?: string | null; level?: number };
   } | null;
-  openFriendsModal: (friendId?: string | null) => void;
-  closeFriendsModal: () => void;
   bumpFriendsRefresh: () => void;
   setIncomingCallInvite: (invite: {
     roomCode: string;
@@ -90,9 +86,6 @@ export interface AppState {
 
   invite: any;
   setInvite: (invite: any) => void;
-
-  reviewsData: any;
-  setReviewsData: (data: any) => void;
 
   matchingStatus: string;
   setMatchingStatus: (status: string) => void;
@@ -159,12 +152,8 @@ const useAppStore = create<AppState>((set) => ({
   micErrorModal: null,
   setMicErrorModal: (micErrorModal) => set({ micErrorModal }),
 
-  friendsModalOpen: false,
-  activeFriendId: null,
   friendsRefreshKey: 0,
   incomingCallInvite: null,
-  openFriendsModal: (friendId = null) => set({ friendsModalOpen: true, activeFriendId: friendId }),
-  closeFriendsModal: () => set({ friendsModalOpen: false, activeFriendId: null }),
   bumpFriendsRefresh: () => set((s) => ({ friendsRefreshKey: s.friendsRefreshKey + 1 })),
   setIncomingCallInvite: (incomingCallInvite) => set({ incomingCallInvite }),
 
@@ -181,9 +170,6 @@ const useAppStore = create<AppState>((set) => ({
 
   invite: null,
   setInvite: (invite) => set({ invite }),
-
-  reviewsData: null,
-  setReviewsData: (reviewsData) => set({ reviewsData }),
 
   matchingStatus: 'idle',
   setMatchingStatus: (matchingStatus) => set({ matchingStatus }),
