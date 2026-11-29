@@ -18,7 +18,7 @@ import {
 
 const CARD_NUMBER = '9860190110799466';
 const CARD_HOLDER = 'Shohruz Isroilov';
-const AMOUNT_UZS = "26 000 so'm";
+const AMOUNT_UZS = '26,000 UZS';
 const ADMIN_USERNAME = 'Shohruz_Isroilov';
 
 export default function Premium() {

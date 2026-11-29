@@ -39,13 +39,6 @@ export const reportSession = (id: string | number, reason: string) =>
 export const blockSession = (id: string | number) =>
   api.post(`/session/${id}/block`).then((r) => r.data);
 
-// ─── App Reviews ───────────────────────────────────────────────────────────
-export const getReviews = (page = 1, limit = 10) =>
-  api.get(`/reviews?page=${page}&limit=${limit}`).then((r) => r.data);
-export const getMyReview = () => api.get('/reviews/me').then((r) => r.data);
-export const submitReview = (rating: number, comment: string) =>
-  api.post('/reviews', { rating, comment }).then((r) => r.data);
-
 // ─── AI Speaking Partner ───────────────────────────────────────────────────
 export const getAiStatus = () => api.get('/ai-partner/status').then((r) => r.data);
 
