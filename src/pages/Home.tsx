@@ -251,7 +251,7 @@ export default function Home() {
             <button
               type="button"
               onClick={refreshLobby}
-              className="h-8 px-3 rounded-xl bg-[var(--primary)] text-white text-xs font-bold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
+              className="min-h-[36px] px-3.5 rounded-xl bg-[var(--primary)] text-white text-xs font-bold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
             >
               <RefreshCw size={13} className={lobbyRefreshing ? 'animate-spin' : ''} />
               <span>Refresh</span>
@@ -419,37 +419,6 @@ export default function Home() {
               </div>
             )}
           </section>
-        )}
-
-        {/* ── COMPACT AI PRACTICE CARD (when enabled) ── */}
-        {aiEnabled && (
-          <button
-            type="button"
-            onClick={() => {
-              tapHaptic('light');
-              if (!isUnlimited && availableMins <= 0) {
-                setLimitModalOpen(true);
-              } else {
-                navigate('ai_talk');
-              }
-            }}
-            className="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] active:scale-[0.99] transition-transform text-left"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="w-10 h-10 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center shrink-0">
-                <Bot size={18} />
-              </span>
-              <div className="min-w-0">
-                <div className="text-sm font-bold text-[var(--text-primary)] truncate">
-                  Practice with AI
-                </div>
-                <div className="text-[11px] font-medium text-[var(--text-secondary)] truncate">
-                  Start an instant voice session anytime
-                </div>
-              </div>
-            </div>
-            <ChevronRight size={16} className="text-[var(--text-secondary)] shrink-0" />
-          </button>
         )}
       </div>
 

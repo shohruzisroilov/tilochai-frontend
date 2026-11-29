@@ -600,7 +600,7 @@ export default function Chat() {
                   setAppError(err?.response?.data?.error || 'Could not add friend');
                 }
               }}
-              className={`w-10 h-10 rounded-full flex items-center justify-center border transition-colors ${
+              className={`w-11 h-11 rounded-full flex items-center justify-center border transition-colors ${
                 friendSent
                   ? 'bg-rose-500/15 border-rose-500/40 text-rose-500'
                   : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-primary)]'

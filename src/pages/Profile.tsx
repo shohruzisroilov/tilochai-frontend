@@ -62,7 +62,7 @@ interface RatingItem {
 }
 
 export default function Profile() {
-  const { user, stats, setStats, setRecentSessions, setUser, navigate, setHomeLoaded } = useAppStore();
+  const { user, stats, setStats, setRecentSessions, setUser, navigate, setHomeLoaded, setAppError } = useAppStore();
   const t = useT();
 
   const [viewMode, setViewMode] = useState<'profile' | 'ratings'>('profile');
@@ -82,7 +82,7 @@ export default function Profile() {
       setEditingBio(false);
       tapHaptic('light');
     } catch {
-      // keep editing state on failure
+      setAppError('Could not save topic. Please try again.');
     } finally {
       setSavingBio(false);
     }
@@ -334,52 +334,50 @@ export default function Profile() {
 
         {/* Information (SpeakPal-style profile info card) */}
         <div className="profile__section-header">
-          <UserIcon size={13} className="text-[#8B5CF6]" />
+          <UserIcon size={13} className="text-[var(--primary)]" />
           <span>Information</span>
         </div>
         <div className="profile__card">
           <div className="profile__row" style={{ cursor: 'default' }}>
-            <div className="profile__row-icon profile__row-icon--purple">
-              <Globe size={16} />
-            </div>
-            <div className="profile__row-body">
+            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--purple">
+              <Globe size={18} />
+            </span>
+            <div className="profile__row-text">
               <span className="profile__row-sub">Native language</span>
               <span className="profile__row-title">{user?.nativeLang || 'Uzbek'}</span>
             </div>
           </div>
-          <div className="profile__divider" />
           <button
             type="button"
             className="profile__row"
-            onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile' }); }}
+            onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile', section: 'level' }); }}
           >
-            <div className="profile__row-icon profile__row-icon--blue">
-              <BarChart2 size={16} />
-            </div>
-            <div className="profile__row-body">
+            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--cyan">
+              <BarChart2 size={18} />
+            </span>
+            <div className="profile__row-text">
               <span className="profile__row-sub">English level</span>
               <span className="profile__row-title">
                 {user?.level ? ({ 1: 'A1 (Beginner)', 2: 'A2 (Elementary)', 3: 'B1 (Intermediate)', 4: 'B2 (Upper intermediate)', 5: 'C1 (Advanced)', 6: 'C2 (Proficient)' }[user.level] || `Level ${user.level}`) : 'B1 (Intermediate)'}
               </span>
             </div>
-            <ChevronRight size={16} className="profile__chevron" />
+            <Chevron />
           </button>
-          <div className="profile__divider" />
           <button
             type="button"
             className="profile__row"
-            onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile' }); }}
+            onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile', section: 'gender' }); }}
           >
-            <div className="profile__row-icon profile__row-icon--gold">
-              <UserIcon size={16} />
-            </div>
-            <div className="profile__row-body">
+            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--amber">
+              <UserIcon size={18} />
+            </span>
+            <div className="profile__row-text">
               <span className="profile__row-sub">Gender</span>
               <span className="profile__row-title">
                 {user?.gender === 'male' ? 'Male' : user?.gender === 'female' ? 'Female' : 'Not set'}
               </span>
             </div>
-            <ChevronRight size={16} className="profile__chevron" />
+            <Chevron />
           </button>
         </div>
 

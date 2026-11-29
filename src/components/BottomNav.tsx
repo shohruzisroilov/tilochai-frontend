@@ -55,7 +55,7 @@ export default function BottomNav({ active }: BottomNavProps) {
         setChatsBadge(total);
       })
       .catch(() => {});
-  }, [token, friendsRefreshKey, active]);
+  }, [token, friendsRefreshKey]);
 
   return (
     <nav className="bottom-nav">
@@ -111,8 +111,8 @@ export default function BottomNav({ active }: BottomNavProps) {
           padding: 5px;
           border-radius: 9999px;
           background: rgba(24, 24, 30, 0.64);
-          backdrop-filter: blur(28px) saturate(190%);
-          -webkit-backdrop-filter: blur(28px) saturate(190%);
+          backdrop-filter: blur(16px) saturate(170%);
+          -webkit-backdrop-filter: blur(16px) saturate(170%);
           border: 1px solid rgba(255, 255, 255, 0.16);
           box-shadow:
             0 12px 36px rgba(0, 0, 0, 0.45),
@@ -143,6 +143,10 @@ export default function BottomNav({ active }: BottomNavProps) {
           color: rgba(15, 23, 42, 0.72);
         }
         .bottom-nav__item:active { transform: scale(0.92); }
+        .bottom-nav__item:focus-visible {
+          outline: 2px solid var(--primary);
+          outline-offset: 2px;
+        }
         .bottom-nav__item.active {
           color: #A78BFA;
           background: var(--primary-subtle);
@@ -168,10 +172,10 @@ export default function BottomNav({ active }: BottomNavProps) {
           transform: translateY(-1px);
         }
         .bottom-nav__label {
-          font-size: 10.5px;
+          font-size: 11px;
           font-weight: 600;
           letter-spacing: 0.01em;
-          line-height: 1.1;
+          line-height: 1.15;
           transition: color 0.18s var(--ease-out);
         }
         .bottom-nav__badge {

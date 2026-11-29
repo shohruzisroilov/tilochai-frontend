@@ -90,6 +90,7 @@ export default function Friends() {
   );
 
   useEffect(() => {
+    setSearch('');
     if (screen === 'contacts') setTab('calls');
     else if (screen === 'friends') setTab('friends');
   }, [screen]);
@@ -553,7 +554,7 @@ export default function Friends() {
             <button
               type="button"
               onClick={() => setTab('calls')}
-              className={`h-8 rounded-xl text-xs font-bold transition-colors ${
+              className={`h-10 rounded-xl text-xs font-bold transition-colors ${
                 tab === 'calls'
                   ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
                   : 'text-[var(--text-secondary)]'
@@ -564,7 +565,7 @@ export default function Friends() {
             <button
               type="button"
               onClick={() => setTab('friends')}
-              className={`h-8 rounded-xl text-xs font-bold transition-colors ${
+              className={`h-10 rounded-xl text-xs font-bold transition-colors ${
                 tab === 'friends'
                   ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
                   : 'text-[var(--text-secondary)]'
@@ -575,7 +576,7 @@ export default function Friends() {
             <button
               type="button"
               onClick={() => setTab('blocked')}
-              className={`h-8 rounded-xl text-xs font-bold transition-colors ${
+              className={`h-10 rounded-xl text-xs font-bold transition-colors ${
                 tab === 'blocked'
                   ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
                   : 'text-[var(--text-secondary)]'
@@ -589,7 +590,7 @@ export default function Friends() {
             <button
               type="button"
               onClick={() => setTab('friends')}
-              className={`h-8 rounded-xl text-xs font-bold transition-colors ${
+              className={`h-10 rounded-xl text-xs font-bold transition-colors ${
                 tab === 'friends'
                   ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
                   : 'text-[var(--text-secondary)]'
@@ -600,7 +601,7 @@ export default function Friends() {
             <button
               type="button"
               onClick={() => setTab('requests')}
-              className={`h-8 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center gap-1 ${
+              className={`h-10 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center gap-1 ${
                 tab === 'requests'
                   ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
                   : 'text-[var(--text-secondary)]'
