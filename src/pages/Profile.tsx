@@ -289,20 +289,13 @@ export default function Profile() {
 
         {/* 3-Item Quick Stats Grid */}
         <div className="profile__stats-grid">
-          <button
-            type="button"
-            className="profile__stat-box profile__stat-box--clickable"
-            onClick={() => {
-              tapHaptic('light');
-              navigate('statistics', { from: 'profile' });
-            }}
-          >
+          <div className="profile__stat-box">
             <span className="profile__stat-icon profile__stat-icon--time">
               <Clock size={16} />
             </span>
             <span className="profile__stat-value">{formatPracticeTime(totalMinutes)}</span>
             <span className="profile__stat-label">{t('profile.timeTalked')}</span>
-          </button>
+          </div>
 
           <div className="profile__stat-box">
             <span className="profile__stat-icon profile__stat-icon--users">

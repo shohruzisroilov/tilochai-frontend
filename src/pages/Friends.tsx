@@ -368,14 +368,9 @@ export default function Friends() {
       {/* Header */}
       <header className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3 bg-[var(--surface)] border-b border-[var(--border)] space-y-3 shrink-0">
         <div className="flex items-center justify-between gap-2">
-          <div>
-            <h1 className="text-lg font-extrabold text-[var(--text-primary)] leading-tight">
-              {isContacts ? 'Contacts' : 'Chats'}
-            </h1>
-            <p className="text-[11px] text-[var(--text-secondary)]">
-              {isContacts ? 'Call history · friends · blocked' : 'Message or call your friends'}
-            </p>
-          </div>
+          <h1 className="text-lg font-extrabold text-[var(--text-primary)] leading-tight">
+            {isContacts ? 'Contacts' : 'Chats'}
+          </h1>
 
           {onlineFriends.length > 0 && (
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold">

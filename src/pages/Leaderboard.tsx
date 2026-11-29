@@ -101,7 +101,6 @@ export default function Leaderboard() {
           </div>
           <div>
             <h1 className="lb-title">{t('lb.title')}</h1>
-            <p className="lb-sub">{t('lb.subtitle')}</p>
           </div>
         </div>
       </div>
