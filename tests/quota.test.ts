@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { getDailyQuota } from '../src/lib/utils.js';
+import { getDailyQuota, getLevelCode, LEVEL_CODES } from '../src/lib/utils.js';
 
 describe('getDailyQuota', () => {
   it('defaults to 15 minutes when user has not talked today', () => {
@@ -45,5 +45,19 @@ describe('getDailyQuota', () => {
     assert.equal(q.isPremium, true);
     assert.equal(q.isUnlimited, true);
     assert.equal(q.availableMinutes, Infinity);
+  });
+});
+
+describe('getLevelCode', () => {
+  it('maps CEFR numeric levels 1..6 to A1..C2', () => {
+    assert.equal(LEVEL_CODES[1], 'A1');
+    assert.equal(getLevelCode(4), 'B2');
+    assert.equal(getLevelCode(6), 'C2');
+  });
+
+  it('returns fallback when level is null, undefined, or out of range', () => {
+    assert.equal(getLevelCode(null), 'B1');
+    assert.equal(getLevelCode(undefined, 'A1'), 'A1');
+    assert.equal(getLevelCode(99), 'B1');
   });
 });
