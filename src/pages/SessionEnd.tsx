@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { rateSession } from '../api/endpoints';
+import { rateSession, sendFriendRequest } from '../api/endpoints';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -8,7 +8,7 @@ import { playStarSound } from '../utils/audio';
 import ReportSheet from '../components/ReportSheet';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import { getDailyQuota } from '../lib/utils';
-import { Star, Check, Flag, PartyPopper, LogOut, Clock } from 'lucide-react';
+import { Star, Check, Flag, PartyPopper, LogOut, Clock, UserPlus } from 'lucide-react';
 
 function Stars({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   const [hov, setHov] = useState(0);
@@ -48,6 +48,9 @@ export default function SessionEnd() {
   const sessionId   = screenParams?.sessionId || session?.id;
   const partnerName = isAi ? 'Tiloch AI' : (session?.partnerName || t('common.yourPartner'));
   const reason      = screenParams?.reason;
+  const [friendStatus, setFriendStatus] = useState<'idle' | 'sending' | 'pending' | 'accepted'>('idle');
+  const setAppError = useAppStore((s) => s.setAppError);
+  const bumpFriendsRefresh = useAppStore((s) => s.bumpFriendsRefresh);
 
   function handleGoHome() {
     tapHaptic('light');
@@ -187,6 +190,43 @@ export default function SessionEnd() {
             />
           ) : (
             <button className="btn-primary" onClick={goMatch}>{t('se.findAnother')}</button>
+          )}
+          {!isAi && sessionId && (
+            <button
+              type="button"
+              disabled={friendStatus !== 'idle'}
+              className="btn-secondary flex items-center justify-center gap-2"
+              style={{ marginTop: 8 }}
+              onClick={async () => {
+                tapHaptic('light');
+                setFriendStatus('sending');
+                try {
+                  const res = await sendFriendRequest({ sessionId });
+                  bumpFriendsRefresh();
+                  setFriendStatus(res?.status === 'accepted' ? 'accepted' : 'pending');
+                } catch (err: any) {
+                  setFriendStatus('idle');
+                  setAppError(err?.response?.data?.error || 'Could not send friend request');
+                }
+              }}
+            >
+              {friendStatus === 'accepted' ? (
+                <>
+                  <Check size={16} />
+                  <span>Speaking Friend Added</span>
+                </>
+              ) : friendStatus === 'pending' ? (
+                <>
+                  <Check size={16} />
+                  <span>Friend Request Sent</span>
+                </>
+              ) : (
+                <>
+                  <UserPlus size={16} />
+                  <span>{friendStatus === 'sending' ? 'Sending...' : 'Add Speaking Friend'}</span>
+                </>
+              )}
+            </button>
           )}
           <button className="btn-secondary" style={{ marginTop: 8 }} onClick={handleGoHome}>{t('se.goHome')}</button>
         </div>

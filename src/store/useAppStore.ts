@@ -51,6 +51,21 @@ export interface AppState {
   micErrorModal: { isOpen: boolean; errorMsg?: string } | null;
   setMicErrorModal: (modal: { isOpen: boolean; errorMsg?: string } | null) => void;
 
+  friendsModalOpen: boolean;
+  activeFriendId: string | null;
+  friendsRefreshKey: number;
+  incomingCallInvite: {
+    roomCode: string;
+    from: { id: string; displayName: string; avatarUrl?: string | null; level?: number };
+  } | null;
+  openFriendsModal: (friendId?: string | null) => void;
+  closeFriendsModal: () => void;
+  bumpFriendsRefresh: () => void;
+  setIncomingCallInvite: (invite: {
+    roomCode: string;
+    from: { id: string; displayName: string; avatarUrl?: string | null; level?: number };
+  } | null) => void;
+
   stats: {
     total_sessions: number;
     total_minutes: number;
@@ -140,6 +155,15 @@ const useAppStore = create<AppState>((set) => ({
   setPendingStartParam: (pendingStartParam) => set({ pendingStartParam }),
   micErrorModal: null,
   setMicErrorModal: (micErrorModal) => set({ micErrorModal }),
+
+  friendsModalOpen: false,
+  activeFriendId: null,
+  friendsRefreshKey: 0,
+  incomingCallInvite: null,
+  openFriendsModal: (friendId = null) => set({ friendsModalOpen: true, activeFriendId: friendId }),
+  closeFriendsModal: () => set({ friendsModalOpen: false, activeFriendId: null }),
+  bumpFriendsRefresh: () => set((s) => ({ friendsRefreshKey: s.friendsRefreshKey + 1 })),
+  setIncomingCallInvite: (incomingCallInvite) => set({ incomingCallInvite }),
 
   stats: { total_sessions: 0, total_minutes: 0, unique_partners: 0, avg_rating: '0.0', rating_count: 0 },
   recentSessions: [],

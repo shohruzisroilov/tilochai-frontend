@@ -3,9 +3,10 @@ import { useMatch } from '../hooks/useMatch';
 import { useSocket } from '../hooks/useSocket';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
-import { Users, RotateCcw, Megaphone, MessageSquare, KeyRound, Sparkles, Bot } from 'lucide-react';
+import { Users, RotateCcw, Megaphone, MessageSquare, KeyRound, Sparkles, Bot, PhoneCall, UserPlus } from 'lucide-react';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import { getDailyQuota } from '../lib/utils';
+import { getFriends, sendFriendCallInvite, sendFriendRequest } from '../api/endpoints';
 
 const SPEAKING_TIPS = [
   "💡 Icebreaker: Ask your partner where they are from and what they do!",
@@ -23,13 +24,16 @@ function fmtElapsed(s: number): string {
  * Sherik qidirish ekrani (Umumiy yoki Do'st bilan xona).
  */
 export default function Matching() {
-  const { user, navigate, waitingCount, screenParams, aiEnabled } = useAppStore();
+  const { user, navigate, waitingCount, screenParams, aiEnabled, recentSessions, setAppError, bumpFriendsRefresh } = useAppStore();
   const { matchingStatus, startSearch, cancel } = useMatch();
   const { joinPrivateRoom, leavePrivateRoom } = useSocket();
   const t = useT();
   const started = useRef(false);
   const [elapsed, setElapsed] = useState(0);
   const [tipIndex, setTipIndex] = useState(0);
+  const [friends, setFriends] = useState<any[]>([]);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [sentIds, setSentIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     const tipInterval = setInterval(() => {
@@ -37,6 +41,94 @@ export default function Matching() {
     }, 6000);
     return () => clearInterval(tipInterval);
   }, []);
+
+  useEffect(() => {
+    if (screenParams?.roomCode) return;
+    getFriends()
+      .then((res) => setFriends(res?.friends || []))
+      .catch(() => {});
+  }, [screenParams?.roomCode]);
+
+  async function handleInviteFriendToCall(friendUserId: string) {
+    setBusyId(friendUserId);
+    try {
+      const data = await sendFriendCallInvite(friendUserId);
+      if (data?.roomCode) {
+        cancel();
+        navigate('matching', { roomCode: data.roomCode });
+      }
+    } catch (err: any) {
+      setAppError(err?.response?.data?.error || 'Could not invite friend');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleQuickAddPastPartner(partnerId: string, sessionId: string) {
+    setBusyId(partnerId);
+    try {
+      const res = await sendFriendRequest({ partnerId, sessionId });
+      setSentIds((prev) => new Set(prev).add(partnerId));
+      bumpFriendsRefresh();
+      setAppError(res?.status === 'accepted' ? 'Speaking Friend added!' : 'Friend request sent!');
+    } catch (err: any) {
+      setAppError(err?.response?.data?.error || 'Could not send request');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const friendIds = new Set(friends.map((f: any) => f.userId));
+  const pastPartners: Array<{ partnerId: string; sessionId: string; name: string }> = [];
+  const seenPast = new Set<string>();
+  for (const s of recentSessions || []) {
+    if (s.kind === 'ai' || !s.partner_id || friendIds.has(s.partner_id) || seenPast.has(s.partner_id)) continue;
+    seenPast.add(s.partner_id);
+    pastPartners.push({ partnerId: s.partner_id, sessionId: s.id, name: s.partner_name || 'Speaking Partner' });
+    if (pastPartners.length >= 2) break;
+  }
+
+  const renderFriendReconnectCard = () => {
+    if (friends.length === 0 && pastPartners.length === 0) return null;
+    return (
+      <div className="w-full p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-2 text-left">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+          {friends.length > 0 ? 'Call a Speaking Friend' : 'Reconnect with Past Partners'}
+        </div>
+        {friends.slice(0, 3).map((f: any) => (
+          <div key={f.userId} className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className={`w-2 h-2 rounded-full shrink-0 ${f.online ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+              <span className="text-xs font-bold text-[var(--text-primary)] truncate">{f.displayName}</span>
+            </div>
+            <button
+              type="button"
+              disabled={busyId === f.userId}
+              onClick={() => handleInviteFriendToCall(f.userId)}
+              className="h-7 px-2.5 rounded-full bg-[var(--primary)] text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
+            >
+              <PhoneCall size={11} />
+              <span>Call</span>
+            </button>
+          </div>
+        ))}
+        {friends.length === 0 && pastPartners.map((p) => (
+          <div key={p.partnerId} className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[var(--text-primary)] truncate">{p.name}</span>
+            <button
+              type="button"
+              disabled={busyId === p.partnerId || sentIds.has(p.partnerId)}
+              onClick={() => handleQuickAddPastPartner(p.partnerId, p.sessionId)}
+              className="h-7 px-2.5 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
+            >
+              <UserPlus size={11} />
+              <span>{sentIds.has(p.partnerId) ? 'Sent' : 'Add Friend'}</span>
+            </button>
+          </div>
+        ))}
+      </div>
+    );
+  };
 
   const roomCode = screenParams?.roomCode ? String(screenParams.roomCode).toUpperCase() : null;
   const isPrivateRoom = Boolean(roomCode);
@@ -131,6 +223,8 @@ export default function Matching() {
               <span>Practice with AI Partner</span>
             </button>
           )}
+
+          {renderFriendReconnectCard()}
 
           <button
             className="btn-primary flex items-center justify-center gap-2"
@@ -228,7 +322,9 @@ export default function Matching() {
           <span>{SPEAKING_TIPS[tipIndex]}</span>
         </div>
 
-        {/* If searching for >= 15 seconds, offer instant switch to AI Partner if configured */}
+        {/* If searching for >= 10 seconds, offer instant switch to AI Partner or call/add Speaking Friend */}
+        {!isPrivateRoom && elapsed >= 10 && renderFriendReconnectCard()}
+
         {!isPrivateRoom && aiEnabled && elapsed >= 15 && (
           <div className="w-full p-3.5 rounded-2xl bg-[var(--primary-subtle)] border border-[var(--border-strong)] flex flex-col items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
             <span className="text-xs text-[var(--text-secondary)] font-medium text-center">

@@ -10,6 +10,8 @@ import ConnectionBanner from './components/ConnectionBanner';
 import Toast from './components/Toast';
 import BottomNav from './components/BottomNav';
 import MicPermissionModal from './components/MicPermissionModal';
+import FriendsModal from './components/FriendsModal';
+import IncomingCallBanner from './components/IncomingCallBanner';
 import PublicLanding from './components/PublicLanding';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 
@@ -140,6 +142,8 @@ function TelegramApp() {
     <>
       <ConnectionBanner />
       <Toast />
+      <IncomingCallBanner />
+      <FriendsModal />
       <MicPermissionModal />
       <ErrorBoundary resetKey={screen}>
         {showTabs ? (

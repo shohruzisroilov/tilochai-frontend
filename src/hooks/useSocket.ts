@@ -3,7 +3,7 @@ import { io, Socket } from 'socket.io-client';
 import useAppStore from '../store/useAppStore';
 import { getSession } from '../api/endpoints';
 import { playMatchChime, playMessageSound } from '../utils/audio';
-import { notifyHaptic } from '../utils/haptics';
+import { notifyHaptic, tapHaptic } from '../utils/haptics';
 
 /**
  * Socket origin. In dev this resolves to the page origin so Vite's `/socket.io`
@@ -159,6 +159,43 @@ function attachListeners(sock: Socket) {
       });
       notifyHaptic('success');
     }
+  });
+
+  sock.on('friend_request', (data: any) => {
+    const store = useAppStore.getState();
+    store.bumpFriendsRefresh();
+    tapHaptic('light');
+    if (data?.from?.displayName) {
+      store.setAppError(`${data.from.displayName} sent you a Speaking Friend request`);
+    }
+  });
+
+  sock.on('friend_accepted', (data: any) => {
+    const store = useAppStore.getState();
+    store.bumpFriendsRefresh();
+    notifyHaptic('success');
+    if (data?.displayName) {
+      store.setAppError(`${data.displayName} is now your Speaking Friend!`);
+    }
+  });
+
+  sock.on('friend_message', (data: any) => {
+    const store = useAppStore.getState();
+    store.bumpFriendsRefresh();
+    window.dispatchEvent(new CustomEvent('tiloch:friend_message', { detail: data }));
+    if (!(store.friendsModalOpen && store.activeFriendId === data?.senderId)) {
+      tapHaptic('light');
+      if (data?.senderName) {
+        store.setAppError(`${data.senderName}: ${String(data.body || '').slice(0, 48)}`);
+      }
+    }
+  });
+
+  sock.on('friend_call_invite', (data: any) => {
+    if (!data?.roomCode || !data?.from) return;
+    playMatchChime();
+    notifyHaptic('success');
+    useAppStore.getState().setIncomingCallInvite(data);
   });
 
   sock.off('connect');

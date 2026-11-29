@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getMe, getAiStatus } from '../api/endpoints';
+import { getMe, getAiStatus, getFriends, sendFriendRequest } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
@@ -11,6 +11,7 @@ import {
   Flame,
   Crown,
   Bot,
+  Users,
 } from 'lucide-react';
 
 import HomeHeader from '../components/HomeHeader';
@@ -37,6 +38,10 @@ export default function Home() {
     setPartnerPref,
     aiEnabled,
     setAiEnabled,
+    friendsRefreshKey,
+    openFriendsModal,
+    bumpFriendsRefresh,
+    setAppError,
   } = useAppStore();
   const t = useT();
 
@@ -44,6 +49,13 @@ export default function Home() {
   const womenOnly = isFemale && partnerPref === 'female';
   const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [showAllSessions, setShowAllSessions] = useState(false);
+  const [friendsSummary, setFriendsSummary] = useState<{
+    friends: any[];
+    incomingRequests: any[];
+    outgoingRequests: any[];
+    unreadTotal: number;
+    pendingCount: number;
+  }>({ friends: [], incomingRequests: [], outgoingRequests: [], unreadTotal: 0, pendingCount: 0 });
   const screen = useAppStore((s) => s.screen);
   const { isPremium, dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
 
@@ -62,6 +74,15 @@ export default function Home() {
       .then((res: any) => setAiEnabled(Boolean(res?.enabled)))
       .catch(() => setAiEnabled(false));
   }, [screen]);
+
+  useEffect(() => {
+    if (screen !== 'home') return;
+    getFriends()
+      .then((res) => {
+        if (res) setFriendsSummary(res);
+      })
+      .catch(() => {});
+  }, [screen, friendsRefreshKey]);
 
   const visibleSessions = showAllSessions ? recentSessions : recentSessions.slice(0, 3);
 
@@ -208,6 +229,45 @@ export default function Home() {
           </button>
         )}
 
+        {/* ── SPEAKING FRIENDS BAR ── */}
+        {(() => {
+          const onlineCount = (friendsSummary.friends || []).filter((f: any) => f.online).length;
+          const badgeCount = (friendsSummary.unreadTotal || 0) + (friendsSummary.pendingCount || 0);
+          return (
+            <button
+              type="button"
+              onClick={() => { tapHaptic('light'); openFriendsModal(null); }}
+              className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[var(--shadow-sm)] active:scale-[0.99] transition-transform fade-up"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center shrink-0">
+                  <Users size={17} />
+                </div>
+                <div className="text-left min-w-0">
+                  <div className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                    <span>Speaking Friends</span>
+                    {badgeCount > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-white text-[10px] font-extrabold leading-none">
+                        {badgeCount}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-[var(--text-secondary)] truncate">
+                    {friendsSummary.pendingCount > 0
+                      ? `${friendsSummary.pendingCount} new request${friendsSummary.pendingCount > 1 ? 's' : ''}`
+                      : onlineCount > 0
+                      ? `${onlineCount} friend${onlineCount > 1 ? 's' : ''} online now`
+                      : friendsSummary.friends.length > 0
+                      ? `${friendsSummary.friends.length} partner${friendsSummary.friends.length > 1 ? 's' : ''} · message or call`
+                      : 'Add past partners & call anytime'}
+                  </div>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-[var(--text-tertiary)] shrink-0" />
+            </button>
+          );
+        })()}
+
         {/* ── RECENT PRACTICE SECTION ── */}
         <section className="home__section fade-up">
           <div className="home__section-head">
@@ -248,9 +308,49 @@ export default function Home() {
             </div>
           ) : (
             <div className="home__sessions">
-              {visibleSessions.map((s: any) => (
-                <SessionRow key={s.id} session={s} />
-              ))}
+              {visibleSessions.map((s: any) => {
+                const pid = s.partner_id;
+                const isFriend = Boolean(pid && friendsSummary.friends.some((f: any) => f.userId === pid));
+                const isPending = Boolean(
+                  pid &&
+                    (friendsSummary.outgoingRequests.some((r: any) => r.userId === pid) ||
+                      friendsSummary.incomingRequests.some((r: any) => r.userId === pid))
+                );
+                const friendState = isFriend ? 'friend' : isPending ? 'pending' : 'none';
+                return (
+                  <SessionRow
+                    key={s.id}
+                    session={s}
+                    friendState={friendState}
+                    onFriendAction={
+                      pid
+                        ? async () => {
+                            tapHaptic('light');
+                            if (isFriend) {
+                              openFriendsModal(pid);
+                              return;
+                            }
+                            if (isPending) {
+                              openFriendsModal(null);
+                              return;
+                            }
+                            try {
+                              const res = await sendFriendRequest({ partnerId: pid, sessionId: s.id });
+                              bumpFriendsRefresh();
+                              setAppError(
+                                res?.status === 'accepted'
+                                  ? 'Speaking Friend added!'
+                                  : 'Friend request sent!'
+                              );
+                            } catch (err: any) {
+                              setAppError(err?.response?.data?.error || 'Could not send request');
+                            }
+                          }
+                        : undefined
+                    }
+                  />
+                );
+              })}
             </div>
           )}
         </section>

@@ -95,8 +95,9 @@ export function useAuth() {
           null;
 
         const roomCode = startParam?.startsWith('room_') ? startParam.replace('room_', '') : null;
+        const friendIdParam = startParam?.startsWith('friend_') ? startParam.replace('friend_', '') : null;
         const wantsMatch = startParam === 'match' || urlParams.get('match') === '1' || Boolean(roomCode);
-        if (startParam === 'match' || startParam === 'mock' || roomCode) startParam = null;
+        if (startParam === 'match' || startParam === 'mock' || roomCode || friendIdParam) startParam = null;
 
         if (!initData) {
           if (TEST_LOGIN_ALLOWED) {
@@ -165,7 +166,12 @@ export function useAuth() {
         if (needsOnboarding) navigate('onboarding');
         else if (roomCode) navigate('matching', { roomCode });
         else if (wantsMatch) navigate('matching');
-        else navigate('home');
+        else {
+          navigate('home');
+          if (friendIdParam) {
+            useAppStore.getState().openFriendsModal(friendIdParam);
+          }
+        }
       } catch (err: any) {
         const tgLang = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code;
         const status = err?.response?.status;

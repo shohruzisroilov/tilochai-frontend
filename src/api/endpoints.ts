@@ -151,4 +151,24 @@ export const recordListingViews = (ids: string[]) =>
 export const getVideos = (page = 1, limit = 20, band = 'for_you', seed?: string) =>
   api.get('/videos', { params: { page, limit, band, seed } }).then((r) => r.data);
 
+export const getFriends = () => api.get('/friends').then((r) => r.data);
+
+export const sendFriendRequest = (payload: { partnerId?: string; sessionId?: string }) =>
+  api.post('/friends/request', payload).then((r) => r.data);
+
+export const respondFriendRequest = (id: string, action: 'accept' | 'decline') =>
+  api.post(`/friends/${id}/respond`, { action }).then((r) => r.data);
+
+export const removeFriend = (friendUserId: string) =>
+  api.delete(`/friends/${friendUserId}`).then((r) => r.data);
+
+export const getFriendMessages = (friendUserId: string) =>
+  api.get(`/friends/${friendUserId}/messages`).then((r) => r.data);
+
+export const sendFriendMessage = (friendUserId: string, body: string) =>
+  api.post(`/friends/${friendUserId}/messages`, { body }).then((r) => r.data);
+
+export const sendFriendCallInvite = (friendUserId: string) =>
+  api.post(`/friends/${friendUserId}/call-invite`).then((r) => r.data);
+
 

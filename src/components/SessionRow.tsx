@@ -1,4 +1,4 @@
-import { Clock, ChevronRight, Bot } from 'lucide-react';
+import { Clock, ChevronRight, Bot, UserPlus, MessageCircle, Check } from 'lucide-react';
 import React from 'react';
 import { useT } from '../i18n';
 import Avatar from './Avatar';
@@ -41,6 +41,8 @@ function timeAgo(dateStr: string | undefined, t: any) {
 
 interface SessionRowProps {
   session: {
+    id?: string;
+    partner_id?: string;
     partner_name?: string;
     partnerName?: string;
     partner_avatar_url?: string;
@@ -51,9 +53,11 @@ interface SessionRowProps {
     partner_is_premium?: boolean;
     partnerIsPremium?: boolean;
   };
+  friendState?: 'friend' | 'pending' | 'none';
+  onFriendAction?: () => void;
 }
 
-export default function SessionRow({ session: s }: SessionRowProps) {
+export default function SessionRow({ session: s, friendState = 'none', onFriendAction }: SessionRowProps) {
   const t = useT();
   const dur = duration(s.started_at, s.ended_at);
   const isAi = s.kind === 'ai';
@@ -82,7 +86,39 @@ export default function SessionRow({ session: s }: SessionRowProps) {
       </div>
       <div className="session-row__right">
         <span className="session-row__date">{timeAgo(s.ended_at, t)}</span>
-        <ChevronRight size={14} className="session-row__arrow" />
+        {!isAi && s.partner_id && onFriendAction ? (
+          <button
+            type="button"
+            onClick={onFriendAction}
+            className={`session-row__friend-btn ${
+              friendState === 'friend'
+                ? 'is-friend'
+                : friendState === 'pending'
+                ? 'is-pending'
+                : ''
+            }`}
+            aria-label={friendState === 'friend' ? 'Message friend' : 'Add friend'}
+          >
+            {friendState === 'friend' ? (
+              <>
+                <MessageCircle size={12} />
+                <span>Chat</span>
+              </>
+            ) : friendState === 'pending' ? (
+              <>
+                <Check size={12} />
+                <span>Sent</span>
+              </>
+            ) : (
+              <>
+                <UserPlus size={12} />
+                <span>Add</span>
+              </>
+            )}
+          </button>
+        ) : (
+          <ChevronRight size={14} className="session-row__arrow" />
+        )}
       </div>
 
       <style>{`
@@ -124,6 +160,20 @@ export default function SessionRow({ session: s }: SessionRowProps) {
         }
         .session-row__date { font-size: 12px; color: #64748B; white-space: nowrap; }
         .session-row__arrow { color: #64748B; }
+        .session-row__friend-btn {
+          display: inline-flex; align-items: center; gap: 4px;
+          height: 28px; padding: 0 10px; border-radius: 999px;
+          font-size: 11px; font-weight: 700; cursor: pointer; border: none;
+          background: var(--primary-subtle); color: var(--primary);
+          transition: transform 0.12s;
+        }
+        .session-row__friend-btn:active { transform: scale(0.95); }
+        .session-row__friend-btn.is-friend {
+          background: rgba(16, 185, 129, 0.14); color: #10B981;
+        }
+        .session-row__friend-btn.is-pending {
+          background: var(--surface-2); color: var(--text-secondary);
+        }
       `}</style>
     </div>
   );
