@@ -30,4 +30,45 @@ describe('Frontend App Store (Zustand)', () => {
     const state = useAppStore.getState();
     assert.equal(state.partnerPref, 'female');
   });
+
+  it('should update level range, incoming call invite, and friends refresh counter', () => {
+    const store = useAppStore.getState();
+    const before = store.friendsRefreshKey;
+    store.setLevelRange(2, 5);
+    store.setIncomingCallInvite({
+      roomCode: 'fr_abc',
+      from: { id: 'u2', displayName: 'Ali', level: 4 },
+    });
+    store.bumpFriendsRefresh();
+
+    const next = useAppStore.getState();
+    assert.equal(next.minLevel, 2);
+    assert.equal(next.maxLevel, 5);
+    assert.equal(next.incomingCallInvite?.roomCode, 'fr_abc');
+    assert.equal(next.friendsRefreshKey, before + 1);
+  });
+
+  it('should clear active call session and LiveKit credentials on clearSession', () => {
+    const store = useAppStore.getState();
+    store.setSession({ id: 's1', user1_id: 1, user2_id: 2 });
+    store.setLivekitCredentials('tok', 'wss://lk.example.com');
+    store.setCallActive(true);
+    store.setPartnerConnected(true);
+
+    store.clearSession();
+
+    const next = useAppStore.getState();
+    assert.equal(next.session, null);
+    assert.equal(next.livekitToken, null);
+    assert.equal(next.livekitUrl, null);
+    assert.equal(next.isCallActive, false);
+    assert.equal(next.partnerConnected, false);
+  });
+
+  it('should store appError and action type for reopen/open_telegram flows', () => {
+    useAppStore.getState().setAppError('Session expired', 'reopen');
+    const next = useAppStore.getState();
+    assert.equal(next.appError, 'Session expired');
+    assert.equal(next.appErrorAction, 'reopen');
+  });
 });
