@@ -73,6 +73,8 @@ interface CallControlsProps {
   speaking?: boolean;
   hidden?: boolean;
   showCamera?: boolean;
+  elapsedText?: string;
+  partnerConnected?: boolean;
 }
 
 export default function CallControls({
@@ -86,6 +88,8 @@ export default function CallControls({
   speaking = false,
   hidden = false,
   showCamera = true,
+  elapsedText,
+  partnerConnected = false,
 }: CallControlsProps) {
   const t = useT();
 
@@ -109,6 +113,147 @@ export default function CallControls({
     playTapSound();
     onOpenChat();
   };
+
+  if (!camOn && elapsedText) {
+    return (
+      <div className={`cc-dock${hidden ? ' cc-bar--hidden' : ''}`} aria-hidden={hidden}>
+        <div className="cc-dock__inner">
+          <div className="cc-dock__status">
+            <span className="cc-dock__title">
+              {partnerConnected ? "You're talking" : t('call.waiting')}
+            </span>
+            <span className="cc-dock__time num">{elapsedText}</span>
+          </div>
+
+          <div className="cc-dock__actions">
+            <button
+              type="button"
+              className="cc-dock__btn cc-dock__btn--soft"
+              onClick={handleChat}
+              aria-label={t('cc.chat')}
+            >
+              <ChatBubbleIcon />
+              {unread > 0 && <span className="cc-badge">{unread > 9 ? '9+' : unread}</span>}
+            </button>
+            {showCamera && (
+              <button
+                type="button"
+                className="cc-dock__btn cc-dock__btn--soft"
+                onClick={handleCam}
+                aria-label={t('cc.camera')}
+              >
+                <CamIcon off={!camOn} />
+              </button>
+            )}
+            <button
+              type="button"
+              className={`cc-dock__btn ${!micOn ? 'cc-dock__btn--muted' : 'cc-dock__btn--soft'}`}
+              onClick={handleMic}
+              aria-label={micOn ? t('cc.mute') : t('cc.unmute')}
+            >
+              <MicIcon off={!micOn} />
+            </button>
+            <button
+              type="button"
+              className="cc-dock__btn cc-dock__btn--end"
+              onClick={handleEnd}
+              aria-label={t('cc.end')}
+            >
+              <PhoneHangupIcon />
+            </button>
+          </div>
+        </div>
+        <style>{`
+          .cc-dock {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 25;
+            background: linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%);
+            padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+            box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.28);
+            transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+          }
+          .cc-bar--hidden {
+            transform: translateY(140%);
+            opacity: 0;
+            pointer-events: none;
+          }
+          .cc-dock__inner {
+            max-width: 520px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+          }
+          .cc-dock__status {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+          }
+          .cc-dock__title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #FFFFFF;
+            line-height: 1.2;
+          }
+          .cc-dock__time {
+            font-size: 13px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.8);
+          }
+          .cc-dock__actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+          }
+          .cc-dock__btn {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            transition: transform 0.12s;
+          }
+          .cc-dock__btn:active { transform: scale(0.92); }
+          .cc-dock__btn--soft {
+            background: rgba(255, 255, 255, 0.18);
+          }
+          .cc-dock__btn--muted {
+            background: rgba(255, 255, 255, 0.94);
+            color: #1E1B4B;
+          }
+          .cc-dock__btn--end {
+            background: #EF4444;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+          }
+          .cc-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            border-radius: 9999px;
+            background: #EF4444;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+        `}</style>
+      </div>
+    );
+  }
 
   return (
     <div className={`cc-bar${hidden ? ' cc-bar--hidden' : ''}`} aria-hidden={hidden}>
