@@ -263,9 +263,9 @@ function onReconnect() {
   const sock = socketInstance;
   if (!sock) return;
 
-  const { matchingStatus, partnerPref, screen, session } = useAppStore.getState();
+  const { matchingStatus, partnerPref, minLevel, maxLevel, screen, session } = useAppStore.getState();
   if (matchingStatus === 'searching') {
-    sock.emit('start_matching', { partnerPref: partnerPref || 'any' });
+    sock.emit('start_matching', { partnerPref: partnerPref || 'any', minLevel, maxLevel });
   } else if (screen === 'chat' && session?.id) {
     sock.emit('join_session', { session_id: session.id });
   }
@@ -358,8 +358,8 @@ export function useSocket() {
     socketRef.current?.emit('start_call', { session_id: sessionId });
   }, []);
 
-  const startMatching = useCallback((partnerPref = 'any') => {
-    socketRef.current?.emit('start_matching', { partnerPref });
+  const startMatching = useCallback((partnerPref = 'any', minLevel = 1, maxLevel = 6) => {
+    socketRef.current?.emit('start_matching', { partnerPref, minLevel, maxLevel });
   }, []);
 
   const cancelMatching = useCallback(() => {

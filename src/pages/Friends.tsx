@@ -17,6 +17,7 @@ import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { tapHaptic } from '../utils/haptics';
 import {
+  getBlockedUsers,
   getFriendMessages,
   getFriends,
   removeFriend,
@@ -24,6 +25,7 @@ import {
   sendFriendCallInvite,
   sendFriendMessage,
   sendFriendRequest,
+  unblockUser,
 } from '../api/endpoints';
 
 const LEVEL_CODE: Record<number, string> = {
@@ -80,11 +82,12 @@ export default function Friends() {
   const [selectedFriendId, setSelectedFriendId] = useState<string | null>(
     screenParams?.friendId || null
   );
-  const [tab, setTab] = useState<'friends' | 'requests' | 'recent'>('friends');
+  const [tab, setTab] = useState<'friends' | 'requests' | 'recent' | 'blocked'>('friends');
   const [loading, setLoading] = useState(true);
   const [friends, setFriends] = useState<FriendItem[]>([]);
   const [incoming, setIncoming] = useState<RequestItem[]>([]);
   const [outgoing, setOutgoing] = useState<RequestItem[]>([]);
+  const [blockedUsers, setBlockedUsers] = useState<any[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
@@ -112,12 +115,13 @@ export default function Friends() {
 
   useEffect(() => {
     let cancelled = false;
-    getFriends()
-      .then((data) => {
+    Promise.all([getFriends(), getBlockedUsers().catch(() => ({ blocked: [] }))])
+      .then(([data, blk]) => {
         if (cancelled) return;
         setFriends(data?.friends || []);
         setIncoming(data?.incomingRequests || []);
         setOutgoing(data?.outgoingRequests || []);
+        setBlockedUsers(blk?.blocked || []);
       })
       .catch(() => {})
       .finally(() => {
@@ -505,11 +509,11 @@ export default function Friends() {
         </div>
 
         {/* Segmented Tabs */}
-        <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
           <button
             type="button"
             onClick={() => setTab('friends')}
-            className={`h-8 rounded-xl text-xs font-bold transition-colors ${
+            className={`h-8 rounded-xl text-[11px] font-bold transition-colors ${
               tab === 'friends'
                 ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
                 : 'text-[var(--text-secondary)]'
@@ -520,7 +524,7 @@ export default function Friends() {
           <button
             type="button"
             onClick={() => setTab('requests')}
-            className={`h-8 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center gap-1 ${
+            className={`h-8 rounded-xl text-[11px] font-bold transition-colors inline-flex items-center justify-center gap-1 ${
               tab === 'requests'
                 ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
                 : 'text-[var(--text-secondary)]'
@@ -536,13 +540,24 @@ export default function Friends() {
           <button
             type="button"
             onClick={() => setTab('recent')}
-            className={`h-8 rounded-xl text-xs font-bold transition-colors ${
+            className={`h-8 rounded-xl text-[11px] font-bold transition-colors ${
               tab === 'recent'
                 ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
                 : 'text-[var(--text-secondary)]'
             }`}
           >
             Past ({pastPartners.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('blocked')}
+            className={`h-8 rounded-xl text-[11px] font-bold transition-colors ${
+              tab === 'blocked'
+                ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            Blocked
           </button>
         </div>
       </header>
@@ -811,6 +826,47 @@ export default function Friends() {
               </>
             )}
           </div>
+        ) : tab === 'blocked' ? (
+          blockedUsers.length === 0 ? (
+            <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
+              No blocked users.
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {blockedUsers.map((b) => (
+                <div
+                  key={b.userId}
+                  className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)]"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar name={b.displayName} avatarUrl={b.avatarUrl} size={40} />
+                    <span className="text-sm font-bold text-[var(--text-primary)] truncate">
+                      {b.displayName}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busyId === `unblock:${b.userId}`}
+                    onClick={async () => {
+                      setBusyId(`unblock:${b.userId}`);
+                      try {
+                        await unblockUser(b.userId);
+                        setBlockedUsers((prev) => prev.filter((u) => u.userId !== b.userId));
+                        setAppError('User unblocked');
+                      } catch {
+                        setAppError('Could not unblock user');
+                      } finally {
+                        setBusyId(null);
+                      }
+                    }}
+                    className="h-9 px-3.5 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)]"
+                  >
+                    Unblock
+                  </button>
+                </div>
+              ))}
+            </div>
+          )
         ) : pastPartners.length === 0 ? (
           <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
             Everyone you talked with recently is already added or pending!

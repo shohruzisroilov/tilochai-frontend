@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { LiveKitRoom, RoomAudioRenderer, useRoomContext, useTracks, VideoTrack, useRemoteParticipants, useSpeakingParticipants } from '@livekit/components-react';
 import { AudioPresets, RoomEvent, Track } from 'livekit-client';
-import { endSession } from '../api/endpoints';
+import { endSession, sendFriendRequest } from '../api/endpoints';
 import { useSocket } from '../hooks/useSocket';
 import useAppStore from '../store/useAppStore';
 import CallControls from '../components/CallControls';
@@ -11,9 +11,9 @@ import Avatar from '../components/Avatar';
 import SpeakingQuestions from '../components/SpeakingQuestions';
 import { useT } from '../i18n';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
-import { playCallEndSound, playPartnerJoinedSound, stopAllCallLoops } from '../utils/audio';
+import { playCallEndSound, playConfirmSound, playPartnerJoinedSound, stopAllCallLoops } from '../utils/audio';
 import { getDailyQuota } from '../lib/utils';
-import { AlertCircle, AlertTriangle, X, Clock, Volume2 } from 'lucide-react';
+import { AlertCircle, AlertTriangle, X, Clock, Volume2, Heart } from 'lucide-react';
 
 function fmt(s: number): string {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -296,6 +296,9 @@ export default function Chat() {
   const [camOn, setCamOn]           = useState(false);
   const [speakingDetail, setSpeakingDetail] = useState(false);
   const [liveKitError, setLiveKitError] = useState<string | null>(null);
+  const [friendSent, setFriendSent] = useState(false);
+  const setAppError = useAppStore((s) => s.setAppError);
+  const bumpFriendsRefresh = useAppStore((s) => s.bumpFriendsRefresh);
   const [isReconnecting, setIsReconnecting] = useState(false);
   const [lastSeenCount, setLastSeenCount] = useState(0);
   const [connectionTimeout, setConnectionTimeout] = useState(false);
@@ -570,24 +573,74 @@ export default function Chat() {
             </div>
           </div>
 
-          <div className="call-header__timer-pill">
-            <span
-              className="call-timer-dot"
-              style={{
-                background: partnerConnected ? '#10B981' : '#F59E0B',
-                boxShadow: partnerConnected ? '0 0 8px rgba(16, 185, 129, 0.8)' : '0 0 8px rgba(245, 158, 11, 0.8)',
-              }}
-            />
-            <span className="call-header__elapsed">
-              {partnerConnected ? fmt(elapsed) : t('call.waiting')}
-            </span>
+          <div className="flex items-center gap-2 shrink-0">
+            {session?.id && (
+              <button
+                type="button"
+                disabled={friendSent}
+                onClick={async () => {
+                  tapHaptic('light');
+                  try {
+                    const res = await sendFriendRequest({ sessionId: String(session.id) });
+                    setFriendSent(true);
+                    playConfirmSound();
+                    bumpFriendsRefresh();
+                    setAppError(res?.status === 'accepted' ? 'Speaking Friend added!' : 'Friend request sent!');
+                  } catch (err: any) {
+                    setAppError(err?.response?.data?.error || 'Could not add friend');
+                  }
+                }}
+                className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors ${
+                  friendSent
+                    ? 'bg-rose-500/20 border-rose-500/40 text-rose-400'
+                    : 'bg-[var(--surface-2)] border-[var(--border)] text-[var(--text-primary)]'
+                }`}
+                aria-label="Add Speaking Friend"
+              >
+                <Heart size={16} fill={friendSent ? 'currentColor' : 'none'} />
+              </button>
+            )}
+            <div className="call-header__timer-pill">
+              <span
+                className="call-timer-dot"
+                style={{
+                  background: partnerConnected ? '#10B981' : '#F59E0B',
+                  boxShadow: partnerConnected ? '0 0 8px rgba(16, 185, 129, 0.8)' : '0 0 8px rgba(245, 158, 11, 0.8)',
+                }}
+              />
+              <span className="call-header__elapsed">
+                {partnerConnected ? fmt(elapsed) : t('call.waiting')}
+              </span>
+            </div>
           </div>
         </div>
       )}
 
-      {/* ── Middle: Speaking section with Part 1, Part 2, Part 3, Saved cards (o'rtada kartalar) ── */}
+      {/* ── Middle: Partner info strip + Speaking section ── */}
       {!camOn && (
         <div className="call-body">
+          {((session as any)?.partnerBio || (session as any)?.partnerStats?.talks > 0 || (session as any)?.partnerNativeLang) && (
+            <div className="w-full rounded-2xl px-3.5 py-2.5 bg-[var(--surface)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+              {(session as any)?.partnerBio ? (
+                <span className="font-semibold text-[var(--text-primary)] truncate">
+                  💬 &ldquo;{(session as any).partnerBio}&rdquo;
+                </span>
+              ) : (
+                <span className="font-semibold text-[var(--text-secondary)]">
+                  Native: {((session as any)?.partnerNativeLang || 'EN').toUpperCase()}
+                </span>
+              )}
+              <span className="text-[11px] font-bold text-[var(--text-secondary)]">
+                {(session as any)?.partnerStats?.avgRating > 0
+                  ? `👍 ${Math.round(((session as any).partnerStats.avgRating / 5) * 100)}% · `
+                  : ''}
+                {(session as any)?.partnerStats?.talks || 0} talks
+                {(session as any)?.partnerStats?.hours > 0
+                  ? ` · ${(session as any).partnerStats.hours}h`
+                  : ''}
+              </span>
+            </div>
+          )}
           {!partnerConnected && (
             <div className="call-waiting-note">
               <span className="call-waiting-spinner" />

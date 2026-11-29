@@ -3,8 +3,9 @@ import { ensureMicPermission, useMatch } from '../hooks/useMatch';
 import { useSocket } from '../hooks/useSocket';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
-import { Users, RotateCcw, Megaphone, MessageSquare, KeyRound, Sparkles, Bot, PhoneCall, UserPlus } from 'lucide-react';
+import { Users, RotateCcw, Megaphone, MessageSquare, KeyRound, Sparkles, Bot, PhoneCall, UserPlus, SlidersHorizontal, X } from 'lucide-react';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
+import Modal from '../components/Modal';
 import { getDailyQuota } from '../lib/utils';
 import { getFriends, sendFriendCallInvite, sendFriendRequest } from '../api/endpoints';
 import { startOutgoingRingback, stopOutgoingRingback } from '../utils/audio';
@@ -25,9 +26,23 @@ function fmtElapsed(s: number): string {
  * Sherik qidirish ekrani (Umumiy yoki Do'st bilan xona).
  */
 export default function Matching() {
-  const { user, navigate, waitingCount, screenParams, aiEnabled, recentSessions, setAppError, bumpFriendsRefresh } = useAppStore();
+  const {
+    user,
+    navigate,
+    waitingCount,
+    screenParams,
+    aiEnabled,
+    recentSessions,
+    setAppError,
+    bumpFriendsRefresh,
+    partnerPref,
+    setPartnerPref,
+    minLevel,
+    maxLevel,
+    setLevelRange,
+  } = useAppStore();
   const { matchingStatus, startSearch, cancel } = useMatch();
-  const { joinPrivateRoom, leavePrivateRoom } = useSocket();
+  const { joinPrivateRoom, leavePrivateRoom, startMatching } = useSocket();
   const t = useT();
   const started = useRef(false);
   const [elapsed, setElapsed] = useState(0);
@@ -35,6 +50,10 @@ export default function Matching() {
   const [friends, setFriends] = useState<any[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [sentIds, setSentIds] = useState<Set<string>>(new Set());
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [draftMinLvl, setDraftMinLvl] = useState(minLevel || 1);
+  const [draftMaxLvl, setDraftMaxLvl] = useState(maxLevel || 6);
+  const [draftPref, setDraftPref] = useState(partnerPref || 'any');
 
   useEffect(() => {
     const tipInterval = setInterval(() => {
@@ -368,6 +387,24 @@ export default function Matching() {
           </p>
         </div>
 
+        {!isPrivateRoom && (
+          <button
+            type="button"
+            onClick={() => {
+              setDraftMinLvl(minLevel || 1);
+              setDraftMaxLvl(maxLevel || 6);
+              setDraftPref(partnerPref || 'any');
+              setFilterOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--primary)] px-3.5 py-2 rounded-full bg-[var(--primary-subtle)] active:scale-95 transition-transform"
+          >
+            <SlidersHorizontal size={13} />
+            <span>
+              Search settings · {t(`level.${minLevel}`)}–{t(`level.${maxLevel}`)}
+            </span>
+          </button>
+        )}
+
         <div className="mt__tip-card">
           <Sparkles size={14} className="text-accent flex-shrink-0" />
           <span>{SPEAKING_TIPS[tipIndex]}</span>
@@ -396,6 +433,108 @@ export default function Matching() {
 
         <button className="btn-quiet mt__cancel" onClick={handleCancel}>{t('common.cancel')}</button>
       </div>
+
+      <Modal
+        isOpen={filterOpen}
+        onClose={() => setFilterOpen(false)}
+        label="Search settings"
+        className="w-full max-w-md mx-3 rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-5 shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-extrabold text-[var(--text-primary)]">Search settings</h3>
+          <button
+            type="button"
+            onClick={() => setFilterOpen(false)}
+            className="w-8 h-8 rounded-full bg-[var(--surface-2)] text-[var(--text-secondary)] flex items-center justify-center"
+            aria-label="Close"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        {user?.gender === 'female' && (
+          <div className="space-y-2">
+            <div className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              Partner preference
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { key: 'any', label: 'Everyone' },
+                { key: 'female', label: 'Women only' },
+              ].map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setDraftPref(opt.key)}
+                  className={`h-10 rounded-xl text-xs font-bold border transition-colors ${
+                    draftPref === opt.key
+                      ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
+                      : 'bg-[var(--surface-2)] text-[var(--text-primary)] border-[var(--border)]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              English level range
+            </span>
+            <span className="text-xs font-extrabold text-[var(--primary)]">
+              {t(`level.${draftMinLvl}`)} – {t(`level.${draftMaxLvl}`)}
+            </span>
+          </div>
+          <div className="grid grid-cols-6 gap-1.5">
+            {[1, 2, 3, 4, 5, 6].map((lvl) => {
+              const inRange = lvl >= draftMinLvl && lvl <= draftMaxLvl;
+              return (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => {
+                    if (lvl < draftMinLvl) setDraftMinLvl(lvl);
+                    else if (lvl > draftMaxLvl) setDraftMaxLvl(lvl);
+                    else if (draftMinLvl === draftMaxLvl) {
+                      setDraftMinLvl(1);
+                      setDraftMaxLvl(6);
+                    } else {
+                      setDraftMinLvl(lvl);
+                      setDraftMaxLvl(lvl);
+                    }
+                  }}
+                  className={`h-10 rounded-xl text-xs font-extrabold border transition-colors ${
+                    inRange
+                      ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
+                      : 'bg-[var(--surface-2)] text-[var(--text-secondary)] border-[var(--border)]'
+                  }`}
+                >
+                  {t(`level.${lvl}`)}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] text-[var(--text-secondary)]">
+            Tap levels to narrow your match range, or tap again to reset to A1–C2.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={() => {
+            setPartnerPref(draftPref);
+            setLevelRange(draftMinLvl, draftMaxLvl);
+            setFilterOpen(false);
+            startMatching(draftPref, draftMinLvl, draftMaxLvl);
+          }}
+        >
+          Apply
+        </button>
+      </Modal>
 
       <Styles />
     </div>
