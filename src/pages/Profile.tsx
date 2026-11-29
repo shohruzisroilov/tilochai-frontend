@@ -124,8 +124,9 @@ export default function Profile() {
   const premiumUntil = formatDate(user?.premiumUntil);
 
   const level = user?.level || 1;
-  const avgRatingNum = Number(stats.avg_rating || 0).toFixed(1);
   const ratingCount = stats.rating_count || 0;
+  const avgScore = Number(stats.avg_rating || 0);
+  const positivePct = ratingCount > 0 && avgScore > 0 ? Math.round((avgScore / 5) * 100) : null;
   const uniquePartners = stats.unique_partners || 0;
   const totalMinutes = stats.total_minutes || 0;
   const streakCount = stats?.streakCount || user?.streakCount || 0;
@@ -171,16 +172,15 @@ export default function Profile() {
                     </div>
                     <div className="text-xs text-[var(--text-secondary)]">{formatDate(item.created_at)}</div>
                   </div>
-                  <div className="flex items-center gap-0.5">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star
-                        key={s}
-                        size={14}
-                        fill={s <= item.score ? '#f59e0b' : 'none'}
-                        color={s <= item.score ? '#f59e0b' : 'var(--text-secondary)'}
-                      />
-                    ))}
-                  </div>
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                      item.score >= 4
+                        ? 'bg-emerald-500/15 text-emerald-500'
+                        : 'bg-rose-500/15 text-rose-500'
+                    }`}
+                  >
+                    {item.score >= 4 ? '👍 Good' : '👎 Bad'}
+                  </span>
                 </div>
               ))}
             </div>
@@ -256,6 +256,9 @@ export default function Profile() {
           {user?.username && <p className="profile__username">@{user.username}</p>}
 
           <div className="profile__pills-row">
+            <span className="profile__level-badge">
+              <span>{positivePct !== null ? `👍 ${positivePct}%` : '👍 New'}</span>
+            </span>
             {isPremium ? (
               <button
                 type="button"
@@ -405,7 +408,7 @@ export default function Profile() {
               <span className="profile__row-title">My Feedback</span>
               <span className="profile__row-sub">{ratingCount} partner reviews received</span>
             </div>
-            <span className="profile__row-val">{avgRatingNum} ★</span>
+            <span className="profile__row-val">{positivePct !== null ? `👍 ${positivePct}%` : 'New'}</span>
             <Chevron />
           </button>
 

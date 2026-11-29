@@ -10,24 +10,39 @@ import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import { getDailyQuota } from '../lib/utils';
 import { Star, Check, Flag, PartyPopper, LogOut, Clock, UserPlus, Gift } from 'lucide-react';
 
-function Stars({ value, onChange }: { value: number; onChange: (v: number) => void }) {
-  const [hov, setHov] = useState(0);
-  const active = hov || value;
+function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const isUp = value >= 4;
+  const isDown = value > 0 && value < 4;
   return (
-    <div className="stars" role="radiogroup" aria-label="rating">
-      {[1, 2, 3, 4, 5].map(s => (
-        <button
-          key={s}
-          className={`star ${active >= s ? 'on' : ''}`}
-          onClick={() => { selectionHaptic(); playStarSound(s); onChange(s); }}
-          onMouseEnter={() => setHov(s)}
-          onMouseLeave={() => setHov(0)}
-          role="radio"
-          aria-checked={value === s}
-          aria-label={`${s} star`}
-          type="button"
-        ><Star size={30} fill={active >= s ? 'currentColor' : 'none'} strokeWidth={1.75} /></button>
-      ))}
+    <div className="grid grid-cols-2 gap-3 w-full max-w-[260px] mx-auto" role="radiogroup" aria-label="rating">
+      <button
+        type="button"
+        role="radio"
+        aria-checked={isUp}
+        onClick={() => { selectionHaptic(); playStarSound(5); onChange(5); }}
+        className={`h-14 rounded-2xl border font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-95 ${
+          isUp
+            ? 'bg-emerald-500/15 border-emerald-500 text-emerald-500 shadow-sm'
+            : 'bg-[var(--surface-2)] border-[var(--border)] text-[var(--text-primary)]'
+        }`}
+      >
+        <span className="text-xl leading-none">👍</span>
+        <span>Good</span>
+      </button>
+      <button
+        type="button"
+        role="radio"
+        aria-checked={isDown}
+        onClick={() => { selectionHaptic(); playStarSound(2); onChange(1); }}
+        className={`h-14 rounded-2xl border font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-95 ${
+          isDown
+            ? 'bg-rose-500/15 border-rose-500 text-rose-500 shadow-sm'
+            : 'bg-[var(--surface-2)] border-[var(--border)] text-[var(--text-primary)]'
+        }`}
+      >
+        <span className="text-xl leading-none">👎</span>
+        <span>Bad</span>
+      </button>
     </div>
   );
 }
@@ -172,8 +187,7 @@ export default function SessionEnd() {
           !submitted ? (
             <div className="end-rate fade-up">
               <p className="end-rate-title">{t('se.rate')}</p>
-              {rating > 0 && <p className="end-rate-label">{LABELS[rating]}</p>}
-              <Stars value={rating} onChange={setRating} />
+              <ThumbsVote value={rating} onChange={setRating} />
               <button className="btn-primary" onClick={handleRate} disabled={!rating || loading}>
                 {loading ? t('se.submitting') : t('se.submit')}
               </button>

@@ -86,7 +86,8 @@ export default function Leaderboard() {
       const timeStr = h === 0 ? `${m}m` : `${h}h ${m}m`;
       return <>{timeStr}</>;
     } else {
-      return <>{Number(row.avg_rating || 0).toFixed(1)} ★</>;
+      const pct = Math.round((Number(row.avg_rating || 0) / 5) * 100);
+      return <>👍 {pct}%</>;
     }
   }
 
