@@ -121,15 +121,12 @@ export default function Matching() {
 
   const renderFriendReconnectCard = () => {
     const onlineFriends = friends.filter((f: any) => f.online);
-    if (onlineFriends.length === 0 && friends.length === 0 && pastPartners.length === 0) return null;
+    const showPast = friends.length === 0 && pastPartners.length > 0;
+    if (onlineFriends.length === 0 && !showPast) return null;
     return (
       <div className="w-full p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-2 text-left">
         <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-          {onlineFriends.length > 0
-            ? 'Online Friends · Call Now'
-            : friends.length > 0
-            ? 'Speaking Friends'
-            : 'Reconnect with Past Partners'}
+          {onlineFriends.length > 0 ? 'Online Friends · Call Now' : 'Add Past Partners'}
         </div>
         {onlineFriends.slice(0, 3).map((f: any) => (
           <div key={f.userId} className="flex items-center justify-between gap-2">
@@ -148,22 +145,7 @@ export default function Matching() {
             </button>
           </div>
         ))}
-        {onlineFriends.length === 0 && friends.length > 0 && (
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-[var(--text-secondary)]">No friends online right now</span>
-            <button
-              type="button"
-              onClick={() => {
-                cancel();
-                navigate('friends');
-              }}
-              className="h-7 px-3 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-[11px] font-bold shrink-0"
-            >
-              Chats
-            </button>
-          </div>
-        )}
-        {friends.length === 0 &&
+        {showPast &&
           pastPartners.map((p) => (
             <div key={p.partnerId} className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[var(--text-primary)] truncate">{p.name}</span>
