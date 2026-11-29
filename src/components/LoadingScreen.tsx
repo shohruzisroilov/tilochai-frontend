@@ -81,7 +81,7 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           </span>
         </div>
 
-        {label && <span className="loading-sub">{label}</span>}
+        <span className="loading-sub">{label || 'English Speaking Club'}</span>
 
         <div className="loading-track" aria-hidden="true">
           <div className="loading-track__bar" />
@@ -142,10 +142,11 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           color: currentColor;
         }
         .loading-sub {
-          font-size: 12px;
+          font-size: 13px;
           font-weight: 600;
+          letter-spacing: 0.03em;
           color: var(--text-secondary);
-          margin-top: -6px;
+          margin-top: -10px;
         }
         .loading-track {
           width: 118px;
