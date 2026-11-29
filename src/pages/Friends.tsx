@@ -17,6 +17,7 @@ import SkeletonRow from '../components/SkeletonRow';
 import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { tapHaptic } from '../utils/haptics';
+import { LEVEL_CODES as LEVEL_CODE } from '../lib/utils';
 import {
   getBlockedUsers,
   getFriendMessages,
@@ -28,15 +29,6 @@ import {
   sendFriendRequest,
   unblockUser,
 } from '../api/endpoints';
-
-const LEVEL_CODE: Record<number, string> = {
-  1: 'A1',
-  2: 'A2',
-  3: 'B1',
-  4: 'B2',
-  5: 'C1',
-  6: 'C2',
-};
 
 const QUICK_STARTERS = ['Free to talk now?', "Let's practice!", 'In 10 mins?'];
 

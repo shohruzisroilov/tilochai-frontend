@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   getMe,
   getAiStatus,
-  getFriends,
-  sendFriendRequest,
   getLobby,
   connectLobbyPartner,
 } from '../api/endpoints';
@@ -14,7 +12,6 @@ import { getDailyQuota } from '../lib/utils';
 import { ensureMicPermission } from '../hooks/useMatch';
 import {
   ShieldCheck,
-  ChevronRight,
   Bot,
   PhoneCall,
   RefreshCw,
@@ -24,7 +21,6 @@ import {
 
 import HomeHeader from '../components/HomeHeader';
 import Avatar from '../components/Avatar';
-import SessionRow from '../components/SessionRow';
 import SkeletonRow from '../components/SkeletonRow';
 import Modal from '../components/Modal';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
@@ -38,7 +34,6 @@ import DailyLimitPrompt from '../components/DailyLimitPrompt';
 export default function Home() {
   const {
     user,
-    recentSessions,
     setStats,
     setRecentSessions,
     setUser,
@@ -49,8 +44,6 @@ export default function Home() {
     setPartnerPref,
     aiEnabled,
     setAiEnabled,
-    friendsRefreshKey,
-    bumpFriendsRefresh,
     setAppError,
   } = useAppStore();
   const t = useT();
@@ -58,12 +51,6 @@ export default function Home() {
   const isFemale = user?.gender === 'female';
   const womenOnly = isFemale && partnerPref === 'female';
   const [limitModalOpen, setLimitModalOpen] = useState(false);
-  const [showAllSessions, setShowAllSessions] = useState(false);
-  const [friendsSummary, setFriendsSummary] = useState<{
-    friends: any[];
-    incomingRequests: any[];
-    outgoingRequests: any[];
-  }>({ friends: [], incomingRequests: [], outgoingRequests: [] });
   const [lobby, setLobby] = useState<{ readyNow: any[]; onlinePartners: any[] }>({
     readyNow: [],
     onlinePartners: [],
@@ -83,7 +70,7 @@ export default function Home() {
         setRecentSessions(d.recentSessions);
         if (d.user) setUser(d.user);
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setHomeLoaded(true));
 
     getAiStatus()
@@ -93,11 +80,6 @@ export default function Home() {
 
   useEffect(() => {
     if (screen !== 'home') return;
-    getFriends()
-      .then((res) => {
-        if (res) setFriendsSummary(res);
-      })
-      .catch(() => {});
     getLobby()
       .then((res) => {
         if (res) {
@@ -107,8 +89,8 @@ export default function Home() {
           });
         }
       })
-      .catch(() => {});
-  }, [screen, friendsRefreshKey]);
+      .catch(() => { });
+  }, [screen]);
 
   async function refreshLobby() {
     tapHaptic('light');
@@ -121,7 +103,7 @@ export default function Home() {
           onlinePartners: res.onlinePartners || [],
         });
       }
-    } catch {} finally {
+    } catch { } finally {
       setLobbyRefreshing(false);
     }
   }
@@ -147,8 +129,6 @@ export default function Home() {
     }
   }
 
-  const visibleSessions = showAllSessions ? recentSessions : recentSessions.slice(0, 3);
-
   return (
     <div className="lobby-page">
       <HomeHeader
@@ -169,11 +149,10 @@ export default function Home() {
                   setPartnerPref(womenOnly ? 'any' : 'female');
                 }}
                 aria-pressed={womenOnly}
-                className={`shrink-0 h-9 px-3.5 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition-colors ${
-                  womenOnly
+                className={`shrink-0 h-9 px-3.5 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition-colors ${womenOnly
                     ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
                     : 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
-                }`}
+                  }`}
               >
                 <ShieldCheck size={14} />
                 <span>{t('match.pref.womenOnly')}</span>
@@ -326,100 +305,6 @@ export default function Home() {
             </div>
           )}
         </section>
-
-        {/* ── RECENT PRACTICE ── */}
-        {(recentSessions.length > 0 || !homeLoaded) && (
-          <section className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
-                {t('home.recent')}
-              </span>
-              {recentSessions.length > 3 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    tapHaptic('light');
-                    setShowAllSessions((v) => !v);
-                  }}
-                  className="text-xs font-bold text-[var(--primary)] inline-flex items-center gap-0.5"
-                >
-                  <span>
-                    {showAllSessions
-                      ? t('listings.showLess')
-                      : `See all (${recentSessions.length})`}
-                  </span>
-                  <ChevronRight
-                    size={13}
-                    style={{
-                      transform: showAllSessions ? 'rotate(90deg)' : undefined,
-                      transition: 'transform 0.15s',
-                    }}
-                  />
-                </button>
-              )}
-            </div>
-
-            {!homeLoaded ? (
-              <div className="space-y-2">
-                <SkeletonRow avatar={38} />
-                <SkeletonRow avatar={38} />
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {visibleSessions.map((s: any) => {
-                  const pid = s.partner_id;
-                  const isFriend = Boolean(
-                    pid && friendsSummary.friends.some((f: any) => f.userId === pid)
-                  );
-                  const isPending = Boolean(
-                    pid &&
-                      (friendsSummary.outgoingRequests.some((r: any) => r.userId === pid) ||
-                        friendsSummary.incomingRequests.some((r: any) => r.userId === pid))
-                  );
-                  const friendState = isFriend ? 'friend' : isPending ? 'pending' : 'none';
-                  return (
-                    <SessionRow
-                      key={s.id}
-                      session={s}
-                      friendState={friendState}
-                      onFriendAction={
-                        pid
-                          ? async () => {
-                              tapHaptic('light');
-                              if (isFriend) {
-                                navigate('friend_chat', { friendId: pid });
-                                return;
-                              }
-                              if (isPending) {
-                                navigate('friends');
-                                return;
-                              }
-                              try {
-                                const res = await sendFriendRequest({
-                                  partnerId: pid,
-                                  sessionId: s.id,
-                                });
-                                bumpFriendsRefresh();
-                                setAppError(
-                                  res?.status === 'accepted'
-                                    ? 'Friend added!'
-                                    : 'Friend request sent!'
-                                );
-                              } catch (err: any) {
-                                setAppError(
-                                  err?.response?.data?.error || 'Could not send request'
-                                );
-                              }
-                            }
-                          : undefined
-                      }
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        )}
       </div>
 
       {/* ── STICKY PRIMARY CTA ABOVE BOTTOM NAV ── */}

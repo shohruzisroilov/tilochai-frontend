@@ -256,18 +256,6 @@ export default function Profile() {
           {user?.username && <p className="profile__username">@{user.username}</p>}
 
           <div className="profile__pills-row">
-            <button
-              type="button"
-              className="profile__level-badge"
-              onClick={() => {
-                tapHaptic('light');
-                navigate('settings', { from: 'profile' });
-              }}
-            >
-              <BarChart2 size={12} className="profile__level-icon" />
-              <span>{t(`level.${level}`)} • {t(`levelName.${level}`)}</span>
-              <ChevronRight size={11} className="opacity-70" />
-            </button>
             {isPremium ? (
               <button
                 type="button"

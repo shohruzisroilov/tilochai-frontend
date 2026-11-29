@@ -3,11 +3,10 @@ import { getLeaderboard } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { selectionHaptic } from '../utils/haptics';
+import { LEVEL_CODES as LEVEL_CODE } from '../lib/utils';
 import Avatar from '../components/Avatar';
 import SkeletonRow from '../components/SkeletonRow';
 import { Flame, Star, Trophy, Crown, Calendar, BarChart3 } from 'lucide-react';
-
-const LEVEL_CODE: Record<number, string> = { 1: 'A1', 2: 'A2', 3: 'B1', 4: 'B2', 5: 'C1', 6: 'C2' };
 
 function Row({ row, index, me, valueText, isRated }: { row: any; index: number; me: any; valueText: React.ReactNode; isRated?: boolean }) {
   const t = useT();

@@ -6,6 +6,19 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+export const LEVEL_CODES: Record<number, string> = {
+  1: 'A1',
+  2: 'A2',
+  3: 'B1',
+  4: 'B2',
+  5: 'C1',
+  6: 'C2',
+};
+
+export function getLevelCode(level?: number | null, fallback = 'B1'): string {
+  return (level && LEVEL_CODES[level]) || fallback;
+}
+
 /** Computes a user's daily free speaking quota, treating `dailyLimit <= 0` as unlimited. */
 export function getDailyQuota(user?: User | null): {
   isPremium: boolean;
