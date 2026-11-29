@@ -89,29 +89,51 @@ export default function Matching() {
   }
 
   const renderFriendReconnectCard = () => {
-    if (friends.length === 0 && pastPartners.length === 0) return null;
+    const onlineFriends = friends.filter((f: any) => f.online);
+    if (onlineFriends.length === 0 && friends.length === 0 && pastPartners.length === 0) return null;
     return (
       <div className="w-full p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-2 text-left">
         <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-          {friends.length > 0 ? 'Call a Speaking Friend' : 'Reconnect with Past Partners'}
+          {onlineFriends.length > 0
+            ? 'Online Friends · Call Now'
+            : friends.length > 0
+            ? 'Speaking Friends'
+            : 'Reconnect with Past Partners'}
         </div>
-        {friends.slice(0, 3).map((f: any) => (
+        {onlineFriends.slice(0, 3).map((f: any) => (
           <div key={f.userId} className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className={`w-2 h-2 rounded-full shrink-0 ${f.online ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+              <span className="w-2 h-2 rounded-full shrink-0 bg-emerald-500" />
               <span className="text-xs font-bold text-[var(--text-primary)] truncate">{f.displayName}</span>
             </div>
             <button
               type="button"
               disabled={busyId === f.userId}
               onClick={() => handleInviteFriendToCall(f.userId)}
-              className="h-7 px-2.5 rounded-full bg-[var(--primary)] text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
+              className="h-7 px-3 rounded-full bg-emerald-500 text-white text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0"
             >
               <PhoneCall size={11} />
               <span>Call</span>
             </button>
           </div>
         ))}
+        {onlineFriends.length === 0 && friends.length > 0 && (
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-[var(--text-secondary)]">
+              No friends online right now
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                cancel();
+                navigate('friends');
+              }}
+              className="h-7 px-3 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-[11px] font-bold shrink-0"
+            >
+              Message
+            </button>
+          </div>
+        )}
         {friends.length === 0 && pastPartners.map((p) => (
           <div key={p.partnerId} className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[var(--text-primary)] truncate">{p.name}</span>

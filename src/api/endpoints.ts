@@ -171,4 +171,7 @@ export const sendFriendMessage = (friendUserId: string, body: string) =>
 export const sendFriendCallInvite = (friendUserId: string) =>
   api.post(`/friends/${friendUserId}/call-invite`).then((r) => r.data);
 
+export const declineFriendCallInvite = (friendUserId: string) =>
+  api.post(`/friends/${friendUserId}/call-decline`).then((r) => r.data);
+
 

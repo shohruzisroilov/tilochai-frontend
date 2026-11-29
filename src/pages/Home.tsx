@@ -39,7 +39,6 @@ export default function Home() {
     aiEnabled,
     setAiEnabled,
     friendsRefreshKey,
-    openFriendsModal,
     bumpFriendsRefresh,
     setAppError,
   } = useAppStore();
@@ -231,21 +230,30 @@ export default function Home() {
 
         {/* ── SPEAKING FRIENDS BAR ── */}
         {(() => {
-          const onlineCount = (friendsSummary.friends || []).filter((f: any) => f.online).length;
+          const onlineFriends = (friendsSummary.friends || []).filter((f: any) => f.online);
+          const onlineCount = onlineFriends.length;
           const badgeCount = (friendsSummary.unreadTotal || 0) + (friendsSummary.pendingCount || 0);
           return (
             <button
               type="button"
-              onClick={() => { tapHaptic('light'); openFriendsModal(null); }}
+              onClick={() => { tapHaptic('light'); navigate('friends'); }}
               className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[var(--shadow-sm)] active:scale-[0.99] transition-transform fade-up"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center shrink-0">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                  onlineCount > 0 ? 'bg-emerald-500/15 text-emerald-500' : 'bg-[var(--primary-subtle)] text-[var(--primary)]'
+                }`}>
                   <Users size={17} />
                 </div>
                 <div className="text-left min-w-0">
                   <div className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
                     <span>Speaking Friends</span>
+                    {onlineCount > 0 && (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-extrabold leading-none">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        {onlineCount} online
+                      </span>
+                    )}
                     {badgeCount > 0 && (
                       <span className="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-white text-[10px] font-extrabold leading-none">
                         {badgeCount}
@@ -254,12 +262,12 @@ export default function Home() {
                   </div>
                   <div className="text-[11px] text-[var(--text-secondary)] truncate">
                     {friendsSummary.pendingCount > 0
-                      ? `${friendsSummary.pendingCount} new request${friendsSummary.pendingCount > 1 ? 's' : ''}`
+                      ? `${friendsSummary.pendingCount} new friend request${friendsSummary.pendingCount > 1 ? 's' : ''}`
                       : onlineCount > 0
-                      ? `${onlineCount} friend${onlineCount > 1 ? 's' : ''} online now`
+                      ? `Tap to call ${onlineFriends[0].displayName}${onlineCount > 1 ? ` +${onlineCount - 1}` : ''}`
                       : friendsSummary.friends.length > 0
-                      ? `${friendsSummary.friends.length} partner${friendsSummary.friends.length > 1 ? 's' : ''} · message or call`
-                      : 'Add past partners & call anytime'}
+                      ? `${friendsSummary.friends.length} friend${friendsSummary.friends.length > 1 ? 's' : ''} · message anytime`
+                      : 'Add past partners & call when online'}
                   </div>
                 </div>
               </div>
@@ -327,11 +335,11 @@ export default function Home() {
                         ? async () => {
                             tapHaptic('light');
                             if (isFriend) {
-                              openFriendsModal(pid);
+                              navigate('friends', { friendId: pid });
                               return;
                             }
                             if (isPending) {
-                              openFriendsModal(null);
+                              navigate('friends');
                               return;
                             }
                             try {

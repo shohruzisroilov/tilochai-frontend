@@ -166,12 +166,8 @@ export function useAuth() {
         if (needsOnboarding) navigate('onboarding');
         else if (roomCode) navigate('matching', { roomCode });
         else if (wantsMatch) navigate('matching');
-        else {
-          navigate('home');
-          if (friendIdParam) {
-            useAppStore.getState().openFriendsModal(friendIdParam);
-          }
-        }
+        else if (friendIdParam) navigate('friends', { friendId: friendIdParam });
+        else navigate('home');
       } catch (err: any) {
         const tgLang = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code;
         const status = err?.response?.status;

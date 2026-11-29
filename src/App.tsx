@@ -10,7 +10,6 @@ import ConnectionBanner from './components/ConnectionBanner';
 import Toast from './components/Toast';
 import BottomNav from './components/BottomNav';
 import MicPermissionModal from './components/MicPermissionModal';
-import FriendsModal from './components/FriendsModal';
 import IncomingCallBanner from './components/IncomingCallBanner';
 import PublicLanding from './components/PublicLanding';
 import { lazyWithRetry } from './utils/lazyWithRetry';
@@ -30,6 +29,7 @@ const SessionEnd = lazyWithRetry(() => import('./pages/SessionEnd.tsx'));
 const Listings = lazyWithRetry(() => import('./pages/Listings.tsx'));
 const Videos = lazyWithRetry(() => import('./pages/Videos.tsx'));
 const AiTalk = lazyWithRetry(() => import('./pages/AiTalk.tsx'));
+const Friends = lazyWithRetry(() => import('./pages/Friends.tsx'));
 
 
 
@@ -59,6 +59,7 @@ const SCREENS: Record<string, React.ComponentType<any>> = {
   chat: Chat,
   session_end: SessionEnd,
   ai_talk: AiTalk,
+  friends: Friends,
 };
 
 const TAB_SCREENS = ['home', 'listings', 'videos', 'leaderboard', 'profile'];
@@ -143,7 +144,6 @@ function TelegramApp() {
       <ConnectionBanner />
       <Toast />
       <IncomingCallBanner />
-      <FriendsModal />
       <MicPermissionModal />
       <ErrorBoundary resetKey={screen}>
         {showTabs ? (

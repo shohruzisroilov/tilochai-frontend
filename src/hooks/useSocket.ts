@@ -198,6 +198,19 @@ function attachListeners(sock: Socket) {
     useAppStore.getState().setIncomingCallInvite(data);
   });
 
+  sock.on('friend_call_declined', (data: any) => {
+    const store = useAppStore.getState();
+    store.setAppError(`${data?.byName || 'Your friend'} is busy right now`);
+    if (store.screen === 'matching' && store.screenParams?.roomCode?.startsWith('fr_')) {
+      store.navigate('friends');
+    }
+  });
+
+  sock.on('friend_presence', (data: any) => {
+    useAppStore.getState().bumpFriendsRefresh();
+    window.dispatchEvent(new CustomEvent('tiloch:friend_presence', { detail: data }));
+  });
+
   sock.off('connect');
   sock.off('disconnect');
   sock.on('connect', () => {
