@@ -97,7 +97,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
               <div className="space-y-0.5">
                 <h2 className="text-sm font-bold text-[var(--text-primary)]">1-on-1 Live Voice Calls</h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Skip awkward small talk. Get matched to your level (A1-C2) with built-in conversation prompts and a Women-only filter whenever you want it.
+                  Skip awkward small talk. Get matched to your level (A1-C2) in seconds with built-in conversation topics.
                 </p>
               </div>
             </div>
@@ -150,7 +150,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
               <div>
                 <h3 className="font-bold text-[var(--text-primary)]">How do you keep calls respectful?</h3>
                 <p className="text-[var(--text-secondary)] mt-0.5 leading-relaxed">
-                  Every call starts voice-only, Women-only mode keeps female learners paired together, and one tap blocks or reports anyone immediately.
+                  Every call starts voice-only, and one tap blocks or reports anyone immediately.
                 </p>
               </div>
             </div>
