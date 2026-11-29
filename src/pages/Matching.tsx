@@ -54,7 +54,7 @@ export default function Matching() {
   const [friends, setFriends] = useState<any[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [sentIds, setSentIds] = useState<Set<string>>(new Set());
-  const [filterOpen, setFilterOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(() => Boolean(screenParams?.openSettings));
   const [draftMinLvl, setDraftMinLvl] = useState(minLevel || 1);
   const [draftMaxLvl, setDraftMaxLvl] = useState(maxLevel || 6);
   const [draftPref, setDraftPref] = useState(partnerPref || 'any');

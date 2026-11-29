@@ -15,6 +15,7 @@ import {
   Bot,
   PhoneCall,
   RefreshCw,
+  SlidersHorizontal,
   Sparkles,
   Users,
 } from 'lucide-react';
@@ -138,41 +139,54 @@ export default function Home() {
       />
 
       <div className="lobby-scroll">
-        {/* Compact Quick Pills (Women-only & AI Partner) */}
-        {(isFemale || aiEnabled) && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-            {isFemale && (
-              <button
-                type="button"
-                onClick={() => {
-                  selectionHaptic();
-                  setPartnerPref(womenOnly ? 'any' : 'female');
-                }}
-                aria-pressed={womenOnly}
-                className={`shrink-0 h-9 px-3.5 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition-colors ${womenOnly
-                    ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
-                    : 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
-                  }`}
-              >
-                <ShieldCheck size={14} />
-                <span>{t('match.pref.womenOnly')}</span>
-              </button>
-            )}
-            {aiEnabled && (
-              <button
-                type="button"
-                onClick={() => {
-                  tapHaptic('medium');
-                  navigate('ai_talk');
-                }}
-                className="shrink-0 h-9 px-3.5 rounded-full text-xs font-bold bg-[var(--primary-subtle)] text-[var(--primary)] border border-[var(--border-strong)] inline-flex items-center gap-1.5 active:scale-95 transition-transform"
-              >
-                <Bot size={14} />
-                <span>Practice with AI</span>
-              </button>
-            )}
-          </div>
-        )}
+        {/* Compact Quick Pills (Filter, Women-only & AI Partner) */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              tapHaptic('light');
+              if (!isUnlimited && availableMins <= 0) {
+                setLimitModalOpen(true);
+              } else {
+                navigate('matching', { openSettings: true });
+              }
+            }}
+            className="shrink-0 h-9 px-3.5 rounded-full text-xs font-bold bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)] inline-flex items-center gap-1.5 active:scale-95 transition-transform"
+          >
+            <SlidersHorizontal size={14} className="text-[var(--primary)]" />
+            <span>Filter</span>
+          </button>
+          {isFemale && (
+            <button
+              type="button"
+              onClick={() => {
+                selectionHaptic();
+                setPartnerPref(womenOnly ? 'any' : 'female');
+              }}
+              aria-pressed={womenOnly}
+              className={`shrink-0 h-9 px-3.5 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition-colors ${womenOnly
+                ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
+                : 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
+              }`}
+            >
+              <ShieldCheck size={14} />
+              <span>{t('match.pref.womenOnly')}</span>
+            </button>
+          )}
+          {aiEnabled && (
+            <button
+              type="button"
+              onClick={() => {
+                tapHaptic('medium');
+                navigate('ai_talk');
+              }}
+              className="shrink-0 h-9 px-3.5 rounded-full text-xs font-bold bg-[var(--primary-subtle)] text-[var(--primary)] border border-[var(--border-strong)] inline-flex items-center gap-1.5 active:scale-95 transition-transform"
+            >
+              <Bot size={14} />
+              <span>Practice with AI</span>
+            </button>
+          )}
+        </div>
 
         {/* ── READY TO TALK NOW ── */}
         {lobby.readyNow.length > 0 && (
@@ -248,6 +262,25 @@ export default function Home() {
               <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
                 Tap <b>Find a perfect partner</b> below to match with someone automatically.
               </p>
+              {aiEnabled && (
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      tapHaptic('light');
+                      if (!isUnlimited && availableMins <= 0) {
+                        setLimitModalOpen(true);
+                      } else {
+                        navigate('ai_talk');
+                      }
+                    }}
+                    className="h-9 px-4 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
+                  >
+                    <Bot size={14} />
+                    <span>Practice with AI instead</span>
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-2">
