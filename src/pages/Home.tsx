@@ -82,16 +82,21 @@ export default function Home() {
 
   useEffect(() => {
     if (screen !== 'home') return;
-    getLobby()
-      .then((res) => {
-        if (res) {
-          setLobby({
-            readyNow: res.readyNow || [],
-            onlinePartners: res.onlinePartners || [],
-          });
-        }
-      })
-      .catch(() => { });
+    const fetchLobby = () => {
+      getLobby()
+        .then((res) => {
+          if (res) {
+            setLobby({
+              readyNow: res.readyNow || [],
+              onlinePartners: res.onlinePartners || [],
+            });
+          }
+        })
+        .catch(() => { });
+    };
+    fetchLobby();
+    window.addEventListener('tiloch:refresh_lobby', fetchLobby);
+    return () => window.removeEventListener('tiloch:refresh_lobby', fetchLobby);
   }, [screen]);
 
   async function refreshLobby() {

@@ -3,6 +3,7 @@ import useAppStore from '../store/useAppStore';
 import { useSocket } from './useSocket';
 import { translate } from '../i18n';
 import { warmAudio } from '../utils/audio';
+import { trackEvent } from '../api/endpoints';
 
 const MATCH_TIMEOUT_MS = 35_000;
 
@@ -43,23 +44,31 @@ export function useMatch() {
   const matchingStatus = useAppStore((s) => s.matchingStatus);
   const { startMatching, cancelMatching } = useSocket();
   const timeoutRef = useRef<any>(null);
+  const startingRef = useRef(false);
 
   const startSearch = useCallback(async () => {
-    if (useAppStore.getState().matchingStatus === 'searching') return;
+    if (startingRef.current || useAppStore.getState().matchingStatus === 'searching') return;
+    startingRef.current = true;
+    try {
+      if (!(await ensureMicPermission())) return;
+      if (useAppStore.getState().matchingStatus === 'searching') return;
 
-    if (!(await ensureMicPermission())) return;
+      const { partnerPref, minLevel, maxLevel } = useAppStore.getState();
+      useAppStore.getState().setNoPartnerYet(false);
+      useAppStore.getState().setMatchingStatus('searching');
+      trackEvent('match_start', { minLevel: minLevel || 1, maxLevel: maxLevel || 6 });
+      startMatching(partnerPref || 'any', minLevel || 1, maxLevel || 6);
 
-    const { partnerPref, minLevel, maxLevel } = useAppStore.getState();
-    useAppStore.getState().setNoPartnerYet(false);
-    useAppStore.getState().setMatchingStatus('searching');
-    startMatching(partnerPref || 'any', minLevel || 1, maxLevel || 6);
-
-    timeoutRef.current = setTimeout(() => {
-      if (useAppStore.getState().matchingStatus === 'searching') {
-        useAppStore.getState().setMatchingStatus('timeout');
-        cancelMatching();
-      }
-    }, MATCH_TIMEOUT_MS);
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => {
+        if (useAppStore.getState().matchingStatus === 'searching') {
+          useAppStore.getState().setMatchingStatus('timeout');
+          cancelMatching();
+        }
+      }, MATCH_TIMEOUT_MS);
+    } finally {
+      startingRef.current = false;
+    }
   }, [startMatching, cancelMatching]);
 
   const cancel = useCallback(() => {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { io, Socket } from 'socket.io-client';
 import useAppStore from '../store/useAppStore';
-import { getSession } from '../api/endpoints';
+import { getSession, trackEvent } from '../api/endpoints';
 import {
   playCallDeclinedSound,
   playMatchChime,
@@ -103,11 +103,13 @@ function attachListeners(sock: Socket) {
     const store = useAppStore.getState();
     store.setLivekitCredentials(livekit_token, livekit_url);
     store.setCallActive(true);
+    trackEvent('call_connected');
   });
 
   sock.on('match_found', ({ session_id, livekit_url, livekit_token }) => {
     const store = useAppStore.getState();
     if (store.screen === 'chat') return;
+    trackEvent('match_found');
 
     // Play pleasant "ting!" chime and trigger success haptic
     stopAllCallLoops();
@@ -324,6 +326,13 @@ export function useSocket() {
       if (document.visibilityState === 'visible' && socketInstance) {
         if (!socketInstance.connected) {
           socketInstance.connect();
+        } else {
+          const { screen, session } = useAppStore.getState();
+          if (screen === 'chat' && session?.id) {
+            socketInstance.emit('join_session', { session_id: session.id });
+          } else if (screen === 'home') {
+            window.dispatchEvent(new CustomEvent('tiloch:refresh_lobby'));
+          }
         }
       }
     };

@@ -121,6 +121,7 @@ export const unblockUser = (blockedUserId: string) =>
 
 export const trackEvent = (
   event:
+    | 'auth_ok'
     | 'onboarding_complete'
     | 'lobby_call_tap'
     | 'match_start'
@@ -129,7 +130,9 @@ export const trackEvent = (
     | 'call_ended'
     | 'ai_talk_start'
     | 'limit_hit'
-    | 'premium_view',
+    | 'premium_view'
+    | 'premium_paid'
+    | 'referral_completed',
   meta?: Record<string, string | number | boolean>
 ) => api.post('/events', { event, meta }).catch(() => {});
 
