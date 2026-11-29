@@ -107,9 +107,9 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
                 <Users size={19} />
               </div>
               <div className="space-y-0.5">
-                <h2 className="text-sm font-bold text-[var(--text-primary)]">Partner Board &amp; Practice Buddies</h2>
+                <h2 className="text-sm font-bold text-[var(--text-primary)]">Friends, Chats &amp; Direct Calls</h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Preparing for IELTS or daily fluency? Find steady speaking partners who match your schedule and keep practicing together.
+                  Add partners you enjoyed talking with as friends, message anytime, and call them directly when they are online — or practice with AI anytime.
                 </p>
               </div>
             </div>

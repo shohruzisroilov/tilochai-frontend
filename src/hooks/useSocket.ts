@@ -263,8 +263,8 @@ function onReconnect() {
   const sock = socketInstance;
   if (!sock) return;
 
-  const { matchingStatus, partnerPref, minLevel, maxLevel, screen, session } = useAppStore.getState();
-  if (matchingStatus === 'searching') {
+  const { matchingStatus, partnerPref, minLevel, maxLevel, screen, screenParams, session } = useAppStore.getState();
+  if (matchingStatus === 'searching' && !screenParams?.roomCode) {
     sock.emit('start_matching', { partnerPref: partnerPref || 'any', minLevel, maxLevel });
   } else if (screen === 'chat' && session?.id) {
     sock.emit('join_session', { session_id: session.id });
