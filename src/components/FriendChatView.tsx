@@ -56,8 +56,8 @@ export default function FriendChatView({
   onSend,
 }: FriendChatViewProps) {
   return (
-    <div className="flex flex-col h-[100dvh] bg-[var(--bg)]">
-      <header className="flex items-center justify-between gap-2.5 px-3.5 py-3 bg-[var(--surface)] border-b border-[var(--border)] shrink-0">
+    <div className="fixed inset-0 w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-[var(--bg)]">
+      <header className="flex items-center justify-between gap-2.5 px-3.5 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] bg-[var(--surface)] border-b border-[var(--border)] shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
@@ -134,7 +134,7 @@ export default function FriendChatView({
       </header>
 
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-2.5">
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-2.5">
         {chatLoading ? (
           <div className="text-center text-xs text-[var(--text-secondary)] py-12">Loading chat...</div>
         ) : messages.length === 0 ? (
@@ -192,7 +192,7 @@ export default function FriendChatView({
           </div>
         )}
         <form
-          className="flex items-center gap-2"
+          className="flex items-center gap-2 min-w-0 w-full"
           onSubmit={(e) => {
             e.preventDefault();
             onSend();
@@ -204,7 +204,7 @@ export default function FriendChatView({
             onChange={(e) => setDraft(e.target.value)}
             maxLength={1000}
             placeholder="Write a message..."
-            className="flex-1 h-11 px-4 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
+            className="flex-1 min-w-0 h-11 px-4 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
           />
           <button
             type="submit"

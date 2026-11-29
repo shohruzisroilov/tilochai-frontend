@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { playModalOpenSound, playModalCloseSound } from '../utils/audio';
 
 /**
@@ -133,12 +134,16 @@ export default function Modal({
 
   if (!isOpen) return null;
 
-  return (
+  const resolvedBackdropClassName =
+    backdropClassName ??
+    'fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4';
+
+  const content = (
     // Plain container: no role and not focusable, so assistive tech walks straight
     // through to the dialog. It must NOT be aria-hidden — that would hide the panel
     // nested inside it too. Backdrop click is a pointer convenience; Escape is the
     // equivalent for everyone else.
-    <div className={backdropClassName} onClick={requestClose}>
+    <div className={resolvedBackdropClassName} onClick={requestClose}>
       <div
         ref={panelRef}
         className={className}
@@ -154,4 +159,6 @@ export default function Modal({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 }
