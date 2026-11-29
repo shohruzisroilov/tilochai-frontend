@@ -193,7 +193,9 @@ function attachListeners(sock: Socket) {
     const store = useAppStore.getState();
     store.bumpFriendsRefresh();
     window.dispatchEvent(new CustomEvent('tiloch:friend_message', { detail: data }));
-    if (!(store.friendsModalOpen && store.activeFriendId === data?.senderId)) {
+    const isChatOpen =
+      store.screen === 'friend_chat' && store.screenParams?.friendId === data?.senderId;
+    if (!isChatOpen) {
       playMessageSound();
       tapHaptic('light');
       if (data?.senderName) {
