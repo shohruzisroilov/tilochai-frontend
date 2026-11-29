@@ -13,6 +13,20 @@ export default function Toast() {
 
   if (!appError) return null;
 
+  const lower = appError.toLowerCase();
+  const isSuccess =
+    lower.includes('added') ||
+    lower.includes('sent') ||
+    lower.includes('now your speaking friend') ||
+    lower.includes('saved') ||
+    lower.includes('copied');
+  const isInfo = !isSuccess && lower.includes(': ');
+  const dotColor = isSuccess
+    ? 'var(--success)'
+    : isInfo
+    ? 'var(--accent-cyan)'
+    : 'var(--danger)';
+
   return (
     <>
       <div
@@ -21,7 +35,10 @@ export default function Toast() {
         role="alert"
         aria-live="assertive"
       >
-        <span className="toast-bar__dot" />
+        <span
+          className="toast-bar__dot"
+          style={{ background: dotColor, boxShadow: `0 0 6px ${dotColor}` }}
+        />
         <span className="toast-bar__text">{appError}</span>
       </div>
       <style>{`

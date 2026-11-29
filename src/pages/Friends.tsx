@@ -4,6 +4,7 @@ import {
   Check,
   MessageCircle,
   PhoneCall,
+  Search,
   Send,
   UserMinus,
   UserPlus,
@@ -11,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import Avatar from '../components/Avatar';
+import SkeletonRow from '../components/SkeletonRow';
 import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { tapHaptic } from '../utils/haptics';
@@ -84,6 +86,7 @@ export default function Friends() {
   const [incoming, setIncoming] = useState<RequestItem[]>([]);
   const [outgoing, setOutgoing] = useState<RequestItem[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
   // Chat state
   const [messages, setMessages] = useState<any[]>([]);
@@ -265,8 +268,12 @@ export default function Friends() {
     }
   }
 
-  const onlineFriends = friends.filter((f) => f.online);
-  const offlineFriends = friends.filter((f) => !f.online);
+  const q = search.trim().toLowerCase();
+  const filteredFriends = q
+    ? friends.filter((f) => f.displayName.toLowerCase().includes(q))
+    : friends;
+  const onlineFriends = filteredFriends.filter((f) => f.online);
+  const offlineFriends = filteredFriends.filter((f) => !f.online);
 
   const friendOrPendingIds = new Set<string>([
     ...friends.map((f) => f.userId),
@@ -543,7 +550,11 @@ export default function Friends() {
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-4 pb-[calc(28px+env(safe-area-inset-bottom,0px))] space-y-4">
         {loading ? (
-          <div className="text-center text-xs text-[var(--text-secondary)] py-12">Loading...</div>
+          <div className="space-y-2.5">
+            <SkeletonRow avatar={42} />
+            <SkeletonRow avatar={42} />
+            <SkeletonRow avatar={42} />
+          </div>
         ) : tab === 'friends' ? (
           friends.length === 0 ? (
             <div className="text-center py-12 px-6 rounded-3xl bg-[var(--surface)] border border-[var(--border)] space-y-3">
@@ -579,6 +590,19 @@ export default function Friends() {
             </div>
           ) : (
             <>
+              {friends.length >= 5 && (
+                <div className="relative">
+                  <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search friends..."
+                    className="w-full h-10 pl-9 pr-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
+                  />
+                </div>
+              )}
+
               {/* Online Now Section */}
               {onlineFriends.length > 0 && (
                 <section className="space-y-2">

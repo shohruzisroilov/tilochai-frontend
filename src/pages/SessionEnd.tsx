@@ -15,7 +15,7 @@ function Stars({ value, onChange }: { value: number; onChange: (v: number) => vo
   const active = hov || value;
   return (
     <div className="stars" role="radiogroup" aria-label="rating">
-      {[1,2,3,4,5].map(s => (
+      {[1, 2, 3, 4, 5].map(s => (
         <button
           key={s}
           className={`star ${active >= s ? 'on' : ''}`}
@@ -37,17 +37,17 @@ export default function SessionEnd() {
   const { dailyLimit } = getDailyQuota(user);
   const t = useT();
   const LABELS = ['', t('se.rate.1'), t('se.rate.2'), t('se.rate.3'), t('se.rate.4'), t('se.rate.5')];
-  const [rating, setRating]       = useState(0);
+  const [rating, setRating] = useState(0);
   const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading]     = useState(false);
+  const [loading, setLoading] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportDone, setReportDone] = useState<string | null>(null);
 
-  const isAi        = !!screenParams?.isAi || !!session?.isAi;
-  const aiStats     = screenParams?.aiStats || null;
-  const sessionId   = screenParams?.sessionId || session?.id;
+  const isAi = !!screenParams?.isAi || !!session?.isAi;
+  const aiStats = screenParams?.aiStats || null;
+  const sessionId = screenParams?.sessionId || session?.id;
   const partnerName = isAi ? 'Tiloch AI' : (session?.partnerName || t('common.yourPartner'));
-  const reason      = screenParams?.reason;
+  const reason = screenParams?.reason;
   const [friendStatus, setFriendStatus] = useState<'idle' | 'sending' | 'pending' | 'accepted'>('idle');
   const setAppError = useAppStore((s) => s.setAppError);
   const bumpFriendsRefresh = useAppStore((s) => s.bumpFriendsRefresh);
@@ -83,7 +83,7 @@ export default function SessionEnd() {
     tapHaptic('medium');
     if (!isAi && sessionId) {
       setLoading(true);
-      try { await rateSession(sessionId, rating); } catch {}
+      try { await rateSession(sessionId, rating); } catch { }
     }
     setSubmitted(true);
     setLoading(false);
@@ -117,15 +117,15 @@ export default function SessionEnd() {
             {reason === 'daily_limit'
               ? `Daily ${dailyLimit}m Limit Reached`
               : reason === 'partner_left'
-              ? t('se.partnerLeft')
-              : t('se.complete')}
+                ? t('se.partnerLeft')
+                : t('se.complete')}
           </h2>
           <p>
             {reason === 'daily_limit'
               ? `Your free ${dailyLimit} minutes of speaking time for today has ended. Upgrade to Unlimited Premium (26 000 so'm) or invite friends to get +15 bonus minutes!`
               : reason === 'partner_left'
-              ? t('se.partnerLeftDesc', { name: partnerName })
-              : t('se.greatConv', { name: partnerName })}
+                ? t('se.partnerLeftDesc', { name: partnerName })
+                : t('se.greatConv', { name: partnerName })}
           </p>
         </div>
 

@@ -938,6 +938,46 @@ h3 {
   animation-delay: 0.18s;
 }
 
+@media (hover: hover) {
+  .btn-primary:hover {
+    opacity: 0.96;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(124, 58, 237, 0.36);
+  }
+  .btn-secondary:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+  }
+  .btn-quiet:hover,
+  .btn-ghost:hover {
+    background: var(--surface-2);
+    color: var(--text-primary);
+  }
+  .card--interactive:hover,
+  .row:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+  }
+}
+
+@media (min-width: 640px) {
+  #root {
+    align-items: center;
+  }
+  #root > * {
+    width: 100%;
+    max-width: 540px;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+  #root > .toast-bar,
+  #root > [role="alert"],
+  #root > .conn-banner {
+    border-left: none;
+    border-right: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   *,

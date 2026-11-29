@@ -301,12 +301,18 @@ export default function Matching() {
 
         <div className="mt__copy">
           <h2 className="mt__title">
-            {isPrivateRoom ? "Waiting for your friend…" : t('match.searching')}
+            {roomCode?.startsWith('fr_')
+              ? 'Calling your friend…'
+              : isPrivateRoom
+              ? 'Waiting for your friend…'
+              : t('match.searching')}
             <span className="mt__dots" aria-hidden="true"><i /><i /><i /></span>
           </h2>
           <p className="mt__desc">
-            {isPrivateRoom
-              ? "The call will start as soon as your friend opens the link."
+            {roomCode?.startsWith('fr_')
+              ? 'Ringing them inside Tiloch right now.'
+              : isPrivateRoom
+              ? 'The call will start as soon as your friend opens the link.'
               : t('match.lookingFor')}
           </p>
         </div>
@@ -316,8 +322,14 @@ export default function Matching() {
             <div className="mt__cell">
               <span className="eyebrow">{isPrivateRoom ? 'Mode' : t('match.queueLabel')}</span>
               <span className={`mt__val${others ? ' mt__val--live' : ''}`}>
-                {isPrivateRoom ? 'Direct Room' : others && <span className="dot-live" />}
-                {isPrivateRoom
+                {roomCode?.startsWith('fr_')
+                  ? 'Direct Call'
+                  : isPrivateRoom
+                  ? 'Direct Room'
+                  : others && <span className="dot-live" />}
+                {roomCode?.startsWith('fr_')
+                  ? 'Speaking Friend'
+                  : isPrivateRoom
                   ? `Room #${roomCode}`
                   : others
                   ? t('match.queueMany', { n: waitingCount })
@@ -331,8 +343,10 @@ export default function Matching() {
             </div>
           </div>
           <p className="mt__hint">
-            {isPrivateRoom
-              ? "Share the invite link with your friend on Telegram"
+            {roomCode?.startsWith('fr_')
+              ? 'The call starts the moment they tap Answer'
+              : isPrivateRoom
+              ? 'Share the invite link with your friend on Telegram'
               : others
               ? t('match.hintMany')
               : t('match.hintAlone')}
