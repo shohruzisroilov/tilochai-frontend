@@ -81,10 +81,18 @@ export default function Friends() {
     setAppError,
   } = useAppStore();
 
+  const isContacts = screen === 'contacts';
   const selectedFriendId = screen === 'friend_chat' ? (screenParams?.friendId || null) : null;
   const openChatPage = (friendId: string) => navigate('friend_chat', { friendId });
   const closeChatPage = () => navigate('friends');
-  const [tab, setTab] = useState<'friends' | 'requests' | 'calls' | 'blocked'>('friends');
+  const [tab, setTab] = useState<'friends' | 'requests' | 'calls' | 'blocked'>(
+    isContacts ? 'calls' : 'friends'
+  );
+
+  useEffect(() => {
+    if (screen === 'contacts') setTab('calls');
+    else if (screen === 'friends') setTab('friends');
+  }, [screen]);
   const [loading, setLoading] = useState(true);
   const [friends, setFriends] = useState<FriendItem[]>([]);
   const [incoming, setIncoming] = useState<RequestItem[]>([]);
@@ -524,10 +532,10 @@ export default function Friends() {
         <div className="flex items-center justify-between gap-2">
           <div>
             <h1 className="text-lg font-extrabold text-[var(--text-primary)] leading-tight">
-              Chats
+              {isContacts ? 'Contacts' : 'Chats'}
             </h1>
             <p className="text-[11px] text-[var(--text-secondary)]">
-              Call online friends · message anytime
+              {isContacts ? 'Call history · friends · blocked' : 'Message or call your friends'}
             </p>
           </div>
 
@@ -540,57 +548,73 @@ export default function Friends() {
         </div>
 
         {/* Segmented Tabs */}
-        <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
-          <button
-            type="button"
-            onClick={() => setTab('friends')}
-            className={`h-8 rounded-xl text-[11px] font-bold transition-colors ${
-              tab === 'friends'
-                ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            Friends ({friends.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('requests')}
-            className={`h-8 rounded-xl text-[11px] font-bold transition-colors inline-flex items-center justify-center gap-1 ${
-              tab === 'requests'
-                ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            <span>Requests</span>
-            {incoming.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-white text-[10px] leading-none">
-                {incoming.length}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('calls')}
-            className={`h-8 rounded-xl text-[11px] font-bold transition-colors ${
-              tab === 'calls'
-                ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            Calls ({totalCallsCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('blocked')}
-            className={`h-8 rounded-xl text-[11px] font-bold transition-colors ${
-              tab === 'blocked'
-                ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            Blocked
-          </button>
-        </div>
+        {isContacts ? (
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
+            <button
+              type="button"
+              onClick={() => setTab('calls')}
+              className={`h-8 rounded-xl text-xs font-bold transition-colors ${
+                tab === 'calls'
+                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              Calls ({totalCallsCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('friends')}
+              className={`h-8 rounded-xl text-xs font-bold transition-colors ${
+                tab === 'friends'
+                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              Friends ({friends.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('blocked')}
+              className={`h-8 rounded-xl text-xs font-bold transition-colors ${
+                tab === 'blocked'
+                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              Blocked
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
+            <button
+              type="button"
+              onClick={() => setTab('friends')}
+              className={`h-8 rounded-xl text-xs font-bold transition-colors ${
+                tab === 'friends'
+                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              Friends ({friends.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('requests')}
+              className={`h-8 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center gap-1 ${
+                tab === 'requests'
+                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              <span>Requests</span>
+              {incoming.length > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-white text-[10px] leading-none">
+                  {incoming.length}
+                </span>
+              )}
+            </button>
+          </div>
+        )}
       </header>
 
       {/* Content */}

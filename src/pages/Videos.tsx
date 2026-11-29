@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Clapperboard, Play, RefreshCw, AlertCircle, ChevronUp, ChevronDown, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Clapperboard, Play, RefreshCw, AlertCircle, ChevronUp, ChevronDown, ExternalLink } from 'lucide-react';
 import { getVideos } from '../api/endpoints';
+import useAppStore from '../store/useAppStore';
+import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { tapHaptic } from '../utils/haptics';
 
 interface VideoItem {
@@ -41,6 +43,9 @@ function openWatchUrl(url?: string) {
 }
 
 export default function Videos() {
+  const { navigate, screenParams } = useAppStore();
+  useTelegramBackButton(() => navigate(screenParams?.from || 'profile'));
+
   const freshCache =
     cachedFeed && cachedFeed.videos.length > 0 && Date.now() - cachedFeed.savedAt < FEED_CACHE_TTL_MS
       ? cachedFeed
@@ -242,6 +247,17 @@ export default function Videos() {
 
   return (
     <div className="relative h-full w-full bg-black overflow-hidden">
+      <button
+        type="button"
+        onClick={() => {
+          tapHaptic();
+          navigate(screenParams?.from || 'profile');
+        }}
+        aria-label="Back"
+        className="absolute top-[calc(14px+env(safe-area-inset-top,0px))] left-4 z-30 w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white flex items-center justify-center active:scale-95 transition-transform"
+      >
+        <ArrowLeft size={18} />
+      </button>
       <div
         ref={containerRef}
         onScroll={handleScroll}
@@ -257,7 +273,7 @@ export default function Videos() {
           return (
             <div
               key={video.id}
-              className="relative h-full w-full snap-start shrink-0 flex items-center justify-center bg-black pt-[env(safe-area-inset-top,0px)] pb-[calc(82px+env(safe-area-inset-bottom,0px))]"
+              className="relative h-full w-full snap-start shrink-0 flex items-center justify-center bg-black pt-[env(safe-area-inset-top,0px)] pb-[calc(16px+env(safe-area-inset-bottom,0px))]"
             >
               <div className="relative w-full h-full max-w-[440px] mx-auto flex items-center justify-center bg-black rounded-2xl overflow-hidden">
                 {isPlaying ? (

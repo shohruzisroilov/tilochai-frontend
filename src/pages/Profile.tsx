@@ -11,6 +11,7 @@ import {
   BarChart2,
   Check,
   ChevronRight,
+  Clapperboard,
   Clock,
   Gift,
   Globe,
@@ -419,6 +420,24 @@ export default function Profile() {
               <span className="profile__row-sub">{ratingCount} partner reviews received</span>
             </div>
             <span className="profile__row-val">{avgRatingNum} ★</span>
+            <Chevron />
+          </button>
+
+          <button
+            type="button"
+            className="profile__row"
+            onClick={() => {
+              tapHaptic('light');
+              navigate('videos', { from: 'profile' });
+            }}
+          >
+            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--cyan">
+              <Clapperboard size={18} />
+            </span>
+            <div className="profile__row-text">
+              <span className="profile__row-title">English Shorts</span>
+              <span className="profile__row-sub">Watch short videos for your level</span>
+            </div>
             <Chevron />
           </button>
         </div>

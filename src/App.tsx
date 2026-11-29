@@ -56,10 +56,11 @@ const SCREENS: Record<string, React.ComponentType<any>> = {
   session_end: SessionEnd,
   ai_talk: AiTalk,
   friends: Friends,
+  contacts: Friends,
   friend_chat: Friends,
 };
 
-const TAB_SCREENS = ['home', 'friends', 'videos', 'leaderboard', 'profile'];
+const TAB_SCREENS = ['home', 'friends', 'leaderboard', 'contacts', 'profile'];
 
 function AuthErrorScreen({
   message,

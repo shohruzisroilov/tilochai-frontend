@@ -49,9 +49,9 @@ export default function Premium() {
     tapHaptic('light');
     try {
       if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(CARD_NUMBER).catch(() => {});
+        navigator.clipboard.writeText(CARD_NUMBER).catch(() => { });
       }
-    } catch {}
+    } catch { }
     notifyHaptic('success');
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -116,8 +116,8 @@ export default function Premium() {
                 ? `Your Premium membership is active until ${expiryStr}.`
                 : 'You have unlimited daily talk time and priority matching.'
               : isUnlimited
-              ? `Enjoy unlimited free speaking, or upgrade for priority matching (${AMOUNT_UZS}/month).`
-              : `Practice free for ${freeMins} minutes every day, or upgrade to talk without limits for ${AMOUNT_UZS}/month.`}
+                ? `Enjoy unlimited free speaking, or upgrade for priority matching (${AMOUNT_UZS}/month).`
+                : `Practice free for ${freeMins} minutes every day, or upgrade to talk without limits for ${AMOUNT_UZS}/month.`}
           </p>
         </div>
 
