@@ -6,6 +6,7 @@ import {
   connectLobbyPartner,
   trackEvent,
 } from '../api/endpoints';
+import { useShallow } from 'zustand/react/shallow';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
@@ -47,7 +48,26 @@ export default function Home() {
     aiEnabled,
     setAiEnabled,
     setAppError,
-  } = useAppStore();
+    screen,
+    stats,
+  } = useAppStore(
+    useShallow((s) => ({
+      user: s.user,
+      setStats: s.setStats,
+      setRecentSessions: s.setRecentSessions,
+      setUser: s.setUser,
+      navigate: s.navigate,
+      homeLoaded: s.homeLoaded,
+      setHomeLoaded: s.setHomeLoaded,
+      partnerPref: s.partnerPref,
+      setPartnerPref: s.setPartnerPref,
+      aiEnabled: s.aiEnabled,
+      setAiEnabled: s.setAiEnabled,
+      setAppError: s.setAppError,
+      screen: s.screen,
+      stats: s.stats,
+    }))
+  );
   const t = useT();
 
   const isFemale = user?.gender === 'female';
@@ -60,24 +80,40 @@ export default function Home() {
   const [lobbyRefreshing, setLobbyRefreshing] = useState(false);
   const [connectingId, setConnectingId] = useState<string | null>(null);
 
-  const screen = useAppStore((s) => s.screen);
-  const stats = useAppStore((s) => s.stats);
   const { dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
 
   useEffect(() => {
     if (screen !== 'home') return;
-    getMe()
-      .then((d) => {
-        setStats(d.stats);
-        setRecentSessions(d.recentSessions);
-        if (d.user) setUser(d.user);
-      })
-      .catch(() => { })
-      .finally(() => setHomeLoaded(true));
+    let cancelled = false;
+
+    // useAuth already fetches /me on initial boot and populates user + stats; avoid duplicating it on first mount.
+    if (!homeLoaded && stats != null) {
+      setHomeLoaded(true);
+    } else {
+      getMe()
+        .then((d) => {
+          if (cancelled) return;
+          setStats(d.stats);
+          setRecentSessions(d.recentSessions);
+          if (d.user) setUser(d.user);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) setHomeLoaded(true);
+        });
+    }
 
     getAiStatus()
-      .then((res: any) => setAiEnabled(Boolean(res?.enabled)))
-      .catch(() => setAiEnabled(false));
+      .then((res: any) => {
+        if (!cancelled) setAiEnabled(Boolean(res?.enabled));
+      })
+      .catch(() => {
+        if (!cancelled) setAiEnabled(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [screen]);
 
   useEffect(() => {

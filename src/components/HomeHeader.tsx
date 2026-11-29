@@ -19,7 +19,7 @@ export default function HomeHeader({
   doneToday = false,
 }: HomeHeaderProps) {
   const t = useT();
-  const { navigate } = useAppStore();
+  const navigate = useAppStore((s) => s.navigate);
 
   const level = user?.level || 1;
   const shown = Math.max(streak, doneToday ? 1 : 0);

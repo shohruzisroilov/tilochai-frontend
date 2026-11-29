@@ -12,6 +12,7 @@ import {
 import Avatar from '../components/Avatar';
 import FriendChatView from '../components/FriendChatView';
 import SkeletonRow from '../components/SkeletonRow';
+import { useShallow } from 'zustand/react/shallow';
 import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { tapHaptic } from '../utils/haptics';
@@ -60,7 +61,18 @@ export default function Friends() {
     user,
     navigate,
     setAppError,
-  } = useAppStore();
+  } = useAppStore(
+    useShallow((s) => ({
+      screen: s.screen,
+      screenParams: s.screenParams,
+      friendsRefreshKey: s.friendsRefreshKey,
+      bumpFriendsRefresh: s.bumpFriendsRefresh,
+      recentSessions: s.recentSessions,
+      user: s.user,
+      navigate: s.navigate,
+      setAppError: s.setAppError,
+    }))
+  );
 
   const isContacts = screen === 'contacts';
   const selectedFriendId = screen === 'friend_chat' ? (screenParams?.friendId || null) : null;

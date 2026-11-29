@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Bot } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import useAppStore from '../store/useAppStore';
 import { createAiConversation, recordAiPartnerSession, trackEvent } from '../api/endpoints';
 import { getDailyQuota } from '../lib/utils';
@@ -29,8 +30,46 @@ function fmt(seconds: number): string {
  * is the middle: there is no face to show, so the sphere stands in for one, and it is
  * the only thing that moves.
  */
+function AiCallTimer({
+  userRef,
+  onLimitReached,
+  elapsedRef,
+}: {
+  userRef: React.MutableRefObject<any>;
+  onLimitReached: () => void;
+  elapsedRef: React.MutableRefObject<number>;
+}) {
+  const [elapsed, setElapsed] = useState(0);
+  const onLimitRef = useRef(onLimitReached);
+  onLimitRef.current = onLimitReached;
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setElapsed((prev) => {
+        const next = prev + 1;
+        elapsedRef.current = next;
+        const quota = getDailyQuota(userRef.current);
+        if (!quota.isUnlimited && next >= quota.availableMinutes * 60) {
+          setTimeout(() => onLimitRef.current(), 0);
+        }
+        return next;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [userRef, elapsedRef]);
+
+  return <span className="talk__elapsed num">{fmt(elapsed)}</span>;
+}
+
 export default function AiTalk() {
-  const { user, navigate, updateUser, aiEnabled } = useAppStore();
+  const { user, navigate, updateUser, aiEnabled } = useAppStore(
+    useShallow((s) => ({
+      user: s.user,
+      navigate: s.navigate,
+      updateUser: s.updateUser,
+      aiEnabled: s.aiEnabled,
+    }))
+  );
   const t = useT();
 
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -38,7 +77,6 @@ export default function AiTalk() {
   const [showChat, setShowChat] = useState(false);
   const [showEnd, setShowEnd] = useState(false);
   const [ending, setEnding] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
   const [vocab, setVocab] = useState<VocabItem | null>(null);
   const [lastSeenCount, setLastSeenCount] = useState(0);
   const [startFailed, setStartFailed] = useState(false);
@@ -48,7 +86,6 @@ export default function AiTalk() {
   const wpmSamplesRef = useRef<number[]>([]);
   const recordedRef = useRef(false);
   const elapsedRef = useRef(0);
-  elapsedRef.current = elapsed;
   const userRef = useRef(user);
   userRef.current = user;
   const messagesRef = useRef<any[]>([]);
@@ -106,26 +143,8 @@ export default function AiTalk() {
     onLevel: (level) => orbRef.current?.style.setProperty('--level', level.toFixed(2)),
   });
 
-  // ── Time on this screen ──────────────────────────────────────────────────
-  //
-  // The free daily allowance is counted in minutes, so the clock still runs and is
-  // still reported. Premium accounts are not capped, so nothing cuts them off.
-  // Session timer + daily quota check (including bonus minutes)
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setElapsed((prev) => {
-        const next = prev + 1;
-        const quota = getDailyQuota(userRef.current);
-        if (!quota.isUnlimited && next >= quota.availableMinutes * 60) {
-          setTimeout(() => finish(true), 0);
-        }
-        return next;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Time tracking and quota enforcement live in <AiCallTimer /> so the 1Hz tick
+  // does not re-render AiOrb or the call controls every second.
 
   const recordSession = useCallback(async (): Promise<any> => {
     if (recordedRef.current) return null;
@@ -249,7 +268,11 @@ export default function AiTalk() {
               boxShadow: `0 0 8px ${isFailed ? 'var(--danger)' : 'var(--success)'}`,
             }}
           />
-          <span className="talk__elapsed num">{fmt(elapsed)}</span>
+          <AiCallTimer
+            userRef={userRef}
+            elapsedRef={elapsedRef}
+            onLimitReached={() => finish(true)}
+          />
         </div>
       </header>
 

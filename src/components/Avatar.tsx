@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Crown } from 'lucide-react';
 
 const GRADIENTS = [
@@ -21,6 +21,10 @@ interface AvatarProps {
 
 export default function Avatar({ name, avatarUrl, size = 40, isPremium = false }: AvatarProps) {
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [avatarUrl]);
 
   const initials = name
     ? name
@@ -52,6 +56,10 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false }
         <img
           src={avatarUrl}
           alt={name || 'Avatar'}
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
           style={{ ...innerStyle, objectFit: 'cover' }}
           onError={() => setImgError(true)}
         />

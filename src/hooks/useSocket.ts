@@ -74,9 +74,14 @@ function attachListeners(sock: Socket) {
     useAppStore.getState().setSpeakingState(topic_id, part, question_index);
   });
 
+  let partnerTypingTimer: ReturnType<typeof setTimeout> | null = null;
   sock.on('partner_typing', () => {
     useAppStore.getState().setPartnerTyping(true);
-    setTimeout(() => useAppStore.getState().setPartnerTyping(false), 2000);
+    if (partnerTypingTimer) clearTimeout(partnerTypingTimer);
+    partnerTypingTimer = setTimeout(() => {
+      partnerTypingTimer = null;
+      useAppStore.getState().setPartnerTyping(false);
+    }, 2000);
   });
 
   sock.on('partner_joined', () => {
@@ -224,7 +229,6 @@ function attachListeners(sock: Socket) {
   });
 
   sock.on('friend_presence', (data: any) => {
-    useAppStore.getState().bumpFriendsRefresh();
     window.dispatchEvent(new CustomEvent('tiloch:friend_presence', { detail: data }));
   });
 

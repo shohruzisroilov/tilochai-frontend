@@ -58,8 +58,13 @@ const SCOPES = [
   { key: 'monthly', label: 'lb.scopeMonthly', icon: Calendar },
 ];
 
+const LEADERBOARD_STALE_MS = 60_000;
+const scopeFetchedAt: Record<string, number> = {};
+
 export default function Leaderboard() {
-  const { user, leaderboardCache, setLeaderboardScope } = useAppStore();
+  const user = useAppStore((s) => s.user);
+  const leaderboardCache = useAppStore((s) => s.leaderboardCache);
+  const setLeaderboardScope = useAppStore((s) => s.setLeaderboardScope);
   const t = useT();
   const [tab, setTab] = useState<'active' | 'rated'>('active');
   const [scope, setScope] = useState<'today' | 'weekly' | 'monthly'>('today');
@@ -68,9 +73,25 @@ export default function Leaderboard() {
   const loaded = leaderboard != null;
 
   useEffect(() => {
+    const lastAt = scopeFetchedAt[scope] || 0;
+    if (leaderboardCache[scope] && Date.now() - lastAt < LEADERBOARD_STALE_MS) {
+      return;
+    }
+    let cancelled = false;
     getLeaderboard(scope)
-      .then((d) => setLeaderboardScope(scope, d))
-      .catch(() => { if (!leaderboardCache[scope]) setLeaderboardScope(scope, { mostActive: [], topRated: [] }); });
+      .then((d) => {
+        if (cancelled) return;
+        scopeFetchedAt[scope] = Date.now();
+        setLeaderboardScope(scope, d);
+      })
+      .catch(() => {
+        if (!cancelled && !leaderboardCache[scope]) {
+          setLeaderboardScope(scope, { mostActive: [], topRated: [] });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scope]);
 

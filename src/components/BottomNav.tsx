@@ -44,7 +44,9 @@ interface BottomNavProps {
 }
 
 export default function BottomNav({ active }: BottomNavProps) {
-  const { navigate, friendsRefreshKey, token } = useAppStore();
+  const navigate = useAppStore((s) => s.navigate);
+  const friendsRefreshKey = useAppStore((s) => s.friendsRefreshKey);
+  const token = useAppStore((s) => s.token);
   const [chatsBadge, setChatsBadge] = useState(0);
 
   useEffect(() => {

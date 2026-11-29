@@ -3,6 +3,7 @@ import { LiveKitRoom, RoomAudioRenderer, useRoomContext, useTracks, VideoTrack, 
 import { AudioPresets, RoomEvent, Track } from 'livekit-client';
 import { endSession, sendFriendRequest } from '../api/endpoints';
 import { useSocket } from '../hooks/useSocket';
+import { useShallow } from 'zustand/react/shallow';
 import useAppStore from '../store/useAppStore';
 import CallControls from '../components/CallControls';
 import ChatOverlay from '../components/ChatOverlay';
@@ -298,7 +299,26 @@ export default function Chat() {
     partnerConnected, setPartnerConnected,
     user, updateUser, addMessage,
     speakingTopicId,
-  } = useAppStore();
+  } = useAppStore(
+    useShallow((s) => ({
+      session: s.session,
+      messages: s.messages,
+      isPartnerTyping: s.isPartnerTyping,
+      isCallActive: s.isCallActive,
+      navigate: s.navigate,
+      setCallActive: s.setCallActive,
+      livekitToken: s.livekitToken,
+      livekitUrl: s.livekitUrl,
+      clearSession: s.clearSession,
+      setMatchingStatus: s.setMatchingStatus,
+      partnerConnected: s.partnerConnected,
+      setPartnerConnected: s.setPartnerConnected,
+      user: s.user,
+      updateUser: s.updateUser,
+      addMessage: s.addMessage,
+      speakingTopicId: s.speakingTopicId,
+    }))
+  );
   const { joinSession, sendMessage, sendTyping } = useSocket();
   const t = useT();
 
@@ -483,8 +503,8 @@ export default function Chat() {
             audio: true,
             video: camOn,
             options: {
-              adaptiveStream: false,
-              dynacast: false,
+              adaptiveStream: true,
+              dynacast: true,
               publishDefaults: {
                 dtx: false,
                 red: true,

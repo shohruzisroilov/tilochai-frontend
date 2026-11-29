@@ -182,20 +182,26 @@ export default function Videos() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeIndex, scrollToIndex]);
 
-  function handleScroll() {
-    const el = containerRef.current;
-    if (!el || el.clientHeight === 0) return;
-    const idx = Math.round(el.scrollTop / el.clientHeight);
-    if (idx !== activeIndex && videos[idx]) {
-      setActiveIndex(idx);
-      setIframeReadyId(null);
-      setIframeTimedOutId(null);
-      setPlayingId(hasInteracted ? videos[idx].id : null);
+  const scrollRafRef = useRef<number | null>(null);
 
-      if (hasMore && !loadingMore && idx >= videos.length - 3) {
-        loadVideos(page + 1, true);
+  function handleScroll() {
+    if (scrollRafRef.current != null) return;
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const el = containerRef.current;
+      if (!el || el.clientHeight === 0) return;
+      const idx = Math.round(el.scrollTop / el.clientHeight);
+      if (idx !== activeIndex && videos[idx]) {
+        setActiveIndex(idx);
+        setIframeReadyId(null);
+        setIframeTimedOutId(null);
+        setPlayingId(hasInteracted ? videos[idx].id : null);
+
+        if (hasMore && !loadingMore && idx >= videos.length - 3) {
+          loadVideos(page + 1, true);
+        }
       }
-    }
+    });
   }
 
   if (loading) {

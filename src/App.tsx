@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useShallow } from 'zustand/react/shallow';
 import useAppStore from './store/useAppStore';
 import { useAuth } from './hooks/useAuth';
 import { useSocket } from './hooks/useSocket';
@@ -11,8 +12,9 @@ import Toast from './components/Toast';
 import BottomNav from './components/BottomNav';
 import MicPermissionModal from './components/MicPermissionModal';
 import IncomingCallBanner from './components/IncomingCallBanner';
-import PublicLanding from './components/PublicLanding';
 import { lazyWithRetry } from './utils/lazyWithRetry';
+
+const PublicLanding = lazyWithRetry(() => import('./components/PublicLanding.tsx'));
 
 const Onboarding = lazyWithRetry(() => import('./pages/Onboarding.tsx'));
 const Home = lazyWithRetry(() => import('./pages/Home.tsx'));
@@ -120,7 +122,17 @@ function AuthErrorScreen({
 
 function TelegramApp() {
   const { screen, navigate, isAuthLoading, appError, appErrorAction, pendingStartParam, user } =
-    useAppStore();
+    useAppStore(
+      useShallow((s) => ({
+        screen: s.screen,
+        navigate: s.navigate,
+        isAuthLoading: s.isAuthLoading,
+        appError: s.appError,
+        appErrorAction: s.appErrorAction,
+        pendingStartParam: s.pendingStartParam,
+        user: s.user,
+      }))
+    );
   useAuth();
   useSocket();
 
@@ -129,7 +141,11 @@ function TelegramApp() {
   // Visitors opening the URL outside Telegram see the product overview + deep link into @tilochaibot
   if (appError && !user) {
     if (appErrorAction === 'open_telegram') {
-      return <PublicLanding startParam={pendingStartParam} />;
+      return (
+        <Suspense fallback={<LoadingScreen />}>
+          <PublicLanding startParam={pendingStartParam} />
+        </Suspense>
+      );
     }
     return <AuthErrorScreen message={appError} action={appErrorAction} />;
   }
