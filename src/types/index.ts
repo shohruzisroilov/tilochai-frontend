@@ -15,7 +15,6 @@ export interface User {
   learningLang?: string;
   level?: number;
   gender?: string | null;
-  bio?: string | null;
   gender_preference?: string;
   is_premium?: boolean;
   isPremium?: boolean;

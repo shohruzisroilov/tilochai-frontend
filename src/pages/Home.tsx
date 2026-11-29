@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
-import { getMe, getAiStatus, getFriends, sendFriendRequest, getLobby, connectLobbyPartner } from '../api/endpoints';
+import { getMe, getAiStatus, getFriends, sendFriendRequest } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
 import { getDailyQuota } from '../lib/utils';
-import { ensureMicPermission } from '../hooks/useMatch';
-import Avatar from '../components/Avatar';
 import {
   Mic,
   ShieldCheck,
@@ -14,8 +12,6 @@ import {
   Crown,
   Bot,
   Users,
-  PhoneCall,
-  RefreshCw,
 } from 'lucide-react';
 
 import HomeHeader from '../components/HomeHeader';
@@ -59,12 +55,6 @@ export default function Home() {
     unreadTotal: number;
     pendingCount: number;
   }>({ friends: [], incomingRequests: [], outgoingRequests: [], unreadTotal: 0, pendingCount: 0 });
-  const [lobby, setLobby] = useState<{ readyNow: any[]; onlinePartners: any[] }>({
-    readyNow: [],
-    onlinePartners: [],
-  });
-  const [lobbyRefreshing, setLobbyRefreshing] = useState(false);
-  const [connectingId, setConnectingId] = useState<string | null>(null);
   const screen = useAppStore((s) => s.screen);
   const { isPremium, dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
 
@@ -91,44 +81,7 @@ export default function Home() {
         if (res) setFriendsSummary(res);
       })
       .catch(() => {});
-    getLobby()
-      .then((res) => {
-        if (res) setLobby({ readyNow: res.readyNow || [], onlinePartners: res.onlinePartners || [] });
-      })
-      .catch(() => {});
   }, [screen, friendsRefreshKey]);
-
-  async function refreshLobby() {
-    tapHaptic('light');
-    setLobbyRefreshing(true);
-    try {
-      const res = await getLobby();
-      if (res) setLobby({ readyNow: res.readyNow || [], onlinePartners: res.onlinePartners || [] });
-    } catch {} finally {
-      setLobbyRefreshing(false);
-    }
-  }
-
-  async function handleLobbyConnect(partnerId: string) {
-    tapHaptic('medium');
-    if (!isUnlimited && availableMins <= 0) {
-      setLimitModalOpen(true);
-      return;
-    }
-    if (!(await ensureMicPermission())) return;
-    setConnectingId(partnerId);
-    try {
-      const res = await connectLobbyPartner(partnerId);
-      if (res?.mode === 'ringing' && res?.roomCode) {
-        navigate('matching', { roomCode: res.roomCode });
-      }
-    } catch (err: any) {
-      setAppError(err?.response?.data?.error || 'Partner is no longer available');
-      refreshLobby();
-    } finally {
-      setConnectingId(null);
-    }
-  }
 
   const visibleSessions = showAllSessions ? recentSessions : recentSessions.slice(0, 3);
 
@@ -273,102 +226,6 @@ export default function Home() {
               <ChevronRight size={13} strokeWidth={2.5} />
             </span>
           </button>
-        )}
-
-        {/* ── READY TO TALK NOW (Live Lobby Cards) ── */}
-        {lobby.readyNow.length > 0 && (
-          <section className="space-y-2 fade-up">
-            <div className="flex items-center justify-between px-0.5">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-500 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Ready to talk now
-              </span>
-            </div>
-            <div className="flex gap-2.5 overflow-x-auto pb-1">
-              {lobby.readyNow.map((p: any) => (
-                <div
-                  key={p.id}
-                  className="shrink-0 w-[136px] rounded-2xl p-3 bg-[var(--surface)] border border-[var(--border)] shadow-[var(--shadow-sm)] flex flex-col items-center text-center gap-2"
-                >
-                  <Avatar name={p.displayName} avatarUrl={p.avatarUrl} size={46} isPremium={p.isPremium} />
-                  <div className="w-full min-w-0">
-                    <div className="text-xs font-extrabold text-[var(--text-primary)] truncate">
-                      {p.displayName}
-                    </div>
-                    <div className="text-[10.5px] font-semibold text-[var(--text-secondary)] truncate">
-                      {t(`level.${p.level || 1}`)} · {p.talksCount > 0 ? `${p.talksCount} talks` : 'New'}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={connectingId === p.id}
-                    onClick={() => handleLobbyConnect(p.id)}
-                    className="w-full h-8 rounded-xl bg-emerald-500 text-white text-xs font-extrabold active:scale-95 transition-transform disabled:opacity-60"
-                  >
-                    {connectingId === p.id ? 'Connecting…' : 'Talk now'}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* ── INVITE ONLINE PARTNERS ── */}
-        {lobby.onlinePartners.length > 0 && (
-          <section className="space-y-2 fade-up">
-            <div className="flex items-center justify-between px-0.5">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
-                Online partners ({lobby.onlinePartners.length})
-              </span>
-              <button
-                type="button"
-                onClick={refreshLobby}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--primary)] px-2 py-1 rounded-full bg-[var(--primary-subtle)]"
-              >
-                <RefreshCw size={11} className={lobbyRefreshing ? 'animate-spin' : ''} />
-                <span>Refresh</span>
-              </button>
-            </div>
-            <div className="space-y-2">
-              {lobby.onlinePartners.slice(0, 4).map((p: any) => (
-                <div
-                  key={p.id}
-                  className="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[var(--shadow-sm)]"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="relative shrink-0">
-                      <Avatar name={p.displayName} avatarUrl={p.avatarUrl} size={40} isPremium={p.isPremium} />
-                      <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--surface)]" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-[var(--text-primary)] truncate flex items-center gap-1.5">
-                        <span>{p.displayName}</span>
-                        {p.isFriend && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[9.5px] font-extrabold leading-none">
-                            Friend
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[11px] text-[var(--text-secondary)] truncate">
-                        {p.positivePct ? `👍 ${p.positivePct}% · ` : ''}
-                        {t(`level.${p.level || 1}`)} · {p.talksCount} talks
-                        {p.bio ? ` · "${p.bio}"` : ''}
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={connectingId === p.id}
-                    onClick={() => handleLobbyConnect(p.id)}
-                    className="w-9 h-9 rounded-full bg-[var(--primary)] text-white flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
-                    aria-label={`Call ${p.displayName}`}
-                  >
-                    <PhoneCall size={15} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
         )}
 
         {/* ── SPEAKING FRIENDS BAR ── */}

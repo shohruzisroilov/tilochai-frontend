@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getMe, getMyRatings, updateMe } from '../api/endpoints';
-import { playConfirmSound } from '../utils/audio';
+import { getMe, getMyRatings } from '../api/endpoints';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -65,9 +64,6 @@ export default function Profile() {
   const [viewMode, setViewMode] = useState<'profile' | 'ratings'>('profile');
   const [ratingsList, setRatingsList] = useState<RatingItem[]>([]);
   const [loadingRatings, setLoadingRatings] = useState(false);
-  const [editingBio, setEditingBio] = useState(false);
-  const [bioDraft, setBioDraft] = useState(user?.bio || '');
-  const [savingBio, setSavingBio] = useState(false);
 
   useTelegramBackButton(() => {
     if (viewMode === 'ratings') {
@@ -184,54 +180,6 @@ export default function Profile() {
       <div className="profile__scroll">
         {/* User Hero Header */}
         <div className="profile__hero">
-          {/* SpeakPal-style Status / Speaking Topic Bubble */}
-          {editingBio ? (
-            <form
-              className="flex items-center gap-1.5 w-full max-w-[260px] mb-1"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                setSavingBio(true);
-                try {
-                  const res = await updateMe({ bio: bioDraft.trim() || null });
-                  if (res?.user) setUser(res.user);
-                  playConfirmSound();
-                  setEditingBio(false);
-                } catch {} finally {
-                  setSavingBio(false);
-                }
-              }}
-            >
-              <input
-                type="text"
-                value={bioDraft}
-                onChange={(e) => setBioDraft(e.target.value)}
-                maxLength={80}
-                placeholder="e.g. Any topic! / IELTS speaking"
-                className="flex-1 h-8 px-3 rounded-full bg-[var(--surface)] border border-[var(--primary)] text-xs text-[var(--text-primary)] outline-none"
-                autoFocus
-              />
-              <button
-                type="submit"
-                disabled={savingBio}
-                className="h-8 px-3 rounded-full bg-[var(--primary)] text-white text-xs font-bold"
-              >
-                Save
-              </button>
-            </form>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                tapHaptic('light');
-                setBioDraft(user?.bio || '');
-                setEditingBio(true);
-              }}
-              className="mb-1 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--primary)] transition-colors"
-            >
-              {user?.bio ? `💬 "${user.bio}" · Edit` : '💬 Add speaking topic / status'}
-            </button>
-          )}
-
           <div className="profile__avatar-wrap">
             <div className="profile__avatar-ring">
               <Avatar name={user?.displayName || undefined} avatarUrl={user?.avatarUrl || undefined} size={76} isPremium={isPremium} />
@@ -318,35 +266,7 @@ export default function Profile() {
           </div>
         </div>
 
-        {/* Section 1: Information */}
-        <div className="profile__section-header">
-          <Users size={13} className="text-[#38BDF8]" />
-          <span>Information</span>
-        </div>
-        <div className="profile__card">
-          <div className="profile__row" style={{ cursor: 'default' }}>
-            <div className="profile__row-ico profile__row-ico--cyan"><MessageSquare size={16} /></div>
-            <div className="profile__row-body">
-              <span className="profile__row-title">Native language</span>
-              <span className="profile__row-sub">{(user?.nativeLang || 'uz').toUpperCase()}</span>
-            </div>
-          </div>
-          <div className="profile__row-sep" />
-          <button
-            type="button"
-            className="profile__row"
-            onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile', section: 'level' }); }}
-          >
-            <div className="profile__row-ico profile__row-ico--amber"><BarChart2 size={16} /></div>
-            <div className="profile__row-body">
-              <span className="profile__row-title">English level</span>
-              <span className="profile__row-sub">{t(`level.${level}`)} • {t(`levelName.${level}`)}</span>
-            </div>
-            <Chevron />
-          </button>
-        </div>
-
-        {/* Section 2: Activity & Progress */}
+        {/* Section 1: Activity & Progress */}
         <div className="profile__section-header">
           <BarChart2 size={13} className="text-[#A78BFA]" />
           <span>Activity &amp; Progress</span>
