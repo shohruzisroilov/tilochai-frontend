@@ -722,7 +722,7 @@ export default function Friends() {
         ) : tab === 'calls' ? (
           callHistoryGroups.length === 0 ? (
             <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
-              No human calls yet. Start a conversation from Lobby!
+              No human calls yet. Start a conversation from Home!
             </div>
           ) : (
             <div className="space-y-5">

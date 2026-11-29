@@ -246,7 +246,7 @@ export default function SessionEnd() {
               )}
             </button>
           )}
-          <button className="btn-secondary" style={{ marginTop: 8 }} onClick={handleGoHome}>Back to Lobby</button>
+          <button className="btn-secondary" style={{ marginTop: 8 }} onClick={handleGoHome}>Back to Home</button>
         </div>
 
         {!isAi && (reportDone ? (

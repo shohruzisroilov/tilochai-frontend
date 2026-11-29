@@ -14,7 +14,7 @@ interface Tab {
 const TABS: Tab[] = [
   {
     key: 'home',
-    label: 'Lobby',
+    label: 'Home',
     icon: <Home size={20} strokeWidth={2.2} />,
   },
   {
