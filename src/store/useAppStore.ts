@@ -100,6 +100,9 @@ export interface AppState {
   setWaitingCount: (count: number) => void;
   partnerPref: string;
   setPartnerPref: (pref: string) => void;
+  minLevel: number;
+  maxLevel: number;
+  setLevelRange: (minLevel: number, maxLevel: number) => void;
   noPartnerYet: boolean;
   setNoPartnerYet: (val: boolean) => void;
 
@@ -188,6 +191,9 @@ const useAppStore = create<AppState>((set) => ({
   setWaitingCount: (waitingCount) => set({ waitingCount }),
   partnerPref: 'any',
   setPartnerPref: (partnerPref) => set({ partnerPref }),
+  minLevel: 1,
+  maxLevel: 6,
+  setLevelRange: (minLevel, maxLevel) => set({ minLevel, maxLevel }),
   noPartnerYet: false,
   setNoPartnerYet: (noPartnerYet) => set({ noPartnerYet }),
 
