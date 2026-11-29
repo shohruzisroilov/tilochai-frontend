@@ -191,7 +191,7 @@ export default function Home() {
               className="shrink-0 h-9 px-3.5 rounded-full text-xs font-bold bg-[var(--primary-subtle)] text-[var(--primary)] border border-[var(--border-strong)] inline-flex items-center gap-1.5 active:scale-95 transition-transform"
             >
               <Bot size={14} />
-              <span>Practice with AI</span>
+              <span>{(stats?.total_sessions || 0) === 0 ? 'Warm up with AI' : 'Practice with AI'}</span>
             </button>
           )}
         </div>

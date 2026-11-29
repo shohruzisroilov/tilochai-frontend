@@ -731,17 +731,24 @@ export default function Chat() {
                 )}
               </div>
 
-              {/* Quick link to Speaking Topics */}
+              {/* Gentle Icebreaker + Quick link to Speaking Topics */}
               <button
                 type="button"
                 onClick={() => {
                   tapHaptic('light');
                   setShowTopics(true);
                 }}
-                className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[var(--primary-subtle)] border border-[var(--border-strong)] text-xs font-bold text-[var(--primary)]"
+                className="w-full p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-left flex items-center justify-between gap-3 active:scale-[0.99] transition-transform"
               >
-                <span>Need ideas to talk about? Open Speaking Topics</span>
-                <ChevronRight size={15} />
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold text-[var(--primary)] uppercase tracking-wide">
+                    Easy starter
+                  </div>
+                  <div className="text-xs font-semibold text-[var(--text-primary)] truncate mt-0.5">
+                    &ldquo;Hi! How is your day going?&rdquo; · More topics
+                  </div>
+                </div>
+                <ChevronRight size={16} className="text-[var(--primary)] shrink-0" />
               </button>
             </div>
           )}

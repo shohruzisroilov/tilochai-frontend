@@ -74,6 +74,9 @@ export default function Onboarding() {
           <p className="text-xs text-[var(--text-secondary)]">
             {t('ob.welcome.sub')}
           </p>
+          <p className="text-xs font-semibold text-[var(--primary)]">
+            Voice only · Mistakes are welcome — everyone here is practicing.
+          </p>
         </div>
 
         <div className="space-y-2.5" role="radiogroup" aria-labelledby="ob-level-heading">
