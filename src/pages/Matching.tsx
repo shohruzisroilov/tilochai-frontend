@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useMatch } from '../hooks/useMatch';
+import { ensureMicPermission, useMatch } from '../hooks/useMatch';
 import { useSocket } from '../hooks/useSocket';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -165,6 +165,7 @@ export default function Matching() {
 
   const roomCode = screenParams?.roomCode ? String(screenParams.roomCode).toUpperCase() : null;
   const isPrivateRoom = Boolean(roomCode);
+  const isFriendRoom = Boolean(roomCode?.toLowerCase().startsWith('fr_'));
 
   const handleCancel = () => {
     if (isPrivateRoom && roomCode) {
@@ -189,7 +190,10 @@ export default function Matching() {
     if (!started.current) {
       started.current = true;
       if (isPrivateRoom && roomCode) {
-        joinPrivateRoom(roomCode);
+        ensureMicPermission().then((ok) => {
+          if (ok) joinPrivateRoom(roomCode);
+          else navigate('home');
+        });
       } else {
         startSearch();
       }
@@ -312,7 +316,7 @@ export default function Matching() {
 
         <div className="mt__copy">
           <h2 className="mt__title">
-            {roomCode?.startsWith('fr_')
+            {isFriendRoom
               ? 'Calling your friend…'
               : isPrivateRoom
               ? 'Waiting for your friend…'
@@ -320,7 +324,7 @@ export default function Matching() {
             <span className="mt__dots" aria-hidden="true"><i /><i /><i /></span>
           </h2>
           <p className="mt__desc">
-            {roomCode?.startsWith('fr_')
+            {isFriendRoom
               ? 'Ringing them inside Tiloch right now.'
               : isPrivateRoom
               ? 'The call will start as soon as your friend opens the link.'
@@ -333,12 +337,12 @@ export default function Matching() {
             <div className="mt__cell">
               <span className="eyebrow">{isPrivateRoom ? 'Mode' : t('match.queueLabel')}</span>
               <span className={`mt__val${others ? ' mt__val--live' : ''}`}>
-                {roomCode?.startsWith('fr_')
+                {isFriendRoom
                   ? 'Direct Call'
                   : isPrivateRoom
                   ? 'Direct Room'
                   : others && <span className="dot-live" />}
-                {roomCode?.startsWith('fr_')
+                {isFriendRoom
                   ? 'Speaking Friend'
                   : isPrivateRoom
                   ? `Room #${roomCode}`
@@ -354,7 +358,7 @@ export default function Matching() {
             </div>
           </div>
           <p className="mt__hint">
-            {roomCode?.startsWith('fr_')
+            {isFriendRoom
               ? 'The call starts the moment they tap Answer'
               : isPrivateRoom
               ? 'Share the invite link with your friend on Telegram'

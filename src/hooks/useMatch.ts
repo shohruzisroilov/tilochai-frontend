@@ -22,6 +22,23 @@ function micErrorMessage(err: any) {
   }
 }
 
+export async function ensureMicPermission(): Promise<boolean> {
+  warmAudio();
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw Object.assign(new Error('mediaDevices unavailable'), { name: 'UnsupportedError' });
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((track) => track.stop());
+    return true;
+  } catch (err: any) {
+    console.warn('Microphone error:', err?.name, err?.message);
+    const errMsg = micErrorMessage(err);
+    useAppStore.getState().setMicErrorModal({ isOpen: true, errorMsg: errMsg });
+    return false;
+  }
+}
+
 export function useMatch() {
   const matchingStatus = useAppStore((s) => s.matchingStatus);
   const { startMatching, cancelMatching } = useSocket();
@@ -30,20 +47,7 @@ export function useMatch() {
   const startSearch = useCallback(async () => {
     if (useAppStore.getState().matchingStatus === 'searching') return;
 
-    warmAudio();
-
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw Object.assign(new Error('mediaDevices unavailable'), { name: 'UnsupportedError' });
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.getTracks().forEach((track) => track.stop());
-    } catch (err: any) {
-      console.warn('Microphone error:', err?.name, err?.message);
-      const errMsg = micErrorMessage(err);
-      useAppStore.getState().setMicErrorModal({ isOpen: true, errorMsg: errMsg });
-      return;
-    }
+    if (!(await ensureMicPermission())) return;
 
     useAppStore.getState().setNoPartnerYet(false);
     useAppStore.getState().setMatchingStatus('searching');
