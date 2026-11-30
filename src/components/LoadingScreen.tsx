@@ -101,7 +101,7 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
         }
         .light .loading-screen {
           background:
-            radial-gradient(circle at 50% 45%, rgba(124, 58, 237, 0.12) 0%, transparent 60%),
+            radial-gradient(circle at 50% 45%, rgba(var(--primary-rgb), 0.12) 0%, transparent 60%),
             var(--bg);
         }
         .loading-brand {
@@ -160,7 +160,7 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           inset: 0;
           width: 45%;
           border-radius: 999px;
-          background: linear-gradient(90deg, #7C3AED 0%, #00B2FE 100%);
+          background: linear-gradient(90deg, #360CA8 0%, #00B2FE 100%);
           animation: loadingSlide 1.15s ease-in-out infinite;
         }
 

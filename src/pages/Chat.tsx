@@ -598,7 +598,7 @@ export default function Chat() {
             }}
             className={`h-9 px-3 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition-colors ${
               showTopics
-                ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
+                ? 'bg-[var(--brand)] text-white border-[var(--primary)]'
                 : 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
             }`}
           >
@@ -813,7 +813,7 @@ export default function Chat() {
           position: absolute; inset: 0; z-index: 0;
           background:
             radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,168,255,0.08) 0%, transparent 65%),
-            radial-gradient(ellipse 60% 40% at 80% 110%, rgba(139,92,246,0.06) 0%, transparent 60%);
+            radial-gradient(ellipse 60% 40% at 80% 110%, rgba(var(--primary-rgb),0.06) 0%, transparent 60%);
           pointer-events: none;
         }
 
@@ -866,8 +866,8 @@ export default function Chat() {
 
         .call-header__level-pill {
           display: inline-flex; align-items: center; gap: 5px;
-          background: rgba(139, 92, 246, 0.18);
-          border: 1px solid rgba(139, 92, 246, 0.35);
+          background: rgba(var(--primary-rgb), 0.18);
+          border: 1px solid rgba(var(--primary-rgb), 0.35);
           border-radius: 99px; padding: 2px 8px;
           font-size: 11px; font-weight: 600;
           color: #C084FC;
@@ -875,9 +875,9 @@ export default function Chat() {
           width: fit-content;
         }
         .light .call-header__level-pill {
-          background: rgba(139, 92, 246, 0.1);
-          border: 1px solid rgba(139, 92, 246, 0.25);
-          color: #7C3AED;
+          background: rgba(var(--primary-rgb), 0.1);
+          border: 1px solid rgba(var(--primary-rgb), 0.25);
+          color: var(--primary);
         }
         .call-level-bars {
           color: currentColor;

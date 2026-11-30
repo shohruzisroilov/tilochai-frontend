@@ -150,7 +150,7 @@ export default function BottomNav({ active }: BottomNavProps) {
           outline-offset: 2px;
         }
         .bottom-nav__item.active {
-          color: #A78BFA;
+          color: var(--primary);
           background: var(--primary-subtle);
           box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
           font-weight: 700;

@@ -413,7 +413,7 @@ export default function Friends() {
             >
               <span className="truncate">{label}</span>
               {badge > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-white text-[10px] leading-none">
+                <span className="px-1.5 py-0.5 rounded-full bg-[var(--brand)] text-white text-[10px] leading-none">
                   {badge}
                 </span>
               )}
@@ -457,7 +457,7 @@ export default function Friends() {
                 <button
                   type="button"
                   onClick={() => navigate('matching')}
-                  className="h-10 px-4 rounded-full bg-[var(--primary)] text-white text-xs font-bold"
+                  className="h-10 px-4 rounded-full bg-[var(--brand)] text-white text-xs font-bold"
                 >
                   {tr("Find Partner", "Sherik topish")}
                 </button>
@@ -510,7 +510,7 @@ export default function Friends() {
                                 {f.displayName}
                               </span>
                               {(f.unreadCount || 0) > 0 && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-white text-[10px] font-extrabold leading-none">
+                                <span className="px-1.5 py-0.5 rounded-full bg-[var(--brand)] text-white text-[10px] font-extrabold leading-none">
                                   {f.unreadCount}
                                 </span>
                               )}
@@ -575,7 +575,7 @@ export default function Friends() {
                                 {f.displayName}
                               </span>
                               {(f.unreadCount || 0) > 0 && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-white text-[10px] font-extrabold leading-none">
+                                <span className="px-1.5 py-0.5 rounded-full bg-[var(--brand)] text-white text-[10px] font-extrabold leading-none">
                                   {f.unreadCount}
                                 </span>
                               )}
@@ -640,7 +640,7 @@ export default function Friends() {
                             type="button"
                             disabled={busyId === req.id}
                             onClick={() => handleRespond(req.id, 'accept')}
-                            className="h-9 px-3.5 rounded-full bg-[var(--primary)] text-white text-xs font-bold inline-flex items-center gap-1"
+                            className="h-9 px-3.5 rounded-full bg-[var(--brand)] text-white text-xs font-bold inline-flex items-center gap-1"
                           >
                             <Check size={14} />
                             <span>{tr("Accept", "Qabul qilish")}</span>

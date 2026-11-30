@@ -165,7 +165,7 @@ export default function Leaderboard() {
       </div>
 
       {/* SpeakPal-style motivational banner */}
-      <div className="mx-4 mt-2.5 mb-1 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white flex items-center gap-3 shadow-sm">
+      <div className="mx-4 mt-2.5 mb-1 px-4 py-3 rounded-2xl bg-gradient-to-r from-[var(--brand)] to-[#4B1FD6] text-white flex items-center gap-3 shadow-sm">
         <Trophy size={18} className="shrink-0 opacity-95" />
         <span className="text-xs font-bold leading-snug">
           {tr("Have a talk to get into the ranking.", "Reytingga kirish uchun suhbat qiling.")}
@@ -239,9 +239,9 @@ export default function Leaderboard() {
         }
         .lb-scope-btn.on {
           color: #FFFFFF;
-          background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%);
-          border-color: rgba(139, 92, 246, 0.5);
-          box-shadow: 0 4px 16px rgba(124, 58, 237, 0.4);
+          background: var(--grad-brand);
+          border-color: rgba(var(--primary-rgb), 0.5);
+          box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.4);
         }
         .lb-scope-btn:active:not(.on) { background: var(--surface-2); color: var(--text-primary); }
 
@@ -265,7 +265,7 @@ export default function Leaderboard() {
           background: var(--primary-subtle);
           border-color: var(--primary);
           color: var(--text-primary);
-          box-shadow: 0 2px 14px rgba(124, 58, 237, 0.25);
+          box-shadow: 0 2px 14px rgba(var(--primary-rgb), 0.25);
         }
 
         .lb-scroll {
@@ -293,9 +293,9 @@ export default function Leaderboard() {
         }
 
         .lb-row--rank-1 {
-          border-color: rgba(139, 92, 246, 0.5);
+          border-color: rgba(var(--primary-rgb), 0.5);
           background: var(--surface);
-          box-shadow: 0 4px 20px rgba(124, 58, 237, 0.25);
+          box-shadow: 0 4px 20px rgba(var(--primary-rgb), 0.25);
         }
 
         .lb-rank-col {

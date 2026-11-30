@@ -169,7 +169,7 @@ export default function CallControls({
             right: 0;
             bottom: 0;
             z-index: 25;
-            background: linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%);
+            background: var(--grad-brand);
             padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
             box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.28);
             transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
@@ -391,10 +391,10 @@ export default function CallControls({
         }
 
         .cc-col--active .cc-icon-box {
-          color: #8B5CF6;
+          color: var(--primary);
         }
         .light .cc-col--active .cc-icon-box {
-          color: #7C3AED;
+          color: var(--primary);
         }
 
         .cc-divider {
@@ -446,7 +446,7 @@ export default function CallControls({
           position: absolute;
           top: 0;
           right: 0;
-          background: #8B5CF6;
+          background: var(--brand);
           color: #fff;
           font-size: 10px;
           font-weight: 700;

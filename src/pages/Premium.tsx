@@ -375,14 +375,14 @@ export default function Premium() {
           position: absolute; top: -40px; left: 50%; transform: translateX(-50%);
           width: 220px; height: 110px;
           border-radius: 50%;
-          background: radial-gradient(circle, rgba(124, 58, 237, 0.35) 0%, transparent 70%);
+          background: radial-gradient(circle, rgba(var(--primary-rgb), 0.35) 0%, transparent 70%);
           pointer-events: none;
         }
         .prem-hero__badge {
           display: inline-flex; align-items: center; justify-content: center; gap: 6px;
           padding: 6px 14px; border-radius: 9999px;
-          background: rgba(124, 58, 237, 0.15); color: #A78BFA;
-          border: 1px solid rgba(124, 58, 237, 0.35);
+          background: rgba(var(--primary-rgb), 0.15); color: var(--primary);
+          border: 1px solid rgba(var(--primary-rgb), 0.35);
           font-size: 12px; font-weight: 700; line-height: 1.3;
           margin-bottom: 12px; flex-shrink: 0;
           box-sizing: border-box;
@@ -523,10 +523,10 @@ export default function Premium() {
         }
         .prem-copy-btn {
           display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-          background: #7C3AED; color: #FFF; border: none; flex-shrink: 0;
+          background: var(--brand); color: #FFF; border: none; flex-shrink: 0;
           padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 700;
           cursor: pointer; transition: all 0.15s; white-space: nowrap;
-          box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+          box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.35);
         }
         .prem-copy-btn.copied { background: #10B981; }
         .prem-copy-btn:active { transform: scale(0.94); }
@@ -555,8 +555,8 @@ export default function Premium() {
           width: 100%; height: 50px; border-radius: 16px;
           display: flex; align-items: center; justify-content: center; gap: 8px;
           font-size: 15px; font-weight: 800; border: none; cursor: pointer;
-          background: linear-gradient(135deg, #7C3AED, #00B2FE);
-          color: #FFF; box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+          background: var(--brand);
+          color: #FFF; box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.4);
           transition: transform 0.15s, opacity 0.15s;
         }
         .prem-cta-btn:active { transform: scale(0.98); opacity: 0.95; }

@@ -245,7 +245,7 @@ export default function Settings() {
               onClick={() => { selectionHaptic(); setSection('level'); }}
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[rgba(124,58,237,0.22)] text-[#A78BFA] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[rgba(var(--primary-rgb),0.22)] text-[var(--primary)] flex items-center justify-center shrink-0">
                   <Gauge className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -327,7 +327,7 @@ export default function Settings() {
             {/* Ilova tili: avto (darajaga qarab) yoki qo'lda. i18n/index.ts ga qara. */}
             <Card className="w-full p-4 border-[var(--border)] bg-[var(--surface)] shadow-md rounded-2xl">
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[rgba(124,58,237,0.22)] text-[#A78BFA]">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[rgba(var(--primary-rgb),0.22)] text-[var(--primary)]">
                   <Globe className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -348,7 +348,7 @@ export default function Settings() {
                     }}
                     className={`min-h-[40px] rounded-xl text-xs font-bold border transition-colors ${
                       langPref === value
-                        ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
+                        ? 'bg-[var(--brand)] text-white border-[var(--primary)]'
                         : 'bg-[var(--surface-2)] text-[var(--text-primary)] border-[var(--border)]'
                     }`}
                   >
@@ -373,7 +373,7 @@ export default function Settings() {
                     ? 'bg-emerald-500/20 text-emerald-400'
                     : micStatus === 'fail'
                     ? 'bg-rose-500/20 text-rose-400'
-                    : 'bg-[rgba(124,58,237,0.22)] text-[#A78BFA]'
+                    : 'bg-[rgba(var(--primary-rgb),0.22)] text-[var(--primary)]'
                 }`}>
                   {micStatus === 'testing' ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
@@ -440,7 +440,7 @@ export default function Settings() {
                       <div
                         className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                           selected
-                            ? 'bg-[#7C3AED] border-[#7C3AED] text-[#FFFFFF]'
+                            ? 'bg-[var(--brand)] border-[var(--brand)] text-[#FFFFFF]'
                             : 'border-[var(--border-strong)]'
                         }`}
                       >
@@ -482,7 +482,7 @@ export default function Settings() {
                       <div
                         className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                           selected
-                            ? 'bg-[#7C3AED] border-[#7C3AED] text-[#FFFFFF]'
+                            ? 'bg-[var(--brand)] border-[var(--brand)] text-[#FFFFFF]'
                             : 'border-[var(--border-strong)]'
                         }`}
                       >
@@ -513,7 +513,7 @@ export default function Settings() {
                   onClick={() => toggleNotif('remindersEnabled', !reminders)}
                   disabled={updateNotifMutation.isPending}
                   className={`w-12 h-7 rounded-full transition-colors relative p-0.5 ${
-                    reminders ? 'bg-[#7C3AED]' : 'bg-[var(--surface-3)]'
+                    reminders ? 'bg-[var(--brand)]' : 'bg-[var(--surface-3)]'
                   }`}
                 >
                   <span
@@ -540,7 +540,7 @@ export default function Settings() {
                   ? 'bg-emerald-500/20 text-emerald-400'
                   : micStatus === 'fail'
                   ? 'bg-rose-500/20 text-rose-400'
-                  : 'bg-[rgba(124,58,237,0.22)] text-[#A78BFA]'
+                  : 'bg-[rgba(var(--primary-rgb),0.22)] text-[var(--primary)]'
               }`}>
                 {micStatus === 'testing' ? (
                   <Loader2 className="w-8 h-8 animate-spin" />
@@ -580,7 +580,7 @@ export default function Settings() {
                   {micBars.map((levelPct, idx) => (
                     <span
                       key={idx}
-                      className="flex-1 rounded-full bg-gradient-to-t from-[#7C3AED] to-[#00B2FE] transition-[height] duration-75"
+                      className="flex-1 rounded-full bg-gradient-to-t from-[var(--brand)] to-[#00B2FE] transition-[height] duration-75"
                       style={{ height: `${Math.max(14, levelPct)}%` }}
                     />
                   ))}
@@ -589,7 +589,7 @@ export default function Settings() {
 
               <Button
                 type="button"
-                className="w-full font-bold mt-1 bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white hover:opacity-95"
+                className="w-full font-bold mt-1 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white hover:opacity-95"
                 onClick={testMic}
               >
                 {micStatus === 'testing' ? (
@@ -651,7 +651,7 @@ export default function Settings() {
                     </div>
                     <div
                       className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 shrink-0 ${
-                        enabled ? 'bg-[var(--primary)]' : 'bg-[var(--surface-3)]'
+                        enabled ? 'bg-[var(--brand)]' : 'bg-[var(--surface-3)]'
                       }`}
                     >
                       <div

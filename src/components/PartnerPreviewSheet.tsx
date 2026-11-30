@@ -97,7 +97,7 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
         disabled={connecting}
         onClick={() => onCall(p)}
         className={`mt-5 w-full min-h-[52px] rounded-2xl text-white text-base font-bold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform disabled:opacity-60 ${
-          ready ? 'bg-emerald-700' : 'bg-[var(--primary)]'
+          ready ? 'bg-emerald-700' : 'bg-[var(--brand)]'
         }`}
       >
         {ready ? <PhoneIncoming size={20} aria-hidden="true" /> : <PhoneCall size={20} aria-hidden="true" />}

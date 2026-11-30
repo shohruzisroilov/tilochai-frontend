@@ -12,7 +12,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       'inline-flex items-center justify-center whitespace-nowrap rounded-[var(--radius-md)] text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98]';
 
     const variants = {
-      default: 'bg-[var(--primary)] text-[var(--primary-contrast)] shadow-md hover:bg-[var(--primary-hover)] active:bg-[var(--primary-active)]',
+      default: 'bg-[var(--brand)] text-[var(--primary-contrast)] shadow-md hover:bg-[var(--brand-hover)] active:bg-[var(--brand-active)]',
       destructive: 'bg-[var(--error)] text-white shadow-sm hover:opacity-90 active:opacity-100',
       outline: 'border border-[var(--border-strong)] bg-transparent hover:bg-[var(--surface-2)] text-[var(--text-primary)]',
       secondary: 'bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--surface-2)]',

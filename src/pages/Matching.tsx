@@ -403,7 +403,7 @@ export default function Matching() {
                   onClick={() => setDraftPref(opt.key)}
                   className={`h-9 rounded-xl text-xs font-bold transition-colors ${
                     draftPref === opt.key
-                      ? 'bg-[var(--primary)] text-white shadow-sm'
+                      ? 'bg-[var(--brand)] text-white shadow-sm'
                       : 'text-[var(--text-secondary)]'
                   }`}
                 >

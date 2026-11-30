@@ -610,20 +610,20 @@ const css = `
     width: 100%;
     border-radius: 22px;
     padding: 16px 18px;
-    background: linear-gradient(145deg, rgba(139, 92, 246, 0.16) 0%, rgba(59, 130, 246, 0.05) 100%), rgba(20, 15, 42, 0.72);
-    border: 1px solid rgba(139, 92, 246, 0.38);
+    background: linear-gradient(145deg, rgba(var(--primary-rgb), 0.16) 0%, rgba(59, 130, 246, 0.05) 100%), rgba(20, 15, 42, 0.72);
+    border: 1px solid rgba(var(--primary-rgb), 0.38);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(var(--primary-rgb), 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     display: flex;
     flex-direction: column;
     gap: 12px;
     transition: transform 0.12s ease, border-color 0.15s ease;
   }
   .light .sq-featured {
-    background: linear-gradient(145deg, rgba(139, 92, 246, 0.08) 0%, rgba(59, 130, 246, 0.03) 100%), #ffffff;
-    border: 1px solid rgba(139, 92, 246, 0.22);
-    box-shadow: 0 8px 24px rgba(139, 92, 246, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    background: linear-gradient(145deg, rgba(var(--primary-rgb), 0.08) 0%, rgba(59, 130, 246, 0.03) 100%), #ffffff;
+    border: 1px solid rgba(var(--primary-rgb), 0.22);
+    box-shadow: 0 8px 24px rgba(var(--primary-rgb), 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .sq-featured__top {
@@ -644,7 +644,7 @@ const css = `
     color: #C084FC;
   }
   .light .sq-featured__icon {
-    color: #8B5CF6;
+    color: var(--primary);
   }
   .sq-featured__heading {
     font-size: 13px;
@@ -670,11 +670,11 @@ const css = `
     transition: all 0.12s ease;
   }
   .light .sq-featured__new-btn {
-    color: #7C3AED;
+    color: var(--primary);
   }
   .sq-featured__new-btn:active {
     transform: scale(0.94);
-    background: rgba(139, 92, 246, 0.15);
+    background: rgba(var(--primary-rgb), 0.15);
   }
 
   .sq-featured__content {
@@ -879,9 +879,9 @@ const css = `
     border: 1px solid rgba(168, 85, 247, 0.35);
     box-shadow: 0 6px 18px rgba(168, 85, 247, 0.1);
   }
-  .light .sq-card--part2 .sq-card__icon-box { color: #7C3AED; }
-  .light .sq-card--part2 .sq-card__desc { color: #7C3AED; }
-  .light .sq-card--part2 .sq-card__arrow { background: rgba(168, 85, 247, 0.15); color: #7C3AED; }
+  .light .sq-card--part2 .sq-card__icon-box { color: var(--primary); }
+  .light .sq-card--part2 .sq-card__desc { color: var(--primary); }
+  .light .sq-card--part2 .sq-card__arrow { background: rgba(168, 85, 247, 0.15); color: var(--primary); }
 
   /* ── Card 3 (Part 3 - Emerald Green) ── */
   .sq-card--part3 {

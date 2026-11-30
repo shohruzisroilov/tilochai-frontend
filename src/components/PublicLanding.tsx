@@ -220,7 +220,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
                 onClick={() => chooseLang(l)}
                 aria-pressed={lang === l}
                 className={`min-h-[36px] min-w-[44px] px-3 rounded-full transition-colors ${
-                  lang === l ? 'bg-[var(--primary)] text-white' : 'text-[var(--text-secondary)]'
+                  lang === l ? 'bg-[var(--brand)] text-white' : 'text-[var(--text-secondary)]'
                 }`}
               >
                 {l.toUpperCase()}
@@ -230,7 +230,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
         </header>
 
         <main className="space-y-8">
-          <section className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#3813A8] via-[#200B68] to-[#0B337A] border border-purple-500/35 text-white shadow-2xl space-y-5">
+          <section className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#360CA8] via-[#200B68] to-[#0B337A] border border-purple-500/35 text-white shadow-2xl space-y-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/30 border border-white/15 text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
               <span>{c.badge}</span>
@@ -314,7 +314,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
             <ol className="space-y-2.5">
               {c.steps.map((s, i) => (
                 <li key={s.title} className="flex items-start gap-3.5 p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
-                  <span className="w-8 h-8 rounded-full bg-[var(--primary)] text-white text-sm font-extrabold flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span className="w-8 h-8 rounded-full bg-[var(--brand)] text-white text-sm font-extrabold flex items-center justify-center shrink-0" aria-hidden="true">
                     {i + 1}
                   </span>
                   <div>
@@ -339,7 +339,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
             ))}
           </section>
 
-          <section className="rounded-3xl p-6 bg-gradient-to-br from-[#3813A8] to-[#0B337A] text-white text-center space-y-4">
+          <section className="rounded-3xl p-6 bg-gradient-to-br from-[#360CA8] to-[#0B337A] text-white text-center space-y-4">
             <h2 className="text-xl font-extrabold tracking-tight">{c.finalTitle}</h2>
             <div className="flex">{primaryCta(c.finalCta)}</div>
           </section>

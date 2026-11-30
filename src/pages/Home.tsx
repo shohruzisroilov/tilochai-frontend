@@ -208,7 +208,7 @@ export default function Home() {
               }}
               aria-pressed={womenOnly}
               className={`shrink-0 h-9 px-3.5 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition-colors ${womenOnly
-                ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
+                ? 'bg-[var(--brand)] text-white border-[var(--primary)]'
                 : 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
                 }`}
             >
@@ -392,7 +392,7 @@ export default function Home() {
           margin: 0 auto;
           height: 50px;
           border-radius: 16px;
-          background: var(--primary);
+          background: var(--brand);
           color: #FFFFFF;
           font-size: 15px;
           font-weight: 800;
@@ -400,7 +400,7 @@ export default function Home() {
           align-items: center;
           justify-content: center;
           gap: 8px;
-          box-shadow: 0 10px 26px rgba(124, 58, 237, 0.34);
+          box-shadow: 0 10px 26px rgba(var(--primary-rgb), 0.34);
           transition: transform 0.14s var(--ease-out);
         }
         .lobby-cta-btn:active {

@@ -84,7 +84,7 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
       >
         <span
           className={`w-12 h-12 rounded-full text-white flex items-center justify-center ${
-            ready ? 'bg-emerald-700' : 'bg-[var(--primary)]'
+            ready ? 'bg-emerald-700' : 'bg-[var(--brand)]'
           }`}
         >
           {ready ? <PhoneIncoming size={20} aria-hidden="true" /> : <PhoneCall size={20} aria-hidden="true" />}

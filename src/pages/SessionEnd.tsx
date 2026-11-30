@@ -333,10 +333,10 @@ export default function SessionEnd() {
         .end-ico {
           width: 72px; height: 72px; border-radius: 50%;
           display: flex; align-items: center; justify-content: center;
-          background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(0, 178, 254, 0.35));
-          border: 1.5px solid rgba(139, 92, 246, 0.4);
+          background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.35), rgba(0, 178, 254, 0.35));
+          border: 1.5px solid rgba(var(--primary-rgb), 0.4);
           color: var(--primary);
-          box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35);
+          box-shadow: 0 8px 24px rgba(var(--primary-rgb), 0.35);
         }
         .end-head h2 {
           font-size: 22px; font-weight: 800; letter-spacing: -0.4px; color: var(--text-primary);
@@ -384,9 +384,9 @@ export default function SessionEnd() {
         .end-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 
         .end-actions .btn-primary {
-          background: linear-gradient(135deg, #7C3AED, #00B2FE);
+          background: var(--brand);
           color: #FFFFFF; border: none; font-weight: 700; border-radius: 14px;
-          min-height: 48px; box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);
+          min-height: 48px; box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.35);
         }
         .end-actions .btn-secondary {
           background: var(--surface); color: var(--text-primary);

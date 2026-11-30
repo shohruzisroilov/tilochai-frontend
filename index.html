@@ -122,7 +122,7 @@
       }
       @media (prefers-color-scheme: light) {
         .boot-loader {
-          background: radial-gradient(circle at 50% 45%, rgba(124, 58, 237, 0.12) 0%, transparent 60%);
+          background: radial-gradient(circle at 50% 45%, rgba(var(--primary-rgb), 0.12) 0%, transparent 60%);
         }
       }
       .boot-lockup {
@@ -151,7 +151,7 @@
         width: 118px;
         height: 3.5px;
         border-radius: 999px;
-        background: rgba(124, 58, 237, 0.22);
+        background: rgba(var(--primary-rgb), 0.22);
         overflow: hidden;
         position: relative;
       }
@@ -161,7 +161,7 @@
         inset: 0;
         width: 45%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #7C3AED 0%, #00B2FE 100%);
+        background: linear-gradient(90deg, #360CA8 0%, #00B2FE 100%);
         animation: bootSlide 1.15s ease-in-out infinite;
       }
       @keyframes bootPulse {

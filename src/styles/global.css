@@ -22,17 +22,27 @@
   --surface-inset: rgba(12, 8, 30, 0.75);
   --surface-hover: rgba(32, 23, 70, 0.78);
 
-  /* Primary Violet & Purple Accents */
-  --primary: #7C3AED;
-  --primary-hover: #8B5CF6;
-  --primary-active: #6D28D9;
-  --primary-subtle: rgba(124, 58, 237, 0.20);
-  --primary-contrast: #FFFFFF;
-  --primary-shadow: 0 8px 24px rgba(124, 58, 237, 0.32);
+  /* Brend rangi (logo foni): #360CA8. Ikki vazifaga bo'lingan:
+     --brand  — to'ldirilgan yuzalar (tugma, tanlangan chip, toggle). Oq matn bilan 11.8:1.
+     --primary — matn, ikonka, chegara. To'q fonda #360CA8 ko'rinmaydi (1.7:1), shuning
+                 uchun bu yerda shu rangning (256°) och tusi #9A77F8 (6.2:1); .light'da brendning o'zi.
+     Fon uchun --primary ishlatmang: to'q temada oq matn och tusda o'qilmaydi (3.3:1). */
+  --brand: #360CA8;
+  --brand-hover: #4416CC;
+  --brand-active: #2C0A8A;
+  --brand-rgb: 54, 12, 168;
 
-  --btn-bg: #7C3AED;
-  --btn-bg-hover: #8B5CF6;
-  --btn-bg-soft: rgba(124, 58, 237, 0.18);
+  --primary: #9A77F8;
+  --primary-rgb: 154, 119, 248;
+  --primary-hover: #AC8FFA;
+  --primary-active: #8660F5;
+  --primary-subtle: rgba(154, 119, 248, 0.18);
+  --primary-contrast: #FFFFFF;
+  --primary-shadow: 0 8px 24px rgba(54, 12, 168, 0.55);
+
+  --btn-bg: #360CA8;
+  --btn-bg-hover: #4416CC;
+  --btn-bg-soft: rgba(154, 119, 248, 0.16);
   --btn-text: #FFFFFF;
   --link-color: #60A5FA;
 
@@ -48,7 +58,7 @@
   --accent-cyan-bg: rgba(0, 178, 254, 0.16);
 
   /* Soft Backgrounds & Accents */
-  --soft-blue: rgba(124, 58, 237, 0.20);
+  --soft-blue: rgba(154, 119, 248, 0.18);
   --soft-cyan: rgba(0, 178, 254, 0.18);
   --soft-green: rgba(16, 185, 129, 0.18);
   --soft-yellow: rgba(245, 158, 11, 0.18);
@@ -80,8 +90,8 @@
   --info: #00B2FE;
   --info-bg: rgba(0, 178, 254, 0.18);
 
-  --border: rgba(139, 92, 246, 0.18);
-  --border-strong: rgba(139, 92, 246, 0.35);
+  --border: rgba(154, 119, 248, 0.18);
+  --border-strong: rgba(154, 119, 248, 0.35);
 
   /* Translucent Chrome & Liquid Glassmorphism */
   --chrome-bg: rgba(9, 6, 24, 0.76);
@@ -91,9 +101,11 @@
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 
   /* Gradients */
-  --grad-primary: linear-gradient(135deg, #7C3AED 0%, #00B2FE 100%);
-  --grad-hero: linear-gradient(135deg, #3813A8 0%, #210B68 45%, #083075 100%);
-  --grad-btn: linear-gradient(90deg, #6366F1 0%, #3B82F6 100%);
+  --grad-primary: linear-gradient(135deg, #360CA8 0%, #00B2FE 100%);
+  /* Matnli yuzalar uchun: faqat brend tuslari, oq matn har nuqtada 8:1 dan yuqori. */
+  --grad-brand: linear-gradient(135deg, #360CA8 0%, #4B1FD6 100%);
+  --grad-hero: linear-gradient(135deg, #360CA8 0%, #1F0766 45%, #083075 100%);
+  --grad-btn: linear-gradient(90deg, #360CA8 0%, #4B1FD6 100%);
   --grad-streak: linear-gradient(135deg, #FFC857 0%, #FF9F0A 100%);
   --grad-gold: linear-gradient(135deg, #FFD700 0%, #FFC857 100%);
   --grad-silver: linear-gradient(135deg, #E2E8F0 0%, #94A3B8 100%);
@@ -142,7 +154,7 @@
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
-  --shadow-glow: 0 0 25px rgba(124, 58, 237, 0.35);
+  --shadow-glow: 0 0 25px rgba(91, 52, 230, 0.45);
 
   /* ─── Transitions & Motion ─────────────────────────────────────────────── */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -175,17 +187,21 @@
   --surface-inset: #F8FAFC;
   --surface-hover: #F1F5F9;
 
-  /* Primary Violet & Purple Accents */
-  --primary: #7C3AED;
-  --primary-hover: #6D28D9;
-  --primary-active: #5B21B6;
-  --primary-subtle: rgba(124, 58, 237, 0.10);
-  --primary-contrast: #FFFFFF;
-  --primary-shadow: 0 8px 20px rgba(124, 58, 237, 0.18);
+  /* Brend: oq fonda #360CA8 ham matn, ham to'ldirish uchun yetarli (12:1). */
+  --brand-hover: #2C0A8A;
+  --brand-active: #230870;
 
-  --btn-bg: #7C3AED;
-  --btn-bg-hover: #6D28D9;
-  --btn-bg-soft: rgba(124, 58, 237, 0.10);
+  --primary: #360CA8;
+  --primary-rgb: 54, 12, 168;
+  --primary-hover: #2C0A8A;
+  --primary-active: #230870;
+  --primary-subtle: rgba(54, 12, 168, 0.08);
+  --primary-contrast: #FFFFFF;
+  --primary-shadow: 0 8px 20px rgba(54, 12, 168, 0.20);
+
+  --btn-bg: #360CA8;
+  --btn-bg-hover: #2C0A8A;
+  --btn-bg-soft: rgba(54, 12, 168, 0.08);
   --btn-text: #FFFFFF;
   --link-color: #2563EB;
 
@@ -201,7 +217,7 @@
   --accent-cyan-bg: rgba(2, 132, 199, 0.10);
 
   /* Soft Backgrounds & Accents */
-  --soft-blue: rgba(124, 58, 237, 0.08);
+  --soft-blue: rgba(54, 12, 168, 0.08);
   --soft-cyan: rgba(2, 132, 199, 0.08);
   --soft-green: rgba(16, 185, 129, 0.12);
   --soft-yellow: rgba(245, 158, 11, 0.12);
@@ -234,8 +250,8 @@
   --info: #0284C7;
   --info-bg: rgba(2, 132, 199, 0.10);
 
-  --border: rgba(139, 92, 246, 0.16);
-  --border-strong: rgba(139, 92, 246, 0.32);
+  --border: rgba(54, 12, 168, 0.12);
+  --border-strong: rgba(54, 12, 168, 0.26);
 
   /* Translucent Chrome & Liquid Glassmorphism */
   --chrome-bg: rgba(255, 255, 255, 0.78);
@@ -245,19 +261,19 @@
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 
   /* Gradients */
-  --grad-primary: linear-gradient(135deg, #7C3AED 0%, #0284C7 100%);
-  --grad-hero: linear-gradient(135deg, #6D28D9 0%, #4338CA 50%, #0369A1 100%);
-  --grad-btn: linear-gradient(90deg, #7C3AED 0%, #2563EB 100%);
+  --grad-primary: linear-gradient(135deg, #360CA8 0%, #0284C7 100%);
+  --grad-hero: linear-gradient(135deg, #360CA8 0%, #2A0B8F 50%, #0369A1 100%);
+  --grad-btn: linear-gradient(90deg, #360CA8 0%, #4B1FD6 100%);
   --grad-streak: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
   --grad-gold: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
   --grad-silver: linear-gradient(135deg, #64748B 0%, #475569 100%);
   --grad-bronze: linear-gradient(135deg, #D97706 0%, #B45309 100%);
 
   /* Elevation & Shadows */
-  --shadow-sm: 0 2px 8px rgba(124, 58, 237, 0.06);
-  --shadow-md: 0 8px 24px rgba(124, 58, 237, 0.10);
-  --shadow-lg: 0 16px 36px rgba(124, 58, 237, 0.14);
-  --shadow-glow: 0 0 20px rgba(124, 58, 237, 0.18);
+  --shadow-sm: 0 2px 8px rgba(54, 12, 168, 0.06);
+  --shadow-md: 0 8px 24px rgba(54, 12, 168, 0.10);
+  --shadow-lg: 0 16px 36px rgba(54, 12, 168, 0.14);
+  --shadow-glow: 0 0 20px rgba(54, 12, 168, 0.18);
 }
 
 /* Reset & Base Styles */
@@ -291,14 +307,14 @@ body {
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 15% 0%, rgba(var(--primary-rgb), 0.16) 0%, transparent 45%),
     radial-gradient(circle at 90% 85%, rgba(0, 178, 254, 0.10) 0%, transparent 45%),
     var(--bg);
 }
 
 .light #root {
   background:
-    radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 15% 0%, rgba(var(--primary-rgb), 0.08) 0%, transparent 45%),
     radial-gradient(circle at 90% 85%, rgba(2, 132, 199, 0.08) 0%, transparent 45%),
     var(--bg);
 }
@@ -427,7 +443,9 @@ h3 {
   width: 100%;
   min-height: 50px;
   padding: var(--space-3) var(--space-5);
-  background: var(--grad-primary);
+  /* Logodagidek yaxlit brend rangi: ilgari brend→ko'k gradient edi va oq matn ko'k
+     qismida o'qilishi qiyin edi. */
+  background: var(--brand);
   color: var(--btn-text);
   border-radius: var(--radius-md);
   font-size: var(--text-base);
@@ -595,7 +613,7 @@ h3 {
 }
 
 .switch--on {
-  background: var(--primary);
+  background: var(--brand);
   border-color: var(--primary);
 }
 
@@ -642,7 +660,7 @@ h3 {
 
 .pill--primary {
   background: var(--btn-bg-soft);
-  color: var(--btn-bg);
+  color: var(--primary);
 }
 
 .dot-live {
@@ -709,7 +727,7 @@ h3 {
 
 .row__ico--primary {
   background: var(--btn-bg-soft);
-  color: var(--btn-bg);
+  color: var(--primary);
 }
 
 .row__ico--accent {
@@ -753,14 +771,14 @@ h3 {
   flex-direction: column;
   overflow: hidden;
   background:
-    radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 15% 0%, rgba(var(--primary-rgb), 0.16) 0%, transparent 45%),
     radial-gradient(circle at 90% 85%, rgba(0, 178, 254, 0.10) 0%, transparent 45%),
     var(--bg);
 }
 
 .light .tab-shell {
   background:
-    radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 15% 0%, rgba(var(--primary-rgb), 0.08) 0%, transparent 45%),
     radial-gradient(circle at 90% 85%, rgba(2, 132, 199, 0.08) 0%, transparent 45%),
     var(--bg);
 }
@@ -942,7 +960,7 @@ h3 {
   .btn-primary:hover {
     opacity: 0.96;
     transform: translateY(-1px);
-    box-shadow: 0 8px 22px rgba(124, 58, 237, 0.36);
+    box-shadow: 0 8px 22px rgba(var(--primary-rgb), 0.36);
   }
   .btn-secondary:hover {
     background: var(--surface-hover);

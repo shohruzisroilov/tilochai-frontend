@@ -325,7 +325,7 @@ export default function Profile() {
                   type="button"
                   disabled={savingBio}
                   onClick={saveBio}
-                  className="px-2 py-1 rounded-lg bg-[var(--primary)] text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
+                  className="px-2 py-1 rounded-lg bg-[var(--brand)] text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
                 >
                   <Check size={12} />
                   <span>{tr("Save", "Saqlash")}</span>
@@ -464,7 +464,7 @@ export default function Profile() {
 
         {/* Section 1: Activity & Progress */}
         <div className="profile__section-header">
-          <BarChart2 size={13} className="text-[#A78BFA]" />
+          <BarChart2 size={13} className="text-[var(--primary)]" />
           <span>{tr('Progress', 'Natijalar')}</span>
         </div>
         <div className="profile__card">
@@ -614,8 +614,8 @@ export default function Profile() {
         .profile__avatar-ring {
           padding: 3px;
           border-radius: 50%;
-          background: linear-gradient(135deg, rgba(124, 58, 237, 0.7), rgba(0, 178, 254, 0.7));
-          box-shadow: 0 8px 24px rgba(124, 58, 237, 0.25);
+          background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.7), rgba(0, 178, 254, 0.7));
+          box-shadow: 0 8px 24px rgba(var(--primary-rgb), 0.25);
         }
 
         .profile__name {

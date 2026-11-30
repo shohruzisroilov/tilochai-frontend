@@ -99,7 +99,7 @@ export default function Invite() {
       <div className="flex-1 overflow-y-auto p-4 space-y-4 pt-3">
         {/* Header */}
         <div className="flex flex-col items-center text-center space-y-2 py-2">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#00B2FE] text-white flex items-center justify-center shadow-lg shadow-purple-900/40">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[var(--brand)] to-[#00B2FE] text-white flex items-center justify-center shadow-lg shadow-purple-900/40">
             <Gift className="h-8 w-8" />
           </div>
           <h1 className="text-xl font-extrabold tracking-tight text-[var(--text-primary)]">{t('im.title')}</h1>
@@ -137,10 +137,10 @@ export default function Invite() {
             {loaded && link && (
               <Card
                 onClick={handleCopy}
-                className="p-3.5 border-dashed border-[rgba(139,92,246,0.45)] bg-[var(--surface)] flex items-center justify-between gap-2 cursor-pointer hover:bg-[var(--surface-2)] transition-colors rounded-2xl shadow-sm"
+                className="p-3.5 border-dashed border-[rgba(var(--primary-rgb),0.45)] bg-[var(--surface)] flex items-center justify-between gap-2 cursor-pointer hover:bg-[var(--surface-2)] transition-colors rounded-2xl shadow-sm"
               >
                 <span className="text-xs text-[var(--primary)] truncate flex-1 font-mono">{link}</span>
-                <Button size="sm" type="button" className="h-8 text-xs font-bold gap-1 shrink-0 bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white">
+                <Button size="sm" type="button" className="h-8 text-xs font-bold gap-1 shrink-0 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white">
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   <span>{copied ? t('im.copied') : t('im.copy')}</span>
                 </Button>
@@ -153,7 +153,7 @@ export default function Invite() {
 
       {/* CTA */}
       <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] border-t border-[var(--border)] bg-[var(--chrome-bg)] backdrop-blur-md shrink-0">
-        <Button onClick={handleShare} disabled={!loaded || !link} className="w-full h-12 bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white font-bold text-sm rounded-xl shadow-lg shadow-purple-900/30" size="lg">
+        <Button onClick={handleShare} disabled={!loaded || !link} className="w-full h-12 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white font-bold text-sm rounded-xl shadow-lg shadow-purple-900/30" size="lg">
           <Send className="h-4 w-4 mr-2" />
           <span>{t('im.share')}</span>
         </Button>

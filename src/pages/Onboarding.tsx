@@ -93,7 +93,7 @@ export default function Onboarding() {
                 onClick={() => pickLevel(n)}
                 className={`w-full text-left p-4 cursor-pointer transition-all active:scale-[0.99] border rounded-2xl ${
                   active
-                    ? 'border-[rgba(139,92,246,0.6)] bg-[rgba(124,58,237,0.20)] shadow-md ring-1 ring-[#7C3AED]'
+                    ? 'border-[rgba(var(--primary-rgb),0.6)] bg-[rgba(var(--primary-rgb),0.20)] shadow-md ring-1 ring-[var(--primary)]'
                     : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)]'
                 }`}
               >
@@ -108,7 +108,7 @@ export default function Onboarding() {
                   <div
                     className={`h-5 w-5 rounded-full border flex items-center justify-center transition-colors ${
                       active
-                        ? 'bg-[#7C3AED] border-[#7C3AED] text-[#FFFFFF]'
+                        ? 'bg-[var(--brand)] border-[var(--brand)] text-[#FFFFFF]'
                         : 'border-[var(--border)]'
                     }`}
                   >
@@ -132,7 +132,7 @@ export default function Onboarding() {
         <Button
           onClick={() => handleFinish(level)}
           disabled={loading}
-          className="w-full h-12 font-bold text-sm bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white rounded-xl shadow-lg shadow-purple-900/30"
+          className="w-full h-12 font-bold text-sm bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white rounded-xl shadow-lg shadow-purple-900/30"
           size="lg"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}

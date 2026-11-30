@@ -158,7 +158,7 @@ export default function FriendChatView({
                 <div
                   className={`max-w-[78%] px-3.5 py-2 rounded-2xl text-[13.5px] leading-relaxed break-words ${
                     isMine
-                      ? 'bg-[var(--primary)] text-white rounded-br-sm'
+                      ? 'bg-[var(--brand)] text-white rounded-br-sm'
                       : 'bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)] rounded-bl-sm'
                   }`}
                 >
@@ -211,7 +211,7 @@ export default function FriendChatView({
           <button
             type="submit"
             disabled={sending || !draft.trim()}
-            className="w-11 h-11 rounded-full bg-[var(--primary)] text-white flex items-center justify-center shrink-0 disabled:opacity-40 active:scale-95 transition-transform"
+            className="w-11 h-11 rounded-full bg-[var(--brand)] text-white flex items-center justify-center shrink-0 disabled:opacity-40 active:scale-95 transition-transform"
             aria-label={tr("Send message", "Yuborish")}
           >
             <Send size={17} />
