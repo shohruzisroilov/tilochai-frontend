@@ -566,7 +566,7 @@ export default function Friends() {
                             type="button"
                             disabled={busyId === `call:${f.userId}`}
                             onClick={() => handleCallFriend(f.userId)}
-                            className="h-9 px-3.5 rounded-full bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
+                            className="h-9 px-3.5 rounded-full bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
                           >
                             <PhoneCall size={13} />
                             <span>Call</span>

@@ -256,7 +256,7 @@ export default function Home() {
                     </div>
                     <div className="flex items-center justify-center gap-1 text-[10.5px] font-bold text-[var(--text-secondary)]">
                       {p.talksCount === 0 ? (
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500 text-white text-[9.5px] font-extrabold leading-none">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[9.5px] font-extrabold leading-none">
                           NEW
                         </span>
                       ) : p.positivePct ? (
@@ -269,7 +269,7 @@ export default function Home() {
                     type="button"
                     disabled={connectingId === p.id}
                     onClick={() => handleLobbyConnect(p.id)}
-                    className="w-full h-8 rounded-xl bg-emerald-500 text-white text-xs font-extrabold active:scale-95 transition-transform disabled:opacity-60"
+                    className="w-full h-8 rounded-xl bg-emerald-700 text-white text-xs font-extrabold active:scale-95 transition-transform disabled:opacity-60"
                   >
                     Talk now
                   </button>

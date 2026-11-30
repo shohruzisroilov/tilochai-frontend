@@ -138,7 +138,7 @@ export default function Matching() {
               type="button"
               disabled={busyId === f.userId}
               onClick={() => handleInviteFriendToCall(f.userId)}
-              className="h-7 px-3 rounded-full bg-emerald-500 text-white text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0"
+              className="h-7 px-3 rounded-full bg-emerald-700 text-white text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0"
             >
               <PhoneCall size={11} />
               <span>Call</span>

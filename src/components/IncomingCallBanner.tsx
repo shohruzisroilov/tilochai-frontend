@@ -72,7 +72,7 @@ export default function IncomingCallBanner() {
             setIncomingCallInvite(null);
             navigate('matching', { roomCode });
           }}
-          className="h-11 px-4 rounded-full bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-md active:scale-95 transition-transform"
+          className="h-11 px-4 rounded-full bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-md active:scale-95 transition-transform"
         >
           <PhoneCall size={15} />
           <span>Answer</span>

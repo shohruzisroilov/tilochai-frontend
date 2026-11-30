@@ -106,7 +106,7 @@ export default function FriendChatView({
               type="button"
               disabled={busyId === `call:${activeFriend.userId}`}
               onClick={() => onCall(activeFriend.userId)}
-              className="h-9 px-3.5 rounded-full bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
+              className="h-9 px-3.5 rounded-full bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
             >
               <PhoneCall size={14} />
               <span>Call</span>
