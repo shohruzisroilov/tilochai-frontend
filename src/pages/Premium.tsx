@@ -219,6 +219,10 @@ export default function Premium() {
                 <span><strong>Priority matching</strong> - connect faster</span>
               </li>
               <li>
+                <Zap size={16} className="prem-feat-icon text-amber-400" />
+                <span><strong>AI partner</strong> - 30 minutes every day</span>
+              </li>
+              <li>
                 <Crown size={16} className="prem-feat-icon text-amber-400" />
                 <span><strong>Crown badge</strong> on your profile</span>
               </li>
