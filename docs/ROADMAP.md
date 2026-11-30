@@ -28,7 +28,7 @@ Hal qilingan qarorlar: `docs/qarorlar.md` (narx, AI limiti, to'lov, mock).
 | 11 | Birinchi suhbatni qilmaganlarga bot eslatmasi (19:00, bir marta) | 5 | backend-dasturchi | ✅ bajarildi | backend (engagementService) |
 | 12 | AI daqiqalarini server hisoblasin (M-6), /tts limiti | 5 | backend-dasturchi | ✅ bajarildi | backend services/aiUsage.ts |
 | 13 | Restartdan keyin "active" qolgan sessiyalar (M-5) | 5 | backend-dasturchi | ✅ bajarildi | backend (socketService) |
-| 14 | Sentry (xatolarni kuzatish) uchala repoda (M-1) | 5 | devops | ⏳ kutyapti (DSN kerak) | |
+| 14 | Sentry (xatolarni kuzatish) uchala repoda (M-1) | 5 | devops | ✅ kod tayyor, DSN egasidan kerak | frontend 5f1aab3, backend f2a8c8b, admin 74f5ecb |
 | 15 | OG rasm 1200×630 va favicon | 5 | dizayner | ✅ bajarildi | frontend public/og.jpg |
 | 16 | Ilova ichidagi 20 ta matn yaxshilanishi (matnlar.md §4) | 5 | kontent-yozuvchi | ✅ bajarildi | frontend + backend |
 | 17 | Kontrast: yashil fonda oq matn (amber sarlavha to'q fonda, muammo yo'q) | 5 | dizayner | ✅ bajarildi | frontend |
@@ -40,7 +40,7 @@ Hal qilingan qarorlar: `docs/qarorlar.md` (narx, AI limiti, to'lov, mock).
 | 23 | Do'st ham +15 daqiqa oladi | 5 | backend + kontent | ✅ bajarildi | backend f61560d, frontend 7cd67db |
 | 24 | Landing: haqiqiy raqamlar va sharhlar (GET /public/landing) | 5 | backend + frontend | ✅ bajarildi | backend fd350e0 |
 | 25 | O'zbekcha interfeys (darajaga qarab) + til sozlamasi | 6 | frontend-dasturchi + kontent | ✅ bajarildi | frontend b52693a..90001e6 |
-| 26 | Server xabarlari (limit, xatolar) va toast'larni ham o'zbekchalashtirish | 6 | backend + frontend | ⏳ kutyapti | |
+| 26 | Server xabarlari (limit, xatolar) va toast'lar o'zbekcha | 6 | frontend-dasturchi | ✅ bajarildi | frontend i18n/messages.ts |
 
 Holatlar: ⏳ kutyapti, 🔄 jarayonda, ✅ bajarildi, ❌ to'xtadi, ⏸ egasi qarorini kutyapti.
 
