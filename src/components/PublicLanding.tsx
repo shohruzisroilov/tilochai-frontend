@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Mic, Bot, GraduationCap, ShieldCheck, Send, Copy, Check } from 'lucide-react';
+import { Mic, Bot, GraduationCap, ShieldCheck, Send, Copy, Check, Star } from 'lucide-react';
+import { BASE_URL } from '../api/client';
 
 interface PublicLandingProps {
   startParam?: string | null;
@@ -48,6 +49,12 @@ const COPY = {
       { q: 'Xavfsizmi?', a: "Suhbat faqat ovoz bilan. Qizlar faqat qizlar bilan gaplashishni tanlashi mumkin. Yoqmagan odamni bir bosishda bloklaysiz — u sizga qayta tushmaydi." },
       { q: "IELTS'ga tayyorlanishga yordam beradimi?", a: 'Ilovada IELTS Speaking Part 1, 2, 3 savollari bor: sherik yoki AI bilan shu savollarga javob berib mashq qilasiz.' },
     ],
+    proofTitle: 'Tiloch raqamlarda',
+    statUsers: 'foydalanuvchi',
+    statTalks: 'jonli suhbat',
+    statMinutes: 'daqiqa ingliz tilida',
+    reviewsTitle: 'Foydalanuvchilar fikri',
+    ratingOf: (avg: string, total: number) => `${avg} / 5 · ${total} ta baho`,
     finalTitle: 'Bugun birinchi 5 daqiqangizni gapiring.',
     finalCta: "Telegram'da boshlash",
   },
@@ -81,6 +88,12 @@ const COPY = {
       { q: 'Is it safe?', a: 'Calls are voice only. Girls can choose girls only. Block anyone in one tap and you will not meet again.' },
       { q: 'Does it help with IELTS?', a: 'The app has IELTS Speaking Part 1, 2 and 3 questions. Answer them with a partner or the AI.' },
     ],
+    proofTitle: 'Tiloch in numbers',
+    statUsers: 'learners',
+    statTalks: 'live talks',
+    statMinutes: 'minutes of English',
+    reviewsTitle: 'What learners say',
+    ratingOf: (avg: string, total: number) => `${avg} / 5 · ${total} ratings`,
     finalTitle: 'Speak your first 5 minutes today.',
     finalCta: 'Start in Telegram',
   },
@@ -94,6 +107,21 @@ const FEATURE_ICONS = [
 ];
 
 const LANG_KEY = 'tiloch.landingLang';
+
+/**
+ * Haqiqiy raqamlar va sharhlar (backend GET /public/landing). Kichik raqam ishonch o'rniga
+ * shubha uyg'otadi, shuning uchun statistika faqat 100 dan oshganda chiqadi; sharhlar esa
+ * bittasi bo'lsa ham. So'rov xato bersa blok shunchaki ko'rinmaydi.
+ */
+interface LandingProof {
+  stats: { users: number; talks: number; minutes: number };
+  rating: { total: number; avg: number | null };
+  reviews: Array<{ rating: number; comment: string; name: string }>;
+}
+const STAT_MIN = 100;
+// Tailwind dinamik klass nomini ko'rmaydi, shuning uchun to'liq nomlar yozilgan.
+const GRID_COLS: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3' };
+const fmtNum = (n: number) => n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
 
 function initialLang(): Lang {
   try {
@@ -113,6 +141,24 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+
+  const [proof, setProof] = useState<LandingProof | null>(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(`${BASE_URL}/public/landing`, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setProof(d))
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, []);
+  const statItems = proof
+    ? [
+        { n: proof.stats.users, label: c.statUsers },
+        { n: proof.stats.talks, label: c.statTalks },
+        { n: proof.stats.minutes, label: c.statMinutes },
+      ].filter((x) => x.n >= STAT_MIN)
+    : [];
+  const reviews = proof?.reviews ?? [];
 
   // Reklama havolasidagi start parametri (masalan src_instagram) botga ham o'tadi, shunda
   // landing orqali kelgan foydalanuvchining manbasi ham saqlanadi.
@@ -227,6 +273,41 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
               );
             })}
           </section>
+
+          {(statItems.length > 0 || reviews.length > 0) && (
+            <section aria-labelledby="proof-title" className="space-y-3">
+              <h2 id="proof-title" className="text-lg font-extrabold tracking-tight">
+                {statItems.length > 0 ? c.proofTitle : c.reviewsTitle}
+              </h2>
+              {statItems.length > 0 && (
+                <div className={`grid gap-2.5 ${GRID_COLS[statItems.length] ?? 'grid-cols-3'}`}>
+                  {statItems.map((x) => (
+                    <div key={x.label} className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-center">
+                      <div className="text-xl font-extrabold tabular-nums text-[var(--primary)]">{fmtNum(x.n)}+</div>
+                      <div className="text-xs text-[var(--text-secondary)] font-semibold">{x.label}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {proof?.rating.avg && proof.rating.total >= 5 ? (
+                <p className="text-sm font-bold text-[var(--text-secondary)] inline-flex items-center gap-1.5">
+                  <Star size={15} className="text-amber-400 fill-amber-400" aria-hidden="true" />
+                  {c.ratingOf(proof.rating.avg.toFixed(1), proof.rating.total)}
+                </p>
+              ) : null}
+              {reviews.map((r) => (
+                <figure key={r.name + r.comment.slice(0, 20)} className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-2">
+                  <div className="flex gap-0.5" aria-label={`${r.rating} / 5`}>
+                    {Array.from({ length: r.rating }).map((_, i) => (
+                      <Star key={i} size={14} className="text-amber-400 fill-amber-400" aria-hidden="true" />
+                    ))}
+                  </div>
+                  <blockquote className="text-sm leading-relaxed">“{r.comment}”</blockquote>
+                  <figcaption className="text-xs font-bold text-[var(--text-secondary)]">— {r.name}</figcaption>
+                </figure>
+              ))}
+            </section>
+          )}
 
           <section aria-labelledby="how-title" className="space-y-3">
             <h2 id="how-title" className="text-lg font-extrabold tracking-tight">{c.howTitle}</h2>
