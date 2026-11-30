@@ -32,7 +32,7 @@ import DailyLimitPrompt from '../components/DailyLimitPrompt';
  * Home (Lobby) — SpeakPal-inspired live lobby:
  * 1) "Ready to talk now" horizontal cards (1-tap instant pair)
  * 2) "Invite online partners" list with Refresh & circular Call buttons
- * 3) Sticky bottom "Find a perfect partner" primary CTA
+ * 3) Sticky bottom "Find a partner" primary CTA
  */
 export default function Home() {
   const {
@@ -304,7 +304,7 @@ export default function Home() {
                 No partners idle right now
               </p>
               <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
-                Tap <b>Find a perfect partner</b> below to match with someone automatically.
+                Tap <b>Find a partner</b> below to match with someone automatically.
               </p>
               {aiEnabled && (
                 <div className="pt-1">
@@ -399,7 +399,7 @@ export default function Home() {
           }}
         >
           <Sparkles size={17} />
-          <span>Find a perfect partner</span>
+          <span>Find a partner</span>
         </button>
       </div>
 

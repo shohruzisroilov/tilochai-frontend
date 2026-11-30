@@ -55,7 +55,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'ob.error': 'Could not save. Try again.',
     'ob.chooseLevel': 'What is your English level?',
     'ob.chooseGender': 'Your gender',
-    'ob.chooseGenderSub': 'Girls can match only with girls.',
+    'ob.chooseGenderSub': 'Girls can choose to talk only with girls.',
     'ob.level1.sub': 'Basic words & easy phrases',
     'ob.level2.sub': 'Simple daily English',
     'ob.level3.sub': 'Everyday conversations',
@@ -95,7 +95,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'settings.levelTitle': 'English Level',
     'settings.levelSub': 'Match with partners at your level',
     'settings.genderTitle': 'Gender',
-    'settings.genderSub': 'Girls can match only with girls.',
+    'settings.genderSub': 'Girls can choose to talk only with girls.',
     'settings.genderNotSet': 'Not set',
     'settings.notifNone': 'All off',
     'gender.female': 'Female',
@@ -115,7 +115,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'home.heroLive': '{n} people waiting now',
     'home.heroLiveOne': '1 person waiting now',
     'home.ctaTitle': 'Talk to a real partner',
-    'home.ctaSub': 'Voice only. We find someone at your level in seconds.',
+    'home.ctaSub': 'Voice only. We find someone at your level.',
     'home.start': 'Find a partner',
     'home.getPremium': 'Get Premium',
     'home.premiumSub': 'Unlimited talking with partners',
@@ -123,7 +123,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'home.listingsSub': 'Post a note to find a partner, a teacher or a student',
     'home.recent': 'Recent practice',
     'home.noSessions': 'You have not spoken yet',
-    'home.noSessionsSub': 'Your first talk takes 5 minutes. Start now.',
+    'home.noSessionsSub': 'Start with 5 minutes. Mistakes are OK.',
     'stat.practice': 'Practice',
     'stat.time': 'Time',
     'stat.rating': 'Rating',
@@ -153,7 +153,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'match.hintMany': 'Connecting takes a few seconds.',
     'match.hintAlone': 'We will connect you as soon as someone joins.',
     'match.noneTitle': 'Everyone is busy now',
-    'match.noneDesc': 'All partners are in a call. Try again soon or practice with AI.',
+    'match.noneDesc': 'Everyone is in a call. Talk to AI now, or try again in a few minutes.',
     'match.pref.womenOnly': 'Girls only',
     'match.pref.womenOnlyHint': 'Talk only with girls',
 
@@ -193,8 +193,8 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'profile.supportSub': 'Questions or help? Message us',
 
     // match limits
-    'match.limitTitle': 'Your {min} free minutes are used',
-    'match.limitDesc': 'Come back tomorrow, or get Premium and talk with no limit.',
+    'match.limitTitle': 'You used your {min} free minutes today',
+    'match.limitDesc': 'New minutes come tomorrow. Need more now? Invite a friend (+15 min) or get Premium.',
     'match.unlimitedDaily': 'Unlimited daily talking with partners',
     'match.getPremium': 'Get Premium',
     'match.noOne': 'Nobody is free now',
@@ -337,7 +337,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'pt.liveTitle': 'Busy hour - right now',
     'pt.liveSub': 'This is the busiest hour. Your best chance to find a partner.',
     'pt.soonTitle': 'Busy hour at {time}',
-    'pt.soonSub': 'Most people practise at {a} and {b}. Come back at that time.',
+    'pt.soonSub': 'Most people practice at {a} and {b}. Come back then.',
     'pt.waitingNow': '{n} waiting right now',
     'pt.endsIn': 'Ends in {time}',
     'pt.startsIn': 'Starts in {time}',
@@ -358,7 +358,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'time.dayAgo': '{n}d ago',
 
     'ai.title': 'AI speaking partner',
-    'ai.sub': 'Talk any time - it replies at your level',
+    'ai.sub': 'Talk any time. It speaks at your level.',
     'ai.start': 'Start talking',
     'ai.partnerName': 'Tiloch AI',
     'ai.opening': "Hi {name}! What would you like to talk about today?",
@@ -370,7 +370,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'ai.voice.error': 'Could not start',
     'ai.voice.micDenied': 'Microphone access is needed',
     'ai.voice.noRecorder': 'This device cannot record audio',
-    'ai.voice.failed': 'Could not reach Tiloch AI',
+    'ai.voice.failed': 'The AI partner is not answering. Try again.',
     'ai.endTitle': 'Practice done',
     'ai.endTurnsLabel': 'Times you spoke',
     'ai.endWordsLabel': 'Words',
@@ -390,7 +390,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'end.sub': '{dur} of spoken English today.',
 
     // ─── Waiting for a partner ──────────────────────────────────────────────
-    'match.practiseWithAi': 'Practise with AI partner',
+    'match.practiseWithAi': 'Practice with AI partner',
 
     // ─── Premium comparison table ───────────────────────────────────────────
     'pm.featLive': 'Talk with a real partner',
@@ -409,7 +409,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
 
     // ─── Channel gate ───────────────────────────────────────────────────────
     'sub.title': 'Join the channel',
-    'sub.desc': 'Join {channel} to start talking on Tiloch AI.',
+    'sub.desc': 'Join {channel} to start talking on Tiloch.',
     'sub.open': 'Open {channel}',
     'sub.checking': 'Checking…',
     'sub.check': 'I have joined',

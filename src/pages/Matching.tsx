@@ -97,7 +97,7 @@ export default function Matching() {
       const res = await sendFriendRequest({ partnerId, sessionId });
       setSentIds((prev) => new Set(prev).add(partnerId));
       bumpFriendsRefresh();
-      setAppError(res?.status === 'accepted' ? 'Speaking Friend added!' : 'Friend request sent!');
+      setAppError(res?.status === 'accepted' ? 'friend added!' : 'Friend request sent!');
     } catch (err: any) {
       setAppError(err?.response?.data?.error || 'Could not send request');
     } finally {
@@ -320,7 +320,7 @@ export default function Matching() {
             ? 'Calling your friend…'
             : isPrivateRoom
             ? 'Waiting for your friend…'
-            : 'Looking for the perfect partner'}
+            : 'Looking for a partner at your level…'}
         </h2>
 
         {/* Circular Progress Ring with Timer */}
@@ -345,7 +345,7 @@ export default function Matching() {
             ? 'The call starts the moment they tap Answer'
             : isPrivateRoom
             ? 'The call starts as soon as your friend joins'
-            : "Don't lock the screen or exit the app during the search"}
+            : "Keep the app open. Don't lock your phone."}
         </p>
 
         {/* Search settings button */}

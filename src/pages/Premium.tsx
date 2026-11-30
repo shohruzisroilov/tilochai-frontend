@@ -228,7 +228,7 @@ export default function Premium() {
               </li>
               <li>
                 <CheckCircle2 size={16} className="prem-feat-icon text-amber-400" />
-                <span>Clean, uninterrupted speaking practice</span>
+                <span>No limit in the middle of a talk</span>
               </li>
             </ul>
 
