@@ -1,5 +1,6 @@
 import axios, { InternalAxiosRequestConfig } from 'axios';
 import useAppStore from '../store/useAppStore';
+import { translate } from '../i18n';
 
 /**
  * Dev'da Vite proxy ('/api' -> localhost:3001), production'da VITE_API_URL.
@@ -40,16 +41,68 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   return config;
 });
 
+type RetriableConfig = InternalAxiosRequestConfig & { _authRetried?: boolean };
+
+/**
+ * One sign-in shared by every request that hit 401 at the same moment.
+ *
+ * Screens fire several requests at once; without sharing, an expired token would
+ * trigger one /auth/telegram call per request.
+ */
+let reauthInFlight: Promise<void> | null = null;
+
+function reauthenticate(): Promise<void> {
+  if (!reauthInFlight) {
+    reauthInFlight = (async () => {
+      const initData = window.Telegram?.WebApp?.initData;
+      if (!initData) throw new Error('no initData');
+      const { data } = await api.post('/auth/telegram', { initData }, {
+        // Marked so a 401 from the sign-in itself is not retried into a loop.
+        _authRetried: true,
+      } as RetriableConfig);
+      const store = useAppStore.getState();
+      store.setToken(data.token);
+      store.setUser(data.user);
+    })().finally(() => {
+      reauthInFlight = null;
+    });
+  }
+  return reauthInFlight;
+}
+
 api.interceptors.response.use(
   (res) => res,
-  (err) => {
+  async (err) => {
     const status = err.response?.status;
+    const config = err.config as RetriableConfig | undefined;
 
-    if (status === 401) {
-      // The token is gone or expired. Dropping it sends App back through useAuth(),
-      // which re-authenticates from Telegram initData without the user noticing.
-      useAppStore.getState().setToken(null);
-      useAppStore.getState().setUser(null);
+    // The launch sign-in reports its own failures (useAuth), so it is left alone here.
+    const isSignIn = config?.url?.includes('/auth/telegram');
+
+    if (status === 401 && config && !config._authRetried && !isSignIn) {
+      // The session token expired (it lives seven days) or the server's secret was
+      // rotated. This used to clear token and user and rely on useAuth() to sign in
+      // again — but useAuth runs once per launch, so the person was left on a screen
+      // with no user and nothing working. Sign in again from Telegram's initData and
+      // replay the request, so most people never notice.
+      config._authRetried = true;
+      try {
+        await reauthenticate();
+        return api(config);
+      } catch (reauthErr: any) {
+        // The launch signature itself is too old (the app sat in the background) or
+        // there is none. Only reopening the app gets a fresh one, so say that rather
+        // than leaving a blank screen.
+        const store = useAppStore.getState();
+        const expired = reauthErr?.response?.data?.code === 'INITDATA_EXPIRED';
+        store.setToken(null);
+        store.setUser(null);
+        store.setAppError(
+          translate(undefined, expired ? 'auth.expired' : 'auth.error'),
+          expired ? 'reopen' : 'reload'
+        );
+        return Promise.reject(err);
+      }
     }
 
     // A ban now takes effect on the next request rather than the next sign-in, so it
