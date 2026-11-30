@@ -51,7 +51,7 @@ loyihaning markaziy reposi: hujjatlar faqat shu yerda saqlanadi.
 
 ## Avtonomiya
 - Tahlil, audit, reja, qoralama, hisobot: **so'ramasdan**
-- Kod o'zgarishi: **so'ramasdan, faqat alohida branch va PR orqali**. Merge va deploy egasining ruxsati bilan
+- Kod o'zgarishi: **so'ramasdan**, `tiloch-tayyorlash` branch'ida. Testlar, typecheck va build o'tgach **main'ga o'zi birlashtiradi va deploy qiladi** (egasi qarori, 2026-11-30). Istisno: ma'lumot o'chiradigan migratsiya, narx yoki to'lovga oid o'zgarish — avval so'raladi
 - Post va xabarlar: **faqat egasi tasdiqlaganlari** (`docs/marketing/navbat.md`)
 - Reklama, pul sarflash, narx va aksiyalar: **har safar so'ra**
 

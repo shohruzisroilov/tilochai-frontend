@@ -14,3 +14,4 @@ Yangi qarorni oxiriga qo'shing.
 | 2026-11-30 | Taklif bilan kelgan do'st ham +15 daqiqa oladi | Havolani ulashishga ikkala tomonda sabab | egasi |
 | 2026-11-30 | Landing'da haqiqiy raqamlar (100 dan oshsa) va tasdiqlangan sharhlar (ism + familiya bosh harfi) | Ijtimoiy dalil; kichik raqam ishonchni pasaytiradi | egasi |
 | 2026-11-30 | Ilova tili darajaga qarab: A1–A2 o'zbekcha, B1+ inglizcha; sozlamada Avto/O'zbekcha/English | Auditoriya o'zbek; boshlang'ich o'quvchi interfeysni tushunsin, yuqori darajada interfeys til mashqi bo'lib qoladi | egasi |
+| 2026-11-30 | Sinovdan o'tgan har bir bosqich jamoa tomonidan main'ga birlashtirilib, deploy qilinadi (ma'lumot o'chirish, narx va to'lov bundan mustasno) | Egasi har birini o'zi birlashtirmasin, ish tezroq chiqsin | egasi |
