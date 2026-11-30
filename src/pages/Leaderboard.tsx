@@ -10,7 +10,6 @@ import { Flame, Star, Trophy, Crown, Calendar, BarChart3 } from 'lucide-react';
 
 function Row({ row, index, me, valueText, isRated }: { row: any; index: number; me: any; valueText: React.ReactNode; isRated?: boolean }) {
   const t = useT();
-  const tr = useTr();
   const isMe = me && row.id === me;
   const name = row.display_name || row.username || t('common.anonymous');
   const rank = index + 1;

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { useMutation } from '@tanstack/react-query';
 import { updateMe, updateNotifications } from '../api/endpoints';

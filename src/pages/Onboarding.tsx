@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { updateMe, trackEvent } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';

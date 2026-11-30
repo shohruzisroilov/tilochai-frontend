@@ -96,16 +96,6 @@ export interface SavedQuestion {
   savedAt: string;
 }
 
-export interface AppReview {
-  id: string | number;
-  rating: number;
-  comment?: string;
-  display_name?: string;
-  avatar_url?: string;
-  username?: string;
-  created_at: string;
-}
-
 /** One person in the home lobby (GET /lobby, backend lobbyRoutes.ts). */
 export interface LobbyPartner {
   id: string;

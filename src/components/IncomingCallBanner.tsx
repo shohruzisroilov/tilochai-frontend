@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { PhoneCall, PhoneOff } from 'lucide-react';
 import Avatar from './Avatar';
 import useAppStore from '../store/useAppStore';

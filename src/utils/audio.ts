@@ -205,29 +205,6 @@ export function playModalCloseSound() {
   } catch {}
 }
 
-export function playSuccessSound() {
-  const vol = canPlay('ui');
-  if (!vol) return;
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    playTone(ctx, { freq: 523.25, duration: 0.12, peakGain: 0.16 * vol });
-    playTone(ctx, { freq: 659.25, startOffset: 0.065, duration: 0.14, peakGain: 0.17 * vol });
-    playTone(ctx, { freq: 783.99, startOffset: 0.13, duration: 0.24, peakGain: 0.2 * vol });
-  } catch {}
-}
-
-export function playErrorSound() {
-  const vol = canPlay('ui');
-  if (!vol) return;
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    playTone(ctx, { freq: 240, endFreq: 200, type: 'triangle', duration: 0.11, peakGain: 0.16 * vol });
-    playTone(ctx, { freq: 195, endFreq: 160, type: 'triangle', startOffset: 0.1, duration: 0.14, peakGain: 0.15 * vol });
-  } catch {}
-}
-
 export function playStarSound(starIndex = 3) {
   const vol = canPlay('ui');
   if (!vol) return;

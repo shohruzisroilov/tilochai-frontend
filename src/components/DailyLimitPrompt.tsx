@@ -1,4 +1,3 @@
-import React from 'react';
 import { Gift, Crown } from 'lucide-react';
 import { tapHaptic } from '../utils/haptics';
 

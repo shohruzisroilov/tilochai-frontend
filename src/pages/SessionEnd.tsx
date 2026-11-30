@@ -8,7 +8,7 @@ import { playStarSound } from '../utils/audio';
 import ReportSheet from '../components/ReportSheet';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import { getDailyQuota } from '../lib/utils';
-import { Star, Check, Flag, PartyPopper, LogOut, Clock, UserPlus, Gift } from 'lucide-react';
+import { Check, Flag, PartyPopper, LogOut, Clock, UserPlus, Gift } from 'lucide-react';
 
 function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   const tr = useTr();
@@ -74,7 +74,6 @@ export default function SessionEnd() {
       window.clearTimeout(id);
     };
   }, []);
-  const LABELS = ['', t('se.rate.1'), t('se.rate.2'), t('se.rate.3'), t('se.rate.4'), t('se.rate.5')];
   const [rating, setRating] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);

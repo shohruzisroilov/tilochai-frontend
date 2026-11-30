@@ -18,8 +18,6 @@ import { UZ } from './uz';
 export const SUPPORTED_LANGS = ['en', 'uz'] as const;
 export const DEFAULT_LANG = 'en';
 
-export type TranslationKey = string;
-
 export const TRANSLATIONS: Record<string, Record<string, string>> = {
   en: {
     'lang.en': 'English',

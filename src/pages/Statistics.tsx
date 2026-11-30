@@ -15,7 +15,6 @@ function parseKey(key: string): Date {
 
 function useTimeFmt() {
   const t = useT();
-  const tr = useTr();
   return (totalMinutes: number) => {
     const h = Math.floor(totalMinutes / 60);
     const m = totalMinutes % 60;

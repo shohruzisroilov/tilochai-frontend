@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getInvite } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
@@ -11,7 +11,7 @@ import { Button } from '../components/ui/button';
 export default function Invite() {
   const t = useT();
   const tr = useTr();
-  const { invite, setInvite, navigate, screenParams, user, setUser } = useAppStore();
+  const { invite, setInvite, navigate, screenParams, setUser } = useAppStore();
 
   useTelegramBackButton(() => navigate(screenParams?.from || 'profile'));
   const [error, setError] = useState('');

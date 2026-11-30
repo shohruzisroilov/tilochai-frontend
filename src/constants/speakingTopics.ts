@@ -1536,12 +1536,6 @@ export const PART3: Part3Topic[] = [
   },
 ];
 
-export const SPEAKING_TOPICS = {
-  part1: PART1,
-  part2: PART2,
-  part3: PART3,
-};
-
 export function topicsForPart(part: number): any[] {
   if (part === 1) return PART1;
   if (part === 2) return PART2;
@@ -1551,39 +1545,4 @@ export function topicsForPart(part: number): any[] {
 export function findTopic(part: number, topicId: string): any {
   const list = topicsForPart(part);
   return list.find((t: any) => t.id === topicId) || list[0];
-}
-
-export function getQuestionItem(part: number, topicId: string, index = 0) {
-  if (part === 1) {
-    const topic = PART1.find((t) => t.id === topicId) || PART1[0];
-    const safeIndex = index % (topic.questions.length || 1);
-    return {
-      part: 1,
-      topicId: topic.id,
-      topicTitle: topic.title,
-      index: safeIndex,
-      text: topic.questions[safeIndex] || '',
-      totalInTopic: topic.questions.length,
-    };
-  } else if (part === 2) {
-    const topic = PART2.find((t) => t.id === topicId) || PART2[0];
-    return {
-      part: 2,
-      topicId: topic.id,
-      topicTitle: topic.title,
-      cue: topic.cue,
-      bullets: topic.bullets,
-    };
-  } else {
-    const topic = PART3.find((t) => t.id === topicId) || PART3[0];
-    const safeIndex = index % (topic.questions.length || 1);
-    return {
-      part: 3,
-      topicId: topic.id,
-      topicTitle: topic.title,
-      index: safeIndex,
-      text: topic.questions[safeIndex] || '',
-      totalInTopic: topic.questions.length,
-    };
-  }
 }

@@ -297,9 +297,8 @@ export default function Chat() {
     isCallActive, navigate, setCallActive,
     livekitToken, livekitUrl,
     clearSession, setMatchingStatus,
-    partnerConnected, setPartnerConnected,
-    user, updateUser, addMessage,
-    speakingTopicId,
+    partnerConnected,
+    user,
   } = useAppStore(
     useShallow((s) => ({
       session: s.session,
@@ -313,11 +312,7 @@ export default function Chat() {
       clearSession: s.clearSession,
       setMatchingStatus: s.setMatchingStatus,
       partnerConnected: s.partnerConnected,
-      setPartnerConnected: s.setPartnerConnected,
       user: s.user,
-      updateUser: s.updateUser,
-      addMessage: s.addMessage,
-      speakingTopicId: s.speakingTopicId,
     }))
   );
   const { joinSession, sendMessage, sendTyping } = useSocket();
@@ -424,7 +419,7 @@ export default function Chat() {
     navigate('session_end', { sessionId: session?.id, elapsed });
   }
 
-  const { isPremium, dailyLimit, isUnlimited, availableMinutes } = getDailyQuota(user);
+  const { dailyLimit, isUnlimited, availableMinutes } = getDailyQuota(user);
   const maxAllowedSeconds = isUnlimited ? Infinity : Math.max(60, availableMinutes * 60);
 
   const handleLimitReached = useCallback(() => {

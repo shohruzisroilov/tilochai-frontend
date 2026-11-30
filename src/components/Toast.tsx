@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import useAppStore from '../store/useAppStore';
 import { useLang } from '../i18n';
 import { localizeMessage } from '../i18n/messages';

@@ -36,15 +36,3 @@ export function getDailyQuota(user?: User | null): {
   const availableMinutes = typeof user?.availableMinutes === 'number' ? user.availableMinutes : computed;
   return { isPremium, dailyLimit, isUnlimited: false, availableMinutes };
 }
-
-/** Formats an ISO timestamp into a short relative string using i18n keys. */
-export function formatTimeAgo(dateStr: string | undefined, t: (key: string, params?: any) => string): string {
-  if (!dateStr) return '';
-  const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
-  if (diff < 60) return t('time.justNow');
-  if (diff < 3600) return t('time.minAgo', { n: Math.floor(diff / 60) });
-  if (diff < 86400) return t('time.hourAgo', { n: Math.floor(diff / 3600) });
-  const d = Math.floor(diff / 86400);
-  if (d < 7) return t('time.dayAgo', { n: d });
-  return new Date(dateStr).toLocaleDateString([], { day: 'numeric', month: 'short' });
-}

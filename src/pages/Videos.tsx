@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Clapperboard, Play, RefreshCw, AlertCircle, ChevronUp, ChevronDown, ExternalLink } from 'lucide-react';
 import { getVideos } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';

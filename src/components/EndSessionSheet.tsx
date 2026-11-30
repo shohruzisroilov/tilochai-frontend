@@ -1,4 +1,3 @@
-import React from 'react';
 import Modal from './Modal';
 import { useT } from '../i18n';
 import { playTapSound } from '../utils/audio';

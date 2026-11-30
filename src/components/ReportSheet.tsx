@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Modal from './Modal';
 import { reportSession, blockSession } from '../api/endpoints';
 import { useT } from '../i18n';

@@ -1,4 +1,3 @@
-import React from 'react';
 import Avatar from './Avatar';
 import { useT, useTr } from '../i18n';
 import { Flame, ChevronDown, Clock, Crown } from 'lucide-react';

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Mic, Bot, GraduationCap, ShieldCheck, Send, Copy, Check, Star } from 'lucide-react';
 import { BASE_URL } from '../api/client';
 

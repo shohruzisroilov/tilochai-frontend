@@ -1,4 +1,3 @@
-import React from 'react';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { WifiOff } from 'lucide-react';
