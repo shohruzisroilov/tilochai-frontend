@@ -8,9 +8,10 @@
 //   3. Aniq. Har bir ekran nima berishini aytadi: "10 daqiqa bepul",
 //      "band ball", "sherik topamiz" — mavhum va'da emas.
 //
-// Ilovaning ikkita ishi bor va matnlar shundan chetga chiqmasligi kerak:
-//   • jonli sherik bilan ingliz tilida gaplashish
-//   • to'liq IELTS Speaking mock topshirib, band ball olish
+// Ilovaning ishi — ingliz tilida gapirish mashqi, matnlar shundan chetga chiqmasligi kerak:
+//   • jonli sherik bilan 1-ga-1 suhbat
+//   • AI suhbatdosh bilan mashq
+// IELTS/CEFR mock olib tashlangan (docs/qarorlar.md): uni va'da qiluvchi matn yozmang.
 
 export const SUPPORTED_LANGS = ['en'] as const;
 export const DEFAULT_LANG = 'en';
@@ -305,8 +306,6 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'pm.step3': '3. Send it to {handle} on Telegram',
     'pm.step4': '4. Your account will be activated within 24 hours',
     'pm.send': 'Send Screenshot',
-    'pm.starsTitle': 'Pay with Telegram Stars',
-    'pm.starsSub': 'Turns on the moment you pay',
     'pm.month': 'month',
     'pm.months': 'months',
     'pm.best': 'Best price',
@@ -377,7 +376,6 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'ai.endWordsLabel': 'Words',
     'ai.endWpmLabel': 'Words / min',
 
-    'nav.mock': 'Exams',
     'profile.inviteSub': 'Get +15 bonus minutes for each friend',
     'profile.settingsSub': 'Level, gender and notifications',
     'vocab.newWord': 'New word',
@@ -404,18 +402,10 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'pm.freeTotal': '{n} total',
     'pm.standard': 'Standard',
     'pm.rowTalk': 'Talking',
-    'pm.rowIelts': 'IELTS Speaking mock',
-    'pm.rowIeltsSub': 'Parts 1, 2, 3 + band 0–9',
-    'pm.rowCefr': 'CEFR Multilevel mock',
-    'pm.rowCefrSub': 'National certificate format, A1–C1',
     'pm.rowMatch': 'Partner matching',
     'pm.rowMatchSub': 'Time spent in the queue',
-    'pm.rowAi': 'AI examiner feedback',
-    'pm.rowAiSub': 'Mistakes and what to work on',
     'pm.unlimited': 'Unlimited, 24/7',
-    'pm.perDayFull': '{n}× a day, full test',
     'pm.priority': 'Priority',
-    'pm.full': 'Every part explained',
 
     // ─── Channel gate ───────────────────────────────────────────────────────
     'sub.title': 'Join the channel',

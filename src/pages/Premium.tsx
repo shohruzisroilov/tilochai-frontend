@@ -18,10 +18,25 @@ import {
 
 const CARD_NUMBER = '9860190110799466';
 const CARD_HOLDER = 'Shohruz Isroilov';
-const AMOUNT_UZS = '26,000 UZS';
+/**
+ * Premium paketlari (egasi qarori, docs/qarorlar.md 2026-11-30). To'lov kartaga qo'lda bo'lgani uchun
+ * paket faqat to'lov xabarida ko'rsatiladi: admin uni o'qib, admin panelda shuncha oy beradi.
+ * Uzoq muddat arzonroq: 3 oy ~17%, 1 yil ~36% tejaydi.
+ */
+const PLANS = [
+  { months: 1, amount: 26000, label: '1 month', save: '' },
+  { months: 3, amount: 65000, label: '3 months', save: 'Save 17%' },
+  { months: 12, amount: 199000, label: '1 year', save: 'Save 36%' },
+] as const;
+
+const formatUzs = (n: number) => `${n.toLocaleString('en-US')} UZS`;
+const MONTHLY_UZS = formatUzs(PLANS[0].amount);
 const ADMIN_USERNAME = 'Shohruz_Isroilov';
 
 export default function Premium() {
+  const [planIdx, setPlanIdx] = useState(0);
+  const plan = PLANS[planIdx];
+  const AMOUNT_UZS = formatUzs(plan.amount);
   const { user, navigate, screenParams } = useAppStore();
   const [copied, setCopied] = useState(false);
   const [showRenew, setShowRenew] = useState(false);
@@ -69,7 +84,7 @@ export default function Premium() {
     const usernamePart = cleanUsername ? ` (@${cleanUsername})` : '';
 
     const msg = encodeURIComponent(
-      `Hello! I sent 26,000 so'm for Tiloch AI Premium.\n\n👤 Name: ${name}${usernamePart}\n\nHere is my payment receipt:`
+      `Hello! I sent ${plan.amount.toLocaleString('en-US')} so'm for Tiloch Premium (${plan.label}).\n\n👤 Name: ${name}${usernamePart}\n\nHere is my payment receipt:`
     );
     const url = `https://t.me/${ADMIN_USERNAME}?text=${msg}`;
     const wa = (window as any).Telegram?.WebApp;
@@ -118,8 +133,8 @@ export default function Premium() {
                 ? `Your Premium membership is active until ${expiryStr}.`
                 : 'You have unlimited daily talk time and priority matching.'
               : isUnlimited
-                ? `Enjoy unlimited free speaking, or upgrade for priority matching (${AMOUNT_UZS}/month).`
-                : `Practice free for ${freeMins} minutes every day, or upgrade to talk without limits for ${AMOUNT_UZS}/month.`}
+                ? `Enjoy unlimited free speaking, or upgrade for priority matching (${MONTHLY_UZS}/month).`
+                : `Practice free for ${freeMins} minutes every day, or upgrade to talk without limits for ${MONTHLY_UZS}/month.`}
           </p>
         </div>
 
@@ -178,7 +193,7 @@ export default function Premium() {
           <div className="prem-tier-card prem-tier-card--premium">
             <div className="prem-premium-ribbon">
               <Crown size={12} />
-              <span>{isPremium ? 'Active Plan' : 'Most Popular'}</span>
+              <span>{isPremium ? 'Active Plan' : 'Premium'}</span>
             </div>
 
             <div className="prem-tier-header">
@@ -235,6 +250,33 @@ export default function Premium() {
 
             {(!isPremium || showRenew) && (
               <>
+                {/* Paket tanlash: summa karta blokida va to'lov xabarida shu paketdan olinadi */}
+                <div role="radiogroup" aria-label="Choose a plan" className="grid grid-cols-3 gap-2">
+                  {PLANS.map((p, i) => (
+                    <button
+                      key={p.months}
+                      type="button"
+                      role="radio"
+                      aria-checked={planIdx === i}
+                      onClick={() => {
+                        tapHaptic('light');
+                        setPlanIdx(i);
+                      }}
+                      className={`min-h-[64px] rounded-2xl border px-2 py-2.5 text-center transition-colors ${
+                        planIdx === i
+                          ? 'border-amber-400 bg-amber-400/10'
+                          : 'border-[var(--border)] bg-[var(--surface)]'
+                      }`}
+                    >
+                      <div className="text-xs font-bold text-[var(--text-secondary)]">{p.label}</div>
+                      <div className="text-sm font-extrabold text-[var(--text-primary)] tabular-nums">
+                        {p.amount.toLocaleString('en-US')}
+                      </div>
+                      <div className="text-[11px] font-bold text-emerald-500 min-h-[14px]">{p.save}</div>
+                    </button>
+                  ))}
+                </div>
+
                 {/* Bank Card Box */}
                 <div className="prem-bank-card" onClick={handleCopyCard}>
                   <div className="prem-bank-card__top">

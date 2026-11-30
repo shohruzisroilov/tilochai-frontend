@@ -13,7 +13,7 @@ const BOT_USERNAME = 'tilochaibot';
  * Ilovaning o'zi inglizcha (A2), lekin bu sahifani hali ilovani ko'rmagan o'zbek o'quvchi o'qiydi,
  * shuning uchun u o'zbekcha ochiladi va inglizchaga almashtirsa bo'ladi. Matnlar
  * docs/marketing/matnlar.md dan olingan va faqat ilovada haqiqatan bor narsani va'da qiladi
- * (IELTS/CEFR mock serverda o'chirilgan, shuning uchun u tilga olinmaydi).
+ * (IELTS/CEFR mock olib tashlangan, shuning uchun u tilga olinmaydi).
  */
 type Lang = 'uz' | 'en';
 
