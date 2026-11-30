@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getMe, getMyRatings, updateMe } from '../api/endpoints';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
-import { useT } from '../i18n';
+import { useT, useTr } from '../i18n';
 import { tapHaptic } from '../utils/haptics';
 import { getDailyQuota } from '../lib/utils';
 import Avatar from '../components/Avatar';
@@ -64,6 +64,7 @@ interface RatingItem {
 export default function Profile() {
   const { user, stats, setStats, setRecentSessions, setUser, navigate, setHomeLoaded, setAppError } = useAppStore();
   const t = useT();
+  const tr = useTr();
 
   const [viewMode, setViewMode] = useState<'profile' | 'ratings'>('profile');
   const [ratingsList, setRatingsList] = useState<RatingItem[]>([]);
@@ -144,7 +145,7 @@ export default function Profile() {
               tapHaptic('light');
               setViewMode('profile');
             }}
-            aria-label="Back to profile"
+            aria-label={tr("Back to profile", "Profilga qaytish")}
           >
             <ArrowLeft size={20} />
           </button>
@@ -189,7 +190,7 @@ export default function Profile() {
               <Star size={40} className="mx-auto opacity-35 text-amber-400" />
               <p className="font-bold text-base text-[var(--text-primary)]">{t('profile.noRatingsYet')}</p>
               <p className="text-xs max-w-xs mx-auto leading-relaxed">
-                Complete 1-on-1 speaking practice sessions with partners to receive ratings and feedback.
+                {tr("Complete 1-on-1 speaking practice sessions with partners to receive ratings and feedback.", "Baho va fikr olish uchun sheriklar bilan 1-ga-1 suhbat qiling.")}
               </p>
             </div>
           )}
@@ -224,7 +225,7 @@ export default function Profile() {
                   className="px-2 py-1 rounded-lg bg-[var(--primary)] text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
                 >
                   <Check size={12} />
-                  <span>Save</span>
+                  <span>{tr("Save", "Saqlash")}</span>
                 </button>
               </div>
             ) : (
@@ -240,7 +241,7 @@ export default function Profile() {
                 <span className="truncate max-w-[190px]">{user?.bio || 'any topic?'}</span>
                 <span className="text-[var(--primary)] font-bold inline-flex items-center gap-0.5 text-[11px]">
                   <Pencil size={11} />
-                  <span>Edit</span>
+                  <span>{tr("Edit", "Tahrirlash")}</span>
                 </span>
               </button>
             )}
@@ -319,7 +320,7 @@ export default function Profile() {
         {/* Information (SpeakPal-style profile info card) */}
         <div className="profile__section-header">
           <UserIcon size={13} className="text-[var(--primary)]" />
-          <span>Information</span>
+          <span>{tr("Information", "Ma'lumot")}</span>
         </div>
         <div className="profile__card">
           <div className="profile__row" style={{ cursor: 'default' }}>
@@ -327,7 +328,7 @@ export default function Profile() {
               <Globe size={18} />
             </span>
             <div className="profile__row-text">
-              <span className="profile__row-sub">Native language</span>
+              <span className="profile__row-sub">{tr("Native language", "Ona tili")}</span>
               <span className="profile__row-title">{user?.nativeLang || 'Uzbek'}</span>
             </div>
           </div>
@@ -340,7 +341,7 @@ export default function Profile() {
               <BarChart2 size={18} />
             </span>
             <div className="profile__row-text">
-              <span className="profile__row-sub">English level</span>
+              <span className="profile__row-sub">{tr("English level", "Ingliz tili darajasi")}</span>
               <span className="profile__row-title">
                 {user?.level ? ({ 1: 'A1 (Beginner)', 2: 'A2 (Elementary)', 3: 'B1 (Intermediate)', 4: 'B2 (Upper intermediate)', 5: 'C1 (Advanced)', 6: 'C2 (Proficient)' }[user.level] || `Level ${user.level}`) : 'B1 (Intermediate)'}
               </span>
@@ -356,9 +357,9 @@ export default function Profile() {
               <UserIcon size={18} />
             </span>
             <div className="profile__row-text">
-              <span className="profile__row-sub">Gender</span>
+              <span className="profile__row-sub">{tr("Gender", "Jins")}</span>
               <span className="profile__row-title">
-                {user?.gender === 'male' ? 'Male' : user?.gender === 'female' ? 'Female' : 'Not set'}
+                {user?.gender === 'male' ? t('gender.male') : user?.gender === 'female' ? t('gender.female') : t('settings.genderNotSet')}
               </span>
             </div>
             <Chevron />
@@ -384,7 +385,7 @@ export default function Profile() {
             </span>
             <div className="profile__row-text">
               <span className="profile__row-title">Activity &amp; Stats</span>
-              <span className="profile__row-sub">Practice charts and talk history</span>
+              <span className="profile__row-sub">{tr("Practice charts and talk history", "Mashq grafigi va suhbatlar tarixi")}</span>
             </div>
             <Chevron />
           </button>
@@ -398,7 +399,7 @@ export default function Profile() {
               <Star size={18} />
             </span>
             <div className="profile__row-text">
-              <span className="profile__row-title">My Feedback</span>
+              <span className="profile__row-title">{tr("My Feedback", "Mening fikrim")}</span>
               <span className="profile__row-sub">{ratingCount} partner reviews received</span>
             </div>
             <span className="profile__row-val">{positivePct !== null ? `👍 ${positivePct}%` : 'New'}</span>
@@ -417,8 +418,8 @@ export default function Profile() {
               <Clapperboard size={18} />
             </span>
             <div className="profile__row-text">
-              <span className="profile__row-title">English Shorts</span>
-              <span className="profile__row-sub">Watch short videos for your level</span>
+              <span className="profile__row-title">{tr("English Shorts", "Inglizcha Shorts")}</span>
+              <span className="profile__row-sub">{tr("Watch short videos for your level", "Darajangizga mos qisqa videolar")}</span>
             </div>
             <Chevron />
           </button>
@@ -442,8 +443,8 @@ export default function Profile() {
               <Crown size={18} />
             </span>
             <div className="profile__row-text">
-              <span className="profile__row-title">Plans &amp; Premium</span>
-              <span className="profile__row-sub">{isPremium ? 'Unlimited Premium Active' : 'Unlimited Speaking (26,000 UZS)'}</span>
+              <span className="profile__row-title">{tr('Plans & Premium', 'Tariflar va Premium')}</span>
+              <span className="profile__row-sub">{isPremium ? tr('Unlimited Premium Active', 'Cheksiz Premium faol') : tr('Unlimited Speaking (26,000 UZS)', "Cheksiz suhbat (26 000 so'm)")}</span>
             </div>
             <Chevron />
           </button>

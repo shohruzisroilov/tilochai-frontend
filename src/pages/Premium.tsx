@@ -3,6 +3,7 @@ import useAppStore from '../store/useAppStore';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 import { getDailyQuota } from '../lib/utils';
 import { trackEvent } from '../api/endpoints';
+import { useTr } from '../i18n';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -24,16 +25,18 @@ const CARD_HOLDER = 'Shohruz Isroilov';
  * Uzoq muddat arzonroq: 3 oy ~17%, 1 yil ~36% tejaydi.
  */
 const PLANS = [
-  { months: 1, amount: 26000, label: '1 month', save: '' },
-  { months: 3, amount: 65000, label: '3 months', save: 'Save 17%' },
-  { months: 12, amount: 199000, label: '1 year', save: 'Save 36%' },
+  { months: 1, amount: 26000, label: '1 month', labelUz: '1 oy', save: '', saveUz: '' },
+  { months: 3, amount: 65000, label: '3 months', labelUz: '3 oy', save: 'Save 17%', saveUz: '17% tejash' },
+  { months: 12, amount: 199000, label: '1 year', labelUz: '1 yil', save: 'Save 36%', saveUz: '36% tejash' },
 ] as const;
 
 const formatUzs = (n: number) => `${n.toLocaleString('en-US')} UZS`;
 const MONTHLY_UZS = formatUzs(PLANS[0].amount);
+const MONTHLY_UZS_UZ = `${PLANS[0].amount.toLocaleString('ru-RU').replace(/\u00a0/g, ' ')} so'm`;
 const ADMIN_USERNAME = 'Shohruz_Isroilov';
 
 export default function Premium() {
+  const tr = useTr();
   const [planIdx, setPlanIdx] = useState(0);
   const plan = PLANS[planIdx];
   const AMOUNT_UZS = formatUzs(plan.amount);
@@ -105,10 +108,10 @@ export default function Premium() {
     <div className="prem-page">
       {/* Top Bar */}
       <div className="prem-topbar">
-        <button type="button" className="prem-back" onClick={() => { tapHaptic('light'); back(); }} aria-label="Go Back">
+        <button type="button" className="prem-back" onClick={() => { tapHaptic('light'); back(); }} aria-label={tr("Go Back", "Orqaga")}>
           <ArrowLeft size={20} />
         </button>
-        <h1 className="prem-topbar-title">Plans &amp; Premium</h1>
+        <h1 className="prem-topbar-title">{tr('Plans & Premium', 'Tariflar va Premium')}</h1>
         <div style={{ width: 44 }} />
       </div>
 
@@ -122,10 +125,10 @@ export default function Premium() {
             ) : (
               <Sparkles size={14} className="prem-sparkle" />
             )}
-            <span>{isPremium ? 'Premium is Active!' : 'Choose Your Plan'}</span>
+            <span>{isPremium ? tr('Premium is Active!', 'Premium yoqilgan!') : tr('Choose Your Plan', 'Tarifni tanlang')}</span>
           </div>
           <h2 className="prem-hero__title">
-            {isPremium ? 'Unlimited Speaking Unlocked' : 'Speak English Without Limits'}
+            {isPremium ? tr('Unlimited Speaking Unlocked', 'Cheksiz suhbat ochildi') : tr('Speak English Without Limits', 'Ingliz tilida cheklovsiz gapiring')}
           </h2>
           <p className="prem-hero__sub">
             {isPremium
@@ -133,8 +136,8 @@ export default function Premium() {
                 ? `Your Premium membership is active until ${expiryStr}.`
                 : 'You have unlimited daily talk time and priority matching.'
               : isUnlimited
-                ? `Enjoy unlimited free speaking, or upgrade for priority matching (${MONTHLY_UZS}/month).`
-                : `Practice free for ${freeMins} minutes every day, or upgrade to talk without limits for ${MONTHLY_UZS}/month.`}
+                ? tr(`Enjoy unlimited free speaking, or upgrade for priority matching (${MONTHLY_UZS}/month).`, `Hozir suhbat bepul va cheksiz. Ustuvor sherik topish uchun Premium: oyiga ${MONTHLY_UZS_UZ}.`)
+                : tr(`Practice free for ${freeMins} minutes every day, or upgrade to talk without limits for ${MONTHLY_UZS}/month.`, `Har kuni ${freeMins} daqiqa bepul mashq qiling yoki cheksiz suhbat uchun Premium oling: oyiga ${MONTHLY_UZS_UZ}.`)}
           </p>
         </div>
 
@@ -145,12 +148,12 @@ export default function Premium() {
             <div className="prem-tier-card prem-tier-card--free">
               <div className="prem-tier-header">
                 <div>
-                  <span className="prem-tier-tag">Free Plan</span>
-                  <h3 className="prem-tier-name">Standard Free</h3>
+                  <span className="prem-tier-tag">{tr("Free Plan", "Bepul tarif")}</span>
+                  <h3 className="prem-tier-name">{tr("Standard Free", "Oddiy bepul")}</h3>
                 </div>
                 <div className="prem-tier-price">
                   <span className="prem-tier-amount">0</span>
-                  <span className="prem-tier-period">UZS</span>
+                  <span className="prem-tier-period">{tr('UZS', "so'm")}</span>
                 </div>
               </div>
 
@@ -159,19 +162,19 @@ export default function Premium() {
                   <CheckCircle2 size={16} className="prem-feat-icon text-emerald-400" />
                   <span>
                     {isUnlimited ? (
-                      <><strong>Unlimited free</strong> speaking right now</>
+                      <>{tr('Unlimited free speaking right now', 'Hozir suhbat cheksiz va bepul')}</>
                     ) : (
-                      <><strong>{freeMins} free minutes</strong> every single day</>
+                      <><strong>{tr(`${freeMins} free minutes`, `${freeMins} daqiqa bepul`)}</strong> {tr('every single day', 'har kuni')}</>
                     )}
                   </span>
                 </li>
                 <li>
                   <CheckCircle2 size={16} className="prem-feat-icon text-emerald-400" />
-                  <span>Talk with real partners anytime</span>
+                  <span>{tr("Talk with real partners anytime", "Jonli sheriklar bilan istalgan vaqtda gaplashing")}</span>
                 </li>
                 <li>
                   <Users size={16} className="prem-feat-icon text-sky-400" />
-                  <span>Invite friends to get <strong>+15 bonus minutes</strong> each</span>
+                  <span>{tr('Invite friends: you both get +15 bonus minutes', "Do'st taklif qiling: ikkalangizga +15 bonus daqiqa")}</span>
                 </li>
               </ul>
 
@@ -184,7 +187,7 @@ export default function Premium() {
                 }}
               >
                 <Users size={16} />
-                <span>Invite Friends (+15m)</span>
+                <span>{tr("Invite Friends (+15m)", "Do'st taklif qilish (+15 daq)")}</span>
               </button>
             </div>
           )}
@@ -193,42 +196,42 @@ export default function Premium() {
           <div className="prem-tier-card prem-tier-card--premium">
             <div className="prem-premium-ribbon">
               <Crown size={12} />
-              <span>{isPremium ? 'Active Plan' : 'Premium'}</span>
+              <span>{isPremium ? tr('Active Plan', 'Faol tarif') : 'Premium'}</span>
             </div>
 
             <div className="prem-tier-header">
               <div>
-                <span className="prem-tier-tag prem-tier-tag--gold">Unlimited</span>
+                <span className="prem-tier-tag prem-tier-tag--gold">{tr("Unlimited", "Cheksiz")}</span>
                 <h3 className="prem-tier-name text-amber-300 flex items-center gap-1.5">
                   <Crown size={18} className="text-amber-400" /> Premium
                 </h3>
               </div>
               <div className="prem-tier-price">
                 <span className="prem-tier-amount text-amber-300">26 000</span>
-                <span className="prem-tier-period">UZS / month</span>
+                <span className="prem-tier-period">{tr("UZS / month", "so'm / oy")}</span>
               </div>
             </div>
 
             <ul className="prem-features-list">
               <li>
                 <Zap size={16} className="prem-feat-icon text-amber-400" />
-                <span><strong>Unlimited speaking time</strong> (no daily limit)</span>
+                <span><strong>{tr('Unlimited speaking time', 'Cheksiz suhbat vaqti')}</strong> {tr('(no daily limit)', '(kunlik limitsiz)')}</span>
               </li>
               <li>
                 <Zap size={16} className="prem-feat-icon text-amber-400" />
-                <span><strong>Priority matching</strong> - connect faster</span>
+                <span><strong>{tr('Priority matching', 'Ustuvor sherik topish')}</strong> {tr('- connect faster', '- tezroq ulanasiz')}</span>
               </li>
               <li>
                 <Zap size={16} className="prem-feat-icon text-amber-400" />
-                <span><strong>AI partner</strong> - 30 minutes every day</span>
+                <span><strong>{tr('AI partner', 'AI suhbatdosh')}</strong> {tr('- 30 minutes every day', '- har kuni 30 daqiqa')}</span>
               </li>
               <li>
                 <Crown size={16} className="prem-feat-icon text-amber-400" />
-                <span><strong>Crown badge</strong> on your profile</span>
+                <span><strong>{tr('Crown badge', 'Toj belgisi')}</strong> {tr('on your profile', 'profilingizda')}</span>
               </li>
               <li>
                 <CheckCircle2 size={16} className="prem-feat-icon text-amber-400" />
-                <span>No limit in the middle of a talk</span>
+                <span>{tr("No limit in the middle of a talk", "Suhbat o'rtasida limit tugamaydi")}</span>
               </li>
             </ul>
 
@@ -241,7 +244,7 @@ export default function Premium() {
                   setShowRenew((v) => !v);
                 }}
               >
-                <span>{showRenew ? 'Hide Renewal Details' : 'Extend / Renew Membership'}</span>
+                <span>{showRenew ? tr('Hide Renewal Details', 'Yopish') : tr('Extend / Renew Membership', 'Uzaytirish')}</span>
                 <ChevronDown
                   size={16}
                   style={{
@@ -255,7 +258,7 @@ export default function Premium() {
             {(!isPremium || showRenew) && (
               <>
                 {/* Paket tanlash: summa karta blokida va to'lov xabarida shu paketdan olinadi */}
-                <div role="radiogroup" aria-label="Choose a plan" className="grid grid-cols-3 gap-2">
+                <div role="radiogroup" aria-label={tr("Choose a plan", "Tarifni tanlang")} className="grid grid-cols-3 gap-2">
                   {PLANS.map((p, i) => (
                     <button
                       key={p.months}
@@ -272,11 +275,11 @@ export default function Premium() {
                           : 'border-[var(--border)] bg-[var(--surface)]'
                       }`}
                     >
-                      <div className="text-xs font-bold text-[var(--text-secondary)]">{p.label}</div>
+                      <div className="text-xs font-bold text-[var(--text-secondary)]">{tr(p.label, p.labelUz)}</div>
                       <div className="text-sm font-extrabold text-[var(--text-primary)] tabular-nums">
                         {p.amount.toLocaleString('en-US')}
                       </div>
-                      <div className="text-[11px] font-bold text-emerald-500 min-h-[14px]">{p.save}</div>
+                      <div className="text-[11px] font-bold text-emerald-500 min-h-[14px]">{tr(p.save, p.saveUz)}</div>
                     </button>
                   ))}
                 </div>
@@ -296,7 +299,7 @@ export default function Premium() {
 
                   <div className="prem-bank-card__bot">
                     <div>
-                      <span className="prem-bank-card__sublabel">Card Holder</span>
+                      <span className="prem-bank-card__sublabel">{tr("Card Holder", "Karta egasi")}</span>
                       <p className="prem-bank-card__holder">{CARD_HOLDER}</p>
                     </div>
                     <button
@@ -308,7 +311,7 @@ export default function Premium() {
                       className={`prem-copy-btn ${copied ? 'copied' : ''}`}
                     >
                       {copied ? <Check size={14} /> : <Copy size={14} />}
-                      <span>{copied ? 'Copied!' : 'Copy Card'}</span>
+                      <span>{copied ? tr('Copied!', 'Nusxalandi!') : tr('Copy Card', 'Kartani nusxalash')}</span>
                     </button>
                   </div>
                 </div>
@@ -317,15 +320,15 @@ export default function Premium() {
                 <div className="prem-steps">
                   <div className="prem-step">
                     <span className="prem-step__num">1</span>
-                    <p>Transfer <strong>{AMOUNT_UZS}</strong> to the card above</p>
+                    <p>{tr('Transfer', 'Yuqoridagi kartaga')} <strong>{AMOUNT_UZS}</strong> {tr('to the card above', "o'tkazing")}</p>
                   </div>
                   <div className="prem-step">
                     <span className="prem-step__num">2</span>
-                    <p>Take a screenshot of your payment receipt</p>
+                    <p>{tr("Take a screenshot of your payment receipt", "To'lov chekining skrinshotini oling")}</p>
                   </div>
                   <div className="prem-step">
                     <span className="prem-step__num">3</span>
-                    <p>Send the receipt on Telegram to <strong>@{ADMIN_USERNAME}</strong></p>
+                    <p>{tr('Send the receipt on Telegram to', "Chekni Telegram'da shu manzilga yuboring:")} <strong>@{ADMIN_USERNAME}</strong></p>
                   </div>
                 </div>
 
@@ -335,10 +338,10 @@ export default function Premium() {
                   onClick={handleSendReceipt}
                 >
                   <Send size={18} />
-                  <span>Send Receipt to Admin</span>
+                  <span>{tr("Send Receipt to Admin", "Chekni adminga yuborish")}</span>
                 </button>
                 <p className="prem-note">
-                  Your Premium will be activated right after the admin verifies your receipt.
+                  {tr("Your Premium will be activated right after the admin verifies your receipt.", "Admin chekni tekshirgach, Premium darhol yoqiladi.")}
                 </p>
               </>
             )}

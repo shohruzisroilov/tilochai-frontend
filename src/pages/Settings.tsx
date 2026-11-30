@@ -3,7 +3,7 @@ import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { useMutation } from '@tanstack/react-query';
 import { updateMe, updateNotifications } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
-import { useT, useLangPref, setLangPref } from '../i18n';
+import { useT, useLangPref, setLangPref, useTr } from '../i18n';
 import { selectionHaptic, tapHaptic } from '../utils/haptics';
 import { ArrowLeft, ChevronRight, Gauge, User, Bell, Check, Loader2, Mic, Volume2, VolumeX, Square, Globe } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -39,6 +39,7 @@ const TITLES: Record<string, string> = {
 export default function Settings() {
   const { user, setUser, navigate, screenParams, setMicErrorModal } = useAppStore();
   const t = useT();
+  const tr = useTr();
   const langPref = useLangPref();
 
   useTelegramBackButton(() => back());
@@ -221,7 +222,7 @@ export default function Settings() {
     <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)]">
       {/* Topbar */}
       <div className="flex items-center justify-between px-4 pb-3 pt-[calc(12px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
-        <Button variant="ghost" size="icon" aria-label="Back" className="w-11 h-11 rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]" onClick={back}>
+        <Button variant="ghost" size="icon" aria-label={tr("Back", "Orqaga")} className="w-11 h-11 rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]" onClick={back}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <h1 className="text-base font-bold text-[var(--text-primary)]">{t(TITLES[section])}</h1>
@@ -530,7 +531,7 @@ export default function Settings() {
         {section === 'mic' && (
           <div className="space-y-4">
             <p className="text-xs text-[var(--text-secondary)] px-1">
-              Verify your microphone permissions and audio clarity before starting calls.
+              {tr("Verify your microphone permissions and audio clarity before starting calls.", "Qo'ng'iroqdan oldin mikrofon ruxsati va ovoz sifatini tekshiring.")}
             </p>
 
             <Card className="p-6 border-[var(--border)] bg-[var(--surface)] rounded-2xl shadow-lg text-center flex flex-col items-center gap-4">
@@ -574,7 +575,7 @@ export default function Settings() {
               {micStatus === 'testing' && (
                 <div
                   className="w-full max-w-[240px] h-12 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] flex items-end justify-center gap-1 py-2"
-                  aria-label="Live microphone input level"
+                  aria-label={tr("Live microphone input level", "Mikrofon ovoz darajasi")}
                 >
                   {micBars.map((levelPct, idx) => (
                     <span
@@ -594,7 +595,7 @@ export default function Settings() {
                 {micStatus === 'testing' ? (
                   <>
                     <Square className="w-3.5 h-3.5 mr-2 fill-current" />
-                    Stop Test
+                    {tr("Stop Test", "Testni to'xtatish")}
                   </>
                 ) : micStatus === 'ok' ? (
                   'Test Again'
@@ -611,7 +612,7 @@ export default function Settings() {
           <div className="space-y-3 animate-in fade-in duration-200">
             <Card className="p-4 border-[var(--border)] bg-[var(--surface)] rounded-2xl space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[var(--text-primary)]">Master Volume</span>
+                <span className="text-sm font-bold text-[var(--text-primary)]">{tr("Master Volume", "Umumiy ovoz")}</span>
                 <span className="text-xs font-extrabold text-[var(--primary)] num">
                   {Math.round(soundCfg.masterVolume * 100)}%
                 </span>
@@ -627,7 +628,7 @@ export default function Settings() {
                   setSoundCfg(updateSoundSettings({ masterVolume: v }));
                 }}
                 className="w-full accent-[#7C3AED] cursor-pointer"
-                aria-label="Master volume"
+                aria-label={tr("Master volume", "Umumiy ovoz")}
               />
             </Card>
 
@@ -694,7 +695,7 @@ export default function Settings() {
                 playConfirmSound();
               }}
             >
-              Test Sound
+              {tr("Test Sound", "Ovozni sinash")}
             </Button>
           </div>
         )}
