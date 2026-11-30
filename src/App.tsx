@@ -13,7 +13,7 @@ import BottomNav from './components/BottomNav';
 import MicPermissionModal from './components/MicPermissionModal';
 import IncomingCallBanner from './components/IncomingCallBanner';
 import { lazyWithRetry } from './utils/lazyWithRetry';
-import { trNow } from './i18n';
+import { trNow, useLang } from './i18n';
 
 const PublicLanding = lazyWithRetry(() => import('./components/PublicLanding.tsx'));
 
@@ -129,13 +129,15 @@ function TelegramApp() {
     );
   useAuth();
   useSocket();
+  const uiLang = useLang();
 
-  // index.html o'zbekcha (lang="uz") — u ochiq landing va qidiruv tizimlari uchun. Ilovaning
-  // o'zi inglizcha, shuning uchun kirgandan keyin brauzer tarjima taklif qilmasin va ekran
-  // o'quvchi matnni inglizcha o'qisin.
+  // index.html o'zbekcha (lang="uz") — u ochiq landing va qidiruv tizimlari uchun. Kirgandan
+  // keyin interfeys tili darajaga qarab (A1–A2 o'zbekcha, B1+ inglizcha), shuning uchun
+  // <html lang> ham shunga mos: ekran o'quvchi to'g'ri talaffuz qilsin, brauzer keraksiz
+  // tarjima taklif qilmasin. Ilgari har doim 'en' qo'yilardi.
   useEffect(() => {
-    if (user) document.documentElement.lang = 'en';
-  }, [user]);
+    if (user) document.documentElement.lang = uiLang;
+  }, [user, uiLang]);
 
   if (isAuthLoading) return <LoadingScreen />;
 

@@ -16,13 +16,20 @@ export default function Toast() {
 
   if (!appError) return null;
 
-  const lower = appError.toLowerCase();
+  // Asl va tarjima qilingan matn birga tekshiriladi: ba'zi joylar (Chat.tsx) xabarni
+  // allaqachon o'zbekcha uzatadi va u ilgari xato (qizil) sifatida ko'rinardi.
+  const lower = `${appError} ${localizeMessage(appError, 'uz')}`.toLowerCase();
   const isSuccess =
     lower.includes('added') ||
     lower.includes('sent') ||
-    lower.includes('now your speaking friend') ||
+    lower.includes('now your friend') ||
+    lower.includes('unblocked') ||
     lower.includes('saved') ||
-    lower.includes('copied');
+    lower.includes('copied') ||
+    lower.includes("qo'shildi") ||
+    lower.includes('yuborildi') ||
+    lower.includes("blokdan chiqarildi") ||
+    lower.includes('saqlandi');
   const isInfo = !isSuccess && lower.includes(': ');
   const dotColor = isSuccess
     ? 'var(--success)'

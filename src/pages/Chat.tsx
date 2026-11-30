@@ -426,9 +426,8 @@ export default function Chat() {
     setEnding(true);
     playCallEndSound();
     notifyHaptic('warning');
-    if (session?.id) {
-      try { endSession(session.id); } catch {}
-    }
+    // await'siz chaqiruv: try/catch rad etishni ushlamaydi, shuning uchun .catch.
+    if (session?.id) endSession(session.id).catch(() => {});
     navigate('session_end', {
       sessionId: session?.id,
       elapsed: maxAllowedSeconds,
@@ -459,9 +458,8 @@ export default function Chat() {
     stopAllCallLoops();
     playCallEndSound();
     notifyHaptic('warning');
-    if (session?.id) {
-      try { endSession(session.id); } catch {}
-    }
+    // Sherik ketganda sessiya ko'pincha serverda allaqachon yopilgan (404) — bu normal.
+    if (session?.id) endSession(session.id).catch(() => {});
     navigate('session_end', { sessionId: session?.id, elapsed: elapsedRef.current, reason: 'partner_left' });
   }, [ending, session?.id, navigate]);
 

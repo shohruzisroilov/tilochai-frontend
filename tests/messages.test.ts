@@ -10,6 +10,10 @@ describe('localizeMessage', () => {
     assert.equal(localizeMessage('Aziza is busy right now', 'uz'), 'Aziza hozir band');
     assert.equal(localizeMessage('Your friend is busy right now', 'uz'), "Do'stingiz hozir band");
   });
+  it("do'stlik bildirishnomalari", () => {
+    assert.equal(localizeMessage('Aziza sent you a friend request', 'uz'), "Aziza sizga do'stlik so'rovi yubordi");
+    assert.equal(localizeMessage('Aziza is now your friend!', 'uz'), "Aziza endi do'stingiz!");
+  });
   it("inglizcha interfeysda va noma'lum xabarda o'zgarmaydi", () => {
     assert.equal(localizeMessage('Friend request sent!', 'en'), 'Friend request sent!');
     assert.equal(localizeMessage('Some new server error', 'uz'), 'Some new server error');
