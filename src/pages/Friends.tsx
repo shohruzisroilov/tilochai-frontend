@@ -481,7 +481,7 @@ export default function Friends() {
                   No Friends yet
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Talk with someone 1-on-1 or add partners from the Calls tab to message and call when they are online.
+                  Talk with a partner, then add them as a friend. You can message and call friends when they are online. Past calls are in Contacts.
                 </p>
               </div>
               <div className="flex items-center justify-center gap-2 pt-1">
