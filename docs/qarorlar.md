@@ -5,3 +5,8 @@ Yangi qarorni oxiriga qo'shing.
 
 | Sana | Qaror | Sabab | Kim |
 |---|---|---|---|
+| 2026-11-30 | Premium narxi: 26 000 so'm/oy, 65 000 so'm/3 oy, 199 000 so'm/yil | Uzoq muddatga chegirma o'rtacha to'lovni oshiradi, hozirgi oylik narx o'zgarmaydi | egasi |
+| 2026-11-30 | Premium'da AI suhbat kuniga 30 daqiqa (`premium_ai_daily_minutes`), jonli suhbat cheksiz | AI daqiqasi ~$0.02; cheksiz AI ko'p ishlatuvchida zarar qiladi | egasi |
+| 2026-11-30 | To'lov faqat kartaga qo'lda o'tkazma, Telegram Stars qo'shilmaydi | Komissiya yo'q; egasi to'lovlarni o'zi tasdiqlaydi | egasi |
+| 2026-11-30 | IELTS/CEFR mock olib tashlandi (kod va matnlar). DB jadvallari hozircha qoldirildi | O'chirish o'tgan test ma'lumotlarini qaytarib bo'lmas darajada yo'q qiladi, alohida tasdiq kerak | egasi |
+| 2026-11-30 | Landing va bot o'zbekcha, ilova ichi inglizcha (A2) qoladi | Auditoriya o'zbek; ilova til mashqi uchun inglizcha | jamoa |

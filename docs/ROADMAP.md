@@ -7,13 +7,12 @@
 Manbalar: `docs/dizayn/audit.md`, `docs/marketing/audit.md`, `docs/biznes/audit.md`, `docs/texnik/audit.md`,
 tayyor matnlar `docs/marketing/matnlar.md`.
 
-## Egasiga savollar (qaroringiz kerak)
-- [ ] **Premium narxi:** biznes audit 2 variant beradi (A: 26k/oy, 65k/3 oy, 199k/yil; B: Plus 29k + Pro 59k). Qaysi biri?
-- [ ] **AI xarajati:** Premium foydalanuvchiga AI suhbat kuniga necha daqiqa? (Cheksiz AI hozirgi narxda zarar qiladi.)
-- [ ] **Telegram Stars to'lovi** kerakmi? Hozir faqat karta orqali qo'lda (24 soatgacha kutish) — reklama oqimida tor joy.
-- [ ] **IELTS/CEFR mock** qaytariladimi? Serverda o'chirilgan (410). Qaytsa, faqat arzon baholash modeli bilan.
-- [ ] **Yangi kelgan do'stga ham bonus** beriladimi? Hozir faqat taklif qiluvchi oladi (matnlar shunga moslandi).
-- [ ] **Haqiqiy raqamlar va sharhlar** landing'da ishlatilsinmi (suhbatlar soni, foydalanuvchi sharhlari)?
+## Egasiga savollar
+- [ ] **Eski IELTS/CEFR test jadvallari** (o'tgan testlar va audio yozuvlar) bazadan o'chirilsinmi? Qaytarib bo'lmaydi.
+- [ ] **Yangi kelgan do'stga ham bonus** beriladimi? Hozir faqat taklif qiluvchi oladi.
+- [ ] **Haqiqiy raqamlar va sharhlar** landing'da ishlatilsinmi?
+
+Hal qilingan qarorlar: `docs/qarorlar.md` (narx, AI limiti, to'lov, mock).
 
 ## Vazifalar
 | # | Vazifa | Etap | Mas'ul | Holat | Natija |
@@ -29,14 +28,16 @@ tayyor matnlar `docs/marketing/matnlar.md`.
 | 9 | Bot /start, BotFather tavsifi o'zbekcha (matn tayyor: matnlar.md §3) | 5 | backend-dasturchi | ⏳ kutyapti | |
 | 10 | Bosh sahifa: hech kim onlayn bo'lmasa qiymat va AI'ga yo'l ko'rsatish | 5 | dizayner + frontend | ⏳ kutyapti | dizayn audit |
 | 11 | Birinchi suhbatni qilmaganlarga bot eslatmasi | 5 | backend-dasturchi | ⏳ kutyapti | dizayn audit #2 |
-| 12 | AI daqiqalarini server hisoblasin (M-6), /tts limiti | 5 | backend-dasturchi | ⏳ kutyapti (#Egasiga: AI limiti) | texnik audit |
+| 12 | AI daqiqalarini server hisoblasin (M-6), /tts limiti | 5 | backend-dasturchi | ⏳ kutyapti | texnik audit |
 | 13 | Restartdan keyin "active" qolgan sessiyalar (M-5) | 5 | backend-dasturchi | ⏳ kutyapti | texnik audit |
 | 14 | Sentry (xatolarni kuzatish) uchala repoda (M-1) | 5 | devops | ⏳ kutyapti (DSN kerak) | |
 | 15 | OG rasm 1200×630 va favicon | 5 | dizayner | ⏳ kutyapti | marketing audit |
 | 16 | Ilova ichidagi 20 ta matn yaxshilanishi (matnlar.md §4) | 5 | kontent-yozuvchi | ⏳ kutyapti | |
 | 17 | Kontrast: yashil fonda oq matn, light rejimda amber sarlavha | 5 | dizayner | ⏳ kutyapti | dizayn audit |
-| 18 | Telegram Stars to'lovi (M-4) | 5 | backend-dasturchi | ⏸ egasi qarori | |
-| 19 | Premium narx paketlari | 5 | biznes-maslahatchi | ⏸ egasi qarori | biznes audit |
+| 18 | Telegram Stars to'lovi (M-4) | 5 | — | ❌ qaror: kerak emas | qarorlar.md |
+| 19 | Premium paketlari 1/3/12 oy | 5 | frontend-dasturchi | ✅ bajarildi | frontend a45a0e4 |
+| 20 | Premium AI kuniga 30 daqiqa | 5 | backend-dasturchi | ✅ bajarildi | backend 01c4fec |
+| 21 | IELTS/CEFR mock kodi va matnlari olib tashlandi | 5 | backend + frontend | ✅ bajarildi | backend 01c4fec, frontend a45a0e4 |
 
 Holatlar: ⏳ kutyapti, 🔄 jarayonda, ✅ bajarildi, ❌ to'xtadi, ⏸ egasi qarorini kutyapti.
 
