@@ -171,7 +171,7 @@ Do'stingiz havolangiz orqali qo'shilsa, <b>sizga +15 daqiqa</b>.
 
 ### 3.2 BotFather
 
-- **Name:** `Tiloch — English Speaking` (o'zgarishsiz; qidiruv uchun yaxshi). Muqobil: `Tiloch: ingliz tilida gapirish`.
+- **Name:** `Tiloch - Speaking Practice` (egasi tanlovi, 2026-12-01; bot.ts `setMyName` har ishga tushishda o'rnatadi).
 - **Description (417/512 belgi):**
 ```
 Ingliz tilini bilasiz, lekin gapirishga qo'rqasizmi? 🎙
