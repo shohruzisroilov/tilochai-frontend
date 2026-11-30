@@ -41,7 +41,7 @@ Hal qilingan qarorlar: `docs/qarorlar.md` (narx, to'lov, mock va AI olib tashlan
 | 25 | O'zbekcha interfeys (darajaga qarab) + til sozlamasi | 6 | frontend-dasturchi + kontent | ✅ bajarildi | frontend b52693a..90001e6 |
 | 26 | Server xabarlari (limit, xatolar) va toast'lar o'zbekcha | 6 | frontend-dasturchi | ✅ bajarildi | frontend i18n/messages.ts |
 | 27 | O'lik kodni tozalash, `noUnusedLocals`, har repoga CLAUDE.md, skill va plugin sozlamalari | 6 | jamoa | ✅ bajarildi | uchala repo, 2026-12-01 |
-| 28 | AI suhbatdosh butunlay olib tashlandi (kod, UI, admin, bot, landing, OG rasm) | 6 | jamoa | ✅ bajarildi | uchala repo, 2026-12-01 |
+| 28 | AI suhbatdosh butunlay olib tashlandi (kod, UI, admin, bot, landing, OG rasm, DB jadvallari) | 6 | jamoa | ✅ bajarildi | uchala repo, 2026-12-01 |
 
 Holatlar: ⏳ kutyapti, 🔄 jarayonda, ✅ bajarildi, ❌ to'xtadi, ⏸ egasi qarorini kutyapti.
 
