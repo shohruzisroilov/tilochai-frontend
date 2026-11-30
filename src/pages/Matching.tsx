@@ -262,6 +262,14 @@ export default function Matching() {
             <p className="text-xs text-[var(--text-secondary)] max-w-[260px] mx-auto leading-relaxed">
               {t('match.noneDesc')}
             </p>
+            {typeof user?.primeTimeHour === 'number' && (
+              <p className="text-xs font-bold text-[var(--primary)] max-w-[260px] mx-auto leading-relaxed">
+                {tr(
+                  `Most people practice around ${String(user.primeTimeHour).padStart(2, '0')}:00. Come back then for the best chance.`,
+                  `Ko'pchilik soat ${String(user.primeTimeHour).padStart(2, '0')}:00 atrofida mashq qiladi. Sherik topish uchun eng yaxshi vaqt.`
+                )}
+              </p>
+            )}
           </div>
 
           {aiEnabled && (

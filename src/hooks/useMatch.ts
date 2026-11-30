@@ -5,7 +5,10 @@ import { translate } from '../i18n';
 import { warmAudio } from '../utils/audio';
 import { trackEvent } from '../api/endpoints';
 
-const MATCH_TIMEOUT_MS = 35_000;
+// 2 daqiqa: foydalanuvchilar hali kam, qidiruv boshlanganda server boshqalarga "kimdir
+// gaplashmoqchi" signalini yuboradi va ularga kelish uchun vaqt kerak. 35 soniyada ko'pincha
+// hech kim ulgurmasdi va qidiruv "hamma band" bilan tugardi (docs/dizayn/audit.md).
+const MATCH_TIMEOUT_MS = 120_000;
 
 function micErrorMessage(err: any) {
   switch (err?.name) {
