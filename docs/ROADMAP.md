@@ -1,11 +1,10 @@
 # Yo'l xaritasi: Tiloch
 
-**Joriy etap:** 5. Ishga tushirish — kod tayyor, merge va deploy egasida
-**Yangilangan:** 2026-11-30
-**Branch:** hamma o'zgarishlar uchala repoda `tiloch-tayyorlash` branch'ida (main'ga merge qilinmagan).
+**Joriy etap:** 6. Ishlayapti, reklamaga tayyorlanish
+**Yangilangan:** 2026-12-01
+**Branch:** uchala repoda faqat `main`; o'zgarishlar to'g'ridan-to'g'ri `main`ga push qilinadi (push = deploy).
 
-Manbalar: `docs/dizayn/audit.md`, `docs/marketing/audit.md`, `docs/biznes/audit.md`, `docs/texnik/audit.md`,
-tayyor matnlar `docs/marketing/matnlar.md`.
+Tayyor matnlar: `docs/marketing/matnlar.md`. 2026-11-30 auditlari bajarildi va o'chirildi (git tarixida bor).
 
 ## Egasiga savollar
 - Hozircha yo'q.
@@ -15,7 +14,7 @@ Hal qilingan qarorlar: `docs/qarorlar.md` (narx, AI limiti, to'lov, mock).
 ## Vazifalar
 | # | Vazifa | Etap | Mas'ul | Holat | Natija |
 |---|---|---|---|---|---|
-| 1 | 4 yo'nalish bo'yicha audit | 4 | jamoa | ✅ bajarildi | docs/*/audit.md |
+| 1 | 4 yo'nalish bo'yicha audit | 4 | jamoa | ✅ bajarildi | git tarixi (docs/*/audit.md) |
 | 2 | Muddati tugagan Premium o'chadi, uzaytirishda kunlar saqlanadi | 4 | backend-dasturchi | ✅ bajarildi | backend 4d6ce0a |
 | 3 | Referal matni haqiqatga mos | 4 | kontent-yozuvchi | ✅ bajarildi | backend 2a59322, frontend 967ee9b |
 | 4 | analytics_events deploy'da o'chmaydi (K-1) | 4 | backend-dasturchi | ✅ bajarildi | backend 520da24 |
@@ -41,6 +40,7 @@ Hal qilingan qarorlar: `docs/qarorlar.md` (narx, AI limiti, to'lov, mock).
 | 24 | Landing: haqiqiy raqamlar va sharhlar (GET /public/landing) | 5 | backend + frontend | ✅ bajarildi | backend fd350e0 |
 | 25 | O'zbekcha interfeys (darajaga qarab) + til sozlamasi | 6 | frontend-dasturchi + kontent | ✅ bajarildi | frontend b52693a..90001e6 |
 | 26 | Server xabarlari (limit, xatolar) va toast'lar o'zbekcha | 6 | frontend-dasturchi | ✅ bajarildi | frontend i18n/messages.ts |
+| 27 | O'lik kodni tozalash, `noUnusedLocals`, har repoga CLAUDE.md, skill va plugin sozlamalari | 6 | jamoa | ✅ bajarildi | uchala repo, 2026-12-01 |
 
 Holatlar: ⏳ kutyapti, 🔄 jarayonda, ✅ bajarildi, ❌ to'xtadi, ⏸ egasi qarorini kutyapti.
 

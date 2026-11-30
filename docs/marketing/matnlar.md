@@ -1,7 +1,7 @@
 # Tiloch — tayyor matnlar
 
 Holat: **qoralama**. Tashqariga chiqadigan har bir matn avval `docs/marketing/navbat.md` orqali egasining
-tasdig'idan o'tadi. Audit va asoslar: `docs/marketing/audit.md`.
+tasdig'idan o'tadi. Narx va limitlar bo'yicha qarorlar: `docs/qarorlar.md`.
 
 ## 0. Nimani va'da qilsa bo'ladi (kod bo'yicha tekshirildi, 2026-11-30)
 
