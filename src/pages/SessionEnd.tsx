@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { rateSession, sendFriendRequest, trackEvent } from '../api/endpoints';
+import { rateSession, sendFriendRequest, trackEvent, getMe } from '../api/endpoints';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT, useTr } from '../i18n';
@@ -11,10 +11,11 @@ import { getDailyQuota } from '../lib/utils';
 import { Star, Check, Flag, PartyPopper, LogOut, Clock, UserPlus, Gift } from 'lucide-react';
 
 function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const tr = useTr();
   const isUp = value >= 4;
   const isDown = value > 0 && value < 4;
   return (
-    <div className="grid grid-cols-2 gap-3 w-full max-w-[260px] mx-auto" role="radiogroup" aria-label="rating">
+    <div className="grid grid-cols-2 gap-3 w-full max-w-[260px] mx-auto" role="radiogroup" aria-label={tr('Rating', 'Baho')}>
       <button
         type="button"
         role="radio"
@@ -27,7 +28,7 @@ function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) 
         }`}
       >
         <span className="text-xl leading-none">👍</span>
-        <span>Good</span>
+        <span>{tr('Good', 'Yaxshi')}</span>
       </button>
       <button
         type="button"
@@ -41,7 +42,7 @@ function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) 
         }`}
       >
         <span className="text-xl leading-none">👎</span>
-        <span>Bad</span>
+        <span>{tr('Bad', 'Yomon')}</span>
       </button>
     </div>
   );
@@ -52,6 +53,27 @@ export default function SessionEnd() {
   const { dailyLimit } = getDailyQuota(user);
   const t = useT();
   const tr = useTr();
+  const [progress, setProgress] = useState<{ total_sessions: number; total_minutes: number; streakCount: number } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    // Sessiya serverda yozilishiga ulgursin (session-end / bankSessionMinutes).
+    const id = window.setTimeout(() => {
+      getMe()
+        .then((d) => {
+          if (cancelled || !d?.stats) return;
+          setProgress({
+            total_sessions: Number(d.stats.total_sessions) || 0,
+            total_minutes: Number(d.stats.total_minutes) || 0,
+            streakCount: Number(d.stats.streakCount) || 0,
+          });
+        })
+        .catch(() => {});
+    }, 1200);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+    };
+  }, []);
   const LABELS = ['', t('se.rate.1'), t('se.rate.2'), t('se.rate.3'), t('se.rate.4'), t('se.rate.5')];
   const [rating, setRating] = useState(0);
   const [submitted, setSubmitted] = useState(false);
@@ -143,7 +165,10 @@ export default function SessionEnd() {
           </h2>
           <p>
             {reason === 'daily_limit'
-              ? `Your free ${dailyLimit} minutes of speaking time for today has ended. Upgrade to Unlimited Premium (26 000 so'm) or invite friends to get +15 bonus minutes!`
+              ? tr(
+                  `Your free ${dailyLimit} minutes for today are used. New minutes come tomorrow. Need more now? Invite a friend (you both get +15 min) or get Premium.`,
+                  `Bugungi ${dailyLimit} daqiqalik bepul vaqtingiz tugadi. Yangi daqiqalar ertaga keladi. Hozir kerakmi? Do'st taklif qiling (ikkalangizga +15 daq) yoki Premium oling.`
+                )
               : reason === 'partner_left'
                 ? t('se.partnerLeftDesc', { name: partnerName })
                 : t('se.greatConv', { name: partnerName })}
@@ -162,6 +187,37 @@ export default function SessionEnd() {
             </div>
           )}
         </div>
+
+        {/* Progress: suhbatdan keyin "nimaga erishdim?" degan savolga javob va ertaga qaytishga
+            sabab (streak). Suhbat yozilgach /me dan yangi raqamlar olinadi. */}
+        {progress && progress.total_sessions > 0 && (
+          <div className="end-progress fade-up" aria-label={tr('Your progress', 'Progressingiz')}>
+            <div className="end-progress__title">{tr('Your progress', 'Progressingiz')}</div>
+            <div className="end-progress__row">
+              {progress.streakCount > 0 && (
+                <div className="end-progress__item">
+                  <span className="end-progress__val">🔥 {progress.streakCount}</span>
+                  <span className="end-progress__lbl">
+                    {progress.streakCount === 1 ? tr('day in a row', 'kunlik seriya') : tr('days in a row', 'kunlik seriya')}
+                  </span>
+                </div>
+              )}
+              <div className="end-progress__item">
+                <span className="end-progress__val">{progress.total_minutes}</span>
+                <span className="end-progress__lbl">{tr('minutes spoken', 'daqiqa gapirdingiz')}</span>
+              </div>
+              <div className="end-progress__item">
+                <span className="end-progress__val">{progress.total_sessions}</span>
+                <span className="end-progress__lbl">{tr('talks', 'suhbat')}</span>
+              </div>
+            </div>
+            <p className="end-progress__hint">
+              {progress.streakCount > 0
+                ? tr('Come back tomorrow to keep your streak.', 'Seriyani uzmaslik uchun ertaga ham keling.')
+                : tr('Talk again tomorrow to start a streak.', 'Ertaga ham gaplashsangiz, seriya boshlanadi.')}
+            </p>
+          </div>
+        )}
 
         {/* What the AI session produced. A practice session used to end with nothing
             to show for it — no numbers, no sense that anything had been done. */}
@@ -362,6 +418,16 @@ export default function SessionEnd() {
         }
 
         /* ── Post-Session Celebration Banner ── */
+        .end-progress {
+          margin-top: 14px; padding: 14px 16px; border-radius: 18px;
+          background: var(--surface); border: 1px solid var(--border);
+        }
+        .end-progress__title { font-size: 13px; font-weight: 800; color: var(--text-secondary); margin-bottom: 10px; }
+        .end-progress__row { display: flex; gap: 10px; }
+        .end-progress__item { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+        .end-progress__val { font-size: 22px; font-weight: 900; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+        .end-progress__lbl { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+        .end-progress__hint { margin-top: 10px; font-size: 13px; color: var(--text-secondary); text-align: center; }
         .end-ai-stats {
           display: flex; gap: 8px; width: 100%;
           margin: 8px 0;
