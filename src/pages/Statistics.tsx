@@ -3,6 +3,7 @@ import { getActivity } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT, useLang, useTr } from '../i18n';
 import StatsRow from '../components/StatsRow';
+import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { ArrowLeft } from 'lucide-react';
 
 const RANGES = ['week', 'month', 'all'];
@@ -60,25 +61,7 @@ export default function Statistics() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [range]);
 
-  const backRef = useRef(back);
-  backRef.current = back;
-
-  useEffect(() => {
-    const backBtn = window.Telegram?.WebApp?.BackButton;
-    let handleBack: (() => void) | undefined;
-    if (backBtn) {
-      handleBack = () => backRef.current?.();
-      backBtn.onClick(handleBack);
-      backBtn.show();
-    }
-    return () => {
-      if (backBtn) {
-        if (handleBack) backBtn.offClick(handleBack);
-        backBtn.hide();
-      }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  useTelegramBackButton(back);
 
   const buckets = cache[range] || null;
   const granularity = granByRange[range] || 'day';

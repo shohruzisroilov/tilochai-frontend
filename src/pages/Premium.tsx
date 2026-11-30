@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import useAppStore from '../store/useAppStore';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 import { getDailyQuota } from '../lib/utils';
 import { trackEvent } from '../api/endpoints';
 import { useTr } from '../i18n';
+import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -45,24 +46,10 @@ export default function Premium() {
   const [showRenew, setShowRenew] = useState(false);
 
   const back = () => navigate(screenParams?.from || 'home');
-  const backRef = useRef(back);
-  backRef.current = back;
+  useTelegramBackButton(back);
 
   useEffect(() => {
     trackEvent('premium_view', { from: screenParams?.from || 'unknown' });
-    const backBtn = window.Telegram?.WebApp?.BackButton;
-    let handleBack: (() => void) | undefined;
-    if (backBtn) {
-      handleBack = () => backRef.current?.();
-      backBtn.onClick(handleBack);
-      backBtn.show();
-    }
-    return () => {
-      if (backBtn) {
-        if (handleBack) backBtn.offClick(handleBack);
-        backBtn.hide();
-      }
-    };
   }, []);
 
   function handleCopyCard() {

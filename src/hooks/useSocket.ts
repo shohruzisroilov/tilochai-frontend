@@ -266,7 +266,7 @@ function attachListeners(sock: Socket) {
 }
 
 function onReconnect() {
-  console.log('Socket reconnected — restoring session state');
+  if (import.meta.env.DEV) console.log('Socket reconnected — restoring session state');
 
   const sock = socketInstance;
   if (!sock) return;

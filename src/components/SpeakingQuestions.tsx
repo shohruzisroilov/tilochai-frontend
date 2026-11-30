@@ -290,7 +290,21 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
             </button>
           </div>
 
-          <div className="sq-featured__content" onClick={handleSelectFeatured} role="button" tabIndex={0}>
+          {/* A div rather than a <button> because it holds block content (a <p> and a
+              hint row). role="button" alone only announces it; Enter and Space have to
+              be wired by hand or keyboard users can reach the card but not open it. */}
+          <div
+            className="sq-featured__content"
+            onClick={handleSelectFeatured}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleSelectFeatured();
+              }
+            }}
+            role="button"
+            tabIndex={0}
+          >
             <p className="sq-featured__question">{featured.question}</p>
             <div className="sq-featured__hint">
               <Clock size={13} />
