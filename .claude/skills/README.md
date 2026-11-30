@@ -26,6 +26,8 @@ Project-scoped skills take precedence over the same skill installed globally in
 |---|---|---|---|
 | `frontend-design` | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | tracks `main` | see `frontend-design/LICENSE.txt` |
 | `ui-ux-pro-max` | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 2.13.0 | MIT — see `ui-ux-pro-max/LICENSE` |
+| `vercel-react-best-practices` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices) | 5a37a63 (2026-12-01), `AGENTS.md` (108 KB build output) left out | MIT (per SKILL.md) |
+| `caveman` | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman/tree/main/skills/caveman) | 41d4d9a (2026-12-01), skill only — no hooks, proxy or CLI | Apache-2.0 — see `caveman/LICENSE` |
 
 Installed 2026-08-26.
 

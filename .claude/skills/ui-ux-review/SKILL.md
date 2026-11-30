@@ -6,8 +6,8 @@ description: Tiloch ekranlari va komponentlarining UI/UX sharhi — vizual ierar
 # UI/UX sharhi
 
 Dizayn tizimi allaqachon bor — uni **buzmasdan** kengaytirish kerak. Yagona manba: `src/styles/global.css`
-(tokenlar) va `tailwind.config.js` (ularning Tailwind nomlari). Oldingi audit: `docs/dizayn/audit.md` —
-takrorlamaslik uchun avval o'qi. Chuqurroq ma'lumot kerak bo'lsa: `frontend-design` va `ui-ux-pro-max`
+(tokenlar) va `tailwind.config.js` (ularning Tailwind nomlari). Oldingi audit natijalari
+`docs/ROADMAP.md` da (hammasi bajarilgan). Chuqurroq ma'lumot kerak bo'lsa: `frontend-design` va `ui-ux-pro-max`
 skilllari shu papkada.
 
 Interfeys matni ingliz tilida, A2 darajadagi oddiy so'zlar bilan (`src/i18n/translations.ts` boshidagi
