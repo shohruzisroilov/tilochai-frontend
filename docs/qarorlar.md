@@ -10,3 +10,6 @@ Yangi qarorni oxiriga qo'shing.
 | 2026-11-30 | To'lov faqat kartaga qo'lda o'tkazma, Telegram Stars qo'shilmaydi | Komissiya yo'q; egasi to'lovlarni o'zi tasdiqlaydi | egasi |
 | 2026-11-30 | IELTS/CEFR mock olib tashlandi (kod va matnlar). DB jadvallari hozircha qoldirildi | O'chirish o'tgan test ma'lumotlarini qaytarib bo'lmas darajada yo'q qiladi, alohida tasdiq kerak | egasi |
 | 2026-11-30 | Landing va bot o'zbekcha, ilova ichi inglizcha (A2) qoladi | Auditoriya o'zbek; ilova til mashqi uchun inglizcha | jamoa |
+| 2026-11-30 | IELTS/CEFR test ma'lumotlari bazadan o'chiriladi (049_drop_mock_tests.sql, keyingi deploy'da) | Funksiya olib tashlandi, eski ma'lumot kerak emas | egasi |
+| 2026-11-30 | Taklif bilan kelgan do'st ham +15 daqiqa oladi | Havolani ulashishga ikkala tomonda sabab | egasi |
+| 2026-11-30 | Landing'da haqiqiy raqamlar (100 dan oshsa) va tasdiqlangan sharhlar (ism + familiya bosh harfi) | Ijtimoiy dalil; kichik raqam ishonchni pasaytiradi | egasi |

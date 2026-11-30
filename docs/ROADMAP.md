@@ -8,9 +8,7 @@ Manbalar: `docs/dizayn/audit.md`, `docs/marketing/audit.md`, `docs/biznes/audit.
 tayyor matnlar `docs/marketing/matnlar.md`.
 
 ## Egasiga savollar
-- [ ] **Eski IELTS/CEFR test jadvallari** (o'tgan testlar va audio yozuvlar) bazadan o'chirilsinmi? Qaytarib bo'lmaydi.
-- [ ] **Yangi kelgan do'stga ham bonus** beriladimi? Hozir faqat taklif qiluvchi oladi.
-- [ ] **Haqiqiy raqamlar va sharhlar** landing'da ishlatilsinmi?
+- Hozircha yo'q.
 
 Hal qilingan qarorlar: `docs/qarorlar.md` (narx, AI limiti, to'lov, mock).
 
@@ -38,6 +36,9 @@ Hal qilingan qarorlar: `docs/qarorlar.md` (narx, AI limiti, to'lov, mock).
 | 19 | Premium paketlari 1/3/12 oy | 5 | frontend-dasturchi | ✅ bajarildi | frontend a45a0e4 |
 | 20 | Premium AI kuniga 30 daqiqa | 5 | backend-dasturchi | ✅ bajarildi | backend 01c4fec |
 | 21 | IELTS/CEFR mock kodi va matnlari olib tashlandi | 5 | backend + frontend | ✅ bajarildi | backend 01c4fec, frontend a45a0e4 |
+| 22 | IELTS/CEFR jadvallari va ustunlari o'chiriladi (deploy'da) | 5 | backend-dasturchi | ✅ bajarildi | backend 84eaa32 |
+| 23 | Do'st ham +15 daqiqa oladi | 5 | backend + kontent | ✅ bajarildi | backend f61560d, frontend 7cd67db |
+| 24 | Landing: haqiqiy raqamlar va sharhlar (GET /public/landing) | 5 | backend + frontend | ✅ bajarildi | backend fd350e0 |
 
 Holatlar: ⏳ kutyapti, 🔄 jarayonda, ✅ bajarildi, ❌ to'xtadi, ⏸ egasi qarorini kutyapti.
 
