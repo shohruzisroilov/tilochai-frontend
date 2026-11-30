@@ -21,7 +21,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!robots\\.txt$|sitemap\\.xml$|og\\.jpg$|favicon\\.svg$).*)",
+      "source": "/((?!robots\\.txt$|sitemap\\.xml$|og\\.png$|favicon\\.svg$).*)",
       "destination": "/index.html"
     }
   ]

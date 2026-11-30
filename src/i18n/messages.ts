@@ -2,7 +2,7 @@
  * Serverdan va koddan keladigan qisqa xabarlarning (toast, xato) o'zbekchasi.
  *
  * Backend xabarlarni inglizcha qaytaradi va foydalanuvchi tilini bilmaydi. Ularni serverda
- * tarjima qilish o'rniga ko'rsatish joyida (Toast, AI xatosi) shu lug'at bilan almashtiramiz.
+ * tarjima qilish o'rniga ko'rsatish joyida (Toast) shu lug'at bilan almashtiramiz.
  * Lug'atda yo'q xabar o'zgarmay chiqadi. Kalit — aniq inglizcha matn.
  */
 const EXACT: Record<string, string> = {
@@ -36,18 +36,13 @@ const EXACT: Record<string, string> = {
   'Friend request not found': "Do'stlik so'rovi topilmadi",
   'Session not found': 'Suhbat topilmadi',
   'Could not save topic. Please try again.': "Mavzuni saqlab bo'lmadi. Qayta urinib ko'ring.",
-  // AI suhbatdosh va limit
+  // Kunlik limit
   'Daily free limit reached': 'Bugungi bepul limit tugadi',
   'Daily free practice limit reached. Upgrade to Premium for unlimited talking.': "Bugungi bepul mashq vaqti tugadi. Cheksiz suhbat uchun Premium oling.",
-  'Saved to vocabulary bank': "Lug'atga saqlandi",
-  'Deleted from vocabulary bank': "Lug'atdan o'chirildi",
-  'Failed to save to vocabulary bank': "Lug'atga saqlab bo'lmadi",
   'Something went wrong.': 'Nimadir xato ketdi.',
-  'Suhbatdosh AI is currently unavailable. Please try again shortly.': "AI suhbatdosh hozir ishlamayapti. Birozdan so'ng qayta urinib ko'ring.",
 };
 
 const PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
-  [/^You used your (\d+) AI minutes for today\. Talking with real partners is still unlimited\.$/, (m) => `Bugungi ${m[1]} daqiqalik AI vaqtingiz tugadi. Jonli sheriklar bilan suhbat cheksiz.`],
   [/^(.+) is busy right now$/, (m) => `${m[1] === 'Your friend' ? "Do'stingiz" : m[1]} hozir band`],
 ];
 

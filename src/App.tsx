@@ -28,7 +28,6 @@ const Statistics = lazyWithRetry(() => import('./pages/Statistics.tsx'));
 const Matching = lazyWithRetry(() => import('./pages/Matching.tsx'));
 const SessionEnd = lazyWithRetry(() => import('./pages/SessionEnd.tsx'));
 const Videos = lazyWithRetry(() => import('./pages/Videos.tsx'));
-const AiTalk = lazyWithRetry(() => import('./pages/AiTalk.tsx'));
 const Friends = lazyWithRetry(() => import('./pages/Friends.tsx'));
 
 
@@ -56,7 +55,6 @@ const SCREENS: Record<string, React.ComponentType<any>> = {
   matching: Matching,
   chat: Chat,
   session_end: SessionEnd,
-  ai_talk: AiTalk,
   friends: Friends,
   contacts: Friends,
   friend_chat: Friends,

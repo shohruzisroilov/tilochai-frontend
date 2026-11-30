@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   getMe,
-  getAiStatus,
   getLobby,
   connectLobbyPartner,
   trackEvent,
@@ -14,7 +13,6 @@ import { getDailyQuota } from '../lib/utils';
 import { ensureMicPermission } from '../hooks/useMatch';
 import {
   ShieldCheck,
-  Bot,
   RefreshCw,
   SlidersHorizontal,
   Sparkles,
@@ -46,8 +44,6 @@ export default function Home() {
     setHomeLoaded,
     partnerPref,
     setPartnerPref,
-    aiEnabled,
-    setAiEnabled,
     setAppError,
     screen,
     stats,
@@ -62,8 +58,6 @@ export default function Home() {
       setHomeLoaded: s.setHomeLoaded,
       partnerPref: s.partnerPref,
       setPartnerPref: s.setPartnerPref,
-      aiEnabled: s.aiEnabled,
-      setAiEnabled: s.setAiEnabled,
       setAppError: s.setAppError,
       screen: s.screen,
       stats: s.stats,
@@ -115,14 +109,6 @@ export default function Home() {
           if (!cancelled) setHomeLoaded(true);
         });
     }
-
-    getAiStatus()
-      .then((res: any) => {
-        if (!cancelled) setAiEnabled(Boolean(res?.enabled));
-      })
-      .catch(() => {
-        if (!cancelled) setAiEnabled(false);
-      });
 
     return () => {
       cancelled = true;
@@ -196,7 +182,7 @@ export default function Home() {
       />
 
       <div className="lobby-scroll">
-        {/* Compact Quick Pills (Filter, Women-only & AI Partner) */}
+        {/* Compact Quick Pills (Filter, Women-only) */}
         <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
           <button
             type="button"
@@ -228,19 +214,6 @@ export default function Home() {
             >
               <ShieldCheck size={14} />
               <span>{t('match.pref.womenOnly')}</span>
-            </button>
-          )}
-          {aiEnabled && (
-            <button
-              type="button"
-              onClick={() => {
-                tapHaptic('medium');
-                navigate('ai_talk');
-              }}
-              className="shrink-0 h-9 px-3.5 rounded-full text-xs font-bold bg-[var(--primary-subtle)] text-[var(--primary)] border border-[var(--border-strong)] inline-flex items-center gap-1.5 active:scale-95 transition-transform"
-            >
-              <Bot size={14} />
-              <span>{(stats?.total_sessions || 0) === 0 ? tr('Warm up with AI', 'AI bilan qizishish') : tr('Practice with AI', 'AI bilan mashq')}</span>
             </button>
           )}
         </div>
@@ -286,25 +259,6 @@ export default function Home() {
                   <li><b className="text-[var(--text-primary)]">2.</b> {tr("Questions on the screen help you start.", "Ekrandagi savollar boshlashga yordam beradi.")}</li>
                   <li><b className="text-[var(--text-primary)]">3.</b> {tr("Mistakes are OK. Everyone here is practicing.", "Xato qilish mumkin. Bu yerda hamma mashq qilyapti.")}</li>
                 </ol>
-              )}
-              {aiEnabled && (
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      tapHaptic('light');
-                      if (!isUnlimited && availableMins <= 0) {
-                        setLimitModalOpen(true);
-                      } else {
-                        navigate('ai_talk');
-                      }
-                    }}
-                    className="h-10 px-4 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-[13px] font-bold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
-                  >
-                    <Bot size={15} aria-hidden="true" />
-                    <span>{tr("Practice with AI instead", "Buning o'rniga AI bilan mashq")}</span>
-                  </button>
-                </div>
               )}
             </div>
           ) : (

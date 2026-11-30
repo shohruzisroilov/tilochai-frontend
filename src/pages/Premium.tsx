@@ -209,10 +209,6 @@ export default function Premium() {
                 <span><strong>{tr('Priority matching', 'Ustuvor sherik topish')}</strong> {tr('- connect faster', '- tezroq ulanasiz')}</span>
               </li>
               <li>
-                <Zap size={16} className="prem-feat-icon text-amber-400" />
-                <span><strong>{tr('AI partner', 'AI suhbatdosh')}</strong> {tr('- 30 minutes every day', '- har kuni 30 daqiqa')}</span>
-              </li>
-              <li>
                 <Crown size={16} className="prem-feat-icon text-amber-400" />
                 <span><strong>{tr('Crown badge', 'Toj belgisi')}</strong> {tr('on your profile', 'profilingizda')}</span>
               </li>

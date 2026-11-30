@@ -80,10 +80,8 @@ export default function SessionEnd() {
   const [reportOpen, setReportOpen] = useState(false);
   const [reportDone, setReportDone] = useState<string | null>(null);
 
-  const isAi = !!screenParams?.isAi || !!session?.isAi;
-  const aiStats = screenParams?.aiStats || null;
   const sessionId = screenParams?.sessionId || session?.id;
-  const partnerName = isAi ? 'Tiloch AI' : (session?.partnerName || t('common.yourPartner'));
+  const partnerName = session?.partnerName || t('common.yourPartner');
   const reason = screenParams?.reason;
   const [friendStatus, setFriendStatus] = useState<'idle' | 'sending' | 'pending' | 'accepted'>('idle');
   const setAppError = useAppStore((s) => s.setAppError);
@@ -99,7 +97,7 @@ export default function SessionEnd() {
   useTelegramBackButton(handleGoHome);
 
   useEffect(() => {
-    trackEvent('call_ended', { isAi: Boolean(isAi), reason: String(reason || 'ended') });
+    trackEvent('call_ended', { reason: String(reason || 'ended') });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -123,7 +121,7 @@ export default function SessionEnd() {
   async function handleRate() {
     if (!rating) return;
     tapHaptic('medium');
-    if (!isAi && sessionId) {
+    if (sessionId) {
       setLoading(true);
       try { await rateSession(sessionId, rating); } catch { }
     }
@@ -218,28 +216,8 @@ export default function SessionEnd() {
           </div>
         )}
 
-        {/* What the AI session produced. A practice session used to end with nothing
-            to show for it — no numbers, no sense that anything had been done. */}
-        {isAi && aiStats && (
-          <div className="end-ai-stats fade-up">
-            <div className="end-ai-stat">
-              <span className="end-ai-stat__value num">{aiStats.turnCount ?? 0}</span>
-              <span className="end-ai-stat__label">{t('ai.endTurnsLabel')}</span>
-            </div>
-            <div className="end-ai-stat">
-              <span className="end-ai-stat__value num">{aiStats.wordsSpoken ?? 0}</span>
-              <span className="end-ai-stat__label">{t('ai.endWordsLabel')}</span>
-            </div>
-            {aiStats.avgWpm ? (
-              <div className="end-ai-stat">
-                <span className="end-ai-stat__value num">{aiStats.avgWpm}</span>
-                <span className="end-ai-stat__label">{t('ai.endWpmLabel')}</span>
-              </div>
-            ) : null}
-          </div>
-        )}
 
-        {!isAi && (
+        {(
           !submitted ? (
             <div className="end-rate fade-up">
               <p className="end-rate-title">{t('se.rate')}</p>
@@ -279,7 +257,7 @@ export default function SessionEnd() {
           ) : (
             <button className="btn-primary" onClick={goMatch}>{t('se.findAnother')}</button>
           )}
-          {!isAi && sessionId && (
+          {sessionId && (
             <button
               type="button"
               disabled={friendStatus !== 'idle'}
@@ -319,7 +297,7 @@ export default function SessionEnd() {
           <button className="btn-secondary" style={{ marginTop: 8 }} onClick={handleGoHome}>{tr("Back to Home", "Bosh sahifaga")}</button>
         </div>
 
-        {!isAi && (reportDone ? (
+        {(reportDone ? (
           <p className="end-report-done"><Check size={14} /> {reportDone}</p>
         ) : sessionId ? (
           <button className="end-report" onClick={() => { tapHaptic('light'); setReportOpen(true); }}>
@@ -427,28 +405,6 @@ export default function SessionEnd() {
         .end-progress__val { font-size: 22px; font-weight: 900; color: var(--text-primary); font-variant-numeric: tabular-nums; }
         .end-progress__lbl { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
         .end-progress__hint { margin-top: 10px; font-size: 13px; color: var(--text-secondary); text-align: center; }
-        .end-ai-stats {
-          display: flex; gap: 8px; width: 100%;
-          margin: 8px 0;
-        }
-        .end-ai-stat {
-          flex: 1;
-          display: flex; flex-direction: column; align-items: center; gap: 3px;
-          padding: 12px 6px;
-          border-radius: 16px;
-          border: 1px solid var(--border);
-          background: var(--surface);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-        .end-ai-stat__value {
-          font-size: 18px; font-weight: 800;
-          color: var(--text-primary); line-height: 1;
-        }
-        .end-ai-stat__label {
-          font-size: 9px; font-weight: 700;
-          text-transform: uppercase; letter-spacing: 0.06em;
-          color: var(--text-secondary); text-align: center;
-        }
 
         .end-report {
           display: flex; align-items: center; justify-content: center; gap: 6px;

@@ -6,7 +6,6 @@ import { useT, useTr } from '../i18n';
 import {
   Users,
   RotateCcw,
-  Bot,
   PhoneCall,
   UserPlus,
   ChevronDown,
@@ -36,7 +35,6 @@ export default function Matching() {
     navigate,
     waitingCount,
     screenParams,
-    aiEnabled,
     recentSessions,
     setAppError,
     bumpFriendsRefresh,
@@ -272,19 +270,6 @@ export default function Matching() {
             )}
           </div>
 
-          {aiEnabled && (
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => {
-                cancel();
-                navigate('ai_talk');
-              }}
-            >
-              <Bot size={18} />
-              <span>{tr("Practice with AI Partner", "AI suhbatdosh bilan mashq")}</span>
-            </button>
-          )}
 
           {renderFriendReconnectCard()}
 
@@ -378,19 +363,6 @@ export default function Matching() {
 
         {!isPrivateRoom && elapsed >= 10 && renderFriendReconnectCard()}
 
-        {!isPrivateRoom && aiEnabled && elapsed >= 15 && (
-          <button
-            type="button"
-            className="w-full h-11 rounded-2xl bg-[var(--primary-subtle)] border border-[var(--border-strong)] text-[var(--primary)] font-extrabold text-xs flex items-center justify-center gap-2 active:scale-95 transition-transform"
-            onClick={() => {
-              cancel();
-              navigate('ai_talk');
-            }}
-          >
-            <Bot size={16} />
-            <span>{tr("Don't want to wait? Practice with AI", "Kutishni xohlamaysizmi? AI bilan mashq qiling")}</span>
-          </button>
-        )}
 
         <button type="button" className="mt-cancel-pill" onClick={handleCancel}>
           {tr("Cancel the search", "Qidiruvni bekor qilish")}

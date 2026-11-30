@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Tiloch AI — Brand Color System & Design Tokens
+   Tiloch — Brand Color System & Design Tokens
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @tailwind base;
@@ -9,7 +9,7 @@
 :root {
   color-scheme: dark;
 
-  /* ─── Premium Dark Glass UI System (Tiloch AI) ──────────────────────────── */
+  /* ─── Premium Dark Glass UI System (Tiloch) ──────────────────────────── */
   --bg: #070512;
   /* Deep navy / almost black */
   --surface: rgba(18, 13, 40, 0.72);

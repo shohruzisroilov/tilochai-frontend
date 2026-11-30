@@ -99,8 +99,6 @@ export interface AppState {
   noPartnerYet: boolean;
   setNoPartnerYet: (val: boolean) => void;
 
-  aiEnabled: boolean;
-  setAiEnabled: (enabled: boolean) => void;
 
   session: Session | null;
   messages: any[];
@@ -183,8 +181,6 @@ const useAppStore = create<AppState>((set) => ({
   noPartnerYet: false,
   setNoPartnerYet: (noPartnerYet) => set({ noPartnerYet }),
 
-  aiEnabled: false,
-  setAiEnabled: (aiEnabled) => set({ aiEnabled }),
 
   session: null,
   messages: [],

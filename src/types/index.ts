@@ -63,7 +63,6 @@ export interface Session {
   partnerLevel?: number;
   partnerIsPremium?: boolean;
   partner_is_premium?: boolean;
-  isAi?: boolean;
   livekit_token?: string;
   livekit_room?: string;
   duration_seconds?: number;

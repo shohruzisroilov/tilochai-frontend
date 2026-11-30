@@ -10,7 +10,7 @@
 //
 // Ilovaning ishi — ingliz tilida gapirish mashqi, matnlar shundan chetga chiqmasligi kerak:
 //   • jonli sherik bilan 1-ga-1 suhbat
-//   • AI suhbatdosh bilan mashq
+//   • suhbat ichidagi IELTS Speaking savol kartalari
 // IELTS/CEFR mock olib tashlangan (docs/qarorlar.md): uni va'da qiluvchi matn yozmang.
 
 import { UZ } from './uz';
@@ -48,8 +48,6 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'ob.welcome.sub': 'Pick your level. Get 15 free minutes every day.',
     'ob.feature1.title': 'Talk to a real person',
     'ob.feature1.sub': 'Match at your level. 15 free minutes daily.',
-    'ob.feature2.title': 'Practice with AI',
-    'ob.feature2.sub': 'Talk with an AI partner anytime.',
     'ob.start': 'Start Practicing',
     'ob.saving': 'Saving…',
     'ob.error': 'Could not save. Try again.',
@@ -156,7 +154,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'match.hintMany': 'Connecting takes a few seconds.',
     'match.hintAlone': 'We will connect you as soon as someone joins.',
     'match.noneTitle': 'Everyone is busy now',
-    'match.noneDesc': 'Everyone is in a call. Talk to AI now, or try again in a few minutes.',
+    'match.noneDesc': 'Everyone is in a call. Try again in a few minutes. Most people practice in the evening.',
     'match.pref.womenOnly': 'Girls only',
     'match.pref.womenOnlyHint': 'Talk only with girls',
 
@@ -201,7 +199,6 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'match.unlimitedDaily': 'Unlimited daily talking with partners',
     'match.getPremium': 'Get Premium',
     'match.noOne': 'Nobody is free now',
-    'match.noOneDesc': 'Try again soon or practice with AI.',
     'call.waiting': 'Waiting…',
     'call.speaking': 'Speaking…',
     'call.timeoutTitle': 'Could not connect',
@@ -360,32 +357,10 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'time.yesterday': 'Yesterday',
     'time.dayAgo': '{n}d ago',
 
-    'ai.title': 'AI speaking partner',
-    'ai.sub': 'Talk any time. It speaks at your level.',
-    'ai.start': 'Start talking',
-    'ai.partnerName': 'Tiloch AI',
-    'ai.opening': "Hi {name}! What would you like to talk about today?",
-    'ai.voice.connecting': 'Connecting…',
-    'ai.voice.listening': 'Listening',
-    'ai.voice.thinking': 'Thinking',
-    'ai.voice.speaking': 'Speaking',
-    'ai.voice.muted': 'Microphone off',
-    'ai.voice.error': 'Could not start',
-    'ai.voice.micDenied': 'Microphone access is needed',
-    'ai.voice.noRecorder': 'This device cannot record audio',
-    'ai.voice.failed': 'The AI partner is not answering. Try again.',
-    'ai.endTitle': 'Practice done',
-    'ai.endTurnsLabel': 'Times you spoke',
-    'ai.endWordsLabel': 'Words',
-    'ai.endWpmLabel': 'Words / min',
 
     'profile.inviteSub': 'Get +15 bonus minutes for each friend',
     'profile.settingsSub': 'Level, gender and notifications',
-    'vocab.newWord': 'New word',
-    'vocab.save': 'Save',
-    'vocab.saved': 'Saved',
-    'vocab.dismiss': 'Dismiss',
-    'hh.levelDesc': 'Your level decides who we find for you, and how hard the AI talks.',
+    'hh.levelDesc': 'Your level decides who we find for you.',
 
     // ─── Session end ────────────────────────────────────────────────────────
     'end.badge': 'Nice session',
@@ -393,7 +368,6 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'end.sub': '{dur} of spoken English today.',
 
     // ─── Waiting for a partner ──────────────────────────────────────────────
-    'match.practiseWithAi': 'Practice with AI partner',
 
     // ─── Premium comparison table ───────────────────────────────────────────
     'pm.featLive': 'Talk with a real partner',

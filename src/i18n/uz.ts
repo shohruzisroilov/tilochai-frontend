@@ -5,7 +5,7 @@
 //
 // Qoidalar inglizcha matnlar bilan bir xil: qisqa, oddiy, aniq. Lotin yozuvi, "siz" bilan.
 // IELTS atamalari (Part, Cue card), daraja kodlari (A1–C2) va mahsulot nomlari (Premium,
-// Tiloch AI) o'zgarmaydi: imtihonda va reklamada ham shunday. Bu yerda yo'q kalit inglizcha
+// Tiloch) o'zgarmaydi: imtihonda va reklamada ham shunday. Bu yerda yo'q kalit inglizcha
 // matnga qaytadi, shuning uchun yangi kalit qo'shganda shu yerga ham qo'shing.
 
 export const UZ: Record<string, string> = {
@@ -30,8 +30,6 @@ export const UZ: Record<string, string> = {
   'ob.welcome.sub': 'Darajangizni tanlang. Har kuni 15 daqiqa bepul.',
   'ob.feature1.title': 'Jonli odam bilan gaplashing',
   'ob.feature1.sub': 'Darajangizga mos sherik. Kuniga 15 daqiqa bepul.',
-  'ob.feature2.title': 'AI bilan mashq qiling',
-  'ob.feature2.sub': 'AI suhbatdosh bilan istalgan vaqtda gaplashing.',
   'ob.start': 'Mashqni boshlash',
   'ob.saving': 'Saqlanmoqda…',
   'ob.error': 'Saqlab bo\'lmadi. Qayta urinib ko\'ring.',
@@ -122,7 +120,7 @@ export const UZ: Record<string, string> = {
 
   'hh.tapToChange': "O'zgartirish uchun bosing",
   'hh.levelTitle': 'Ingliz tili darajangiz',
-  'hh.levelDesc': 'Darajangizga qarab sherik topamiz va AI shunga mos gapiradi.',
+  'hh.levelDesc': 'Darajangizga qarab sherik topamiz.',
 
   'match.searching': 'Sherik qidirilmoqda',
   'match.lookingFor': 'Darajangizdagi odamni qidiryapmiz…',
@@ -133,7 +131,7 @@ export const UZ: Record<string, string> = {
   'match.hintMany': 'Ulanish bir necha soniya oladi.',
   'match.hintAlone': "Kimdir qo'shilishi bilan ulaymiz.",
   'match.noneTitle': 'Hozir hamma band',
-  'match.noneDesc': "Hamma suhbatda. Hozir AI bilan gaplashing yoki bir necha daqiqadan so'ng qayta urinib ko'ring.",
+  'match.noneDesc': "Hamma suhbatda. Bir necha daqiqadan so'ng qayta urinib ko'ring. Ko'pchilik kechqurun mashq qiladi.",
   'match.pref.womenOnly': 'Faqat qizlar',
   'match.pref.womenOnlyHint': 'Faqat qizlar bilan gaplashish',
   'match.limitTitle': '{min} daqiqalik bugungi bepul vaqt tugadi',
@@ -141,8 +139,6 @@ export const UZ: Record<string, string> = {
   'match.unlimitedDaily': 'Sheriklar bilan har kuni cheksiz suhbat',
   'match.getPremium': 'Premium olish',
   'match.noOne': "Hozir hech kim bo'sh emas",
-  'match.noOneDesc': "Birozdan so'ng qayta urinib ko'ring yoki AI bilan mashq qiling.",
-  'match.practiseWithAi': 'AI suhbatdosh bilan mashq',
 
   'rep.link': "Shikoyat yoki bloklash",
   'rep.title': '{name} ustidan shikoyat',
@@ -345,27 +341,7 @@ export const UZ: Record<string, string> = {
   'time.yesterday': 'Kecha',
   'time.dayAgo': '{n} kun oldin',
 
-  'ai.title': 'AI suhbatdosh',
-  'ai.sub': 'Istalgan vaqtda gaplashing. U darajangizga mos gapiradi.',
-  'ai.start': 'Gaplashishni boshlash',
-  'ai.voice.connecting': 'Ulanmoqda…',
-  'ai.voice.listening': 'Tinglayapti',
-  'ai.voice.thinking': "O'ylayapti",
-  'ai.voice.speaking': 'Gapiryapti',
-  'ai.voice.muted': "Mikrofon o'chiq",
-  'ai.voice.error': "Boshlab bo'lmadi",
-  'ai.voice.micDenied': 'Mikrofonga ruxsat kerak',
-  'ai.voice.noRecorder': "Bu qurilma ovoz yoza olmaydi",
-  'ai.voice.failed': "AI suhbatdosh javob bermayapti. Qayta urinib ko'ring.",
-  'ai.endTitle': 'Mashq tugadi',
-  'ai.endTurnsLabel': 'Necha marta gapirdingiz',
-  'ai.endWordsLabel': "So'zlar",
-  'ai.endWpmLabel': "So'z / daqiqa",
 
-  'vocab.newWord': "Yangi so'z",
-  'vocab.save': 'Saqlash',
-  'vocab.saved': 'Saqlandi',
-  'vocab.dismiss': 'Yopish',
 
   'sub.title': "Kanalga qo'shiling",
   'sub.desc': "Tiloch'da gaplashishni boshlash uchun {channel} ga qo'shiling.",

@@ -39,50 +39,6 @@ export const reportSession = (id: string | number, reason: string) =>
 export const blockSession = (id: string | number) =>
   api.post(`/session/${id}/block`).then((r) => r.data);
 
-// ─── AI Speaking Partner ───────────────────────────────────────────────────
-export const getAiStatus = () => api.get('/ai-partner/status').then((r) => r.data);
-
-export const saveVocabularyItem = (payload: {
-  word: string;
-  meaning?: string;
-  example?: string;
-  category?: string;
-}) => api.post('/ai-partner/vocabulary', payload).then((r) => r.data);
-
-export const getTTSAudio = (text: string, role?: 'examiner') =>
-  api.post('/ai-partner/tts', { text, role }).then((r) => r.data);
-
-export interface AiConversationSummary {
-  id: string;
-  title: string | null;
-  topic: string | null;
-  lastMessageAt: string;
-  createdAt: string;
-  preview?: string | null;
-}
-
-export const createAiConversation = (
-  topic?: string | null
-): Promise<{ ok: boolean; conversation: AiConversationSummary }> =>
-  api.post('/ai-partner/conversations', { topic }).then((r) => r.data);
-
-export const transcribeAiAudio = (payload: {
-  audioBase64: string;
-  audioMimeType?: string;
-}): Promise<{
-  ok: boolean;
-  text: string;
-  wordsPerMinute: number;
-  longPauses: number;
-  clarity: number | null;
-}> => api.post('/ai-partner/transcribe', payload, { timeout: 60_000 }).then((r) => r.data);
-
-export const recordAiPartnerSession = (payload: {
-  durationSeconds: number;
-  history?: Array<{ role: 'user' | 'assistant'; content: string }>;
-  wpmSamples?: number[];
-}) => api.post('/ai-partner/session-end', payload).then((r) => r.data);
-
 export const getVideos = (page = 1, limit = 20, band = 'for_you', seed?: string) =>
   api.get('/videos', { params: { page, limit, band, seed } }).then((r) => r.data);
 
@@ -128,7 +84,6 @@ export const trackEvent = (
     | 'match_found'
     | 'call_connected'
     | 'call_ended'
-    | 'ai_talk_start'
     | 'limit_hit'
     | 'premium_view'
     | 'premium_paid'
