@@ -1,5 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { TRANSLATIONS, DEFAULT_LANG, SUPPORTED_LANGS } from '../src/i18n/translations.js';
 
 describe('Frontend i18n Translations', () => {
@@ -11,19 +14,27 @@ describe('Frontend i18n Translations', () => {
   it('should contain core translation keys in English locale', () => {
     const en = TRANSLATIONS.en;
     assert.ok(en, 'English translation object should exist');
-    assert.equal(en['nav.home'], 'Home');
-    // Nav label was renamed from 'Top' to 'Ranking'; the test had not followed.
-    assert.equal(en['nav.leaderboard'], 'Ranking');
     assert.equal(en['nav.invite'], 'Invite');
     assert.equal(en['nav.profile'], 'Profile');
+    assert.equal(en['home.getPremium'], 'Get Premium');
   });
 
-  it('should contain updated non-IELTS text keys', () => {
-    const en = TRANSLATIONS.en;
-    assert.equal(en['home.premiumSub'], 'Unlimited talking with partners');
-    assert.equal(en['profile.freeSub'], '15 minutes of talking every day');
-    assert.equal(en['pm.proLine1'], 'Talking with no daily limit');
-    assert.equal(en['pm.proLine2'], 'Fast partner matching');
+  // Ishlatilmagan kalitlar 2026-12-01 da tozalangan. Kodda t('kalit') bo'lib, lug'atda yo'q
+  // bo'lsa foydalanuvchi ekranda kalitning o'zini ko'radi, shuning uchun bu tekshiriladi.
+  it("koddagi har bir t('...') kaliti lug'atda bor", () => {
+    const walk = (d: string): string[] =>
+      readdirSync(d).flatMap((f) => {
+        const p = join(d, f);
+        if (statSync(p).isDirectory()) return walk(p);
+        return /\.tsx?$/.test(f) ? [p] : [];
+      });
+    const missing = new Set<string>();
+    for (const file of walk(fileURLToPath(new URL('../src', import.meta.url)))) {
+      for (const m of readFileSync(file, 'utf8').matchAll(/\bt\('([\w.]+)'/g)) {
+        if (!(m[1] in TRANSLATIONS.en)) missing.add(m[1]);
+      }
+    }
+    assert.deepEqual([...missing], []);
   });
 });
 

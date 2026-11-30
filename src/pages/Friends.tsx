@@ -54,6 +54,7 @@ interface RequestItem {
 
 export default function Friends() {
   const tr = useTr();
+  const uiLocale = tr('en-US', 'uz-UZ');
   const {
     screen,
     screenParams,
@@ -76,18 +77,16 @@ export default function Friends() {
     }))
   );
 
-  const isContacts = screen === 'contacts';
   const selectedFriendId = screen === 'friend_chat' ? (screenParams?.friendId || null) : null;
   const openChatPage = (friendId: string) => navigate('friend_chat', { friendId });
   const closeChatPage = () => navigate('friends');
-  const [tab, setTab] = useState<'friends' | 'requests' | 'calls' | 'blocked'>(
-    isContacts ? 'calls' : 'friends'
-  );
+  // Ilgari "Kontaktlar" alohida tab edi (qo'ng'iroqlar, bloklanganlar), lekin bu shu sahifaning
+  // boshqa ko'rinishi edi va pastki menyuda ikki joy egallardi. Endi hammasi bitta sahifada.
+  const [tab, setTab] = useState<'friends' | 'requests' | 'calls' | 'blocked'>('friends');
 
   useEffect(() => {
     setSearch('');
-    if (screen === 'contacts') setTab('calls');
-    else if (screen === 'friends') setTab('friends');
+    if (screen === 'friends') setTab('friends');
   }, [screen]);
   const [loading, setLoading] = useState(true);
   const [friends, setFriends] = useState<FriendItem[]>([]);
@@ -326,11 +325,11 @@ export default function Friends() {
     const rawDate = s.ended_at || s.started_at || new Date().toISOString();
     const dt = new Date(rawDate);
     const monthLabel = Number.isNaN(dt.getTime())
-      ? 'Recent'
-      : dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      ? tr('Recent', 'Yaqinda')
+      : dt.toLocaleDateString(uiLocale, { month: 'long', year: 'numeric' });
     const dateLabel = Number.isNaN(dt.getTime())
-      ? 'Recently'
-      : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) +
+      ? tr('Recently', 'Yaqinda')
+      : dt.toLocaleDateString(uiLocale, { month: 'short', day: 'numeric' }) +
         ', ' +
         dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const minutes = Math.max(1, Math.round((s.duration_seconds || 0) / 60));
@@ -338,7 +337,7 @@ export default function Friends() {
     list.push({
       sessionId: s.id,
       partnerId: s.partner_id,
-      name: s.partner_name || 'Speaking Partner',
+      name: s.partner_name || tr('Partner', 'Sherik'),
       avatarUrl: s.partner_avatar_url,
       isPremium: Boolean(s.partner_is_premium),
       dateLabel,
@@ -383,7 +382,7 @@ export default function Friends() {
       <header className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3 bg-[var(--surface)] border-b border-[var(--border)] space-y-3 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-lg font-extrabold text-[var(--text-primary)] leading-tight">
-            {isContacts ? tr('Contacts', 'Kontaktlar') : tr('Chats', 'Chatlar')}
+            {tr('Chats', 'Chatlar')}
           </h1>
 
           {onlineFriends.length > 0 && (
@@ -395,73 +394,32 @@ export default function Friends() {
         </div>
 
         {/* Segmented Tabs */}
-        {isContacts ? (
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
+          {([
+            ['friends', tr('Friends', "Do'stlar"), 0],
+            ['requests', tr('Requests', "So'rovlar"), incoming.length],
+            ['calls', tr('Calls', "Qo'ng'iroq"), 0],
+            ['blocked', tr('Blocked', 'Blok'), 0],
+          ] as const).map(([key, label, badge]) => (
             <button
+              key={key}
               type="button"
-              onClick={() => setTab('calls')}
-              className={`h-10 rounded-xl text-xs font-bold transition-colors ${
-                tab === 'calls'
+              onClick={() => setTab(key)}
+              className={`h-10 rounded-xl text-[11px] font-bold transition-colors inline-flex items-center justify-center gap-1 ${
+                tab === key
                   ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              {tr('Calls', "Qo'ng'iroqlar")} ({totalCallsCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('friends')}
-              className={`h-10 rounded-xl text-xs font-bold transition-colors ${
-                tab === 'friends'
-                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              {tr('Friends', "Do'stlar")} ({friends.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('blocked')}
-              className={`h-10 rounded-xl text-xs font-bold transition-colors ${
-                tab === 'blocked'
-                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              {tr("Blocked", "Bloklanganlar")}
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
-            <button
-              type="button"
-              onClick={() => setTab('friends')}
-              className={`h-10 rounded-xl text-xs font-bold transition-colors ${
-                tab === 'friends'
-                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              {tr('Friends', "Do'stlar")} ({friends.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('requests')}
-              className={`h-10 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center gap-1 ${
-                tab === 'requests'
-                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              <span>{tr("Requests", "So'rovlar")}</span>
-              {incoming.length > 0 && (
+              <span className="truncate">{label}</span>
+              {badge > 0 && (
                 <span className="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-white text-[10px] leading-none">
-                  {incoming.length}
+                  {badge}
                 </span>
               )}
             </button>
-          </div>
-        )}
+          ))}
+        </div>
       </header>
 
       {/* Content */}
@@ -483,7 +441,7 @@ export default function Friends() {
                   {tr("No friends yet", "Hali do'stlar yo'q")}
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  {tr("Talk with a partner, then add them as a friend. You can message and call friends when they are online. Past calls are in Contacts.", "Sherik bilan gaplashing, keyin uni do'st qilib qo'shing. Do'stlar onlayn bo'lsa, ularga yozish va qo'ng'iroq qilish mumkin. O'tgan qo'ng'iroqlar Kontaktlar bo'limida.")}
+                  {tr("Talk with a partner, then add them as a friend. You can message and call friends when they are online. Past calls are in the Calls tab.", "Sherik bilan gaplashing, keyin uni do'st qilib qo'shing. Do'stlar onlayn bo'lsa, ularga yozish va qo'ng'iroq qilish mumkin. O'tgan qo'ng'iroqlar \"Qo'ng'iroq\" bo'limida.")}
                 </p>
               </div>
               <div className="flex items-center justify-center gap-2 pt-1">
@@ -673,7 +631,7 @@ export default function Friends() {
                               {req.displayName}
                             </div>
                             <div className="text-xs text-[var(--text-secondary)]">
-                              {req.level ? `Level ${LEVEL_CODE[req.level] || ''}` : 'Speaking partner'}
+                              {req.level ? `${LEVEL_CODE[req.level] || ''}` : tr('Partner', 'Sherik')}
                             </div>
                           </div>
                         </div>

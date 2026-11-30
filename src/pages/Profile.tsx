@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getMe, getMyRatings, updateMe } from '../api/endpoints';
+import { getMe, getMyRatings, getMyReview, submitReview, updateMe } from '../api/endpoints';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT, useTr } from '../i18n';
@@ -11,11 +11,10 @@ import {
   BarChart2,
   Check,
   ChevronRight,
-  Clapperboard,
   Clock,
   Gift,
-  Globe,
   LifeBuoy,
+  MessageSquare,
   Pencil,
   SlidersHorizontal,
   Star,
@@ -41,12 +40,14 @@ function formatDate(dateStr?: string | null): string | null {
   return d.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function formatPracticeTime(minutes: number): string {
+function formatPracticeTime(minutes: number, tr: (en: string, uz: string) => string): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  if (h === 0) return `${m}m`;
-  if (m === 0) return `${h}h`;
-  return `${h}h ${m}m`;
+  const hs = tr('h', ' soat');
+  const ms = tr('m', ' daq');
+  if (h === 0) return `${m}${ms}`;
+  if (m === 0) return `${h}${hs}`;
+  return `${h}${hs} ${m}${ms}`;
 }
 
 function Chevron() {
@@ -66,7 +67,13 @@ export default function Profile() {
   const t = useT();
   const tr = useTr();
 
-  const [viewMode, setViewMode] = useState<'profile' | 'ratings'>('profile');
+  const [viewMode, setViewMode] = useState<'profile' | 'ratings' | 'review'>('profile');
+  // Ilova haqida sharh: tasdiqlanganlari landing'da ijtimoiy dalil sifatida chiqadi
+  // (GET /public/landing). Yozish oynasi bo'lmasa, sharhlar soni hech qachon o'smaydi.
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSending, setReviewSending] = useState(false);
+  const [reviewSent, setReviewSent] = useState(false);
   const [ratingsList, setRatingsList] = useState<RatingItem[]>([]);
   const [loadingRatings, setLoadingRatings] = useState(false);
   const [editingBio, setEditingBio] = useState(false);
@@ -90,7 +97,7 @@ export default function Profile() {
   }
 
   useTelegramBackButton(() => {
-    if (viewMode === 'ratings') {
+    if (viewMode !== 'profile') {
       tapHaptic('light');
       setViewMode('profile');
     }
@@ -106,6 +113,34 @@ export default function Profile() {
       .catch(() => {})
       .finally(() => setHomeLoaded(true));
   }, []);
+
+  const openReview = () => {
+    tapHaptic('light');
+    setViewMode('review');
+    setReviewSent(false);
+    getMyReview()
+      .then((d) => {
+        if (d?.review) {
+          setReviewRating(d.review.rating || 0);
+          setReviewComment(d.review.comment || '');
+        }
+      })
+      .catch(() => {});
+  };
+
+  async function sendReview() {
+    if (reviewSending || reviewRating < 1) return;
+    setReviewSending(true);
+    try {
+      await submitReview(reviewRating, reviewComment.trim());
+      setReviewSent(true);
+      tapHaptic('light');
+    } catch {
+      setAppError(tr('Could not send. Try again.', "Yuborib bo'lmadi. Qayta urinib ko'ring."));
+    } finally {
+      setReviewSending(false);
+    }
+  }
 
   const openRatings = () => {
     tapHaptic('light');
@@ -133,6 +168,74 @@ export default function Profile() {
   const streakCount = stats?.streakCount || user?.streakCount || 0;
   const longestStreak = stats?.longestStreak || stats?.longest_streak || streakCount;
 
+  if (viewMode === 'review') {
+    return (
+      <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)]">
+        <div className="flex items-center justify-between p-4 pt-[calc(14px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
+          <button
+            type="button"
+            className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-primary)] active:bg-[var(--surface-2)] transition-colors"
+            onClick={() => { tapHaptic('light'); setViewMode('profile'); }}
+            aria-label={tr('Back to profile', 'Profilga qaytish')}
+          >
+            <ArrowLeft size={20} />
+          </button>
+          <h1 className="text-base font-bold">{tr('Rate Tiloch', "Tiloch'ni baholang")}</h1>
+          <div className="w-11" />
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-[calc(110px+env(safe-area-inset-bottom,0px))]">
+          {reviewSent ? (
+            <div className="text-center py-16 space-y-2">
+              <Check size={40} className="mx-auto text-[var(--success)]" />
+              <p className="font-bold text-base">{tr('Thank you!', 'Rahmat!')}</p>
+              <p className="text-xs text-[var(--text-secondary)] max-w-xs mx-auto leading-relaxed">
+                {tr('Your review will appear after a quick check.', "Sharhingiz tekshiruvdan so'ng chiqadi.")}
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="text-sm text-[var(--text-secondary)] text-center">
+                {tr('How do you like Tiloch?', 'Tiloch sizga qanchalik yoqdi?')}
+              </p>
+              <div className="flex justify-center gap-2" role="radiogroup" aria-label={tr('Rating', 'Baho')}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    role="radio"
+                    aria-checked={reviewRating === n}
+                    aria-label={`${n}`}
+                    onClick={() => { tapHaptic('light'); setReviewRating(n); }}
+                    className="w-11 h-11 flex items-center justify-center"
+                  >
+                    <Star size={30} className="text-amber-400" fill={n <= reviewRating ? 'currentColor' : 'none'} />
+                  </button>
+                ))}
+              </div>
+              <textarea
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                maxLength={500}
+                rows={4}
+                placeholder={tr('What do you like? What can be better?', "Nima yoqdi? Nimani yaxshilash kerak?")}
+                className="w-full rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)] resize-none"
+              />
+              <button
+                type="button"
+                disabled={reviewRating < 1 || reviewSending}
+                onClick={sendReview}
+                className="btn-primary w-full disabled:opacity-50"
+              >
+                {reviewSending ? t('se.submitting') : t('se.submit')}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   if (viewMode === 'ratings') {
     return (
       <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)]">
@@ -157,7 +260,7 @@ export default function Profile() {
         <div className="flex-1 overflow-y-auto p-4 space-y-3 pb-[calc(110px+env(safe-area-inset-bottom,0px))]">
           {loadingRatings ? (
             <div className="text-center py-16 text-[var(--text-secondary)] text-sm">
-              Loading partner reviews…
+              {tr('Loading ratings…', 'Baholar yuklanmoqda…')}
             </div>
           ) : ratingsList.length > 0 ? (
             <div className="flex flex-col gap-2.5">
@@ -180,7 +283,7 @@ export default function Profile() {
                         : 'bg-rose-500/15 text-rose-500'
                     }`}
                   >
-                    {item.score >= 4 ? '👍 Good' : '👎 Bad'}
+                    {item.score >= 4 ? tr('👍 Good', '👍 Yaxshi') : tr('👎 Bad', '👎 Yomon')}
                   </span>
                 </div>
               ))}
@@ -294,7 +397,7 @@ export default function Profile() {
             <span className="profile__stat-icon profile__stat-icon--time">
               <Clock size={16} />
             </span>
-            <span className="profile__stat-value">{formatPracticeTime(totalMinutes)}</span>
+            <span className="profile__stat-value">{formatPracticeTime(totalMinutes, tr)}</span>
             <span className="profile__stat-label">{t('profile.timeTalked')}</span>
           </div>
 
@@ -312,7 +415,9 @@ export default function Profile() {
             </span>
             <span className="profile__stat-value">{streakCount}</span>
             <span className="profile__stat-label">
-              {longestStreak > streakCount ? `Streak (Best ${longestStreak})` : 'Day Streak'}
+              {longestStreak > streakCount
+                ? tr(`Days in a row (best ${longestStreak})`, `Kun ketma-ket (rekord ${longestStreak})`)
+                : tr('Days in a row', 'Kun ketma-ket')}
             </span>
           </div>
         </div>
@@ -323,15 +428,6 @@ export default function Profile() {
           <span>{tr("Information", "Ma'lumot")}</span>
         </div>
         <div className="profile__card">
-          <div className="profile__row" style={{ cursor: 'default' }}>
-            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--purple">
-              <Globe size={18} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-sub">{tr("Native language", "Ona tili")}</span>
-              <span className="profile__row-title">{({ uz: tr('Uzbek', "O'zbek"), ru: tr('Russian', 'Rus'), en: tr('English', 'Ingliz') } as Record<string, string>)[user?.nativeLang || 'uz'] || user?.nativeLang}</span>
-            </div>
-          </div>
           <button
             type="button"
             className="profile__row"
@@ -343,7 +439,7 @@ export default function Profile() {
             <div className="profile__row-text">
               <span className="profile__row-sub">{tr("English level", "Ingliz tili darajasi")}</span>
               <span className="profile__row-title">
-                {user?.level ? ({ 1: 'A1 (Beginner)', 2: 'A2 (Elementary)', 3: 'B1 (Intermediate)', 4: 'B2 (Upper intermediate)', 5: 'C1 (Advanced)', 6: 'C2 (Proficient)' }[user.level] || `Level ${user.level}`) : 'B1 (Intermediate)'}
+                {`${t(`level.${level}`)} (${t(`levelName.${level}`)})`}
               </span>
             </div>
             <Chevron />
@@ -369,27 +465,9 @@ export default function Profile() {
         {/* Section 1: Activity & Progress */}
         <div className="profile__section-header">
           <BarChart2 size={13} className="text-[#A78BFA]" />
-          <span>Activity &amp; Progress</span>
+          <span>{tr('Progress', 'Natijalar')}</span>
         </div>
         <div className="profile__card">
-          <button
-            type="button"
-            className="profile__row"
-            onClick={() => {
-              tapHaptic('light');
-              navigate('statistics', { from: 'profile' });
-            }}
-          >
-            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--purple">
-              <BarChart2 size={18} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-title">Activity &amp; Stats</span>
-              <span className="profile__row-sub">{tr("Practice charts and talk history", "Mashq grafigi va suhbatlar tarixi")}</span>
-            </div>
-            <Chevron />
-          </button>
-
           <button
             type="button"
             className="profile__row"
@@ -406,29 +484,12 @@ export default function Profile() {
             <Chevron />
           </button>
 
-          <button
-            type="button"
-            className="profile__row"
-            onClick={() => {
-              tapHaptic('light');
-              navigate('videos', { from: 'profile' });
-            }}
-          >
-            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--cyan">
-              <Clapperboard size={18} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-title">{tr("English Shorts", "Inglizcha Shorts")}</span>
-              <span className="profile__row-sub">{tr("Watch short videos for your level", "Darajangizga mos qisqa videolar")}</span>
-            </div>
-            <Chevron />
-          </button>
         </div>
 
         {/* Section 2: Community & Invites */}
         <div className="profile__section-header">
           <Users size={13} className="text-[#38BDF8]" />
-          <span>Community &amp; Sharing</span>
+          <span>{tr('Premium and friends', "Premium va do'stlar")}</span>
         </div>
         <div className="profile__card">
           <button
@@ -471,7 +532,7 @@ export default function Profile() {
         {/* Section 3: Preferences & Support */}
         <div className="profile__section-header">
           <SlidersHorizontal size={13} className="text-[#94A3B8]" />
-          <span>{t('settings.title')} &amp; Support</span>
+          <span>{tr('Settings and help', 'Sozlamalar va yordam')}</span>
         </div>
         <div className="profile__card">
           <button
@@ -490,6 +551,17 @@ export default function Profile() {
               <span className="profile__row-sub">{t('profile.settingsSub')}</span>
             </div>
             <span className="profile__row-val">{t(`level.${level}`)}</span>
+            <Chevron />
+          </button>
+
+          <button type="button" className="profile__row" onClick={openReview}>
+            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--amber">
+              <MessageSquare size={18} />
+            </span>
+            <div className="profile__row-text">
+              <span className="profile__row-title">{tr('Rate Tiloch', "Tiloch'ni baholang")}</span>
+              <span className="profile__row-sub">{tr('Tell us what you think', 'Fikringizni yozing')}</span>
+            </div>
             <Chevron />
           </button>
 

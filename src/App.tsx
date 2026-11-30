@@ -25,10 +25,8 @@ const Invite = lazyWithRetry(() => import('./pages/Invite.tsx'));
 const Profile = lazyWithRetry(() => import('./pages/Profile.tsx'));
 const Settings = lazyWithRetry(() => import('./pages/Settings.tsx'));
 const Premium = lazyWithRetry(() => import('./pages/Premium.tsx'));
-const Statistics = lazyWithRetry(() => import('./pages/Statistics.tsx'));
 const Matching = lazyWithRetry(() => import('./pages/Matching.tsx'));
 const SessionEnd = lazyWithRetry(() => import('./pages/SessionEnd.tsx'));
-const Videos = lazyWithRetry(() => import('./pages/Videos.tsx'));
 const Friends = lazyWithRetry(() => import('./pages/Friends.tsx'));
 
 
@@ -46,22 +44,19 @@ const queryClient = new QueryClient({
 const SCREENS: Record<string, React.ComponentType<any>> = {
   onboarding: Onboarding,
   home: Home,
-  videos: Videos,
   leaderboard: Leaderboard,
   invite: Invite,
   profile: Profile,
   settings: Settings,
   premium: Premium,
-  statistics: Statistics,
   matching: Matching,
   chat: Chat,
   session_end: SessionEnd,
   friends: Friends,
-  contacts: Friends,
   friend_chat: Friends,
 };
 
-const TAB_SCREENS = ['home', 'friends', 'leaderboard', 'contacts', 'profile'];
+const TAB_SCREENS = ['home', 'friends', 'leaderboard', 'profile'];
 
 function AuthErrorScreen({
   message,

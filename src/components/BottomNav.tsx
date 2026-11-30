@@ -3,12 +3,12 @@ import useAppStore from '../store/useAppStore';
 import { selectionHaptic } from '../utils/haptics';
 import { playTapSound } from '../utils/audio';
 import { getFriends } from '../api/endpoints';
-import { Home, MessageCircle, Trophy, BookUser, User } from 'lucide-react';
+import { Home, MessageCircle, Trophy, User } from 'lucide-react';
 
 import { useTr } from '../i18n';
 
 /** Pastki menyu yorliqlarining o'zbekchasi (tab.key bo'yicha). */
-const NAV_UZ: Record<string, string> = { home: 'Asosiy', friends: 'Chatlar', leaderboard: 'Reyting', contacts: 'Kontaktlar', profile: 'Profil' };
+const NAV_UZ: Record<string, string> = { home: 'Asosiy', friends: 'Chatlar', leaderboard: 'Reyting', profile: 'Profil' };
 interface Tab {
   key: string;
   label: string;
@@ -30,11 +30,6 @@ const TABS: Tab[] = [
     key: 'leaderboard',
     label: 'Ranking',
     icon: <Trophy size={20} strokeWidth={2.2} />,
-  },
-  {
-    key: 'contacts',
-    label: 'Contacts',
-    icon: <BookUser size={20} strokeWidth={2.2} />,
   },
   {
     key: 'profile',

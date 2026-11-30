@@ -120,8 +120,8 @@ export default function Premium() {
           <p className="prem-hero__sub">
             {isPremium
               ? expiryStr
-                ? `Your Premium membership is active until ${expiryStr}.`
-                : 'You have unlimited daily talk time and priority matching.'
+                ? tr(`Your Premium is active until ${expiryStr}.`, `Premium ${expiryStr} gacha faol.`)
+                : tr('You can talk without limits and find partners faster.', 'Cheksiz gaplasha olasiz va sherik tezroq topiladi.')
               : isUnlimited
                 ? tr(`Enjoy unlimited free speaking, or upgrade for priority matching (${MONTHLY_UZS}/month).`, `Hozir suhbat bepul va cheksiz. Ustuvor sherik topish uchun Premium: oyiga ${MONTHLY_UZS_UZ}.`)
                 : tr(`Practice free for ${freeMins} minutes every day, or upgrade to talk without limits for ${MONTHLY_UZS}/month.`, `Har kuni ${freeMins} daqiqa bepul mashq qiling yoki cheksiz suhbat uchun Premium oling: oyiga ${MONTHLY_UZS_UZ}.`)}

@@ -289,7 +289,7 @@ export default function SessionEnd() {
               ) : (
                 <>
                   <UserPlus size={16} />
-                  <span>{friendStatus === 'sending' ? 'Sending...' : 'Add Friend'}</span>
+                  <span>{friendStatus === 'sending' ? t('se.submitting') : tr('Add friend', "Do'st qo'shish")}</span>
                 </>
               )}
             </button>

@@ -41,10 +41,9 @@ export function getSoundSettings(): SoundSettings {
         uiSounds: parsed.uiSounds !== false,
         callSounds: parsed.callSounds !== false,
         notificationSounds: parsed.notificationSounds !== false,
-        masterVolume:
-          typeof parsed.masterVolume === 'number'
-            ? Math.max(0, Math.min(1, parsed.masterVolume))
-            : DEFAULT_SETTINGS.masterVolume,
+        // Balandlik slayderi olib tashlangan: avval 0 ga tushirgan odam ovozni qaytara olmay
+        // qolmasin, shuning uchun saqlangan qiymat o'qilmaydi. O'chirish uchun tugmalar bor.
+        masterVolume: DEFAULT_SETTINGS.masterVolume,
       };
     }
     const legacy = localStorage.getItem(LEGACY_KEY);

@@ -19,9 +19,10 @@ export default function DailyLimitPrompt({
   onPremium,
   onInvite,
   onDismiss,
-  dismissLabel = 'Maybe tomorrow',
+  dismissLabel,
 }: DailyLimitPromptProps) {
   const tr = useTr();
+  dismissLabel = dismissLabel ?? tr('Maybe tomorrow', 'Ertaga')
   return (
     <div className="dlp">
       <div className="dlp__icon">

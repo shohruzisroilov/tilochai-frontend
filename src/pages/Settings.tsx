@@ -32,8 +32,8 @@ const TITLES: Record<string, string> = {
   level: 'settings.levelTitle',
   gender: 'settings.genderTitle',
   notifications: 'settings.notifTitle',
-  sound: 'Sound Effects',
-  mic: 'Microphone Test',
+  sound: 'settings.soundTitle',
+  mic: 'settings.micTitle',
 };
 
 export default function Settings() {
@@ -71,7 +71,7 @@ export default function Settings() {
     },
     onError: () => {
       if (prevUserRef.current) setUser(prevUserRef.current);
-      setSaveError('Failed to save changes. Please try again.');
+      setSaveError(tr('Could not save. Try again.', "Saqlab bo'lmadi. Qayta urinib ko'ring."));
       notifyHaptic('error');
     },
   });
@@ -84,7 +84,7 @@ export default function Settings() {
       if (data?.user) setUser(data.user);
     },
     onError: () => {
-      setSaveError('Failed to update notification settings. Please try again.');
+      setSaveError(tr('Could not save. Try again.', "Saqlab bo'lmadi. Qayta urinib ko'ring."));
       notifyHaptic('error');
     },
   });
@@ -316,7 +316,7 @@ export default function Settings() {
                   </div>
                   <div className="text-xs text-[var(--text-secondary)] truncate">
                     {soundOn
-                      ? `Volume ${Math.round(soundCfg.masterVolume * 100)}% · UI, Calls, Alerts`
+                      ? t('settings.soundEnabled')
                       : t('settings.soundDisabled')}
                   </div>
                 </div>
@@ -386,19 +386,19 @@ export default function Settings() {
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-bold text-[var(--text-primary)]">
                     {micStatus === 'ok'
-                      ? 'Microphone Ready!'
+                      ? tr('Microphone is ready', 'Mikrofon tayyor')
                       : micStatus === 'testing'
-                      ? 'Testing Microphone…'
+                      ? tr('Checking microphone…', 'Mikrofon tekshirilmoqda…')
                       : micStatus === 'fail'
-                      ? 'Permission Needed'
-                      : 'Microphone Test'}
+                      ? tr('Permission needed', 'Ruxsat kerak')
+                      : tr('Microphone test', 'Mikrofonni tekshirish')}
                   </div>
                   <div className="text-xs text-[var(--text-secondary)] truncate">
                     {micStatus === 'ok'
-                      ? 'Access granted and working'
+                      ? tr('Access is on and working', 'Ruxsat bor va ishlayapti')
                       : micStatus === 'fail'
-                      ? 'Tap to review permission guide'
-                      : 'Tap to test and verify microphone access'}
+                      ? tr('Tap to see how to allow it', "Ruxsat berish yo'lini ko'rish uchun bosing")
+                      : tr('Tap to check your microphone', 'Mikrofonni tekshirish uchun bosing')}
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-[#64748B]" />
@@ -554,21 +554,21 @@ export default function Settings() {
               <div>
                 <h3 className="font-bold text-base text-[var(--text-primary)]">
                   {micStatus === 'ok'
-                    ? 'Microphone Working Great!'
+                    ? tr('Your microphone works', 'Mikrofon ishlayapti')
                     : micStatus === 'testing'
-                    ? 'Listening… Speak into your phone'
+                    ? tr('Listening… Say something', 'Tinglanmoqda… Biror narsa deng')
                     : micStatus === 'fail'
-                    ? 'Microphone Permission Denied'
-                    : 'Test Your Microphone'}
+                    ? tr('No microphone access', "Mikrofonga ruxsat yo'q")
+                    : tr('Check your microphone', 'Mikrofonni tekshiring')}
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-[260px]">
                   {micStatus === 'ok'
-                    ? 'Your microphone is detected and ready for voice calls.'
+                    ? tr('It is ready for voice calls.', "Ovozli qo'ng'iroqlarga tayyor.")
                     : micStatus === 'testing'
-                    ? 'Speak normally to watch the audio bars react in real time.'
+                    ? tr('Speak normally. The bars move with your voice.', 'Odatdagidek gapiring. Chiziqlar ovozingiz bilan harakatlanadi.')
                     : micStatus === 'fail'
-                    ? 'Please grant microphone access in Telegram / device settings.'
-                    : 'Tap below to capture live audio levels from your microphone.'}
+                    ? tr('Allow microphone access in Telegram or phone settings.', 'Telegram yoki telefon sozlamalarida mikrofonga ruxsat bering.')
+                    : tr('Tap the button below and say something.', 'Pastdagi tugmani bosing va biror narsa deng.')}
                 </p>
               </div>
 
@@ -598,9 +598,9 @@ export default function Settings() {
                     {tr("Stop Test", "Testni to'xtatish")}
                   </>
                 ) : micStatus === 'ok' ? (
-                  'Test Again'
+                  tr('Test again', 'Qayta tekshirish')
                 ) : (
-                  'Start Mic Test'
+                  tr('Start test', 'Tekshirishni boshlash')
                 )}
               </Button>
             </Card>
@@ -610,45 +610,23 @@ export default function Settings() {
         {/* Sound & Audio Section */}
         {section === 'sound' && (
           <div className="space-y-3 animate-in fade-in duration-200">
-            <Card className="p-4 border-[var(--border)] bg-[var(--surface)] rounded-2xl space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[var(--text-primary)]">{tr("Volume", "Ovoz balandligi")}</span>
-                <span className="text-xs font-extrabold text-[var(--primary)] num">
-                  {Math.round(soundCfg.masterVolume * 100)}%
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={5}
-                value={Math.round(soundCfg.masterVolume * 100)}
-                onChange={(e) => {
-                  const v = Number(e.target.value) / 100;
-                  setSoundCfg(updateSoundSettings({ masterVolume: v }));
-                }}
-                className="w-full accent-[#7C3AED] cursor-pointer"
-                aria-label={tr("Volume", "Ovoz balandligi")}
-              />
-            </Card>
-
             {[
               {
                 key: 'uiSounds' as const,
-                title: 'Sound Effects',
-                desc: 'Button taps, modals, and confirmations',
+                title: tr('Button sounds', 'Tugma ovozlari'),
+                desc: tr('Taps and confirmations', 'Bosish va tasdiqlash'),
                 test: playConfirmSound,
               },
               {
                 key: 'callSounds' as const,
-                title: 'Call Sounds',
-                desc: 'Ringtones, mic mute/unmute, and call end',
+                title: tr('Call sounds', "Qo'ng'iroq ovozlari"),
+                desc: tr('Ringing, mute and call end', "Jiringlash, mikrofon va qo'ng'iroq tugashi"),
                 test: playPartnerJoinedSound,
               },
               {
                 key: 'notificationSounds' as const,
-                title: 'Notification Sounds',
-                desc: 'Incoming messages and friend requests',
+                title: tr('Notification sounds', 'Bildirishnoma ovozlari'),
+                desc: tr('New messages and friend requests', "Yangi xabarlar va do'stlik so'rovlari"),
                 test: playNotificationSound,
               },
             ].map((item) => {
@@ -687,16 +665,6 @@ export default function Settings() {
               );
             })}
 
-            <Button
-              type="button"
-              className="w-full font-bold bg-[var(--primary)] text-white rounded-2xl h-11"
-              onClick={() => {
-                tapHaptic('light');
-                playConfirmSound();
-              }}
-            >
-              {tr("Test Sound", "Ovozni sinash")}
-            </Button>
           </div>
         )}
       </div>

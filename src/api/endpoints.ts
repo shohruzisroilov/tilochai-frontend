@@ -14,9 +14,11 @@ export const updateNotifications = (prefs: Record<string, any>) =>
 
 export const getMyRatings = () => api.get('/me/ratings').then((r) => r.data);
 
-// ─── Stats ────────────────────────────────────────────────────────────────────
-export const getActivity = (range = 'week') =>
-  api.get(`/stats/activity?range=${range}`).then((r) => r.data);
+// ─── Reviews (ilova haqida sharh) ─────────────────────────────────────────────
+export const getMyReview = () => api.get('/reviews/me').then((r) => r.data);
+
+export const submitReview = (rating: number, comment: string) =>
+  api.post('/reviews', { rating, comment }).then((r) => r.data);
 
 // ─── Invite / Referral ──────────────────────────────────────────────────────
 export const getInvite = () => api.get('/invite').then((r) => r.data);
@@ -38,9 +40,6 @@ export const reportSession = (id: string | number, reason: string) =>
 
 export const blockSession = (id: string | number) =>
   api.post(`/session/${id}/block`).then((r) => r.data);
-
-export const getVideos = (page = 1, limit = 20, band = 'for_you', seed?: string) =>
-  api.get('/videos', { params: { page, limit, band, seed } }).then((r) => r.data);
 
 export const getFriends = () => api.get('/friends').then((r) => r.data);
 

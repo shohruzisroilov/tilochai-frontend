@@ -26,7 +26,6 @@ import {
   MessageSquare,
   PhoneCall,
   User,
-  Globe,
   BarChart2,
 } from 'lucide-react';
 
@@ -536,7 +535,7 @@ export default function Chat() {
             },
             onError: (err: Error) => {
               console.error('LiveKit error:', err);
-              setLiveKitError(err?.message || 'Connection failed');
+              setLiveKitError(t('call.err.generic'));
             },
             style: { position: 'absolute', inset: 0, zIndex: 0 }
           } as any)}
@@ -624,7 +623,7 @@ export default function Chat() {
                     res?.status === 'accepted' ? tr('Friend added!', "Do'st qo'shildi!") : tr('Friend request sent!', "Do'stlik so'rovi yuborildi!")
                   );
                 } catch (err: any) {
-                  setAppError(err?.response?.data?.error || 'Could not add friend');
+                  setAppError(err?.response?.data?.error || tr('Could not add friend', "Do'st qo'shib bo'lmadi"));
                 }
               }}
               className={`w-11 h-11 rounded-full flex items-center justify-center border transition-colors ${
@@ -660,7 +659,7 @@ export default function Chat() {
                   <div className="px-3.5 py-1.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] shadow-sm">
                     {(session as any)?.partnerBio
                       ? (session as any).partnerBio
-                      : 'Speaking now…'}
+                      : tr('Speaking now…', 'Gapiryapti…')}
                   </div>
                 )}
 
@@ -674,7 +673,7 @@ export default function Chat() {
                 </div>
 
                 <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
-                  {session?.partnerName || 'Speaking Partner'}
+                  {session?.partnerName || t('se.partner')}
                 </h2>
               </div>
 
@@ -712,20 +711,6 @@ export default function Chat() {
               {/* Information Card */}
               <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 space-y-3.5">
                 <h3 className="text-sm font-extrabold text-[var(--text-primary)]">{tr("Information", "Ma'lumot")}</h3>
-
-                <div className="flex items-center gap-3">
-                  <span className="w-9 h-9 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center shrink-0">
-                    <Globe size={16} />
-                  </span>
-                  <div>
-                    <div className="text-[11px] font-medium text-[var(--text-secondary)]">
-                      {tr("Native language", "Ona tili")}
-                    </div>
-                    <div className="text-sm font-bold text-[var(--text-primary)]">
-                      {((session as any)?.partnerNativeLang || 'UZ').toUpperCase()}
-                    </div>
-                  </div>
-                </div>
 
                 <div className="flex items-center gap-3">
                   <span className="w-9 h-9 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center shrink-0">
@@ -772,7 +757,7 @@ export default function Chat() {
                     {tr("Easy starter", "Oson boshlanish")}
                   </div>
                   <div className="text-xs font-semibold text-[var(--text-primary)] truncate mt-0.5">
-                    &ldquo;Hi! How is your day going?&rdquo; · More topics
+                    &ldquo;Hi! How is your day going?&rdquo; · {tr('More topics', "Boshqa mavzular")}
                   </div>
                 </div>
                 <ChevronRight size={16} className="text-[var(--primary)] shrink-0" />

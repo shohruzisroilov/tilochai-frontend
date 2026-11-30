@@ -113,7 +113,7 @@ export default function Matching() {
     pastPartners.push({
       partnerId: s.partner_id,
       sessionId: s.id,
-      name: s.partner_name || 'Speaking Partner',
+      name: s.partner_name || tr('Partner', 'Sherik'),
     });
     if (pastPartners.length >= 2) break;
   }
@@ -125,7 +125,7 @@ export default function Matching() {
     return (
       <div className="w-full p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-2 text-left">
         <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-          {onlineFriends.length > 0 ? 'Online Friends · Call Now' : 'Add Past Partners'}
+          {onlineFriends.length > 0 ? tr('Friends online · Call now', "Onlayn do'stlar · Qo'ng'iroq qiling") : tr('Add past partners', "Avvalgi sheriklarni qo'shing")}
         </div>
         {onlineFriends.slice(0, 3).map((f: any) => (
           <div key={f.userId} className="flex items-center justify-between gap-2">
@@ -155,7 +155,7 @@ export default function Matching() {
                 className="h-7 px-2.5 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
               >
                 <UserPlus size={11} />
-                <span>{sentIds.has(p.partnerId) ? 'Sent' : 'Add Friend'}</span>
+                <span>{sentIds.has(p.partnerId) ? tr('Sent', 'Yuborildi') : tr('Add friend', "Do'st qo'shish")}</span>
               </button>
             </div>
           ))}
@@ -302,7 +302,7 @@ export default function Matching() {
           <ChevronDown size={22} />
         </button>
         <span className="mt-topbar-title">
-          {isFriendRoom ? 'Direct Call' : isPrivateRoom ? 'Direct Room' : 'Find a partner'}
+          {isFriendRoom || isPrivateRoom ? tr('Call a friend', "Do'stga qo'ng'iroq") : tr('Find a partner', 'Sherik topish')}
         </span>
         <span className="w-9" />
       </div>
@@ -311,10 +311,10 @@ export default function Matching() {
       <div className="mt-center">
         <h2 className="text-xl font-extrabold text-[var(--text-primary)] text-center leading-snug max-w-[240px]">
           {isFriendRoom
-            ? 'Calling your friend…'
+            ? tr('Calling your friend…', "Do'stingizga qo'ng'iroq qilinmoqda…")
             : isPrivateRoom
-            ? 'Waiting for your friend…'
-            : 'Looking for a partner at your level…'}
+            ? tr('Waiting for your friend…', "Do'stingiz kutilmoqda…")
+            : tr('Looking for a partner at your level…', 'Darajangizdagi sherik qidirilmoqda…')}
         </h2>
 
         {/* Circular Progress Ring with Timer */}
@@ -326,20 +326,20 @@ export default function Matching() {
             </span>
             <span className="text-[11px] font-semibold text-[var(--text-secondary)] text-center leading-tight mt-1">
               {isFriendRoom
-                ? 'Ringing inside Tiloch'
+                ? tr('Ringing in Tiloch', "Tiloch'da jiringlayapti")
                 : waitingCount >= 2
-                ? `${waitingCount} people in queue`
-                : 'Waiting for match'}
+                ? tr(`${waitingCount} people in queue`, `Navbatda ${waitingCount} kishi`)
+                : tr('Waiting for a partner', 'Sherik kutilmoqda')}
             </span>
           </div>
         </div>
 
         <p className="text-xs font-medium text-[var(--text-secondary)] text-center max-w-[250px] leading-relaxed">
           {isFriendRoom
-            ? 'The call starts the moment they tap Answer'
+            ? tr('The call starts when they tap Answer.', "Do'stingiz Javob berishni bosganda qo'ng'iroq boshlanadi.")
             : isPrivateRoom
-            ? 'The call starts as soon as your friend joins'
-            : "Keep the app open. Don't lock your phone."}
+            ? tr('The call starts when your friend joins.', "Do'stingiz qo'shilganda qo'ng'iroq boshlanadi.")
+            : tr("Keep the app open. Don't lock your phone.", 'Ilovani yopmang va telefonni qulflamang.')}
         </p>
 
         {/* Search settings button */}
@@ -373,7 +373,7 @@ export default function Matching() {
       <Modal
         isOpen={filterOpen}
         onClose={() => setFilterOpen(false)}
-        label="Search settings"
+        label={tr('Search settings', 'Qidiruv sozlamalari')}
         backdropClassName="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end justify-center"
         className="w-full max-w-md rounded-t-3xl bg-[var(--surface)] border-t border-[var(--border)] p-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-5"
       >
@@ -394,8 +394,8 @@ export default function Matching() {
             <div className="text-xs font-bold text-[var(--text-primary)]">{tr("Gender", "Jins")}</div>
             <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
               {[
-                { key: 'any', label: 'All' },
-                { key: 'female', label: 'Women only' },
+                { key: 'any', label: tr('Everyone', 'Hamma') },
+                { key: 'female', label: t('match.pref.womenOnly') },
               ].map((opt) => (
                 <button
                   key={opt.key}

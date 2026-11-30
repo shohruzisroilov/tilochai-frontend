@@ -317,12 +317,12 @@ export default function Home() {
       <Modal
         isOpen={Boolean(connectingId)}
         dismissible={false}
-        label="Connecting"
+        label={tr('Connecting', 'Ulanmoqda')}
         className="w-full max-w-xs mx-4 rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 text-center shadow-2xl space-y-2.5"
       >
         <h3 className="text-lg font-extrabold text-[var(--text-primary)]">{tr("Connecting", "Ulanmoqda")}</h3>
         <p className="text-xs font-medium text-[var(--text-secondary)]">
-          Be ready to meet your partner :)
+          {tr('Get ready to meet your partner.', 'Sherigingiz bilan tanishishga tayyorlaning.')}
         </p>
         <div className="flex items-center justify-center gap-1.5 pt-2">
           <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-bounce" />
@@ -341,7 +341,7 @@ export default function Home() {
       <Modal
         isOpen={limitModalOpen}
         onClose={() => setLimitModalOpen(false)}
-        label={`Today's ${dailyLimit} mins used`}
+        label={tr(`Today's ${dailyLimit} free minutes are used`, `Bugungi ${dailyLimit} bepul daqiqa tugadi`)}
       >
         <div className="w-full max-w-sm rounded-3xl bg-[var(--surface)] border border-[var(--border-strong)] p-6 shadow-[var(--shadow-lg)] animate-in zoom-in-95">
           <DailyLimitPrompt

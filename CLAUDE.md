@@ -9,8 +9,7 @@ loyihaning markaziy reposi: hujjatlar faqat shu yerda saqlanadi.
 ## Umumiy
 - **Loyiha nima:** Telegram Mini App. O'zbekistonlik o'quvchilar ingliz tilida **gapirishni** mashq qiladi:
   darajasiga (A1–C2) mos jonli sherik bilan 1-ga-1 ovozli suhbat, suhbat ichida
-  IELTS Speaking savol kartalari, do'stlar va chat, reyting, referal, Shorts videolar,
-  sherik va o'qituvchi e'lonlari.
+  IELTS Speaking savol kartalari, do'stlar va chat, reyting, referal.
 - **Hozirgi holati:** ishlayapti (production).
 - **Ilova:** https://t.me/tilochaibot (Mini App), sayt: https://tilochai.vercel.app
 - **Til:** ilova interfeysi ingliz tilida (A2 darajadagi oddiy so'zlar, `src/i18n/translations.ts` boshidagi

@@ -146,8 +146,8 @@ export default function FriendChatView({
             </p>
             <p className="text-xs text-[var(--text-secondary)]">
               {activeFriend.online
-                ? 'They are online right now - tap Call anytime or send a quick message.'
-                : 'They are offline right now. Leave a message for your next English session.'}
+                ? tr('Online now. Tap Call or send a message.', "Hozir onlayn. Qo'ng'iroq qiling yoki xabar yozing.")
+                : tr('Offline now. Leave a message for later.', 'Hozir oflayn. Keyinroq uchun xabar qoldiring.')}
             </p>
           </div>
         ) : (

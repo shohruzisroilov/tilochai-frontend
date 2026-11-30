@@ -84,7 +84,7 @@ export default function HomeHeader({
               aria-label={tr("Available minutes today", "Bugungi daqiqalar")}
             >
               <Clock size={12} style={{ color: availableMinutes <= 3 ? 'var(--warning)' : 'var(--accent-cyan)' }} />
-              <span className="hh__pill-text">{availableMinutes}m</span>
+              <span className="hh__pill-text">{availableMinutes}{tr('m', ' daq')}</span>
             </button>
           )}
 
@@ -92,11 +92,11 @@ export default function HomeHeader({
             <button
               type="button"
               className={`hh__pill hh__pill--streak ${doneToday ? 'hh__pill--streak-active' : ''}`}
-              onClick={() => { tapHaptic('light'); navigate('statistics', { from: 'home' }); }}
+              onClick={() => { tapHaptic('light'); navigate('profile'); }}
               aria-label={tr("Speaking streak", "Ketma-ket kunlar")}
             >
               <Flame size={13} strokeWidth={2.5} className="hh__flame-icon" />
-              <span className="hh__pill-text">{shown}d</span>
+              <span className="hh__pill-text">{shown}{tr('d', ' kun')}</span>
             </button>
           )}
         </div>

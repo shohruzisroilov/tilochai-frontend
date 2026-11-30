@@ -39,17 +39,17 @@ describe('Audio Manager & Sound Settings', () => {
     assert.equal(isSoundEnabled(), true);
   });
 
-  it('persists per-category toggles and clamps masterVolume', () => {
-    updateSoundSettings({ uiSounds: false, masterVolume: 1.5 });
+  // Balandlik slayderi olib tashlangan: saqlangan balandlik o'qilmaydi, aks holda uni 0 ga
+  // tushirgan foydalanuvchi ovozni qaytara olmasdi.
+  it('persists per-category toggles and ignores a stored volume', () => {
+    updateSoundSettings({ uiSounds: false, masterVolume: 0 });
     assert.deepEqual(getSoundSettings(), {
       uiSounds: false,
       callSounds: true,
       notificationSounds: true,
-      masterVolume: 1,
+      masterVolume: 0.85,
     });
-
-    updateSoundSettings({ masterVolume: 0 });
-    assert.equal(isSoundEnabled(), false);
+    assert.equal(isSoundEnabled(), true);
   });
 
   it('toggles all categories via setSoundEnabled and safely stops loops', () => {
