@@ -3,6 +3,8 @@ import { transcribeAiAudio, getTTSAudio } from '../api/endpoints';
 import { streamAiTurn, AiStreamError } from '../api/aiStream';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 
+import { localizeMessage } from '../i18n/messages';
+import { getUiLang } from '../i18n';
 export type VoiceStatus = 'connecting' | 'listening' | 'thinking' | 'speaking' | 'muted' | 'error';
 
 /** Silence this long after speech has started is taken as the end of a turn. */
@@ -206,7 +208,7 @@ export function useVoiceConversation(options: VoiceConversationOptions) {
         );
       } catch (err: any) {
         if (!mountedRef.current || turn !== turnRef.current) return;
-        setError(err instanceof AiStreamError ? err.message : 'reply');
+        setError(err instanceof AiStreamError ? localizeMessage(err.message, getUiLang()) : 'reply');
         setPhase('error');
         notifyHaptic('error');
         return;

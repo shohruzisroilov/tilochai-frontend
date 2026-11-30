@@ -1,8 +1,11 @@
 import React, { useEffect } from 'react';
 import useAppStore from '../store/useAppStore';
+import { useLang } from '../i18n';
+import { localizeMessage } from '../i18n/messages';
 
 export default function Toast() {
   const appError = useAppStore((s) => s.appError);
+  const lang = useLang();
   const setAppError = useAppStore((s) => s.setAppError);
 
   useEffect(() => {
@@ -39,7 +42,7 @@ export default function Toast() {
           className="toast-bar__dot"
           style={{ background: dotColor, boxShadow: `0 0 6px ${dotColor}` }}
         />
-        <span className="toast-bar__text">{appError}</span>
+        <span className="toast-bar__text">{localizeMessage(appError, lang)}</span>
       </div>
       <style>{`
         .toast-bar {

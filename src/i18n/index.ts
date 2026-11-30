@@ -98,3 +98,8 @@ export function useTr() {
 export function trNow(en: string, uz: string): string {
   return resolveLang(currentPref, useAppStore.getState().user?.level) === 'uz' ? uz : en;
 }
+
+/** Joriy interfeys tili, React tashqarisida (hook'larda emas). */
+export function getUiLang(): UiLang {
+  return resolveLang(currentPref, useAppStore.getState().user?.level);
+}
