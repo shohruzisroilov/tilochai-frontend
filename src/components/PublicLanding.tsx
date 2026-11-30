@@ -38,7 +38,7 @@ const COPY = {
     steps: [
       { title: `@${BOT_USERNAME} ni oching`, text: '"Start" tugmasini bosing.' },
       { title: 'Darajangizni tanlang', text: 'A1 dan C2 gacha.' },
-      { title: '"Find a partner" ni bosing', text: "Va gaplashing. Mavzu kerak bo'lsa, ekranda tayyor savollar bor." },
+      { title: '"Sherik topish" (Find a partner) tugmasini bosing', text: "Va gaplashing. Mavzu kerak bo'lsa, ekranda tayyor savollar bor." },
     ],
     faqTitle: "Ko'p beriladigan savollar",
     faq: [
@@ -46,7 +46,7 @@ const COPY = {
       { q: "Ingliz tilim past bo'lsa-chi?", a: "Muammo yo'q. A1 ni tanlasangiz, boshlang'ich darajadagi sherik bilan ulaymiz." },
       { q: 'Ilova yuklab olish kerakmi?', a: `Yo'q. Tiloch Telegram ichida ishlaydi: @${BOT_USERNAME}.` },
       { q: 'Kim bilan gaplashaman?', a: "Ingliz tilini mashq qilayotgan boshqa foydalanuvchilar bilan, darajangizga qarab. O'qituvchi emas — mashq sherigi." },
-      { q: 'Xavfsizmi?', a: "Suhbat faqat ovoz bilan. Qizlar faqat qizlar bilan gaplashishni tanlashi mumkin. Yoqmagan odamni bir bosishda bloklaysiz — u sizga qayta tushmaydi." },
+      { q: 'Xavfsizmi?', a: "Suhbat faqat ovoz bilan. Qizlar faqat qizlar bilan gaplashishni tanlashi mumkin. Yoqmagan odamni bir bosishda bloklaysiz — u bilan qayta uchrashmaysiz." },
       { q: "IELTS'ga tayyorlanishga yordam beradimi?", a: 'Ilovada IELTS Speaking Part 1, 2, 3 savollari bor: sherik bilan shu savollarga javob berib mashq qilasiz.' },
     ],
     proofTitle: 'Tiloch raqamlarda',

@@ -109,13 +109,13 @@ api.interceptors.response.use(
     // can land mid-session. Without this the user just watched every screen fail with
     // no explanation. Say what happened once, and stop the session.
     if (status === 403 && err.response?.data?.banned) {
+      // Matn foydalanuvchi o'chirilishidan oldin olinadi: til darajaga qarab tanlanadi.
+      const message = translate(undefined, 'auth.banned');
       const store = useAppStore.getState();
       store.clearSession();
       store.setToken(null);
       store.setUser(null);
-      store.setAppError(
-        'This account is suspended. If you think this is a mistake, write to @Shohruz_Isroilov.'
-      );
+      store.setAppError(message);
     }
 
     return Promise.reject(err);

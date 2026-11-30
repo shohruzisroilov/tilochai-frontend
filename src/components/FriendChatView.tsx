@@ -138,7 +138,7 @@ export default function FriendChatView({
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-2.5">
         {chatLoading ? (
-          <div className="text-center text-xs text-[var(--text-secondary)] py-12">{tr("Loading chat...", "Chat yuklanmoqda...")}</div>
+          <div className="text-center text-xs text-[var(--text-secondary)] py-12">{tr("Loading chat…", "Chat yuklanmoqda…")}</div>
         ) : messages.length === 0 ? (
           <div className="text-center py-12 px-6 space-y-2">
             <p className="text-sm font-bold text-[var(--text-primary)]">
@@ -205,7 +205,7 @@ export default function FriendChatView({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             maxLength={1000}
-            placeholder={tr("Write a message...", "Xabar yozing...")}
+            placeholder={tr("Write a message…", "Xabar yozing…")}
             className="flex-1 min-w-0 h-11 px-4 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
           />
           <button

@@ -49,7 +49,7 @@ export default function IncomingCallBanner() {
             {from.displayName}
           </div>
           <div className="text-xs text-emerald-500 font-bold">
-            {tr("Incoming speaking call...", "Kiruvchi qo'ng'iroq...")}
+            {tr("Incoming call…", "Kiruvchi qo'ng'iroq…")}
           </div>
         </div>
       </div>

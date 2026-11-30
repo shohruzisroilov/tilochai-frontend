@@ -190,7 +190,7 @@ export default function Profile() {
               <Star size={40} className="mx-auto opacity-35 text-amber-400" />
               <p className="font-bold text-base text-[var(--text-primary)]">{t('profile.noRatingsYet')}</p>
               <p className="text-xs max-w-xs mx-auto leading-relaxed">
-                {tr("Complete 1-on-1 speaking practice sessions with partners to receive ratings and feedback.", "Baho va fikr olish uchun sheriklar bilan 1-ga-1 suhbat qiling.")}
+                {tr("Talk 1-on-1 with partners to get ratings.", "Baho olish uchun sheriklar bilan 1-ga-1 suhbat qiling.")}
               </p>
             </div>
           )}
@@ -214,7 +214,7 @@ export default function Profile() {
                   value={bioDraft}
                   onChange={(e) => setBioDraft(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') saveBio(); }}
-                  placeholder={tr('any topic?', 'istalgan mavzu?')}
+                  placeholder={tr('Favourite topics?', 'Sevimli mavzularingiz?')}
                   className="flex-1 min-w-0 bg-transparent text-xs font-semibold text-[var(--text-primary)] outline-none"
                   autoFocus
                 />
@@ -238,7 +238,7 @@ export default function Profile() {
                 }}
                 className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] active:scale-95 transition-transform"
               >
-                <span className="truncate max-w-[190px]">{user?.bio || tr('any topic?', 'istalgan mavzu?')}</span>
+                <span className="truncate max-w-[190px]">{user?.bio || tr('Favourite topics?', 'Sevimli mavzularingiz?')}</span>
                 <span className="text-[var(--primary)] font-bold inline-flex items-center gap-0.5 text-[11px]">
                   <Pencil size={11} />
                   <span>{tr("Edit", "Tahrirlash")}</span>
@@ -399,8 +399,8 @@ export default function Profile() {
               <Star size={18} />
             </span>
             <div className="profile__row-text">
-              <span className="profile__row-title">{tr("My Feedback", "Mening fikrim")}</span>
-              <span className="profile__row-sub">{ratingCount} partner reviews received</span>
+              <span className="profile__row-title">{tr("My ratings", "Mening baholarim")}</span>
+              <span className="profile__row-sub">{tr(`${ratingCount} ratings from partners`, `Sheriklardan ${ratingCount} ta baho`)}</span>
             </div>
             <span className="profile__row-val">{positivePct !== null ? `👍 ${positivePct}%` : tr('New', 'Yangi')}</span>
             <Chevron />

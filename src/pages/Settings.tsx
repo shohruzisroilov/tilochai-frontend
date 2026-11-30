@@ -531,7 +531,7 @@ export default function Settings() {
         {section === 'mic' && (
           <div className="space-y-4">
             <p className="text-xs text-[var(--text-secondary)] px-1">
-              {tr("Verify your microphone permissions and audio clarity before starting calls.", "Qo'ng'iroqdan oldin mikrofon ruxsati va ovoz sifatini tekshiring.")}
+              {tr("Check your microphone and sound before a call.", "Qo'ng'iroqdan oldin mikrofon va ovozni tekshiring.")}
             </p>
 
             <Card className="p-6 border-[var(--border)] bg-[var(--surface)] rounded-2xl shadow-lg text-center flex flex-col items-center gap-4">
@@ -612,7 +612,7 @@ export default function Settings() {
           <div className="space-y-3 animate-in fade-in duration-200">
             <Card className="p-4 border-[var(--border)] bg-[var(--surface)] rounded-2xl space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[var(--text-primary)]">{tr("Master Volume", "Umumiy ovoz")}</span>
+                <span className="text-sm font-bold text-[var(--text-primary)]">{tr("Volume", "Ovoz balandligi")}</span>
                 <span className="text-xs font-extrabold text-[var(--primary)] num">
                   {Math.round(soundCfg.masterVolume * 100)}%
                 </span>
@@ -628,7 +628,7 @@ export default function Settings() {
                   setSoundCfg(updateSoundSettings({ masterVolume: v }));
                 }}
                 className="w-full accent-[#7C3AED] cursor-pointer"
-                aria-label={tr("Master volume", "Umumiy ovoz")}
+                aria-label={tr("Volume", "Ovoz balandligi")}
               />
             </Card>
 

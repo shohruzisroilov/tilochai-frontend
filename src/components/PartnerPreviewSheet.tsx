@@ -32,7 +32,7 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
   const stats = [
     { label: tr('Level', 'Daraja'), value: levelCode },
     { label: tr('Talks', 'Suhbatlar'), value: String(p.talksCount) },
-    { label: tr('Liked', 'Yoqdi'), value: p.positivePct != null ? `${p.positivePct}%` : '—' },
+    { label: tr('Liked', 'Ijobiy baho'), value: p.positivePct != null ? `${p.positivePct}%` : '—' },
   ];
 
   return (
@@ -82,7 +82,7 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
         <p className="mt-4 rounded-2xl bg-[var(--success-bg)] px-4 py-3 text-sm text-[var(--text-primary)]">
           {tr(
             'This will be one of their first talks. Be kind — everyone starts somewhere.',
-            "Bu uning ilk suhbatlaridan biri bo'ladi. Mehribon bo'ling — hamma qayerdandir boshlaydi."
+            "Bu uning ilk suhbatlaridan biri bo'ladi. Unga mehribon bo'ling — hamma shunday boshlagan."
           )}
         </p>
       ) : p.positivePct != null && p.positivePct >= 80 ? (

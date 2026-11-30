@@ -188,14 +188,14 @@ export default function SessionEnd() {
         {/* Progress: suhbatdan keyin "nimaga erishdim?" degan savolga javob va ertaga qaytishga
             sabab (streak). Suhbat yozilgach /me dan yangi raqamlar olinadi. */}
         {progress && progress.total_sessions > 0 && (
-          <div className="end-progress fade-up" aria-label={tr('Your progress', 'Progressingiz')}>
-            <div className="end-progress__title">{tr('Your progress', 'Progressingiz')}</div>
+          <div className="end-progress fade-up" aria-label={tr('Your progress', 'Natijangiz')}>
+            <div className="end-progress__title">{tr('Your progress', 'Natijangiz')}</div>
             <div className="end-progress__row">
               {progress.streakCount > 0 && (
                 <div className="end-progress__item">
                   <span className="end-progress__val">🔥 {progress.streakCount}</span>
                   <span className="end-progress__lbl">
-                    {progress.streakCount === 1 ? tr('day in a row', 'kunlik seriya') : tr('days in a row', 'kunlik seriya')}
+                    {progress.streakCount === 1 ? tr('day in a row', 'kun ketma-ket') : tr('days in a row', 'kun ketma-ket')}
                   </span>
                 </div>
               )}
@@ -210,8 +210,8 @@ export default function SessionEnd() {
             </div>
             <p className="end-progress__hint">
               {progress.streakCount > 0
-                ? tr('Come back tomorrow to keep your streak.', 'Seriyani uzmaslik uchun ertaga ham keling.')
-                : tr('Talk again tomorrow to start a streak.', 'Ertaga ham gaplashsangiz, seriya boshlanadi.')}
+                ? tr('Come back tomorrow to keep your streak.', 'Ketma-ketlikni uzmaslik uchun ertaga ham keling.')
+                : tr('Talk again tomorrow to start a streak.', 'Ertaga ham gaplashsangiz, ketma-ketlik boshlanadi.')}
             </p>
           </div>
         )}
@@ -240,7 +240,7 @@ export default function SessionEnd() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold active:scale-95 transition-transform"
                 >
                   <Gift size={13} />
-                  <span>{tr("Enjoyed it? Invite a friend (+15m)", "Yoqdimi? Do'st taklif qiling (+15 daq)")}</span>
+                  <span>{tr("Enjoyed it? Invite a friend (+15 min)", "Yoqdimi? Do'st taklif qiling (+15 daq)")}</span>
                 </button>
               )}
             </div>

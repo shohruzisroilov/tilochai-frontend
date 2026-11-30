@@ -39,7 +39,7 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
         type="button"
         onClick={() => onOpen(p)}
         className="flex items-center gap-3 min-w-0 flex-1 text-left rounded-xl active:opacity-70 transition-opacity"
-        aria-label={tr(`${p.displayName}, level ${levelCode}. Open profile`, `${p.displayName}, daraja ${levelCode}. Profilni ochish`)}
+        aria-label={tr(`${p.displayName}, level ${levelCode}. Open profile`, `${p.displayName}, ${levelCode} daraja. Profilni ochish`)}
       >
         <div className="flex flex-col items-center gap-1 shrink-0">
           <Avatar name={p.displayName} avatarUrl={p.avatarUrl ?? undefined} size={52} isPremium={p.isPremium} levelCode={levelCode} />
@@ -90,7 +90,7 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
           {ready ? <PhoneIncoming size={20} aria-hidden="true" /> : <PhoneCall size={20} aria-hidden="true" />}
         </span>
         <span className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wide">
-          {ready ? tr('Talk now', 'Hozir') : tr('Call', 'Chaqirish')}
+          {ready ? tr('Talk now', 'Gaplashish') : tr('Call', "Qo'ng'iroq")}
         </span>
       </button>
     </li>

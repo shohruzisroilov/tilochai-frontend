@@ -389,7 +389,7 @@ export default function Friends() {
           {onlineFriends.length > 0 && (
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>{onlineFriends.length} online</span>
+              <span>{onlineFriends.length} {tr('online', 'onlayn')}</span>
             </div>
           )}
         </div>
@@ -480,7 +480,7 @@ export default function Friends() {
               </div>
               <div className="space-y-1">
                 <h2 className="text-sm font-extrabold text-[var(--text-primary)]">
-                  {tr("No Friends yet", "Hali do'stlar yo'q")}
+                  {tr("No friends yet", "Hali do'stlar yo'q")}
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   {tr("Talk with a partner, then add them as a friend. You can message and call friends when they are online. Past calls are in Contacts.", "Sherik bilan gaplashing, keyin uni do'st qilib qo'shing. Do'stlar onlayn bo'lsa, ularga yozish va qo'ng'iroq qilish mumkin. O'tgan qo'ng'iroqlar Kontaktlar bo'limida.")}
@@ -514,7 +514,7 @@ export default function Friends() {
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder={tr("Search friends...", "Do'st qidirish...")}
+                    placeholder={tr("Search friends…", "Do'st qidirish…")}
                     className="w-full h-10 pl-9 pr-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
                   />
                 </div>
@@ -731,7 +731,7 @@ export default function Friends() {
         ) : tab === 'calls' ? (
           callHistoryGroups.length === 0 ? (
             <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
-              {tr("No human calls yet. Start a conversation from Home!", "Hali jonli qo'ng'iroq yo'q. Bosh sahifadan suhbat boshlang!")}
+              {tr("No calls yet. Start a talk from Home!", "Hali qo'ng'iroq yo'q. Bosh sahifadan suhbat boshlang!")}
             </div>
           ) : (
             <div className="space-y-5">

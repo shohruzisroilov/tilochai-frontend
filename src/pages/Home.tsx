@@ -249,7 +249,7 @@ export default function Home() {
                 {tr("No one is free right now", "Hozir hech kim bo'sh emas")}
               </p>
               <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
-                {tr('That is normal. Tap “Find a partner” and wait a little. We connect you as soon as someone at your level joins. Most people practice in the evening.', "Bu normal holat. “Sherik topish” ni bosing va biroz kuting. Darajangizdagi odam qo'shilishi bilan ulaymiz. Ko'pchilik kechqurun mashq qiladi.")}
+                {tr('That is normal. Tap “Find a partner” and wait a little. We connect you as soon as someone at your level joins. Most people practice in the evening.', "Bu odatiy hol. “Sherik topish” ni bosing va biroz kuting. Darajangizdagi odam qo'shilishi bilan ulaymiz. Ko'pchilik kechqurun mashq qiladi.")}
               </p>
               {/* Yangi foydalanuvchi uchun: bo'sh ro'yxat "ilova ishlamayapti" deb o'qilmasin,
                   birinchi suhbat qanday o'tishini qisqa aytamiz (docs/dizayn/audit.md). */}

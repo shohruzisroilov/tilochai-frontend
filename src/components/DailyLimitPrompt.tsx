@@ -29,9 +29,9 @@ export default function DailyLimitPrompt({
       </div>
 
       <div className="dlp__copy">
-        <h2 className="dlp__title">{tr(`Today's ${dailyLimit} mins used`, `Bugungi ${dailyLimit} daqiqa tugadi`)}</h2>
+        <h2 className="dlp__title">{tr(`Today's ${dailyLimit} free minutes are used`, `Bugungi ${dailyLimit} bepul daqiqa tugadi`)}</h2>
         <p className="dlp__desc">
-          {tr('Get Premium for unlimited speaking time, or invite friends: you both get +15 bonus minutes for each friend who joins.', "Cheksiz suhbat uchun Premium oling yoki do'st taklif qiling: har bir qo'shilgan do'st uchun ikkalangizga +15 bonus daqiqa.")}
+          {tr('Get Premium to talk without limits. Or invite a friend: when they join, you both get +15 minutes.', "Cheksiz suhbat uchun Premium oling. Yoki do'st taklif qiling: u qo'shilsa, ikkalangizga +15 daqiqa.")}
         </p>
       </div>
 
@@ -57,7 +57,7 @@ export default function DailyLimitPrompt({
           }}
         >
           <Gift size={16} />
-          <span>{tr("Invite Friends (+15m)", "Do'st taklif qilish (+15 daq)")}</span>
+          <span>{tr("Invite a friend (+15 min)", "Do'st taklif qilish (+15 daq)")}</span>
         </button>
 
         {onDismiss && (

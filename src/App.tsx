@@ -13,6 +13,7 @@ import BottomNav from './components/BottomNav';
 import MicPermissionModal from './components/MicPermissionModal';
 import IncomingCallBanner from './components/IncomingCallBanner';
 import { lazyWithRetry } from './utils/lazyWithRetry';
+import { trNow } from './i18n';
 
 const PublicLanding = lazyWithRetry(() => import('./components/PublicLanding.tsx'));
 
@@ -112,7 +113,7 @@ function AuthErrorScreen({
           cursor: 'pointer',
         }}
       >
-        {action === 'reopen' ? 'Close the app' : 'Try again'}
+        {action === 'reopen' ? trNow('Close the app', 'Ilovani yopish') : trNow('Try again', 'Qayta urinish')}
       </button>
     </div>
   );

@@ -136,7 +136,7 @@ export default function Premium() {
               <div className="prem-tier-header">
                 <div>
                   <span className="prem-tier-tag">{tr("Free Plan", "Bepul tarif")}</span>
-                  <h3 className="prem-tier-name">{tr("Standard Free", "Oddiy bepul")}</h3>
+                  <h3 className="prem-tier-name">{tr("Free", "Bepul")}</h3>
                 </div>
                 <div className="prem-tier-price">
                   <span className="prem-tier-amount">0</span>
@@ -151,7 +151,7 @@ export default function Premium() {
                     {isUnlimited ? (
                       <>{tr('Unlimited free speaking right now', 'Hozir suhbat cheksiz va bepul')}</>
                     ) : (
-                      <><strong>{tr(`${freeMins} free minutes`, `${freeMins} daqiqa bepul`)}</strong> {tr('every single day', 'har kuni')}</>
+                      <><strong>{tr(`${freeMins} free minutes`, `${freeMins} daqiqa bepul`)}</strong> {tr('every day', 'har kuni')}</>
                     )}
                   </span>
                 </li>
@@ -174,7 +174,7 @@ export default function Premium() {
                 }}
               >
                 <Users size={16} />
-                <span>{tr("Invite Friends (+15m)", "Do'st taklif qilish (+15 daq)")}</span>
+                <span>{tr("Invite a friend (+15 min)", "Do'st taklif qilish (+15 daq)")}</span>
               </button>
             </div>
           )}
@@ -206,7 +206,7 @@ export default function Premium() {
               </li>
               <li>
                 <Zap size={16} className="prem-feat-icon text-amber-400" />
-                <span><strong>{tr('Priority matching', 'Ustuvor sherik topish')}</strong> {tr('- connect faster', '- tezroq ulanasiz')}</span>
+                <span><strong>{tr('Priority matching', 'Ustuvor sherik topish')}</strong> {tr('— connect faster', '— tezroq ulanasiz')}</span>
               </li>
               <li>
                 <Crown size={16} className="prem-feat-icon text-amber-400" />
@@ -227,7 +227,7 @@ export default function Premium() {
                   setShowRenew((v) => !v);
                 }}
               >
-                <span>{showRenew ? tr('Hide Renewal Details', 'Yopish') : tr('Extend / Renew Membership', 'Uzaytirish')}</span>
+                <span>{showRenew ? tr('Hide', 'Yopish') : tr('Extend Premium', 'Premiumni uzaytirish')}</span>
                 <ChevronDown
                   size={16}
                   style={{
@@ -324,7 +324,7 @@ export default function Premium() {
                   <span>{tr("Send Receipt to Admin", "Chekni adminga yuborish")}</span>
                 </button>
                 <p className="prem-note">
-                  {tr("Your Premium will be activated right after the admin verifies your receipt.", "Admin chekni tekshirgach, Premium darhol yoqiladi.")}
+                  {tr("Premium turns on after the admin checks your receipt (within 24 hours).", "Admin chekni tekshirgach (24 soat ichida), Premium yoqiladi.")}
                 </p>
               </>
             )}

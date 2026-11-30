@@ -94,7 +94,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             </div>
             <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>{trNow("Something went wrong", "Nimadir xato ketdi")}</h2>
             <p style={{ color: 'var(--text-secondary, #94A3B8)', margin: 0, fontSize: '14px', maxWidth: '280px', lineHeight: 1.5 }}>
-              {trNow("Please try reloading the app to get the latest updates.", "Ilovani qayta yuklab ko'ring.")}
+              {trNow("Reload the app and try again.", "Ilovani qayta yuklab, yana urinib ko'ring.")}
             </p>
             <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
               <button

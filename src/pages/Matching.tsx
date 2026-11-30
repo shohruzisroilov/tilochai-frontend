@@ -264,7 +264,7 @@ export default function Matching() {
               <p className="text-xs font-bold text-[var(--primary)] max-w-[260px] mx-auto leading-relaxed">
                 {tr(
                   `Most people practice around ${String(user.primeTimeHour).padStart(2, '0')}:00. Come back then for the best chance.`,
-                  `Ko'pchilik soat ${String(user.primeTimeHour).padStart(2, '0')}:00 atrofida mashq qiladi. Sherik topish uchun eng yaxshi vaqt.`
+                  `Ko'pchilik soat ${String(user.primeTimeHour).padStart(2, '0')}:00 atrofida mashq qiladi. O'sha vaqtda sherik tezroq topiladi.`
                 )}
               </p>
             )}
@@ -461,7 +461,7 @@ export default function Matching() {
             })}
           </div>
           <p className="text-[11px] text-[var(--text-secondary)]">
-            {tr("Tap levels to set your preferred range, or tap again to reset to A1–C2.", "Kerakli oraliqni tanlash uchun darajalarni bosing, qayta bossangiz A1–C2 ga qaytadi.")}
+            {tr("Tap levels to choose a range. Tap again to reset to A1–C2.", "Oraliqni tanlash uchun darajalarni bosing. Qayta bossangiz, A1–C2 ga qaytadi.")}
           </p>
         </div>
 

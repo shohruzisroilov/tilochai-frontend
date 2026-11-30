@@ -168,7 +168,7 @@ export default function Leaderboard() {
       <div className="mx-4 mt-2.5 mb-1 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white flex items-center gap-3 shadow-sm">
         <Trophy size={18} className="shrink-0 opacity-95" />
         <span className="text-xs font-bold leading-snug">
-          {tr("Make a conversation to get into the rankings.", "Reytingga kirish uchun suhbat qiling.")}
+          {tr("Have a talk to get into the ranking.", "Reytingga kirish uchun suhbat qiling.")}
         </span>
       </div>
 
