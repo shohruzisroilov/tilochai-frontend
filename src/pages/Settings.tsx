@@ -5,7 +5,7 @@ import { updateMe, updateNotifications } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT, useLangPref, setLangPref, useTr } from '../i18n';
 import { selectionHaptic, tapHaptic } from '../utils/haptics';
-import { ArrowLeft, ChevronRight, Gauge, User, Bell, Check, Loader2, Mic, Volume2, VolumeX, Square, Globe } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Bell, Check, Loader2, Mic, Volume2, VolumeX, Square, Globe } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { notifyHaptic } from '../utils/haptics';
@@ -238,46 +238,8 @@ export default function Settings() {
         {/* Main Menu */}
         {section === 'menu' && (
           <div className="space-y-3">
-            <Card
-              as="button"
-              type="button"
-              className="w-full text-left p-4 cursor-pointer hover:bg-[var(--surface-2)] transition-all active:scale-[0.99] border-[var(--border)] bg-[var(--surface)] shadow-md rounded-2xl"
-              onClick={() => { selectionHaptic(); setSection('level'); }}
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[rgba(var(--primary-rgb),0.22)] text-[var(--primary)] flex items-center justify-center shrink-0">
-                  <Gauge className="h-5 w-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-bold text-[var(--text-primary)]">{t('settings.levelTitle')}</div>
-                  <div className="text-xs text-[var(--text-secondary)] truncate">
-                    {t(`level.${level}`)} · {t(`levelName.${level}`)}
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-[#64748B]" />
-              </div>
-            </Card>
-
-            <Card
-              as="button"
-              type="button"
-              className="w-full text-left p-4 cursor-pointer hover:bg-[var(--surface-2)] transition-all active:scale-[0.99] border-[var(--border)] bg-[var(--surface)] shadow-md rounded-2xl"
-              onClick={() => { selectionHaptic(); setSection('gender'); }}
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[rgba(6,182,212,0.22)] text-[#38BDF8] flex items-center justify-center shrink-0">
-                  <User className="h-5 w-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-bold text-[var(--text-primary)]">{t('settings.genderTitle')}</div>
-                  <div className="text-xs text-[var(--text-secondary)] truncate">
-                    {gender ? t(`gender.${gender}`) : t('settings.genderNotSet')}
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-[#64748B]" />
-              </div>
-            </Card>
-
+            {/* Daraja va jins bu menyuda yo'q: ular Profil'da ko'rsatiladi va o'sha yerdan
+                shu ekranning 'level' / 'gender' bo'limlari to'g'ridan-to'g'ri ochiladi. */}
             <Card
               as="button"
               type="button"
