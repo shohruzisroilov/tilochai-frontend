@@ -315,13 +315,13 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
 
     // invite modal
     'im.title': 'Invite Friends',
-    'im.subtitle': 'Get +15 bonus minutes for each friend who joins.',
+    'im.subtitle': 'You and your friend both get +15 bonus minutes.',
     'im.invited': 'Invited',
     'im.daysEarned': 'Bonus Mins',
     'im.share': 'Invite a friend (+15m)',
     'im.copy': 'Copy',
     'im.copied': 'Copied',
-    'im.shareText': 'Practice speaking English 1-on-1 with real people on Tiloch, right inside Telegram. 15 free minutes every day: ',
+    'im.shareText': 'Practice speaking English 1-on-1 with real people on Tiloch, right inside Telegram. Join with my link and get +15 bonus minutes: ',
     'im.error': 'Could not load link. Try again.',
     'im.contestTitle': 'Weekly Contest',
     'im.contestEmpty': 'No invites yet - be first!',

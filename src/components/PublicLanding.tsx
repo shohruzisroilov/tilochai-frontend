@@ -41,7 +41,7 @@ const COPY = {
     ],
     faqTitle: "Ko'p beriladigan savollar",
     faq: [
-      { q: 'Tiloch bepulmi?', a: "Ha. Har kuni 15 daqiqa bepul suhbat. Do'stingiz havolangiz orqali qo'shilsa, sizga +15 daqiqa. Cheksiz gaplashish uchun — Premium." },
+      { q: 'Tiloch bepulmi?', a: "Ha. Har kuni 15 daqiqa bepul suhbat. Do'stingiz havolangiz orqali qo'shilsa, ikkalangizga +15 daqiqa. Cheksiz gaplashish uchun — Premium." },
       { q: "Ingliz tilim past bo'lsa-chi?", a: "Muammo yo'q. A1 ni tanlasangiz, boshlang'ich darajadagi sherik bilan ulaymiz. AI ham sizning darajangizda gapiradi." },
       { q: 'Ilova yuklab olish kerakmi?', a: `Yo'q. Tiloch Telegram ichida ishlaydi: @${BOT_USERNAME}.` },
       { q: 'Kim bilan gaplashaman?', a: "Ingliz tilini mashq qilayotgan boshqa foydalanuvchilar bilan, darajangizga qarab. O'qituvchi emas — mashq sherigi." },
@@ -74,7 +74,7 @@ const COPY = {
     ],
     faqTitle: 'Common questions',
     faq: [
-      { q: 'Is Tiloch free?', a: 'Yes. 15 free minutes every day. When a friend joins with your link, you get +15 minutes. Premium removes the daily limit.' },
+      { q: 'Is Tiloch free?', a: 'Yes. 15 free minutes every day. When a friend joins with your link, you both get +15 minutes. Premium removes the daily limit.' },
       { q: 'My English is weak. Can I still use it?', a: 'Yes. Choose A1 and we match you with other beginners. The AI also speaks at your level.' },
       { q: 'Do I need to install an app?', a: `No. Tiloch works inside Telegram: @${BOT_USERNAME}.` },
       { q: 'Who will I talk to?', a: 'Other English learners at your level. Not a teacher — a practice partner.' },
