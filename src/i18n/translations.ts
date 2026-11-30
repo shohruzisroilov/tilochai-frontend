@@ -322,7 +322,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'im.share': 'Invite a friend (+15m)',
     'im.copy': 'Copy',
     'im.copied': 'Copied',
-    'im.shareText': 'Practice English 1-on-1 with real people on Tiloch inside Telegram. Join for +15 bonus minutes: ',
+    'im.shareText': 'Practice speaking English 1-on-1 with real people on Tiloch, right inside Telegram. 15 free minutes every day: ',
     'im.error': 'Could not load link. Try again.',
     'im.contestTitle': 'Weekly Contest',
     'im.contestEmpty': 'No invites yet - be first!',
