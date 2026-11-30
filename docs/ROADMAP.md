@@ -1,6 +1,6 @@
 # Yo'l xaritasi: Tiloch
 
-**Joriy etap:** 4. Test va sifat → 5. Ishga tushirish (reklamaga tayyorlash)
+**Joriy etap:** 5. Ishga tushirish — kod tayyor, merge va deploy egasida
 **Yangilangan:** 2026-11-30
 **Branch:** hamma o'zgarishlar uchala repoda `tiloch-tayyorlash` branch'ida (main'ga merge qilinmagan).
 
@@ -24,13 +24,13 @@ Hal qilingan qarorlar: `docs/qarorlar.md` (narx, AI limiti, to'lov, mock).
 | 7 | Progress grafigi bo'sh kunlarni 60 daqiqa ko'rsatmaydi | 4 | backend-dasturchi | ✅ bajarildi | backend 039f6a9 |
 | 8 | O'zbekcha landing + SEO meta + FAQ schema | 5 | frontend + seo | ✅ bajarildi | frontend 3b0e983 |
 | 9 | Bot /start, buyruqlar va tavsif o'zbekcha | 5 | backend-dasturchi | ✅ bajarildi | backend (bot.ts) |
-| 10 | Bosh sahifa: hech kim onlayn bo'lmasa qiymat va AI'ga yo'l ko'rsatish | 5 | dizayner + frontend | ⏳ kutyapti | dizayn audit |
+| 10 | Bosh sahifa: hech kim onlayn bo'lmasa qiymat va AI'ga yo'l ko'rsatish | 5 | dizayner + frontend | ✅ bajarildi | frontend Home.tsx |
 | 11 | Birinchi suhbatni qilmaganlarga bot eslatmasi (19:00, bir marta) | 5 | backend-dasturchi | ✅ bajarildi | backend (engagementService) |
-| 12 | AI daqiqalarini server hisoblasin (M-6), /tts limiti | 5 | backend-dasturchi | ⏳ kutyapti | texnik audit |
+| 12 | AI daqiqalarini server hisoblasin (M-6), /tts limiti | 5 | backend-dasturchi | ✅ bajarildi | backend services/aiUsage.ts |
 | 13 | Restartdan keyin "active" qolgan sessiyalar (M-5) | 5 | backend-dasturchi | ✅ bajarildi | backend (socketService) |
 | 14 | Sentry (xatolarni kuzatish) uchala repoda (M-1) | 5 | devops | ⏳ kutyapti (DSN kerak) | |
 | 15 | OG rasm 1200×630 va favicon | 5 | dizayner | ✅ bajarildi | frontend public/og.jpg |
-| 16 | Ilova ichidagi 20 ta matn yaxshilanishi (matnlar.md §4) | 5 | kontent-yozuvchi | ⏳ kutyapti | |
+| 16 | Ilova ichidagi 20 ta matn yaxshilanishi (matnlar.md §4) | 5 | kontent-yozuvchi | ✅ bajarildi | frontend + backend |
 | 17 | Kontrast: yashil fonda oq matn (amber sarlavha to'q fonda, muammo yo'q) | 5 | dizayner | ✅ bajarildi | frontend |
 | 18 | Telegram Stars to'lovi (M-4) | 5 | — | ❌ qaror: kerak emas | qarorlar.md |
 | 19 | Premium paketlari 1/3/12 oy | 5 | frontend-dasturchi | ✅ bajarildi | frontend a45a0e4 |
