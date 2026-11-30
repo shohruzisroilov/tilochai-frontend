@@ -1,3 +1,19 @@
+# Claude Code skills
+
+## Loyihaning o'z skilllari
+
+Tiloch uchun yozilgan, tashqi manbasi yo'q. Yaxshilash ishlari shu tartibda boradi:
+
+| Skill | Nima uchun |
+|---|---|
+| `telegram-miniapp` | WebApp SDK, initData HMAC (backend), tema, BackButton/MainButton, haptic, safe area |
+| `ui-ux-review` | ierarxiya, spacing, kontrast, tipografika, loading/empty/error, mikrointeraksiyalar |
+| `accessibility` | semantik HTML, alt, klaviatura/focus, ARIA, WCAG 2.2 AA kontrast |
+| `performance` | rasmlar, re-render, bundle/code splitting, React Query kesh |
+| `code-quality` | DRY, nomlash, console.log tozalash, TypeScript, error handling |
+
+Qo'shilgan: 2026-11-30.
+
 # Vendored Claude Code skills
 
 Third-party skills checked into this repo so they travel with it — Claude Code picks

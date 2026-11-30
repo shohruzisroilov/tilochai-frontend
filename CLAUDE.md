@@ -49,6 +49,28 @@ loyihaning markaziy reposi: hujjatlar faqat shu yerda saqlanadi.
   O'zgarishlar alohida branch va PR orqali. Ma'lumotlar bazasi sxemasi `prisma/schema.prisma` da
   (`db push` unda yo'q indeksni o'chiradi, izohlarni o'qi).
 
+## Papka strukturasi (frontend)
+- `src/pages/` — ekranlar (router yo'q: `App.tsx` `screen` holatiga qarab chizadi, `lazyWithRetry` bilan).
+- `src/components/` — umumiy komponentlar; `components/ui/` — asosiy UI bo'laklari (button, card).
+- `src/hooks/` — `useAuth` (Telegram initData → JWT, tema), `useMatch`, `useSocket`, `useTelegramBackButton`,
+  `useVoiceConversation`.
+- `src/api/` — axios klient, endpointlar, SSE/AI stream. API chaqiruvlari faqat shu yerdan.
+- `src/store/useAppStore.ts` — Zustand global holat.
+- `src/i18n/` — interfeys matnlari. `src/styles/global.css` — dizayn tokenlari (yagona manba).
+- `src/utils/` — audio, haptics, lazy yuklash. `tests/` — `tsx --test` testlari.
+- `docs/` — loyiha hujjatlari, auditlar, qarorlar.
+- `.claude/skills/` — loyiha skilllari: `telegram-miniapp`, `ui-ux-review`, `accessibility`,
+  `performance`, `code-quality` (yaxshilashda shu tartibda), hamda `frontend-design`, `ui-ux-pro-max`.
+
+## Ish qoidalari
+- **Har o'zgarishdan oldin NIMA va NEGA ekanini tushuntir:** qaysi fayl, nima o'zgaradi, qanday
+  muammoni hal qiladi va nimaga ta'sir qilishi mumkin.
+- **Ishlayotgan funksiyani buzma:** avval kodni va undagi izohlarni o'qib tushun, keyin tegin. Izohlarda
+  ko'pincha avvalgi xatoning sababi yozilgan. Har o'zgarishdan keyin `npm run typecheck`, `npm test`,
+  `npm run build` o'tishi shart.
+- Kichik qadamlarda ishla: bitta mantiqiy o'zgarish — bitta commit.
+- Ikki teng yo'l bo'lsa — egasiga tanlov va tavsiya ber.
+
 ## Avtonomiya
 - Tahlil, audit, reja, qoralama, hisobot: **so'ramasdan**
 - Kod o'zgarishi: **so'ramasdan**, `tiloch-tayyorlash` branch'ida. Testlar, typecheck va build o'tgach **main'ga o'zi birlashtiradi va deploy qiladi** (egasi qarori, 2026-11-30). Istisno: ma'lumot o'chiradigan migratsiya, narx yoki to'lovga oid o'zgarish — avval so'raladi
