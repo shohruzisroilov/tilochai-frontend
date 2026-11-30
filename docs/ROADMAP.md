@@ -7,7 +7,7 @@
 Tayyor matnlar: `docs/marketing/matnlar.md`. 2026-11-30 auditlari bajarildi va o'chirildi (git tarixida bor).
 
 ## Egasiga savollar
-- Onboarding'da "O'tkazib yuborish" darajani B1 qiladi va interfeys darhol inglizchaga o'tadi. A2 qilinsinmi (interfeys o'zbekcha qoladi)? (PRODUCT_AUDIT #13)
+- Hozircha yo'q.
 
 Hal qilingan qarorlar: `docs/qarorlar.md` (narx, to'lov, mock va AI olib tashlangani).
 
