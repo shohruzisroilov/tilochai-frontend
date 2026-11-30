@@ -329,7 +329,7 @@ export default function Profile() {
             </span>
             <div className="profile__row-text">
               <span className="profile__row-sub">{tr("Native language", "Ona tili")}</span>
-              <span className="profile__row-title">{user?.nativeLang || 'Uzbek'}</span>
+              <span className="profile__row-title">{({ uz: tr('Uzbek', "O'zbek"), ru: tr('Russian', 'Rus'), en: tr('English', 'Ingliz') } as Record<string, string>)[user?.nativeLang || 'uz'] || user?.nativeLang}</span>
             </div>
           </div>
           <button
