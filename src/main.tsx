@@ -9,8 +9,16 @@ initSentry();
 
 try {
   if (window.Telegram?.WebApp) {
-    window.Telegram.WebApp.ready();
-    window.Telegram.WebApp.expand();
+    const webApp = window.Telegram.WebApp;
+    webApp.ready();
+    webApp.expand();
+
+    // Since Bot API 7.7 a downward swipe anywhere in the app minimises or closes it.
+    // People scroll the chat and the topic cards downward all the time, and closing
+    // mid-call drops the partner too. The app has its own close and back controls,
+    // so the swipe gesture is turned off. Older clients lack the method, hence the
+    // version check — calling it there only logs a warning.
+    if (webApp.isVersionAtLeast?.('7.7')) webApp.disableVerticalSwipes?.();
   }
 } catch (e) {
   console.warn('Telegram WebApp not available:', e);

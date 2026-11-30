@@ -113,6 +113,15 @@ declare global {
         initData: string;
         initDataUnsafe?: any;
         colorScheme?: 'light' | 'dark';
+        platform?: string;
+        version?: string;
+        isVersionAtLeast?: (version: string) => boolean;
+        disableVerticalSwipes?: () => void;
+        enableClosingConfirmation?: () => void;
+        disableClosingConfirmation?: () => void;
+        setHeaderColor?: (color: string) => void;
+        setBackgroundColor?: (color: string) => void;
+        setBottomBarColor?: (color: string) => void;
         ready: () => void;
         expand: () => void;
         close: () => void;

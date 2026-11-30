@@ -354,6 +354,16 @@ export default function Chat() {
   const elapsedRef = useRef(0);
   elapsedRef.current = elapsed;
 
+  // Closing Telegram's sheet with the X ends the call for the partner as well, and it
+  // is easy to hit by accident. While this screen is up, Telegram asks first. It is
+  // switched off again on the way out so the rest of the app closes normally.
+  useEffect(() => {
+    const webApp = window.Telegram?.WebApp;
+    if (!webApp?.isVersionAtLeast?.('6.2')) return;
+    webApp.enableClosingConfirmation?.();
+    return () => webApp.disableClosingConfirmation?.();
+  }, []);
+
   useEffect(() => {
     if (session?.id) joinSession(session.id);
     const backBtn = window.Telegram?.WebApp?.BackButton;
