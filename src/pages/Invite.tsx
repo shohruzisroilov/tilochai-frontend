@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { getInvite } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
-import { useT } from '../i18n';
+import { useT, useTr } from '../i18n';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 import { ArrowLeft, Award, Check, Copy, Gift, Medal, RotateCcw, Send, Trophy } from 'lucide-react';
 import { Card } from '../components/ui/card';
@@ -10,6 +10,7 @@ import { Button } from '../components/ui/button';
 
 export default function Invite() {
   const t = useT();
+  const tr = useTr();
   const { invite, setInvite, navigate, screenParams, user, setUser } = useAppStore();
 
   useTelegramBackButton(() => navigate(screenParams?.from || 'profile'));
@@ -124,7 +125,7 @@ export default function Invite() {
               className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--text-primary)] font-bold active:scale-95 transition-transform"
             >
               <RotateCcw size={14} />
-              <span>Retry</span>
+              <span>{tr("Retry", "Qayta urinish")}</span>
             </button>
           </div>
         ) : (

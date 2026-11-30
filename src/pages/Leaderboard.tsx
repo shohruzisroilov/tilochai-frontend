@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getLeaderboard } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
-import { useT } from '../i18n';
+import { useT, useTr } from '../i18n';
 import { selectionHaptic } from '../utils/haptics';
 import { LEVEL_CODES as LEVEL_CODE } from '../lib/utils';
 import Avatar from '../components/Avatar';
@@ -10,6 +10,7 @@ import { Flame, Star, Trophy, Crown, Calendar, BarChart3 } from 'lucide-react';
 
 function Row({ row, index, me, valueText, isRated }: { row: any; index: number; me: any; valueText: React.ReactNode; isRated?: boolean }) {
   const t = useT();
+  const tr = useTr();
   const isMe = me && row.id === me;
   const name = row.display_name || row.username || t('common.anonymous');
   const rank = index + 1;
@@ -62,6 +63,7 @@ const LEADERBOARD_STALE_MS = 60_000;
 const scopeFetchedAt: Record<string, number> = {};
 
 export default function Leaderboard() {
+  const tr = useTr();
   const user = useAppStore((s) => s.user);
   const leaderboardCache = useAppStore((s) => s.leaderboardCache);
   const setLeaderboardScope = useAppStore((s) => s.setLeaderboardScope);
@@ -167,7 +169,7 @@ export default function Leaderboard() {
       <div className="mx-4 mt-2.5 mb-1 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white flex items-center gap-3 shadow-sm">
         <Trophy size={18} className="shrink-0 opacity-95" />
         <span className="text-xs font-bold leading-snug">
-          Make a conversation to get into the rankings.
+          {tr("Make a conversation to get into the rankings.", "Reytingga kirish uchun suhbat qiling.")}
         </span>
       </div>
 

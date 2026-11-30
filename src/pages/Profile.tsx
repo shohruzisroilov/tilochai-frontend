@@ -214,7 +214,7 @@ export default function Profile() {
                   value={bioDraft}
                   onChange={(e) => setBioDraft(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') saveBio(); }}
-                  placeholder="any topic?"
+                  placeholder={tr('any topic?', 'istalgan mavzu?')}
                   className="flex-1 min-w-0 bg-transparent text-xs font-semibold text-[var(--text-primary)] outline-none"
                   autoFocus
                 />
@@ -238,7 +238,7 @@ export default function Profile() {
                 }}
                 className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] active:scale-95 transition-transform"
               >
-                <span className="truncate max-w-[190px]">{user?.bio || 'any topic?'}</span>
+                <span className="truncate max-w-[190px]">{user?.bio || tr('any topic?', 'istalgan mavzu?')}</span>
                 <span className="text-[var(--primary)] font-bold inline-flex items-center gap-0.5 text-[11px]">
                   <Pencil size={11} />
                   <span>{tr("Edit", "Tahrirlash")}</span>
@@ -258,7 +258,7 @@ export default function Profile() {
 
           <div className="profile__pills-row">
             <span className="profile__level-badge">
-              <span>{positivePct !== null ? `👍 ${positivePct}%` : '👍 New'}</span>
+              <span>{positivePct !== null ? `👍 ${positivePct}%` : tr('👍 New', '👍 Yangi')}</span>
             </span>
             {isPremium ? (
               <button
@@ -282,7 +282,7 @@ export default function Profile() {
                 }}
               >
                 <Crown size={12} className="text-amber-400" />
-                <span>{isUnlimited ? 'Get Premium' : `Get Premium • ${availableMinutes}m`}</span>
+                <span>{isUnlimited ? t('home.getPremium') : `${t('home.getPremium')} • ${availableMinutes}${tr('m', ' daq')}`}</span>
               </button>
             )}
           </div>
@@ -402,7 +402,7 @@ export default function Profile() {
               <span className="profile__row-title">{tr("My Feedback", "Mening fikrim")}</span>
               <span className="profile__row-sub">{ratingCount} partner reviews received</span>
             </div>
-            <span className="profile__row-val">{positivePct !== null ? `👍 ${positivePct}%` : 'New'}</span>
+            <span className="profile__row-val">{positivePct !== null ? `👍 ${positivePct}%` : tr('New', 'Yangi')}</span>
             <Chevron />
           </button>
 

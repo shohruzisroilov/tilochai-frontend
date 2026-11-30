@@ -17,6 +17,7 @@ import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { tapHaptic } from '../utils/haptics';
 import { LEVEL_CODES as LEVEL_CODE } from '../lib/utils';
+import { useTr } from '../i18n';
 import {
   getBlockedUsers,
   getFriendMessages,
@@ -52,6 +53,7 @@ interface RequestItem {
 }
 
 export default function Friends() {
+  const tr = useTr();
   const {
     screen,
     screenParams,
@@ -216,7 +218,7 @@ export default function Friends() {
     try {
       const res = await sendFriendRequest({ partnerId, sessionId });
       bumpFriendsRefresh();
-      setAppError(res?.status === 'accepted' ? 'Friend added!' : 'Friend request sent!');
+      setAppError(res?.status === 'accepted' ? tr('Friend added!', "Do'st qo'shildi!") : tr('Friend request sent!', "Do'stlik so'rovi yuborildi!"));
     } catch (err: any) {
       setAppError(err?.response?.data?.error || 'Could not send request');
     } finally {
@@ -381,7 +383,7 @@ export default function Friends() {
       <header className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3 bg-[var(--surface)] border-b border-[var(--border)] space-y-3 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-lg font-extrabold text-[var(--text-primary)] leading-tight">
-            {isContacts ? 'Contacts' : 'Chats'}
+            {isContacts ? tr('Contacts', 'Kontaktlar') : tr('Chats', 'Chatlar')}
           </h1>
 
           {onlineFriends.length > 0 && (
@@ -404,7 +406,7 @@ export default function Friends() {
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              Calls ({totalCallsCount})
+              {tr('Calls', "Qo'ng'iroqlar")} ({totalCallsCount})
             </button>
             <button
               type="button"
@@ -415,7 +417,7 @@ export default function Friends() {
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              Friends ({friends.length})
+              {tr('Friends', "Do'stlar")} ({friends.length})
             </button>
             <button
               type="button"
@@ -426,7 +428,7 @@ export default function Friends() {
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              Blocked
+              {tr("Blocked", "Bloklanganlar")}
             </button>
           </div>
         ) : (
@@ -440,7 +442,7 @@ export default function Friends() {
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              Friends ({friends.length})
+              {tr('Friends', "Do'stlar")} ({friends.length})
             </button>
             <button
               type="button"
@@ -451,7 +453,7 @@ export default function Friends() {
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              <span>Requests</span>
+              <span>{tr("Requests", "So'rovlar")}</span>
               {incoming.length > 0 && (
                 <span className="px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-white text-[10px] leading-none">
                   {incoming.length}
@@ -478,10 +480,10 @@ export default function Friends() {
               </div>
               <div className="space-y-1">
                 <h2 className="text-sm font-extrabold text-[var(--text-primary)]">
-                  No Friends yet
+                  {tr("No Friends yet", "Hali do'stlar yo'q")}
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Talk with a partner, then add them as a friend. You can message and call friends when they are online. Past calls are in Contacts.
+                  {tr("Talk with a partner, then add them as a friend. You can message and call friends when they are online. Past calls are in Contacts.", "Sherik bilan gaplashing, keyin uni do'st qilib qo'shing. Do'stlar onlayn bo'lsa, ularga yozish va qo'ng'iroq qilish mumkin. O'tgan qo'ng'iroqlar Kontaktlar bo'limida.")}
                 </p>
               </div>
               <div className="flex items-center justify-center gap-2 pt-1">
@@ -491,7 +493,7 @@ export default function Friends() {
                     onClick={() => setTab('calls')}
                     className="h-10 px-4 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold"
                   >
-                    Recent Calls
+                    {tr("Recent Calls", "So'nggi qo'ng'iroqlar")}
                   </button>
                 )}
                 <button
@@ -499,7 +501,7 @@ export default function Friends() {
                   onClick={() => navigate('matching')}
                   className="h-10 px-4 rounded-full bg-[var(--primary)] text-white text-xs font-bold"
                 >
-                  Find Partner
+                  {tr("Find Partner", "Sherik topish")}
                 </button>
               </div>
             </div>
@@ -512,7 +514,7 @@ export default function Friends() {
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search friends..."
+                    placeholder={tr("Search friends...", "Do'st qidirish...")}
                     className="w-full h-10 pl-9 pr-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
                   />
                 </div>
@@ -522,7 +524,7 @@ export default function Friends() {
               {onlineFriends.length > 0 && (
                 <section className="space-y-2">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-500">
-                    Online Now · Ready to Talk
+                    {tr("Online Now · Ready to Talk", "Hozir onlayn · Gaplashishga tayyor")}
                   </div>
                   <div className="space-y-2">
                     {onlineFriends.map((f) => (
@@ -569,7 +571,7 @@ export default function Friends() {
                             className="h-9 px-3.5 rounded-full bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
                           >
                             <PhoneCall size={13} />
-                            <span>Call</span>
+                            <span>{tr("Call", "Qo'ng'iroq")}</span>
                           </button>
                           <button
                             type="button"
@@ -632,7 +634,7 @@ export default function Friends() {
                           className="h-9 px-3.5 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-primary)] text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
                         >
                           <MessageCircle size={13} />
-                          <span>Message</span>
+                          <span>{tr("Message", "Xabar")}</span>
                         </button>
                       </div>
                     ))}
@@ -645,7 +647,7 @@ export default function Friends() {
           <div className="space-y-4">
             {incoming.length === 0 && outgoing.length === 0 ? (
               <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
-                No pending friend requests right now.
+                {tr("No pending friend requests right now.", "Hozircha do'stlik so'rovlari yo'q.")}
               </div>
             ) : (
               <>
@@ -683,14 +685,14 @@ export default function Friends() {
                             className="h-9 px-3.5 rounded-full bg-[var(--primary)] text-white text-xs font-bold inline-flex items-center gap-1"
                           >
                             <Check size={14} />
-                            <span>Accept</span>
+                            <span>{tr("Accept", "Qabul qilish")}</span>
                           </button>
                           <button
                             type="button"
                             disabled={busyId === req.id}
                             onClick={() => handleRespond(req.id, 'decline')}
                             className="w-9 h-9 rounded-full bg-[var(--surface-2)] text-[var(--text-secondary)] flex items-center justify-center"
-                            aria-label="Decline"
+                            aria-label={tr("Decline", "Rad etish")}
                           >
                             <X size={15} />
                           </button>
@@ -717,7 +719,7 @@ export default function Friends() {
                           </span>
                         </div>
                         <span className="text-xs font-semibold text-[var(--text-secondary)] px-2.5 py-1 rounded-full bg-[var(--surface-2)]">
-                          Pending
+                          {tr("Pending", "Kutilmoqda")}
                         </span>
                       </div>
                     ))}
@@ -729,7 +731,7 @@ export default function Friends() {
         ) : tab === 'calls' ? (
           callHistoryGroups.length === 0 ? (
             <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
-              No human calls yet. Start a conversation from Home!
+              {tr("No human calls yet. Start a conversation from Home!", "Hali jonli qo'ng'iroq yo'q. Bosh sahifadan suhbat boshlang!")}
             </div>
           ) : (
             <div className="space-y-5">
@@ -763,7 +765,7 @@ export default function Friends() {
                         <div className="flex items-center gap-2.5 shrink-0">
                           <div className="text-right leading-tight">
                             <div className="text-sm font-extrabold text-[var(--text-primary)]">{c.minutes}</div>
-                            <div className="text-[10px] font-semibold text-[var(--text-secondary)]">min</div>
+                            <div className="text-[10px] font-semibold text-[var(--text-secondary)]">{tr("min", "daq")}</div>
                           </div>
                           {c.isFriend ? (
                             <button
@@ -772,11 +774,11 @@ export default function Friends() {
                               className="h-8 px-3 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-transform"
                             >
                               <MessageCircle size={13} />
-                              <span>Chat</span>
+                              <span>{tr("Chat", "Chat")}</span>
                             </button>
                           ) : c.isPending ? (
                             <span className="text-[11px] font-bold text-[var(--text-secondary)] px-2">
-                              Pending
+                              {tr("Pending", "Kutilmoqda")}
                             </span>
                           ) : (
                             <button
@@ -786,7 +788,7 @@ export default function Friends() {
                               className="h-8 px-3 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-transform"
                             >
                               <UserPlus size={13} />
-                              <span>Add</span>
+                              <span>{tr("Add", "Qo'shish")}</span>
                             </button>
                           )}
                         </div>
@@ -799,7 +801,7 @@ export default function Friends() {
           )
         ) : blockedUsers.length === 0 ? (
           <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
-            No blocked users.
+            {tr("No blocked users.", "Bloklangan foydalanuvchi yo'q.")}
           </div>
         ) : (
           <div className="space-y-2">
@@ -833,7 +835,7 @@ export default function Friends() {
                   className="h-9 px-3.5 rounded-full bg-[var(--surface-2)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold inline-flex items-center gap-1.5 shrink-0 active:scale-95 transition-transform"
                 >
                   <ShieldOff size={14} />
-                  <span>Unblock</span>
+                  <span>{tr("Unblock", "Blokdan chiqarish")}</span>
                 </button>
               </div>
             ))}

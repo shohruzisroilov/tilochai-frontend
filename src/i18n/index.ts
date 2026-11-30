@@ -93,3 +93,8 @@ export function useTr() {
   const lang = useLang();
   return useMemo(() => (en: string, uz: string) => (lang === 'uz' ? uz : en), [lang]);
 }
+
+/** Hook ishlatib bo'lmaydigan joylar uchun (klass komponentlar): joriy sozlama va darajadan. */
+export function trNow(en: string, uz: string): string {
+  return resolveLang(currentPref, useAppStore.getState().user?.level) === 'uz' ? uz : en;
+}

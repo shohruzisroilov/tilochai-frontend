@@ -6,7 +6,9 @@ import { declineFriendCallInvite } from '../api/endpoints';
 import { tapHaptic } from '../utils/haptics';
 import { playCallDeclinedSound, playConfirmSound, stopAllCallLoops } from '../utils/audio';
 
+import { useTr } from '../i18n';
 export default function IncomingCallBanner() {
+  const tr = useTr();
   const { incomingCallInvite, setIncomingCallInvite, navigate } = useAppStore();
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export default function IncomingCallBanner() {
             {from.displayName}
           </div>
           <div className="text-xs text-emerald-500 font-bold">
-            Incoming speaking call...
+            {tr("Incoming speaking call...", "Kiruvchi qo'ng'iroq...")}
           </div>
         </div>
       </div>
@@ -59,7 +61,7 @@ export default function IncomingCallBanner() {
             declineFriendCallInvite(from.id).catch(() => {});
           }}
           className="w-11 h-11 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center active:scale-95 transition-transform"
-          aria-label="Decline call"
+          aria-label={tr("Decline call", "Rad etish")}
         >
           <PhoneOff size={17} />
         </button>
@@ -75,7 +77,7 @@ export default function IncomingCallBanner() {
           className="h-11 px-4 rounded-full bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-md active:scale-95 transition-transform"
         >
           <PhoneCall size={15} />
-          <span>Answer</span>
+          <span>{tr("Answer", "Javob berish")}</span>
         </button>
       </div>
     </div>

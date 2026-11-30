@@ -5,6 +5,7 @@ import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { tapHaptic } from '../utils/haptics';
 
+import { useTr } from '../i18n';
 interface VideoItem {
   id: string;
   title: string;
@@ -43,6 +44,7 @@ function openWatchUrl(url?: string) {
 }
 
 export default function Videos() {
+  const tr = useTr();
   const { navigate, screenParams } = useAppStore();
   useTelegramBackButton(() => navigate(screenParams?.from || 'profile'));
 
@@ -209,7 +211,7 @@ export default function Videos() {
       <div
         className="flex flex-col items-center justify-center h-full bg-black text-white px-3 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-[calc(86px+env(safe-area-inset-bottom,0px))]"
         aria-busy="true"
-        aria-label="Loading videos"
+        aria-label={tr("Loading videos", "Videolar yuklanmoqda")}
       >
         <div className="relative w-full h-full max-w-[440px] mx-auto rounded-2xl bg-white/[0.04] border border-white/10 overflow-hidden flex items-center justify-center">
           <div className="w-12 h-12 rounded-full border-2 border-white/20 border-t-white/80 animate-spin" />
@@ -234,7 +236,7 @@ export default function Videos() {
           {error ? <AlertCircle size={24} /> : <Clapperboard size={24} />}
         </div>
         <p className="text-xs text-white/60">
-          {error ? 'Could not load videos.' : 'No videos available right now.'}
+          {error ? tr('Could not load videos.', "Videolarni yuklab bo'lmadi.") : tr('No videos available right now.', "Hozircha video yo'q.")}
         </p>
         <button
           type="button"
@@ -245,7 +247,7 @@ export default function Videos() {
           className="px-4 py-2.5 min-h-[44px] rounded-xl bg-white/15 text-white text-xs font-semibold flex items-center gap-2 active:scale-95 transition-transform"
         >
           <RefreshCw size={14} />
-          <span>Try again</span>
+          <span>{tr("Try again", "Qayta urinish")}</span>
         </button>
       </div>
     );
@@ -259,7 +261,7 @@ export default function Videos() {
           tapHaptic();
           navigate(screenParams?.from || 'profile');
         }}
-        aria-label="Back"
+        aria-label={tr("Back", "Orqaga")}
         className="absolute top-[calc(14px+env(safe-area-inset-top,0px))] left-4 z-30 w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white flex items-center justify-center active:scale-95 transition-transform"
       >
         <ArrowLeft size={18} />
@@ -297,7 +299,7 @@ export default function Videos() {
                         {isTimedOut ? (
                           <div className="relative z-10 flex flex-col items-center gap-3 px-6 text-center">
                             <p className="text-xs font-medium text-white/85">
-                              Player is taking too long to load.
+                              {tr("Player is taking too long to load.", "Video juda sekin yuklanyapti.")}
                             </p>
                             <div className="flex items-center gap-2">
                               {video.watchUrl && (
@@ -307,7 +309,7 @@ export default function Videos() {
                                   className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white/15 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
                                 >
                                   <ExternalLink size={13} />
-                                  <span>Watch on YouTube</span>
+                                  <span>{tr("Watch on YouTube", "YouTube'da ko'rish")}</span>
                                 </button>
                               )}
                               {idx < videos.length - 1 && (
@@ -319,7 +321,7 @@ export default function Videos() {
                                   }}
                                   className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white text-black text-xs font-bold active:scale-95 transition-transform"
                                 >
-                                  Next video
+                                  {tr("Next video", "Keyingi video")}
                                 </button>
                               )}
                             </div>
@@ -394,7 +396,7 @@ export default function Videos() {
                 <div className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2">
                   <button
                     type="button"
-                    aria-label="Previous video"
+                    aria-label={tr("Previous video", "Oldingi video")}
                     disabled={idx === 0}
                     onClick={() => {
                       tapHaptic();
@@ -406,7 +408,7 @@ export default function Videos() {
                   </button>
                   <button
                     type="button"
-                    aria-label="Next video"
+                    aria-label={tr("Next video", "Keyingi video")}
                     disabled={idx === videos.length - 1}
                     onClick={() => {
                       tapHaptic();

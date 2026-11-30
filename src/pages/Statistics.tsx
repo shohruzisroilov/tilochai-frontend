@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { getActivity } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
-import { useT, useLang } from '../i18n';
+import { useT, useLang, useTr } from '../i18n';
 import StatsRow from '../components/StatsRow';
 import { ArrowLeft } from 'lucide-react';
 
@@ -14,6 +14,7 @@ function parseKey(key: string): Date {
 
 function useTimeFmt() {
   const t = useT();
+  const tr = useTr();
   return (totalMinutes: number) => {
     const h = Math.floor(totalMinutes / 60);
     const m = totalMinutes % 60;
@@ -24,6 +25,7 @@ function useTimeFmt() {
 }
 
 export default function Statistics() {
+  const tr = useTr();
   const t = useT();
   const lang = useLang();
   const fmtTime = useTimeFmt();
@@ -148,7 +150,7 @@ export default function Statistics() {
                 style={{ flex: 'none', padding: '8px 16px' }}
                 onClick={() => fetchRange(range)}
               >
-                Retry
+                {tr("Retry", "Qayta urinish")}
               </button>
             </div>
           ) : buckets === null ? (

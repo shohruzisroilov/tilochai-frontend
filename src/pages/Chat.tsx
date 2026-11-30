@@ -10,7 +10,7 @@ import ChatOverlay from '../components/ChatOverlay';
 import EndSessionSheet from '../components/EndSessionSheet';
 import Avatar from '../components/Avatar';
 import SpeakingQuestions from '../components/SpeakingQuestions';
-import { useT } from '../i18n';
+import { useT, useTr } from '../i18n';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 import { playCallEndSound, playConfirmSound, playPartnerJoinedSound, stopAllCallLoops } from '../utils/audio';
 import { getDailyQuota } from '../lib/utils';
@@ -65,6 +65,7 @@ function MediaController({ micOn, camOn }: { micOn: boolean; camOn: boolean }) {
 }
 
 function AudioUnlocker() {
+  const tr = useTr();
   const room = useRoomContext();
   const [canPlay, setCanPlay] = useState(room?.canPlaybackAudio ?? true);
 
@@ -104,7 +105,7 @@ function AudioUnlocker() {
       className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-gradient-to-r from-amber-500 to-amber-600 text-black px-4 py-2 rounded-full font-bold text-xs shadow-2xl animate-bounce flex items-center gap-1.5 border border-amber-300/40"
     >
       <Volume2 size={14} />
-      <span>Tap to enable audio</span>
+      <span>{tr("Tap to enable audio", "Ovozni yoqish uchun bosing")}</span>
     </button>
   );
 }
@@ -321,6 +322,7 @@ export default function Chat() {
   );
   const { joinSession, sendMessage, sendTyping } = useSocket();
   const t = useT();
+  const tr = useTr();
 
   const [elapsed, setElapsed]       = useState(0);
   const [showChat, setShowChat]     = useState(false);
@@ -557,7 +559,7 @@ export default function Chat() {
       {liveKitError && (
         <div className="call-error-banner">
           <span><AlertTriangle size={14} /> {friendlyError(liveKitError, t)}</span>
-          <button onClick={() => setLiveKitError(null)} aria-label="Close"><X size={15} /></button>
+          <button onClick={() => setLiveKitError(null)} aria-label={tr("Close", "Yopish")}><X size={15} /></button>
         </div>
       )}
 
@@ -599,7 +601,7 @@ export default function Chat() {
             }`}
           >
             <BookOpen size={14} />
-            <span>{showTopics ? 'Partner Info' : 'Speaking Topics'}</span>
+            <span>{showTopics ? tr('Partner Info', "Sherik haqida") : tr('Speaking Topics', 'Suhbat mavzulari')}</span>
           </button>
 
           {session?.id && (
@@ -614,7 +616,7 @@ export default function Chat() {
                   playConfirmSound();
                   bumpFriendsRefresh();
                   setAppError(
-                    res?.status === 'accepted' ? 'Friend added!' : 'Friend request sent!'
+                    res?.status === 'accepted' ? tr('Friend added!', "Do'st qo'shildi!") : tr('Friend request sent!', "Do'stlik so'rovi yuborildi!")
                   );
                 } catch (err: any) {
                   setAppError(err?.response?.data?.error || 'Could not add friend');
@@ -625,7 +627,7 @@ export default function Chat() {
                   ? 'bg-rose-500/15 border-rose-500/40 text-rose-500'
                   : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-primary)]'
               }`}
-              aria-label="Add Friend"
+              aria-label={tr("Add Friend", "Do'st qo'shish")}
             >
               <Heart size={18} fill={friendSent ? 'currentColor' : 'none'} />
             </button>
@@ -676,7 +678,7 @@ export default function Chat() {
                 <div className="flex flex-col items-center text-center gap-0.5">
                   <div className="flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)]">
                     <MessageSquare size={12} />
-                    <span>Feedback</span>
+                    <span>{tr("Feedback", "Fikrlar")}</span>
                   </div>
                   <span className="text-base font-extrabold text-[var(--text-primary)] num">
                     {(session as any)?.partnerStats?.ratingCount || 0}
@@ -685,7 +687,7 @@ export default function Chat() {
                 <div className="flex flex-col items-center text-center gap-0.5 border-x border-[var(--border)]">
                   <div className="flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)]">
                     <PhoneCall size={12} />
-                    <span>Talks</span>
+                    <span>{tr("Talks", "Suhbatlar")}</span>
                   </div>
                   <span className="text-base font-extrabold text-[var(--text-primary)] num">
                     {(session as any)?.partnerStats?.talks || 0}
@@ -694,7 +696,7 @@ export default function Chat() {
                 <div className="flex flex-col items-center text-center gap-0.5">
                   <div className="flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)]">
                     <Clock size={12} />
-                    <span>Hours</span>
+                    <span>{tr("Hours", "Soat")}</span>
                   </div>
                   <span className="text-base font-extrabold text-[var(--text-primary)] num">
                     {(session as any)?.partnerStats?.hours || 0}
@@ -704,7 +706,7 @@ export default function Chat() {
 
               {/* Information Card */}
               <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 space-y-3.5">
-                <h3 className="text-sm font-extrabold text-[var(--text-primary)]">Information</h3>
+                <h3 className="text-sm font-extrabold text-[var(--text-primary)]">{tr("Information", "Ma'lumot")}</h3>
 
                 <div className="flex items-center gap-3">
                   <span className="w-9 h-9 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center shrink-0">
@@ -712,7 +714,7 @@ export default function Chat() {
                   </span>
                   <div>
                     <div className="text-[11px] font-medium text-[var(--text-secondary)]">
-                      Native language
+                      {tr("Native language", "Ona tili")}
                     </div>
                     <div className="text-sm font-bold text-[var(--text-primary)]">
                       {((session as any)?.partnerNativeLang || 'UZ').toUpperCase()}
@@ -726,7 +728,7 @@ export default function Chat() {
                   </span>
                   <div>
                     <div className="text-[11px] font-medium text-[var(--text-secondary)]">
-                      English level
+                      {tr("English level", "Ingliz tili darajasi")}
                     </div>
                     <div className="text-sm font-bold text-[var(--text-primary)]">
                       {t(`level.${session?.partnerLevel || user?.level || 3}`)} ({t(`levelName.${session?.partnerLevel || user?.level || 3}`)})
@@ -741,10 +743,10 @@ export default function Chat() {
                     </span>
                     <div>
                       <div className="text-[11px] font-medium text-[var(--text-secondary)]">
-                        Gender
+                        {tr("Gender", "Jins")}
                       </div>
                       <div className="text-sm font-bold text-[var(--text-primary)]">
-                        {(session as any).partnerGender === 'female' ? 'Female' : 'Male'}
+                        {(session as any).partnerGender === 'female' ? t('gender.female') : t('gender.male')}
                       </div>
                     </div>
                   </div>
@@ -762,7 +764,7 @@ export default function Chat() {
               >
                 <div className="min-w-0">
                   <div className="text-[11px] font-bold text-[var(--primary)] uppercase tracking-wide">
-                    Easy starter
+                    {tr("Easy starter", "Oson boshlanish")}
                   </div>
                   <div className="text-xs font-semibold text-[var(--text-primary)] truncate mt-0.5">
                     &ldquo;Hi! How is your day going?&rdquo; · More topics
