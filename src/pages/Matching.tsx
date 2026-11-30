@@ -45,7 +45,7 @@ export default function Matching() {
     setLevelRange,
   } = useAppStore();
   const { matchingStatus, startSearch, cancel } = useMatch();
-  const { joinPrivateRoom, leavePrivateRoom, startMatching } = useSocket();
+  const { joinPrivateRoom, leavePrivateRoom, cancelMatching } = useSocket();
   const t = useT();
   const tr = useTr();
   const started = useRef(false);
@@ -356,7 +356,7 @@ export default function Matching() {
           >
             <SlidersHorizontal size={14} />
             <span>
-              Search settings · {t(`level.${minLevel}`)}–{t(`level.${maxLevel}`)}
+              {tr('Search settings', 'Qidiruv sozlamalari')} · {t(`level.${minLevel}`)}–{t(`level.${maxLevel}`)}
             </span>
           </button>
         )}
@@ -472,7 +472,13 @@ export default function Matching() {
             setPartnerPref(draftPref);
             setLevelRange(draftMinLvl, draftMaxLvl);
             setFilterOpen(false);
-            startMatching(draftPref, draftMinLvl, draftMaxLvl);
+            // Server qidiruv davom etayotganda kelgan start_matching'ni e'tiborsiz qoldiradi
+            // (socket.isWaiting), shuning uchun yangi filtr ilgari umuman qo'llanmasdi.
+            // Endi qidiruv to'xtatilib, yangi filtrlar bilan qaytadan boshlanadi.
+            cancelMatching();
+            useAppStore.getState().setMatchingStatus('idle');
+            setElapsed(0);
+            startSearch();
           }}
         >
           {tr("Apply", "Qo'llash")}

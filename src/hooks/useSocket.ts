@@ -11,6 +11,7 @@ import {
   stopAllCallLoops,
 } from '../utils/audio';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
+import { translate } from '../i18n';
 
 /**
  * Socket origin. In dev this resolves to the page origin so Vite's `/socket.io`
@@ -54,6 +55,7 @@ function attachListeners(sock: Socket) {
   sock.off('private_room_waiting');
   sock.off('connect_error');
   sock.off('error');
+  sock.off('banned');
 
   sock.on('private_room_waiting', () => {
     useAppStore.getState().setMatchingStatus('searching');
@@ -247,13 +249,36 @@ function attachListeners(sock: Socket) {
     console.warn('Socket connect error:', err.message);
   });
 
-  sock.on('error', ({ code }) => {
+  sock.on('error', ({ code, message }: { code?: string; message?: string } = {}) => {
+    const store = useAppStore.getState();
     if (code === 'DUPLICATE_SESSION') {
       console.warn('Duplicate session detected — disconnected by server');
-      const store = useAppStore.getState();
       store.clearSession();
       store.navigate('home');
+      return;
     }
+    // Ilgari faqat DUPLICATE_SESSION tinglanardi: bloklangan odamning xonasiga kirishda
+    // foydalanuvchi cheksiz "Do'stingiz kutilmoqda" ekranida qolardi.
+    if (message === 'Cannot join room with a blocked user' && store.screen === 'matching') {
+      store.setMatchingStatus('idle');
+      store.navigate('home');
+      store.setAppError(message);
+    } else if (message === 'Could not start call right now') {
+      store.setAppError(message);
+    }
+  });
+
+  // Server qidiruv yoki xonaga kirishda ban'ni ko'rsa 'banned' yuboradi. Tinglovchi yo'q edi,
+  // shuning uchun bloklangan odam izohsiz qidiruv ekranida qolardi (api/client.ts dagi 403
+  // bilan bir xil xatti-harakat).
+  sock.on('banned', () => {
+    const message = translate(undefined, 'auth.banned');
+    const store = useAppStore.getState();
+    store.clearSession();
+    store.setMatchingStatus('idle');
+    store.setToken(null);
+    store.setUser(null);
+    store.setAppError(message);
   });
 
   // 'reconnect' is a MANAGER event in socket.io-client v3+, not a Socket event.

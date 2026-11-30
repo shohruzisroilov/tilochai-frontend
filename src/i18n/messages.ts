@@ -40,10 +40,15 @@ const EXACT: Record<string, string> = {
   'Daily free limit reached': 'Bugungi bepul limit tugadi',
   'Daily free practice limit reached. Upgrade to Premium for unlimited talking.': "Bugungi bepul mashq vaqti tugadi. Cheksiz suhbat uchun Premium oling.",
   'Something went wrong.': 'Nimadir xato ketdi.',
+  // Socket xatolari
+  'Cannot join room with a blocked user': "Bloklangan foydalanuvchi bilan suhbat ochib bo'lmaydi",
+  'Could not start call right now': "Hozir qo'ng'iroqni boshlab bo'lmadi. Qayta urinib ko'ring.",
 };
 
 const PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^(.+) is busy right now$/, (m) => `${m[1] === 'Your friend' ? "Do'stingiz" : m[1]} hozir band`],
+  [/^(.+) sent you a friend request$/, (m) => `${m[1]} sizga do'stlik so'rovi yubordi`],
+  [/^(.+) is now your friend!$/, (m) => `${m[1]} endi do'stingiz!`],
 ];
 
 export function localizeMessage(msg: string, lang: string): string {
