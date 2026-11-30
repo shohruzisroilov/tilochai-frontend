@@ -3,9 +3,9 @@ import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { useMutation } from '@tanstack/react-query';
 import { updateMe, updateNotifications } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
-import { useT } from '../i18n';
+import { useT, useLangPref, setLangPref, useTr } from '../i18n';
 import { selectionHaptic, tapHaptic } from '../utils/haptics';
-import { ArrowLeft, ChevronRight, Gauge, User, Bell, Check, Loader2, Mic, Volume2, VolumeX, Square } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Gauge, User, Bell, Check, Loader2, Mic, Volume2, VolumeX, Square, Globe } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { notifyHaptic } from '../utils/haptics';
@@ -39,6 +39,8 @@ const TITLES: Record<string, string> = {
 export default function Settings() {
   const { user, setUser, navigate, screenParams, setMicErrorModal } = useAppStore();
   const t = useT();
+  const tr = useTr();
+  const langPref = useLangPref();
 
   useTelegramBackButton(() => back());
 
@@ -220,7 +222,7 @@ export default function Settings() {
     <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)]">
       {/* Topbar */}
       <div className="flex items-center justify-between px-4 pb-3 pt-[calc(12px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
-        <Button variant="ghost" size="icon" aria-label="Back" className="w-11 h-11 rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]" onClick={back}>
+        <Button variant="ghost" size="icon" aria-label={tr("Back", "Orqaga")} className="w-11 h-11 rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]" onClick={back}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <h1 className="text-base font-bold text-[var(--text-primary)]">{t(TITLES[section])}</h1>
@@ -319,6 +321,40 @@ export default function Settings() {
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-[#64748B]" />
+              </div>
+            </Card>
+
+            {/* Ilova tili: avto (darajaga qarab) yoki qo'lda. i18n/index.ts ga qara. */}
+            <Card className="w-full p-4 border-[var(--border)] bg-[var(--surface)] shadow-md rounded-2xl">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[rgba(124,58,237,0.22)] text-[#A78BFA]">
+                  <Globe className="h-5 w-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-bold text-[var(--text-primary)]">{t('settings.langTitle')}</div>
+                  <div className="text-xs text-[var(--text-secondary)]">{t('settings.langSub')}</div>
+                </div>
+              </div>
+              <div role="radiogroup" aria-label={t('settings.langTitle')} className="grid grid-cols-3 gap-2 mt-3">
+                {([['auto', t('settings.langAuto')], ['uz', "O'zbekcha"], ['en', 'English']] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={langPref === value}
+                    onClick={() => {
+                      tapHaptic('light');
+                      setLangPref(value);
+                    }}
+                    className={`min-h-[40px] rounded-xl text-xs font-bold border transition-colors ${
+                      langPref === value
+                        ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
+                        : 'bg-[var(--surface-2)] text-[var(--text-primary)] border-[var(--border)]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
             </Card>
 
@@ -495,7 +531,7 @@ export default function Settings() {
         {section === 'mic' && (
           <div className="space-y-4">
             <p className="text-xs text-[var(--text-secondary)] px-1">
-              Verify your microphone permissions and audio clarity before starting calls.
+              {tr("Verify your microphone permissions and audio clarity before starting calls.", "Qo'ng'iroqdan oldin mikrofon ruxsati va ovoz sifatini tekshiring.")}
             </p>
 
             <Card className="p-6 border-[var(--border)] bg-[var(--surface)] rounded-2xl shadow-lg text-center flex flex-col items-center gap-4">
@@ -539,7 +575,7 @@ export default function Settings() {
               {micStatus === 'testing' && (
                 <div
                   className="w-full max-w-[240px] h-12 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] flex items-end justify-center gap-1 py-2"
-                  aria-label="Live microphone input level"
+                  aria-label={tr("Live microphone input level", "Mikrofon ovoz darajasi")}
                 >
                   {micBars.map((levelPct, idx) => (
                     <span
@@ -559,7 +595,7 @@ export default function Settings() {
                 {micStatus === 'testing' ? (
                   <>
                     <Square className="w-3.5 h-3.5 mr-2 fill-current" />
-                    Stop Test
+                    {tr("Stop Test", "Testni to'xtatish")}
                   </>
                 ) : micStatus === 'ok' ? (
                   'Test Again'
@@ -576,7 +612,7 @@ export default function Settings() {
           <div className="space-y-3 animate-in fade-in duration-200">
             <Card className="p-4 border-[var(--border)] bg-[var(--surface)] rounded-2xl space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[var(--text-primary)]">Master Volume</span>
+                <span className="text-sm font-bold text-[var(--text-primary)]">{tr("Master Volume", "Umumiy ovoz")}</span>
                 <span className="text-xs font-extrabold text-[var(--primary)] num">
                   {Math.round(soundCfg.masterVolume * 100)}%
                 </span>
@@ -592,7 +628,7 @@ export default function Settings() {
                   setSoundCfg(updateSoundSettings({ masterVolume: v }));
                 }}
                 className="w-full accent-[#7C3AED] cursor-pointer"
-                aria-label="Master volume"
+                aria-label={tr("Master volume", "Umumiy ovoz")}
               />
             </Card>
 
@@ -659,7 +695,7 @@ export default function Settings() {
                 playConfirmSound();
               }}
             >
-              Test Sound
+              {tr("Test Sound", "Ovozni sinash")}
             </Button>
           </div>
         )}

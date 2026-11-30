@@ -1,0 +1,16 @@
+# Qarorlar jurnali
+
+Muhim qarorlar shu yerga yoziladi, shunda keyin "nega bunday qilgan edik?" degan savol tug'ilmaydi.
+Yangi qarorni oxiriga qo'shing.
+
+| Sana | Qaror | Sabab | Kim |
+|---|---|---|---|
+| 2026-11-30 | Premium narxi: 26 000 so'm/oy, 65 000 so'm/3 oy, 199 000 so'm/yil | Uzoq muddatga chegirma o'rtacha to'lovni oshiradi, hozirgi oylik narx o'zgarmaydi | egasi |
+| 2026-11-30 | Premium'da AI suhbat kuniga 30 daqiqa (`premium_ai_daily_minutes`), jonli suhbat cheksiz | AI daqiqasi ~$0.02; cheksiz AI ko'p ishlatuvchida zarar qiladi | egasi |
+| 2026-11-30 | To'lov faqat kartaga qo'lda o'tkazma, Telegram Stars qo'shilmaydi | Komissiya yo'q; egasi to'lovlarni o'zi tasdiqlaydi | egasi |
+| 2026-11-30 | IELTS/CEFR mock olib tashlandi (kod va matnlar). DB jadvallari hozircha qoldirildi | O'chirish o'tgan test ma'lumotlarini qaytarib bo'lmas darajada yo'q qiladi, alohida tasdiq kerak | egasi |
+| 2026-11-30 | Landing va bot o'zbekcha, ilova ichi inglizcha (A2) qoladi | Auditoriya o'zbek; ilova til mashqi uchun inglizcha | jamoa |
+| 2026-11-30 | IELTS/CEFR test ma'lumotlari bazadan o'chiriladi (049_drop_mock_tests.sql, keyingi deploy'da) | Funksiya olib tashlandi, eski ma'lumot kerak emas | egasi |
+| 2026-11-30 | Taklif bilan kelgan do'st ham +15 daqiqa oladi | Havolani ulashishga ikkala tomonda sabab | egasi |
+| 2026-11-30 | Landing'da haqiqiy raqamlar (100 dan oshsa) va tasdiqlangan sharhlar (ism + familiya bosh harfi) | Ijtimoiy dalil; kichik raqam ishonchni pasaytiradi | egasi |
+| 2026-11-30 | Ilova tili darajaga qarab: A1–A2 o'zbekcha, B1+ inglizcha; sozlamada Avto/O'zbekcha/English | Auditoriya o'zbek; boshlang'ich o'quvchi interfeysni tushunsin, yuqori darajada interfeys til mashqi bo'lib qoladi | egasi |

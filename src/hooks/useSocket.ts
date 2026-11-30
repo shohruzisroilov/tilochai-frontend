@@ -182,7 +182,7 @@ function attachListeners(sock: Socket) {
     playNotificationSound();
     tapHaptic('light');
     if (data?.from?.displayName) {
-      store.setAppError(`${data.from.displayName} sent you a Speaking Friend request`);
+      store.setAppError(`${data.from.displayName} sent you a friend request`);
     }
   });
 
@@ -192,7 +192,7 @@ function attachListeners(sock: Socket) {
     playNotificationSound();
     notifyHaptic('success');
     if (data?.displayName) {
-      store.setAppError(`${data.displayName} is now your Speaking Friend!`);
+      store.setAppError(`${data.displayName} is now your friend!`);
     }
   });
 

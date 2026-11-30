@@ -8,11 +8,14 @@
 //   3. Aniq. Har bir ekran nima berishini aytadi: "10 daqiqa bepul",
 //      "band ball", "sherik topamiz" — mavhum va'da emas.
 //
-// Ilovaning ikkita ishi bor va matnlar shundan chetga chiqmasligi kerak:
-//   • jonli sherik bilan ingliz tilida gaplashish
-//   • to'liq IELTS Speaking mock topshirib, band ball olish
+// Ilovaning ishi — ingliz tilida gapirish mashqi, matnlar shundan chetga chiqmasligi kerak:
+//   • jonli sherik bilan 1-ga-1 suhbat
+//   • AI suhbatdosh bilan mashq
+// IELTS/CEFR mock olib tashlangan (docs/qarorlar.md): uni va'da qiluvchi matn yozmang.
 
-export const SUPPORTED_LANGS = ['en'] as const;
+import { UZ } from './uz';
+
+export const SUPPORTED_LANGS = ['en', 'uz'] as const;
 export const DEFAULT_LANG = 'en';
 
 export type TranslationKey = string;
@@ -54,7 +57,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'ob.error': 'Could not save. Try again.',
     'ob.chooseLevel': 'What is your English level?',
     'ob.chooseGender': 'Your gender',
-    'ob.chooseGenderSub': 'Girls can match only with girls.',
+    'ob.chooseGenderSub': 'Girls can choose to talk only with girls.',
     'ob.level1.sub': 'Basic words & easy phrases',
     'ob.level2.sub': 'Simple daily English',
     'ob.level3.sub': 'Everyday conversations',
@@ -94,7 +97,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'settings.levelTitle': 'English Level',
     'settings.levelSub': 'Match with partners at your level',
     'settings.genderTitle': 'Gender',
-    'settings.genderSub': 'Girls can match only with girls.',
+    'settings.genderSub': 'Girls can choose to talk only with girls.',
     'settings.genderNotSet': 'Not set',
     'settings.notifNone': 'All off',
     'gender.female': 'Female',
@@ -108,13 +111,16 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'settings.soundTitle': 'Sound Effects',
     'settings.soundEnabled': 'On (audio cues & chimes)',
     'settings.soundDisabled': 'Off (silent mode)',
+    'settings.langTitle': 'App language',
+    'settings.langSub': 'Auto: Uzbek for A1–A2, English from B1',
+    'settings.langAuto': 'Auto',
 
     // home
     'home.heroTag': 'Live voice · 1-on-1',
     'home.heroLive': '{n} people waiting now',
     'home.heroLiveOne': '1 person waiting now',
     'home.ctaTitle': 'Talk to a real partner',
-    'home.ctaSub': 'Voice only. We find someone at your level in seconds.',
+    'home.ctaSub': 'Voice only. We find someone at your level.',
     'home.start': 'Find a partner',
     'home.getPremium': 'Get Premium',
     'home.premiumSub': 'Unlimited talking with partners',
@@ -122,7 +128,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'home.listingsSub': 'Post a note to find a partner, a teacher or a student',
     'home.recent': 'Recent practice',
     'home.noSessions': 'You have not spoken yet',
-    'home.noSessionsSub': 'Your first talk takes 5 minutes. Start now.',
+    'home.noSessionsSub': 'Start with 5 minutes. Mistakes are OK.',
     'stat.practice': 'Practice',
     'stat.time': 'Time',
     'stat.rating': 'Rating',
@@ -152,7 +158,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'match.hintMany': 'Connecting takes a few seconds.',
     'match.hintAlone': 'We will connect you as soon as someone joins.',
     'match.noneTitle': 'Everyone is busy now',
-    'match.noneDesc': 'All partners are in a call. Try again soon or practice with AI.',
+    'match.noneDesc': 'Everyone is in a call. Talk to AI now, or try again in a few minutes.',
     'match.pref.womenOnly': 'Girls only',
     'match.pref.womenOnlyHint': 'Talk only with girls',
 
@@ -192,8 +198,8 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'profile.supportSub': 'Questions or help? Message us',
 
     // match limits
-    'match.limitTitle': 'Your {min} free minutes are used',
-    'match.limitDesc': 'Come back tomorrow, or get Premium and talk with no limit.',
+    'match.limitTitle': 'You used your {min} free minutes today',
+    'match.limitDesc': 'New minutes come tomorrow. Need more now? Invite a friend (+15 min) or get Premium.',
     'match.unlimitedDaily': 'Unlimited daily talking with partners',
     'match.getPremium': 'Get Premium',
     'match.noOne': 'Nobody is free now',
@@ -305,8 +311,6 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'pm.step3': '3. Send it to {handle} on Telegram',
     'pm.step4': '4. Your account will be activated within 24 hours',
     'pm.send': 'Send Screenshot',
-    'pm.starsTitle': 'Pay with Telegram Stars',
-    'pm.starsSub': 'Turns on the moment you pay',
     'pm.month': 'month',
     'pm.months': 'months',
     'pm.best': 'Best price',
@@ -316,13 +320,13 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
 
     // invite modal
     'im.title': 'Invite Friends',
-    'im.subtitle': 'Get +15 bonus minutes for each friend who joins.',
+    'im.subtitle': 'You and your friend both get +15 bonus minutes.',
     'im.invited': 'Invited',
     'im.daysEarned': 'Bonus Mins',
     'im.share': 'Invite a friend (+15m)',
     'im.copy': 'Copy',
     'im.copied': 'Copied',
-    'im.shareText': 'Practice English 1-on-1 with real people on Tiloch inside Telegram. Join for +15 bonus minutes: ',
+    'im.shareText': 'Practice speaking English 1-on-1 with real people on Tiloch, right inside Telegram. Join with my link and get +15 bonus minutes: ',
     'im.error': 'Could not load link. Try again.',
     'im.contestTitle': 'Weekly Contest',
     'im.contestEmpty': 'No invites yet - be first!',
@@ -338,7 +342,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'pt.liveTitle': 'Busy hour - right now',
     'pt.liveSub': 'This is the busiest hour. Your best chance to find a partner.',
     'pt.soonTitle': 'Busy hour at {time}',
-    'pt.soonSub': 'Most people practise at {a} and {b}. Come back at that time.',
+    'pt.soonSub': 'Most people practice at {a} and {b}. Come back then.',
     'pt.waitingNow': '{n} waiting right now',
     'pt.endsIn': 'Ends in {time}',
     'pt.startsIn': 'Starts in {time}',
@@ -359,7 +363,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'time.dayAgo': '{n}d ago',
 
     'ai.title': 'AI speaking partner',
-    'ai.sub': 'Talk any time - it replies at your level',
+    'ai.sub': 'Talk any time. It speaks at your level.',
     'ai.start': 'Start talking',
     'ai.partnerName': 'Tiloch AI',
     'ai.opening': "Hi {name}! What would you like to talk about today?",
@@ -371,13 +375,12 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'ai.voice.error': 'Could not start',
     'ai.voice.micDenied': 'Microphone access is needed',
     'ai.voice.noRecorder': 'This device cannot record audio',
-    'ai.voice.failed': 'Could not reach Tiloch AI',
+    'ai.voice.failed': 'The AI partner is not answering. Try again.',
     'ai.endTitle': 'Practice done',
     'ai.endTurnsLabel': 'Times you spoke',
     'ai.endWordsLabel': 'Words',
     'ai.endWpmLabel': 'Words / min',
 
-    'nav.mock': 'Exams',
     'profile.inviteSub': 'Get +15 bonus minutes for each friend',
     'profile.settingsSub': 'Level, gender and notifications',
     'vocab.newWord': 'New word',
@@ -392,7 +395,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'end.sub': '{dur} of spoken English today.',
 
     // ─── Waiting for a partner ──────────────────────────────────────────────
-    'match.practiseWithAi': 'Practise with AI partner',
+    'match.practiseWithAi': 'Practice with AI partner',
 
     // ─── Premium comparison table ───────────────────────────────────────────
     'pm.featLive': 'Talk with a real partner',
@@ -404,22 +407,14 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'pm.freeTotal': '{n} total',
     'pm.standard': 'Standard',
     'pm.rowTalk': 'Talking',
-    'pm.rowIelts': 'IELTS Speaking mock',
-    'pm.rowIeltsSub': 'Parts 1, 2, 3 + band 0–9',
-    'pm.rowCefr': 'CEFR Multilevel mock',
-    'pm.rowCefrSub': 'National certificate format, A1–C1',
     'pm.rowMatch': 'Partner matching',
     'pm.rowMatchSub': 'Time spent in the queue',
-    'pm.rowAi': 'AI examiner feedback',
-    'pm.rowAiSub': 'Mistakes and what to work on',
     'pm.unlimited': 'Unlimited, 24/7',
-    'pm.perDayFull': '{n}× a day, full test',
     'pm.priority': 'Priority',
-    'pm.full': 'Every part explained',
 
     // ─── Channel gate ───────────────────────────────────────────────────────
     'sub.title': 'Join the channel',
-    'sub.desc': 'Join {channel} to start talking on Tiloch AI.',
+    'sub.desc': 'Join {channel} to start talking on Tiloch.',
     'sub.open': 'Open {channel}',
     'sub.checking': 'Checking…',
     'sub.check': 'I have joined',
@@ -427,4 +422,5 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'sub.notJoined': 'You are not in the channel yet. Join it, then tap “I have joined”.',
     'sub.checkFailed': 'Could not check right now. Try again in a moment.',
   },
+  uz: UZ,
 };

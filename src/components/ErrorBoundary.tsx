@@ -1,6 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 
+import { trNow } from '../i18n';
 interface Props {
   children?: ReactNode;
   fallback?: ReactNode;
@@ -89,9 +90,9 @@ export default class ErrorBoundary extends Component<Props, State> {
             >
               <AlertTriangle size={32} />
             </div>
-            <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>Something went wrong</h2>
+            <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>{trNow("Something went wrong", "Nimadir xato ketdi")}</h2>
             <p style={{ color: 'var(--text-secondary, #94A3B8)', margin: 0, fontSize: '14px', maxWidth: '280px', lineHeight: 1.5 }}>
-              Please try reloading the app to get the latest updates.
+              {trNow("Please try reloading the app to get the latest updates.", "Ilovani qayta yuklab ko'ring.")}
             </p>
             <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
               <button
@@ -110,7 +111,7 @@ export default class ErrorBoundary extends Component<Props, State> {
                   gap: '6px',
                 }}
               >
-                Try again
+                {trNow("Try again", "Qayta urinish")}
               </button>
               <button
                 onClick={this.handleReload}
@@ -130,7 +131,7 @@ export default class ErrorBoundary extends Component<Props, State> {
                 }}
               >
                 <RefreshCw size={14} />
-                Reload
+                {trNow("Reload", "Qayta yuklash")}
               </button>
             </div>
           </div>

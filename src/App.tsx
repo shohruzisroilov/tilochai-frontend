@@ -136,6 +136,13 @@ function TelegramApp() {
   useAuth();
   useSocket();
 
+  // index.html o'zbekcha (lang="uz") — u ochiq landing va qidiruv tizimlari uchun. Ilovaning
+  // o'zi inglizcha, shuning uchun kirgandan keyin brauzer tarjima taklif qilmasin va ekran
+  // o'quvchi matnni inglizcha o'qisin.
+  useEffect(() => {
+    if (user) document.documentElement.lang = 'en';
+  }, [user]);
+
   if (isAuthLoading) return <LoadingScreen />;
 
   // Visitors opening the URL outside Telegram see the product overview + deep link into @tilochaibot

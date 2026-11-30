@@ -6,7 +6,7 @@ import { createAiConversation, recordAiPartnerSession, trackEvent } from '../api
 import { getDailyQuota } from '../lib/utils';
 import { useVoiceConversation } from '../hooks/useVoiceConversation';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
-import { useT } from '../i18n';
+import { useT, useTr } from '../i18n';
 import AiOrb from '../components/ai/AiOrb';
 import CallControls from '../components/CallControls';
 import ChatOverlay from '../components/ChatOverlay';
@@ -71,6 +71,7 @@ export default function AiTalk() {
     }))
   );
   const t = useT();
+  const tr = useTr();
 
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<any[]>([]);
@@ -230,7 +231,7 @@ export default function AiTalk() {
         <div className="w-16 h-16 rounded-full bg-[var(--primary-subtle)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--primary)] mb-4 shadow-[var(--primary-shadow)]">
           <Bot size={32} />
         </div>
-        <h2 className="text-xl font-bold mb-2">AI Partner Unavailable</h2>
+        <h2 className="text-xl font-bold mb-2">{tr("AI Partner Unavailable", "AI suhbatdosh hozir ishlamayapti")}</h2>
         <p className="text-sm text-[var(--text-secondary)] max-w-xs mb-6">
           AI Speaking Partner has not been configured by the administrator yet.
         </p>
@@ -239,7 +240,7 @@ export default function AiTalk() {
           onClick={() => navigate('home')}
           className="px-6 py-3 min-h-[44px] rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#00B2FE] text-white font-bold text-sm shadow-[var(--primary-shadow)] active:scale-95 transition-transform"
         >
-          Go Back Home
+          {tr("Go Back Home", "Bosh sahifaga qaytish")}
         </button>
       </div>
     );
