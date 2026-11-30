@@ -2,6 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles/global.css';
+import { initSentry } from './lib/sentry';
+
+// Birinchi bo'lib: render paytidagi xatolar ham ushlansin.
+initSentry();
 
 try {
   if (window.Telegram?.WebApp) {

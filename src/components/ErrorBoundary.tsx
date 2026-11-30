@@ -2,6 +2,7 @@ import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 
 import { trNow } from '../i18n';
+import { captureError } from '../lib/sentry';
 interface Props {
   children?: ReactNode;
   fallback?: ReactNode;
@@ -24,6 +25,7 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('ErrorBoundary caught:', error, errorInfo);
+    captureError(error, { componentStack: errorInfo.componentStack });
 
     // If chunk loading failed (e.g. after a new deployment or network drop),
     // automatically reload once so the user gets the fresh version
