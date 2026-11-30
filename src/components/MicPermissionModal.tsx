@@ -7,7 +7,9 @@ import { MicOff, Settings, RefreshCw, X, CheckCircle2 } from 'lucide-react';
 import { selectionHaptic, tapHaptic, notifyHaptic } from '../utils/haptics';
 
 export default function MicPermissionModal() {
-  const { micErrorModal, setMicErrorModal } = useAppStore();
+  // Mounted for the whole session: subscribe to this modal's state only.
+  const micErrorModal = useAppStore((s) => s.micErrorModal);
+  const setMicErrorModal = useAppStore((s) => s.setMicErrorModal);
   const t = useT();
   const [isRetrying, setIsRetrying] = useState(false);
   const [permissionGranted, setPermissionGranted] = useState(false);

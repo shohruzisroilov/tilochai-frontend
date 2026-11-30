@@ -9,7 +9,11 @@ import { playCallDeclinedSound, playConfirmSound, stopAllCallLoops } from '../ut
 import { useTr } from '../i18n';
 export default function IncomingCallBanner() {
   const tr = useTr();
-  const { incomingCallInvite, setIncomingCallInvite, navigate } = useAppStore();
+  // Mounted for the whole session, so it subscribes to its own fields only — reading
+  // the whole store re-rendered it on every chat message and typing ping.
+  const incomingCallInvite = useAppStore((s) => s.incomingCallInvite);
+  const setIncomingCallInvite = useAppStore((s) => s.setIncomingCallInvite);
+  const navigate = useAppStore((s) => s.navigate);
 
   useEffect(() => {
     if (!incomingCallInvite) {

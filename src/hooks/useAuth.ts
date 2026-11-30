@@ -38,10 +38,17 @@ function waitForInitData(timeoutMs = 5000): Promise<string> {
 }
 
 export function useAuth() {
-  const { token, user, setToken, setUser, setAuthLoading, setStats, setRecentSessions, navigate, setAppError, setPendingStartParam } =
-    useAppStore();
+  // Only token and user are subscribed to. This hook runs in the app root, so reading
+  // the whole store here re-rendered the root — and with it the current screen — on
+  // every store change: each chat message, typing ping and matching update. The
+  // setters never change identity, so they are read once from getState().
+  const token = useAppStore((s) => s.token);
+  const user = useAppStore((s) => s.user);
 
   useEffect(() => {
+    const { setToken, setUser, setAuthLoading, setStats, setRecentSessions, navigate, setAppError, setPendingStartParam } =
+      useAppStore.getState();
+
     const applyTheme = () => {
       const root = document.documentElement;
       const urlParams = new URLSearchParams(window.location.search);
@@ -50,22 +57,18 @@ export function useAuth() {
 
       const isLight = urlTheme === 'light' || (!urlTheme && tgScheme === 'light');
 
-      const tg = window.Telegram?.WebApp as any;
-      if (isLight) {
-        root.classList.add('light');
-        root.classList.remove('dark');
-        try {
-          tg?.setHeaderColor?.('#F8FAFC');
-          tg?.setBackgroundColor?.('#F8FAFC');
-        } catch {}
-      } else {
-        root.classList.add('dark');
-        root.classList.remove('light');
-        try {
-          tg?.setHeaderColor?.('#070512');
-          tg?.setBackgroundColor?.('#070512');
-        } catch {}
-      }
+      const tg = window.Telegram?.WebApp;
+      // Matches --bg in global.css for each theme, so Telegram's own header and the
+      // bar under the app blend into the page instead of framing it in another colour.
+      const chromeColor = isLight ? '#F8FAFC' : '#070512';
+      root.classList.toggle('light', isLight);
+      root.classList.toggle('dark', !isLight);
+      try {
+        tg?.setHeaderColor?.(chromeColor);
+        tg?.setBackgroundColor?.(chromeColor);
+        // Bot API 7.10+. Without it the strip below the app keeps Telegram's colour.
+        if (tg?.isVersionAtLeast?.('7.10')) tg.setBottomBarColor?.(chromeColor);
+      } catch {}
     };
 
     applyTheme();
@@ -78,7 +81,7 @@ export function useAuth() {
 
         const urlParams = new URLSearchParams(window.location.search);
 
-        const tgPlatform = (window.Telegram?.WebApp as any)?.platform;
+        const tgPlatform = window.Telegram?.WebApp?.platform;
         const inTelegramWebview = Boolean(
           window.Telegram?.WebApp?.initData ||
             (tgPlatform && tgPlatform !== 'unknown')
