@@ -17,9 +17,16 @@ interface AvatarProps {
   avatarUrl?: string;
   size?: number;
   isPremium?: boolean;
+  /**
+   * CEFR code (e.g. "B1") pinned to the bottom-right corner. Partner lists use it so
+   * level reads at a glance next to the face. It takes the corner the premium crown
+   * would use, so with it the crown is left to the caller (beside the name) and only
+   * the gold ring marks premium here.
+   */
+  levelCode?: string;
 }
 
-export default function Avatar({ name, avatarUrl, size = 40, isPremium = false }: AvatarProps) {
+export default function Avatar({ name, avatarUrl, size = 40, isPremium = false, levelCode }: AvatarProps) {
   const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
@@ -82,6 +89,30 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false }
       </div>
     );
   };
+
+  if (levelCode) {
+    return (
+      <div className="relative inline-flex shrink-0">
+        <div
+          className="rounded-full"
+          style={
+            isPremium
+              ? { padding: 2.5, background: 'linear-gradient(135deg, #F59E0B 0%, #FDE68A 50%, #D97706 100%)' }
+              : undefined
+          }
+        >
+          {renderContent()}
+        </div>
+        {/* Decorative for screen readers: the row that uses this states the level in text. */}
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-0.5 -right-1 min-w-[26px] h-[20px] px-1 rounded-full bg-[var(--bg)] border border-[var(--border-strong)] text-[11px] font-extrabold leading-[18px] text-center text-[var(--text-primary)] shadow-sm"
+        >
+          {levelCode}
+        </span>
+      </div>
+    );
+  }
 
   if (!isPremium) {
     return renderContent();

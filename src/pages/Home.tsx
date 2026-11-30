@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   getMe,
   getAiStatus,
@@ -15,7 +15,6 @@ import { ensureMicPermission } from '../hooks/useMatch';
 import {
   ShieldCheck,
   Bot,
-  PhoneCall,
   RefreshCw,
   SlidersHorizontal,
   Sparkles,
@@ -23,16 +22,18 @@ import {
 } from 'lucide-react';
 
 import HomeHeader from '../components/HomeHeader';
-import Avatar from '../components/Avatar';
-import SkeletonRow from '../components/SkeletonRow';
 import Modal from '../components/Modal';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
+import LobbyPartnerRow from '../components/LobbyPartnerRow';
+import PartnerPreviewSheet from '../components/PartnerPreviewSheet';
+import type { LobbyPartner } from '../types';
 
 /**
- * Home (Lobby) — SpeakPal-inspired live lobby:
- * 1) "Ready to talk now" horizontal cards (1-tap instant pair)
- * 2) "Invite online partners" list with Refresh & circular Call buttons
- * 3) Sticky bottom "Find a partner" primary CTA
+ * Home (Lobby):
+ * 1) "Online now": one list — people searching right now first (green "Talk now",
+ *    pairs at once), then everyone idle in the app ("Call", rings them). Tapping a
+ *    row opens a short profile before calling.
+ * 2) Sticky bottom "Find a partner" primary CTA.
  */
 export default function Home() {
   const {
@@ -74,12 +75,23 @@ export default function Home() {
   const isFemale = user?.gender === 'female';
   const womenOnly = isFemale && partnerPref === 'female';
   const [limitModalOpen, setLimitModalOpen] = useState(false);
-  const [lobby, setLobby] = useState<{ readyNow: any[]; onlinePartners: any[] }>({
+  const [lobby, setLobby] = useState<{ readyNow: LobbyPartner[]; onlinePartners: LobbyPartner[] }>({
     readyNow: [],
     onlinePartners: [],
   });
   const [lobbyRefreshing, setLobbyRefreshing] = useState(false);
   const [connectingId, setConnectingId] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ partner: LobbyPartner; ready: boolean } | null>(null);
+
+  // The server can list the same person in both arrays (searching and online); show
+  // them once, as "ready", because that is the faster way to reach them.
+  const lobbyPartners = useMemo(() => {
+    const readyIds = new Set(lobby.readyNow.map((p) => p.id));
+    return [
+      ...lobby.readyNow.map((partner) => ({ partner, ready: true })),
+      ...lobby.onlinePartners.filter((p) => !readyIds.has(p.id)).map((partner) => ({ partner, ready: false })),
+    ];
+  }, [lobby]);
 
   const { dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
 
@@ -233,84 +245,43 @@ export default function Home() {
           )}
         </div>
 
-        {/* ── READY TO TALK NOW ── */}
-        {lobby.readyNow.length > 0 && (
-          <section className="space-y-2.5">
-            <h2 className="text-[15px] font-extrabold text-[var(--text-primary)] tracking-tight">
-              {tr("Ready to talk now", "Hozir gaplashishga tayyor")}
-            </h2>
-            <div className="flex gap-2.5 overflow-x-auto pb-1">
-              {lobby.readyNow.map((p: any) => (
-                <div
-                  key={p.id}
-                  className="shrink-0 w-[132px] rounded-2xl p-3 bg-[var(--surface)] border border-[var(--border)] shadow-[var(--shadow-sm)] flex flex-col items-center text-center gap-2"
-                >
-                  <Avatar
-                    name={p.displayName}
-                    avatarUrl={p.avatarUrl}
-                    size={50}
-                    isPremium={p.isPremium}
-                  />
-                  <div className="w-full min-w-0 space-y-1">
-                    <div className="text-xs font-extrabold text-[var(--text-primary)] truncate">
-                      {p.displayName}
-                    </div>
-                    <div className="flex items-center justify-center gap-1 text-[10.5px] font-bold text-[var(--text-secondary)]">
-                      {p.talksCount === 0 ? (
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[9.5px] font-extrabold leading-none">
-                          NEW
-                        </span>
-                      ) : p.positivePct ? (
-                        <span>👍 {p.positivePct}%</span>
-                      ) : null}
-                      <span>· {t(`level.${p.level || 1}`)}</span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={connectingId === p.id}
-                    onClick={() => handleLobbyConnect(p.id)}
-                    className="w-full h-8 rounded-xl bg-emerald-700 text-white text-xs font-extrabold active:scale-95 transition-transform disabled:opacity-60"
-                  >
-                    {tr("Talk now", "Gaplashish")}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* ── INVITE ONLINE PARTNERS ── */}
-        <section className="space-y-3">
+        {/* ── ONLINE NOW ──
+            One list instead of the old horizontal "ready" cards plus a separate list.
+            People already searching come first with a green "Talk now" (pairs at
+            once); everyone else idle in the app follows with "Call" (rings them). */}
+        <section className="space-y-3" aria-labelledby="lobby-online-title">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[15px] font-extrabold text-[var(--text-primary)] tracking-tight">
-              {tr("Invite online partners", "Onlayn sheriklarni chaqirish")}
+            <h2 id="lobby-online-title" className="text-[17px] font-extrabold text-[var(--text-primary)] tracking-tight">
+              {tr("Online now", "Hozir onlayn")}
+              {lobbyPartners.length > 0 && (
+                <span className="ml-1.5 text-[var(--text-tertiary)] font-bold">{lobbyPartners.length}</span>
+              )}
             </h2>
             <button
               type="button"
               onClick={refreshLobby}
-              className="min-h-[36px] px-3.5 rounded-xl bg-[var(--primary)] text-white text-xs font-bold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
+              className="w-10 h-10 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] inline-flex items-center justify-center active:scale-95 transition-transform"
+              aria-label={tr("Refresh list", "Ro'yxatni yangilash")}
             >
-              <RefreshCw size={13} className={lobbyRefreshing ? 'animate-spin' : ''} />
-              <span>{tr("Refresh", "Yangilash")}</span>
+              <RefreshCw size={17} className={lobbyRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
             </button>
           </div>
 
-          {lobby.onlinePartners.length === 0 ? (
+          {lobbyPartners.length === 0 ? (
             <div className="rounded-2xl p-5 bg-[var(--surface)] border border-[var(--border)] text-center space-y-2">
               <div className="w-10 h-10 rounded-xl bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center mx-auto">
-                <Users size={18} />
+                <Users size={18} aria-hidden="true" />
               </div>
               <p className="text-sm font-bold text-[var(--text-primary)]">
                 {tr("No one is free right now", "Hozir hech kim bo'sh emas")}
               </p>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
                 {tr('That is normal. Tap “Find a partner” and wait a little. We connect you as soon as someone at your level joins. Most people practice in the evening.', "Bu normal holat. “Sherik topish” ni bosing va biroz kuting. Darajangizdagi odam qo'shilishi bilan ulaymiz. Ko'pchilik kechqurun mashq qiladi.")}
               </p>
               {/* Yangi foydalanuvchi uchun: bo'sh ro'yxat "ilova ishlamayapti" deb o'qilmasin,
                   birinchi suhbat qanday o'tishini qisqa aytamiz (docs/dizayn/audit.md). */}
               {(stats?.total_sessions || 0) === 0 && (
-                <ol className="text-left text-xs text-[var(--text-secondary)] leading-relaxed space-y-1 pt-1 max-w-[280px] mx-auto">
+                <ol className="text-left text-[13px] text-[var(--text-secondary)] leading-relaxed space-y-1 pt-1 max-w-[280px] mx-auto">
                   <li><b className="text-[var(--text-primary)]">1.</b> {tr("Voice only. No camera.", "Faqat ovoz. Kamera shart emas.")}</li>
                   <li><b className="text-[var(--text-primary)]">2.</b> {tr("Questions on the screen help you start.", "Ekrandagi savollar boshlashga yordam beradi.")}</li>
                   <li><b className="text-[var(--text-primary)]">3.</b> {tr("Mistakes are OK. Everyone here is practicing.", "Xato qilish mumkin. Bu yerda hamma mashq qilyapti.")}</li>
@@ -328,68 +299,30 @@ export default function Home() {
                         navigate('ai_talk');
                       }
                     }}
-                    className="h-9 px-4 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
+                    className="h-10 px-4 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-[13px] font-bold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
                   >
-                    <Bot size={14} />
+                    <Bot size={15} aria-hidden="true" />
                     <span>{tr("Practice with AI instead", "Buning o'rniga AI bilan mashq")}</span>
                   </button>
                 </div>
               )}
             </div>
           ) : (
-            <div className="space-y-2">
-              {lobby.onlinePartners.map((p: any) => (
-                <div
-                  key={p.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[var(--shadow-sm)]"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex flex-col items-center gap-1 shrink-0">
-                      <Avatar
-                        name={p.displayName}
-                        avatarUrl={p.avatarUrl}
-                        size={44}
-                        isPremium={p.isPremium}
-                      />
-                      <span className="text-[10px] font-bold text-emerald-500 leading-none">
-                        • online
-                      </span>
-                    </div>
-
-                    <div className="min-w-0">
-                      <div className="text-sm font-extrabold text-[var(--text-primary)] truncate flex items-center gap-1.5">
-                        <span>{p.displayName}</span>
-                        {p.isFriend && (
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 text-[9.5px] font-extrabold leading-none">
-                            Friend
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-xs text-[var(--text-secondary)] truncate mt-0.5">
-                        {p.positivePct ? `👍 ${p.positivePct}% · ` : ''}
-                        {p.gender ? `${p.gender === 'female' ? 'Female' : 'Male'} · ` : ''}
-                        {t(`level.${p.level || 1}`)} · {p.talksCount} talks
-                      </div>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={connectingId === p.id}
-                    onClick={() => handleLobbyConnect(p.id)}
-                    className="flex flex-col items-center gap-1 shrink-0 active:scale-95 transition-transform disabled:opacity-55"
-                    aria-label={`Call ${p.displayName}`}
-                  >
-                    <span className="w-10 h-10 rounded-full bg-[var(--primary)] text-white flex items-center justify-center shadow-sm">
-                      <PhoneCall size={17} />
-                    </span>
-                    <span className="text-[9.5px] font-extrabold text-[var(--text-secondary)] tracking-wider">
-                      CALL
-                    </span>
-                  </button>
-                </div>
+            <ul className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] divide-y divide-[var(--border)] overflow-hidden">
+              {lobbyPartners.map(({ partner, ready }) => (
+                <LobbyPartnerRow
+                  key={partner.id}
+                  partner={partner}
+                  variant={ready ? 'ready' : 'online'}
+                  connecting={connectingId === partner.id}
+                  onCall={(p) => handleLobbyConnect(p.id)}
+                  onOpen={(p) => {
+                    selectionHaptic();
+                    setPreview({ partner: p, ready });
+                  }}
+                />
               ))}
-            </div>
+            </ul>
           )}
         </section>
       </div>
@@ -412,6 +345,19 @@ export default function Home() {
           <span>{tr("Find a partner", "Sherik topish")}</span>
         </button>
       </div>
+
+      <PartnerPreviewSheet
+        partner={preview?.partner ?? null}
+        ready={preview?.ready ?? false}
+        connecting={connectingId === preview?.partner.id}
+        onClose={() => setPreview(null)}
+        onCall={(p) => {
+          // Close first: the connecting modal opens next and two stacked modals
+          // would fight over focus.
+          setPreview(null);
+          handleLobbyConnect(p.id);
+        }}
+      />
 
       {/* ── CONNECTING MODAL ── */}
       <Modal

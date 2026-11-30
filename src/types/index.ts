@@ -106,6 +106,20 @@ export interface AppReview {
   created_at: string;
 }
 
+/** One person in the home lobby (GET /lobby, backend lobbyRoutes.ts). */
+export interface LobbyPartner {
+  id: string;
+  displayName: string;
+  avatarUrl?: string | null;
+  level: number;
+  gender?: string | null;
+  isPremium: boolean;
+  talksCount: number;
+  /** Share of positive ratings, 0–100; null until someone has rated them. */
+  positivePct: number | null;
+  isFriend: boolean;
+}
+
 declare global {
   interface Window {
     Telegram?: {
