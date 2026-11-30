@@ -300,12 +300,22 @@ export default function Home() {
               <div className="w-10 h-10 rounded-xl bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center mx-auto">
                 <Users size={18} />
               </div>
-              <p className="text-xs font-semibold text-[var(--text-primary)]">
-                No partners idle right now
+              <p className="text-sm font-bold text-[var(--text-primary)]">
+                No one is free right now
               </p>
-              <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
-                Tap <b>Find a partner</b> below to match with someone automatically.
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                That is normal. Tap <b>Find a partner</b> and wait a little. We connect you as soon as
+                someone at your level joins. Most people practice in the evening.
               </p>
+              {/* Yangi foydalanuvchi uchun: bo'sh ro'yxat "ilova ishlamayapti" deb o'qilmasin,
+                  birinchi suhbat qanday o'tishini qisqa aytamiz (docs/dizayn/audit.md). */}
+              {(stats?.total_sessions || 0) === 0 && (
+                <ol className="text-left text-xs text-[var(--text-secondary)] leading-relaxed space-y-1 pt-1 max-w-[280px] mx-auto">
+                  <li><b className="text-[var(--text-primary)]">1.</b> Voice only. No camera.</li>
+                  <li><b className="text-[var(--text-primary)]">2.</b> Questions on the screen help you start.</li>
+                  <li><b className="text-[var(--text-primary)]">3.</b> Mistakes are OK. Everyone here is practicing.</li>
+                </ol>
+              )}
               {aiEnabled && (
                 <div className="pt-1">
                   <button
