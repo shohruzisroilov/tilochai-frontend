@@ -2,6 +2,7 @@ import React from 'react';
 import { Gift, Crown } from 'lucide-react';
 import { tapHaptic } from '../utils/haptics';
 
+import { useTr } from '../i18n';
 interface DailyLimitPromptProps {
   dailyLimit: number;
   onPremium: () => void;
@@ -21,6 +22,7 @@ export default function DailyLimitPrompt({
   onDismiss,
   dismissLabel = 'Maybe tomorrow',
 }: DailyLimitPromptProps) {
+  const tr = useTr();
   return (
     <div className="dlp">
       <div className="dlp__icon">
@@ -28,10 +30,9 @@ export default function DailyLimitPrompt({
       </div>
 
       <div className="dlp__copy">
-        <h2 className="dlp__title">Today&apos;s {dailyLimit} mins used</h2>
+        <h2 className="dlp__title">{tr(`Today's ${dailyLimit} mins used`, `Bugungi ${dailyLimit} daqiqa tugadi`)}</h2>
         <p className="dlp__desc">
-          Get <strong>Premium</strong> for unlimited speaking time, or invite friends to earn{' '}
-          <strong>+15 bonus minutes</strong> for each friend who joins.
+          {tr('Get Premium for unlimited speaking time, or invite friends: you both get +15 bonus minutes for each friend who joins.', "Cheksiz suhbat uchun Premium oling yoki do'st taklif qiling: har bir qo'shilgan do'st uchun ikkalangizga +15 bonus daqiqa.")}
         </p>
       </div>
 
@@ -45,7 +46,7 @@ export default function DailyLimitPrompt({
           }}
         >
           <Crown size={17} />
-          <span>Get Unlimited Premium</span>
+          <span>{tr("Get Unlimited Premium", "Cheksiz Premium olish")}</span>
         </button>
 
         <button
@@ -57,7 +58,7 @@ export default function DailyLimitPrompt({
           }}
         >
           <Gift size={16} />
-          <span>Invite Friends (+15m)</span>
+          <span>{tr("Invite Friends (+15m)", "Do'st taklif qilish (+15 daq)")}</span>
         </button>
 
         {onDismiss && (

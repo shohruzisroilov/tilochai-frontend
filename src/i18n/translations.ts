@@ -13,7 +13,9 @@
 //   • AI suhbatdosh bilan mashq
 // IELTS/CEFR mock olib tashlangan (docs/qarorlar.md): uni va'da qiluvchi matn yozmang.
 
-export const SUPPORTED_LANGS = ['en'] as const;
+import { UZ } from './uz';
+
+export const SUPPORTED_LANGS = ['en', 'uz'] as const;
 export const DEFAULT_LANG = 'en';
 
 export type TranslationKey = string;
@@ -109,6 +111,9 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'settings.soundTitle': 'Sound Effects',
     'settings.soundEnabled': 'On (audio cues & chimes)',
     'settings.soundDisabled': 'Off (silent mode)',
+    'settings.langTitle': 'App language',
+    'settings.langSub': 'Auto: Uzbek for A1–A2, English from B1',
+    'settings.langAuto': 'Auto',
 
     // home
     'home.heroTag': 'Live voice · 1-on-1',
@@ -417,4 +422,5 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'sub.notJoined': 'You are not in the channel yet. Join it, then tap “I have joined”.',
     'sub.checkFailed': 'Could not check right now. Try again in a moment.',
   },
+  uz: UZ,
 };

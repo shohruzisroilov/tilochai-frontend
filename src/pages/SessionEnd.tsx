@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { rateSession, sendFriendRequest, trackEvent } from '../api/endpoints';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
-import { useT } from '../i18n';
+import { useT, useTr } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
 import { playStarSound } from '../utils/audio';
 import ReportSheet from '../components/ReportSheet';
@@ -51,6 +51,7 @@ export default function SessionEnd() {
   const { user, session, screenParams, navigate, clearSession, setMatchingStatus } = useAppStore();
   const { dailyLimit } = getDailyQuota(user);
   const t = useT();
+  const tr = useTr();
   const LABELS = ['', t('se.rate.1'), t('se.rate.2'), t('se.rate.3'), t('se.rate.4'), t('se.rate.5')];
   const [rating, setRating] = useState(0);
   const [submitted, setSubmitted] = useState(false);
@@ -206,7 +207,7 @@ export default function SessionEnd() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold active:scale-95 transition-transform"
                 >
                   <Gift size={13} />
-                  <span>Enjoyed it? Invite a friend (+15m)</span>
+                  <span>{tr("Enjoyed it? Invite a friend (+15m)", "Yoqdimi? Do'st taklif qiling (+15 daq)")}</span>
                 </button>
               )}
             </div>
@@ -245,12 +246,12 @@ export default function SessionEnd() {
               {friendStatus === 'accepted' ? (
                 <>
                   <Check size={16} />
-                  <span>Friend Added</span>
+                  <span>{tr("Friend Added", "Do'st qo'shildi")}</span>
                 </>
               ) : friendStatus === 'pending' ? (
                 <>
                   <Check size={16} />
-                  <span>Friend Request Sent</span>
+                  <span>{tr("Friend Request Sent", "Do'stlik so'rovi yuborildi")}</span>
                 </>
               ) : (
                 <>
@@ -260,7 +261,7 @@ export default function SessionEnd() {
               )}
             </button>
           )}
-          <button className="btn-secondary" style={{ marginTop: 8 }} onClick={handleGoHome}>Back to Home</button>
+          <button className="btn-secondary" style={{ marginTop: 8 }} onClick={handleGoHome}>{tr("Back to Home", "Bosh sahifaga")}</button>
         </div>
 
         {!isAi && (reportDone ? (

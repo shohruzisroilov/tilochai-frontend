@@ -3,9 +3,9 @@ import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { useMutation } from '@tanstack/react-query';
 import { updateMe, updateNotifications } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
-import { useT } from '../i18n';
+import { useT, useLangPref, setLangPref } from '../i18n';
 import { selectionHaptic, tapHaptic } from '../utils/haptics';
-import { ArrowLeft, ChevronRight, Gauge, User, Bell, Check, Loader2, Mic, Volume2, VolumeX, Square } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Gauge, User, Bell, Check, Loader2, Mic, Volume2, VolumeX, Square, Globe } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { notifyHaptic } from '../utils/haptics';
@@ -39,6 +39,7 @@ const TITLES: Record<string, string> = {
 export default function Settings() {
   const { user, setUser, navigate, screenParams, setMicErrorModal } = useAppStore();
   const t = useT();
+  const langPref = useLangPref();
 
   useTelegramBackButton(() => back());
 
@@ -319,6 +320,40 @@ export default function Settings() {
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-[#64748B]" />
+              </div>
+            </Card>
+
+            {/* Ilova tili: avto (darajaga qarab) yoki qo'lda. i18n/index.ts ga qara. */}
+            <Card className="w-full p-4 border-[var(--border)] bg-[var(--surface)] shadow-md rounded-2xl">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[rgba(124,58,237,0.22)] text-[#A78BFA]">
+                  <Globe className="h-5 w-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-bold text-[var(--text-primary)]">{t('settings.langTitle')}</div>
+                  <div className="text-xs text-[var(--text-secondary)]">{t('settings.langSub')}</div>
+                </div>
+              </div>
+              <div role="radiogroup" aria-label={t('settings.langTitle')} className="grid grid-cols-3 gap-2 mt-3">
+                {([['auto', t('settings.langAuto')], ['uz', "O'zbekcha"], ['en', 'English']] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={langPref === value}
+                    onClick={() => {
+                      tapHaptic('light');
+                      setLangPref(value);
+                    }}
+                    className={`min-h-[40px] rounded-xl text-xs font-bold border transition-colors ${
+                      langPref === value
+                        ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
+                        : 'bg-[var(--surface-2)] text-[var(--text-primary)] border-[var(--border)]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
             </Card>
 

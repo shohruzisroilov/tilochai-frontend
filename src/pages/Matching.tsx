@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ensureMicPermission, useMatch } from '../hooks/useMatch';
 import { useSocket } from '../hooks/useSocket';
 import useAppStore from '../store/useAppStore';
-import { useT } from '../i18n';
+import { useT, useTr } from '../i18n';
 import {
   Users,
   RotateCcw,
@@ -49,6 +49,7 @@ export default function Matching() {
   const { matchingStatus, startSearch, cancel } = useMatch();
   const { joinPrivateRoom, leavePrivateRoom, startMatching } = useSocket();
   const t = useT();
+  const tr = useTr();
   const started = useRef(false);
   const [elapsed, setElapsed] = useState(0);
   const [friends, setFriends] = useState<any[]>([]);
@@ -141,7 +142,7 @@ export default function Matching() {
               className="h-7 px-3 rounded-full bg-emerald-700 text-white text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0"
             >
               <PhoneCall size={11} />
-              <span>Call</span>
+              <span>{tr("Call", "Qo'ng'iroq")}</span>
             </button>
           </div>
         ))}
@@ -244,10 +245,10 @@ export default function Matching() {
     return (
       <div className="mt-page">
         <div className="mt-topbar">
-          <button type="button" onClick={() => navigate('home')} className="mt-back-btn" aria-label="Close">
+          <button type="button" onClick={() => navigate('home')} className="mt-back-btn" aria-label={tr("Close", "Yopish")}>
             <ChevronDown size={22} />
           </button>
-          <span className="mt-topbar-title">Find a partner</span>
+          <span className="mt-topbar-title">{tr("Find a partner", "Sherik topish")}</span>
           <span className="w-9" />
         </div>
 
@@ -273,7 +274,7 @@ export default function Matching() {
               }}
             >
               <Bot size={18} />
-              <span>Practice with AI Partner</span>
+              <span>{tr("Practice with AI Partner", "AI suhbatdosh bilan mashq")}</span>
             </button>
           )}
 
@@ -304,7 +305,7 @@ export default function Matching() {
     <div className="mt-page">
       {/* Top Bar */}
       <div className="mt-topbar">
-        <button type="button" onClick={handleCancel} className="mt-back-btn" aria-label="Cancel">
+        <button type="button" onClick={handleCancel} className="mt-back-btn" aria-label={tr("Cancel", "Bekor qilish")}>
           <ChevronDown size={22} />
         </button>
         <span className="mt-topbar-title">
@@ -379,12 +380,12 @@ export default function Matching() {
             }}
           >
             <Bot size={16} />
-            <span>Don't want to wait? Practice with AI</span>
+            <span>{tr("Don't want to wait? Practice with AI", "Kutishni xohlamaysizmi? AI bilan mashq qiling")}</span>
           </button>
         )}
 
         <button type="button" className="mt-cancel-pill" onClick={handleCancel}>
-          Cancel the search
+          {tr("Cancel the search", "Qidiruvni bekor qilish")}
         </button>
       </div>
 
@@ -397,12 +398,12 @@ export default function Matching() {
         className="w-full max-w-md rounded-t-3xl bg-[var(--surface)] border-t border-[var(--border)] p-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-5"
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-extrabold text-[var(--text-primary)]">Find a partner</h3>
+          <h3 className="text-base font-extrabold text-[var(--text-primary)]">{tr("Find a partner", "Sherik topish")}</h3>
           <button
             type="button"
             onClick={() => setFilterOpen(false)}
             className="w-8 h-8 rounded-full bg-[var(--surface-2)] text-[var(--text-secondary)] flex items-center justify-center"
-            aria-label="Close"
+            aria-label={tr("Close", "Yopish")}
           >
             <X size={16} />
           </button>
@@ -410,7 +411,7 @@ export default function Matching() {
 
         {user?.gender === 'female' && (
           <div className="space-y-2">
-            <div className="text-xs font-bold text-[var(--text-primary)]">Gender</div>
+            <div className="text-xs font-bold text-[var(--text-primary)]">{tr("Gender", "Jins")}</div>
             <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
               {[
                 { key: 'any', label: 'All' },
@@ -435,7 +436,7 @@ export default function Matching() {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[var(--text-primary)]">English level</span>
+            <span className="text-xs font-bold text-[var(--text-primary)]">{tr("English level", "Ingliz tili darajasi")}</span>
             <span className="text-xs font-extrabold text-[var(--primary)]">
               {t(`level.${draftMinLvl}`)} – {t(`level.${draftMaxLvl}`)}
             </span>
@@ -480,7 +481,7 @@ export default function Matching() {
             })}
           </div>
           <p className="text-[11px] text-[var(--text-secondary)]">
-            Tap levels to set your preferred range, or tap again to reset to A1–C2.
+            {tr("Tap levels to set your preferred range, or tap again to reset to A1–C2.", "Kerakli oraliqni tanlash uchun darajalarni bosing, qayta bossangiz A1–C2 ga qaytadi.")}
           </p>
         </div>
 
@@ -494,7 +495,7 @@ export default function Matching() {
             startMatching(draftPref, draftMinLvl, draftMaxLvl);
           }}
         >
-          Apply
+          {tr("Apply", "Qo'llash")}
         </button>
       </Modal>
 

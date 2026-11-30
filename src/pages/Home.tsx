@@ -8,7 +8,7 @@ import {
 } from '../api/endpoints';
 import { useShallow } from 'zustand/react/shallow';
 import useAppStore from '../store/useAppStore';
-import { useT } from '../i18n';
+import { useT, useTr } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
 import { getDailyQuota } from '../lib/utils';
 import { ensureMicPermission } from '../hooks/useMatch';
@@ -69,6 +69,7 @@ export default function Home() {
     }))
   );
   const t = useT();
+  const tr = useTr();
 
   const isFemale = user?.gender === 'female';
   const womenOnly = isFemale && partnerPref === 'female';
@@ -198,7 +199,7 @@ export default function Home() {
             className="shrink-0 h-9 px-3.5 rounded-full text-xs font-bold bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)] inline-flex items-center gap-1.5 active:scale-95 transition-transform"
           >
             <SlidersHorizontal size={14} className="text-[var(--primary)]" />
-            <span>Filter</span>
+            <span>{tr("Filter", "Filtr")}</span>
           </button>
           {isFemale && (
             <button
@@ -227,7 +228,7 @@ export default function Home() {
               className="shrink-0 h-9 px-3.5 rounded-full text-xs font-bold bg-[var(--primary-subtle)] text-[var(--primary)] border border-[var(--border-strong)] inline-flex items-center gap-1.5 active:scale-95 transition-transform"
             >
               <Bot size={14} />
-              <span>{(stats?.total_sessions || 0) === 0 ? 'Warm up with AI' : 'Practice with AI'}</span>
+              <span>{(stats?.total_sessions || 0) === 0 ? tr('Warm up with AI', 'AI bilan qizishish') : tr('Practice with AI', 'AI bilan mashq')}</span>
             </button>
           )}
         </div>
@@ -236,7 +237,7 @@ export default function Home() {
         {lobby.readyNow.length > 0 && (
           <section className="space-y-2.5">
             <h2 className="text-[15px] font-extrabold text-[var(--text-primary)] tracking-tight">
-              Ready to talk now
+              {tr("Ready to talk now", "Hozir gaplashishga tayyor")}
             </h2>
             <div className="flex gap-2.5 overflow-x-auto pb-1">
               {lobby.readyNow.map((p: any) => (
@@ -271,7 +272,7 @@ export default function Home() {
                     onClick={() => handleLobbyConnect(p.id)}
                     className="w-full h-8 rounded-xl bg-emerald-700 text-white text-xs font-extrabold active:scale-95 transition-transform disabled:opacity-60"
                   >
-                    Talk now
+                    {tr("Talk now", "Gaplashish")}
                   </button>
                 </div>
               ))}
@@ -283,7 +284,7 @@ export default function Home() {
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-[15px] font-extrabold text-[var(--text-primary)] tracking-tight">
-              Invite online partners
+              {tr("Invite online partners", "Onlayn sheriklarni chaqirish")}
             </h2>
             <button
               type="button"
@@ -291,7 +292,7 @@ export default function Home() {
               className="min-h-[36px] px-3.5 rounded-xl bg-[var(--primary)] text-white text-xs font-bold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
             >
               <RefreshCw size={13} className={lobbyRefreshing ? 'animate-spin' : ''} />
-              <span>Refresh</span>
+              <span>{tr("Refresh", "Yangilash")}</span>
             </button>
           </div>
 
@@ -301,19 +302,18 @@ export default function Home() {
                 <Users size={18} />
               </div>
               <p className="text-sm font-bold text-[var(--text-primary)]">
-                No one is free right now
+                {tr("No one is free right now", "Hozir hech kim bo'sh emas")}
               </p>
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                That is normal. Tap <b>Find a partner</b> and wait a little. We connect you as soon as
-                someone at your level joins. Most people practice in the evening.
+                {tr('That is normal. Tap “Find a partner” and wait a little. We connect you as soon as someone at your level joins. Most people practice in the evening.', "Bu normal holat. “Sherik topish” ni bosing va biroz kuting. Darajangizdagi odam qo'shilishi bilan ulaymiz. Ko'pchilik kechqurun mashq qiladi.")}
               </p>
               {/* Yangi foydalanuvchi uchun: bo'sh ro'yxat "ilova ishlamayapti" deb o'qilmasin,
                   birinchi suhbat qanday o'tishini qisqa aytamiz (docs/dizayn/audit.md). */}
               {(stats?.total_sessions || 0) === 0 && (
                 <ol className="text-left text-xs text-[var(--text-secondary)] leading-relaxed space-y-1 pt-1 max-w-[280px] mx-auto">
-                  <li><b className="text-[var(--text-primary)]">1.</b> Voice only. No camera.</li>
-                  <li><b className="text-[var(--text-primary)]">2.</b> Questions on the screen help you start.</li>
-                  <li><b className="text-[var(--text-primary)]">3.</b> Mistakes are OK. Everyone here is practicing.</li>
+                  <li><b className="text-[var(--text-primary)]">1.</b> {tr("Voice only. No camera.", "Faqat ovoz. Kamera shart emas.")}</li>
+                  <li><b className="text-[var(--text-primary)]">2.</b> {tr("Questions on the screen help you start.", "Ekrandagi savollar boshlashga yordam beradi.")}</li>
+                  <li><b className="text-[var(--text-primary)]">3.</b> {tr("Mistakes are OK. Everyone here is practicing.", "Xato qilish mumkin. Bu yerda hamma mashq qilyapti.")}</li>
                 </ol>
               )}
               {aiEnabled && (
@@ -331,7 +331,7 @@ export default function Home() {
                     className="h-9 px-4 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold inline-flex items-center gap-1.5 active:scale-95 transition-transform"
                   >
                     <Bot size={14} />
-                    <span>Practice with AI instead</span>
+                    <span>{tr("Practice with AI instead", "Buning o'rniga AI bilan mashq")}</span>
                   </button>
                 </div>
               )}
@@ -409,7 +409,7 @@ export default function Home() {
           }}
         >
           <Sparkles size={17} />
-          <span>Find a partner</span>
+          <span>{tr("Find a partner", "Sherik topish")}</span>
         </button>
       </div>
 
@@ -420,7 +420,7 @@ export default function Home() {
         label="Connecting"
         className="w-full max-w-xs mx-4 rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 text-center shadow-2xl space-y-2.5"
       >
-        <h3 className="text-lg font-extrabold text-[var(--text-primary)]">Connecting</h3>
+        <h3 className="text-lg font-extrabold text-[var(--text-primary)]">{tr("Connecting", "Ulanmoqda")}</h3>
         <p className="text-xs font-medium text-[var(--text-secondary)]">
           Be ready to meet your partner :)
         </p>

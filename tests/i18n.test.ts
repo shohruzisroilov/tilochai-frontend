@@ -26,3 +26,17 @@ describe('Frontend i18n Translations', () => {
     assert.equal(en['pm.proLine2'], 'Fast partner matching');
   });
 });
+
+describe("O'zbekcha interfeys", () => {
+  it("o'zbekcha lug'atdagi har bir kalit inglizchada ham bor (xato yozilgan kalit yo'q)", () => {
+    const extra = Object.keys(TRANSLATIONS.uz).filter((k) => !(k in TRANSLATIONS.en));
+    assert.deepEqual(extra, []);
+  });
+
+  it("o'zbekcha matnlar {o'zgaruvchi}larni inglizcha bilan bir xil saqlaydi", () => {
+    const vars = (s: string) => (s.match(/\{\w+\}/g) || []).sort().join(',');
+    for (const [k, v] of Object.entries(TRANSLATIONS.uz)) {
+      assert.equal(vars(v), vars(TRANSLATIONS.en[k]), k);
+    }
+  });
+});
