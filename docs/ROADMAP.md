@@ -7,7 +7,7 @@
 Tayyor matnlar: `docs/marketing/matnlar.md`. 2026-11-30 auditlari bajarildi va o'chirildi (git tarixida bor).
 
 ## Egasiga savollar
-- Hozircha yo'q.
+- Onboarding'da "O'tkazib yuborish" darajani B1 qiladi va interfeys darhol inglizchaga o'tadi. A2 qilinsinmi (interfeys o'zbekcha qoladi)? (PRODUCT_AUDIT #13)
 
 Hal qilingan qarorlar: `docs/qarorlar.md` (narx, to'lov, mock va AI olib tashlangani).
 
@@ -42,6 +42,10 @@ Hal qilingan qarorlar: `docs/qarorlar.md` (narx, to'lov, mock va AI olib tashlan
 | 26 | Server xabarlari (limit, xatolar) va toast'lar o'zbekcha | 6 | frontend-dasturchi | ✅ bajarildi | frontend i18n/messages.ts |
 | 27 | O'lik kodni tozalash, `noUnusedLocals`, har repoga CLAUDE.md, skill va plugin sozlamalari | 6 | jamoa | ✅ bajarildi | uchala repo, 2026-12-01 |
 | 28 | AI suhbatdosh butunlay olib tashlandi (kod, UI, admin, bot, landing, OG rasm, DB jadvallari) | 6 | jamoa | ✅ bajarildi | uchala repo, 2026-12-01 |
+| 29 | To'liq mahsulot auditi (UI/UX, frontend, admin, backend, DB, xavfsizlik) | 6 | jamoa | ✅ bajarildi | docs/PRODUCT_AUDIT.md |
+| 30 | Audit P1: filtr qidiruvda qo'llanadi, chat spam cheklovi, qayta navbatda "faqat ayollar" saqlanadi | 6 | backend + frontend | ✅ bajarildi | backend 730953b, frontend afa37df |
+| 31 | Audit P2: socket xatolari/ban ko'rsatiladi, toast rangi va tarjimalar, html lang, 500 javoblarida ichki xato yo'q, sessiya tugatish race'i, broadcast URL | 6 | backend + frontend | ✅ bajarildi | backend fdbf641, 675c370; frontend afa37df, 9b89463 |
+| 32 | Audit P3: ranglarni tokenlarga o'tkazish, do'stga qo'ng'iroq taymauti, yangi foydalanuvchi kirish race'i, react-query, aria matnlari | 7 | frontend + backend | ⏳ kutyapti | docs/PRODUCT_AUDIT.md #12–18 |
 
 Holatlar: ⏳ kutyapti, 🔄 jarayonda, ✅ bajarildi, ❌ to'xtadi, ⏸ egasi qarorini kutyapti.
 
