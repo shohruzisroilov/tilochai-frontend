@@ -8,7 +8,7 @@ loyihaning markaziy reposi: hujjatlar faqat shu yerda saqlanadi.
 
 ## Umumiy
 - **Loyiha nima:** Telegram Mini App. O'zbekistonlik o'quvchilar ingliz tilida **gapirishni** mashq qiladi:
-  darajasiga (A1–C2) mos jonli sherik bilan 1-ga-1 ovozli suhbat, AI suhbatdosh, suhbat ichida
+  darajasiga (A1–C2) mos jonli sherik bilan 1-ga-1 ovozli suhbat, suhbat ichida
   IELTS Speaking savol kartalari, do'stlar va chat, reyting, referal, Shorts videolar,
   sherik va o'qituvchi e'lonlari.
 - **Hozirgi holati:** ishlayapti (production).
@@ -20,12 +20,13 @@ loyihaning markaziy reposi: hujjatlar faqat shu yerda saqlanadi.
 
 ## Biznes
 - **Bepul:** kuniga 15 daqiqa jonli suhbat (`daily_free_minutes`), har taklif qilingan do'st uchun +15 daqiqa.
-- **Premium:** 26 000 so'm/oy, 65 000 so'm/3 oy, 199 000 so'm/yil. Cheksiz jonli suhbat, AI kuniga
-  30 daqiqa, ustuvor juftlashtirish. To'lov faqat kartaga qo'lda o'tkazma (skrinshot @Shohruz_Isroilov ga,
+- **Premium:** 26 000 so'm/oy, 65 000 so'm/3 oy, 199 000 so'm/yil. Cheksiz jonli suhbat,
+  ustuvor juftlashtirish. To'lov faqat kartaga qo'lda o'tkazma (skrinshot @Shohruz_Isroilov ga,
   admin panelda yoqiladi). Telegram Stars yo'q.
-- **IELTS/CEFR mock** butunlay olib tashlangan (kod, matnlar va DB jadvallari).
+- **AI suhbatdosh** (2026-12-01) va **IELTS/CEFR mock** butunlay olib tashlangan: qimmat va foydalanuvchiga
+  qiziq emas. Qaytarmang va matnlarda va'da qilmang. OpenAI kaliti endi ishlatilmaydi.
 - Narx, limit va to'lov qarorlari: `docs/qarorlar.md`.
-- **Xarajatlar:** OpenAI (AI suhbatdosh, TTS/STT), LiveKit (ovoz), server, Postgres.
+- **Xarajatlar:** LiveKit (ovoz), server, Postgres.
 
 ## Marketing
 - **Brend:** Tiloch. Ohang: samimiy, qo'llab-quvvatlovchi, "xato qilish mumkin, hamma mashq qilyapti".
@@ -40,7 +41,7 @@ loyihaning markaziy reposi: hujjatlar faqat shu yerda saqlanadi.
 ## Dasturlash
 - **Repolar** (bir papkada yonma-yon):
   - `tilochai-frontend`: React 18 + Vite + Tailwind + Zustand, LiveKit, Vercel'da.
-  - `tilochai-backend`: Express + Prisma (Postgres) + Socket.io + Telegraf bot + LiveKit + OpenAI, PM2.
+  - `tilochai-backend`: Express + Prisma (Postgres) + Socket.io + Telegraf bot + LiveKit, PM2.
   - `tilochai-admin`: React + Vite admin panel, Vercel'da.
 - **Har birida:** `npm run dev`, `npm test`, `npm run typecheck`, `npm run build`.
 - **Lokal sinov:** backend `.env` da `ALLOW_TEST_LOGIN=1`, so'ng frontend'ni `http://localhost:5173/?user=5`
@@ -60,7 +61,7 @@ loyihaning markaziy reposi: hujjatlar faqat shu yerda saqlanadi.
 - `src/components/` — umumiy komponentlar; `components/ui/` — asosiy UI bo'laklari (button, card).
 - `src/hooks/` — `useAuth` (Telegram initData → JWT, tema), `useMatch`, `useSocket`, `useTelegramBackButton`,
   `useVoiceConversation`.
-- `src/api/` — axios klient, endpointlar, SSE/AI stream. API chaqiruvlari faqat shu yerdan.
+- `src/api/` — axios klient, endpointlar. API chaqiruvlari faqat shu yerdan.
 - `src/store/useAppStore.ts` — Zustand global holat.
 - `src/i18n/` — interfeys matnlari. `src/styles/global.css` — dizayn tokenlari (yagona manba).
 - `src/utils/` — audio, haptics, lazy yuklash. `tests/` — `tsx --test` testlari.
