@@ -27,11 +27,11 @@ Hal qilingan qarorlar: `docs/qarorlar.md` (narx, AI limiti, to'lov, mock).
 | 10 | Bosh sahifa: hech kim onlayn bo'lmasa qiymat va AI'ga yo'l ko'rsatish | 5 | dizayner + frontend | ⏳ kutyapti | dizayn audit |
 | 11 | Birinchi suhbatni qilmaganlarga bot eslatmasi (19:00, bir marta) | 5 | backend-dasturchi | ✅ bajarildi | backend (engagementService) |
 | 12 | AI daqiqalarini server hisoblasin (M-6), /tts limiti | 5 | backend-dasturchi | ⏳ kutyapti | texnik audit |
-| 13 | Restartdan keyin "active" qolgan sessiyalar (M-5) | 5 | backend-dasturchi | ⏳ kutyapti | texnik audit |
+| 13 | Restartdan keyin "active" qolgan sessiyalar (M-5) | 5 | backend-dasturchi | ✅ bajarildi | backend (socketService) |
 | 14 | Sentry (xatolarni kuzatish) uchala repoda (M-1) | 5 | devops | ⏳ kutyapti (DSN kerak) | |
 | 15 | OG rasm 1200×630 va favicon | 5 | dizayner | ⏳ kutyapti | marketing audit |
 | 16 | Ilova ichidagi 20 ta matn yaxshilanishi (matnlar.md §4) | 5 | kontent-yozuvchi | ⏳ kutyapti | |
-| 17 | Kontrast: yashil fonda oq matn, light rejimda amber sarlavha | 5 | dizayner | ⏳ kutyapti | dizayn audit |
+| 17 | Kontrast: yashil fonda oq matn (amber sarlavha to'q fonda, muammo yo'q) | 5 | dizayner | ✅ bajarildi | frontend |
 | 18 | Telegram Stars to'lovi (M-4) | 5 | — | ❌ qaror: kerak emas | qarorlar.md |
 | 19 | Premium paketlari 1/3/12 oy | 5 | frontend-dasturchi | ✅ bajarildi | frontend a45a0e4 |
 | 20 | Premium AI kuniga 30 daqiqa | 5 | backend-dasturchi | ✅ bajarildi | backend 01c4fec |
