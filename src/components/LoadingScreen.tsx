@@ -74,10 +74,10 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
     <div className="loading-screen" role="status" aria-label="Loading Tiloch">
       <div className="loading-brand">
         <div className="tiloch-lockup">
-          <TilochMark size={40} />
-          <span className="tiloch-wordmark">
-            iloch<span className="tiloch-wordmark__dot">.</span>
+          <span className="tiloch-badge">
+            <TilochMark size={30} />
           </span>
+          <span className="tiloch-wordmark">Tiloch</span>
         </div>
 
         <span className="loading-sub">{label || 'English Speaking Club'}</span>
@@ -105,10 +105,23 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           animation: fadeIn 0.28s ease both;
         }
         .tiloch-lockup {
-          display: inline-flex;
-          align-items: baseline;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: var(--space-3);
           color: var(--text-primary);
           user-select: none;
+        }
+        .tiloch-badge {
+          width: 72px;
+          height: 72px;
+          border-radius: 50%;
+          background: var(--brand);
+          border: 1px solid var(--border);
+          color: #fff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
         .tiloch-mark {
           display: block;
@@ -121,14 +134,10 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
         }
         .tiloch-wordmark {
           font-family: var(--font-display);
-          font-size: 46px;
-          font-weight: var(--weight-heavy);
-          line-height: 1;
-          letter-spacing: -0.045em;
-          margin-left: -1px;
-        }
-        .tiloch-wordmark__dot {
-          color: currentColor;
+          font-size: 32px;
+          font-weight: var(--weight-bold);
+          line-height: 1.1;
+          letter-spacing: -0.02em;
         }
         .loading-sub {
           font-size: var(--text-sm);
@@ -138,9 +147,9 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
         }
         .loading-track {
           width: 118px;
-          height: 4px;
+          height: 6px;
           border-radius: var(--radius-full);
-          background: var(--surface-3);
+          background: var(--surface-2);
           overflow: hidden;
           position: relative;
         }
@@ -149,7 +158,7 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           inset: 0;
           width: 45%;
           border-radius: var(--radius-full);
-          background: var(--primary);
+          background: linear-gradient(90deg, var(--primary), var(--accent-cyan));
           animation: loadingSlide 1.15s ease-in-out infinite;
         }
 

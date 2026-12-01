@@ -136,7 +136,7 @@ export default function MicPermissionModal() {
           flex-direction: column;
           align-items: center;
           text-align: center;
-          gap: var(--space-3);
+          gap: var(--space-4);
           padding-top: var(--space-6);
         }
         .mic-modal-close-btn {
@@ -146,22 +146,23 @@ export default function MicPermissionModal() {
         }
         .mic-modal-badge-wrapper { display: flex; justify-content: center; }
         .mic-modal-badge {
-          width: 64px;
-          height: 64px;
+          width: 56px;
+          height: 56px;
           border-radius: 50%;
+          border: 1px solid var(--border);
           display: flex;
           align-items: center;
           justify-content: center;
         }
-        .mic-modal-badge--error { background: var(--danger-bg); color: var(--danger-text); }
+        .mic-modal-badge--error { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
         .mic-modal-badge--success { background: var(--success-bg); color: var(--success); }
         .mic-modal-steps-card {
           width: 100%;
           text-align: left;
           background: var(--surface-2);
           border: 1px solid var(--border);
-          border-radius: var(--radius-md);
-          padding: var(--space-3) var(--space-4);
+          border-radius: var(--radius-lg);
+          padding: var(--space-4);
           display: flex;
           flex-direction: column;
           gap: var(--space-2);

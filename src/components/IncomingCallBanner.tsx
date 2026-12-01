@@ -34,7 +34,7 @@ export default function IncomingCallBanner() {
 
   return (
     <div
-      className="fixed top-[calc(12px+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 z-[9998] w-[calc(100%-24px)] max-w-md rounded-2xl p-3 bg-surface border border-border-strong shadow-lg flex items-center justify-between gap-3 fade-in"
+      className="fixed top-[calc(12px+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 z-[9998] w-[calc(100%-24px)] max-w-md rounded-2xl p-4 bg-surface border border-success shadow-lg flex items-center justify-between gap-3 fade-in"
       role="alert"
     >
       <div className="flex items-center gap-3 min-w-0">
@@ -43,11 +43,11 @@ export default function IncomingCallBanner() {
           <Avatar name={from.displayName} avatarUrl={from.avatarUrl || undefined} size={42} />
         </div>
         <div className="min-w-0">
-          <div className="text-sm font-bold text-content truncate">
-            {from.displayName}
-          </div>
-          <div className="text-xs text-success font-semibold">
+          <div className="text-xs text-success font-semibold uppercase tracking-wide">
             {"Incoming call…"}
+          </div>
+          <div className="text-base font-semibold text-content truncate">
+            {from.displayName}
           </div>
         </div>
       </div>
@@ -62,7 +62,7 @@ export default function IncomingCallBanner() {
             setIncomingCallInvite(null);
             declineFriendCallInvite(from.id).catch(() => {});
           }}
-          className="btn-icon bg-danger-soft text-danger-text"
+          className="w-11 h-11 rounded-full bg-danger text-white flex items-center justify-center active:scale-95 transition-transform"
           aria-label={"Decline call"}
         >
           <PhoneOff size={20} />
@@ -76,10 +76,10 @@ export default function IncomingCallBanner() {
             setIncomingCallInvite(null);
             navigate('matching', { roomCode });
           }}
-          className="chip chip--success min-h-[44px] px-4"
+          className="w-11 h-11 rounded-full bg-success text-white flex items-center justify-center active:scale-95 transition-transform"
+          aria-label={"Answer"}
         >
-          <PhoneCall size={16} />
-          <span>{"Answer"}</span>
+          <PhoneCall size={20} />
         </button>
       </div>
     </div>

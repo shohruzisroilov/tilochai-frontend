@@ -63,14 +63,14 @@ export default class ErrorBoundary extends Component<Props, State> {
       return (
         this.props.fallback || (
           <div className="flex flex-col items-center justify-center min-h-[80vh] p-6 text-center gap-4 bg-bg text-content">
-            <div className="w-16 h-16 rounded-full bg-danger-soft text-danger-text flex items-center justify-center">
+            <div className="w-14 h-14 rounded-full bg-danger-soft border border-danger-border text-danger-text flex items-center justify-center">
               <AlertTriangle size={28} />
             </div>
-            <h2 className="text-lg font-bold">{"Something went wrong"}</h2>
+            <h2 className="text-xl font-bold tracking-tight">{"Something went wrong"}</h2>
             <p className="text-sm text-content-secondary max-w-[280px] leading-relaxed">
               {"It is not your fault. Please reload the app."}
             </p>
-            <div className="flex gap-2 w-full max-w-[300px] mt-2">
+            <div className="flex flex-col-reverse gap-2 w-full max-w-[300px] mt-2">
               <button type="button" className="btn-secondary flex-1" onClick={this.handleTryAgain}>
                 {"Try again"}
               </button>

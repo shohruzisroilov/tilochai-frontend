@@ -21,9 +21,9 @@ export default function SkeletonRow({ rank = false, avatar = 38, trailing = true
         .skel-row {
           display: flex; align-items: center; gap: var(--space-3);
           padding: var(--space-3) var(--space-3);
-          background: var(--bg-secondary);
+          background: var(--surface);
           border: 1px solid var(--border);
-          border-radius: var(--radius-md);
+          border-radius: var(--radius-lg);
         }
         .skel-row__lines {
           flex: 1; display: flex; flex-direction: column; gap: var(--space-1-5); min-width: 0;

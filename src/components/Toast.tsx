@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { CheckCircle2, Info, AlertCircle } from 'lucide-react';
 import useAppStore from '../store/useAppStore';
 
 export default function Toast() {
@@ -22,11 +23,12 @@ export default function Toast() {
     lower.includes('saved') ||
     lower.includes('copied');
   const isInfo = !isSuccess && lower.includes(': ');
-  const dotColor = isSuccess
-    ? 'var(--success)'
+  const tone = isSuccess
+    ? { color: 'var(--success)', Icon: CheckCircle2 }
     : isInfo
-    ? 'var(--accent-cyan)'
-    : 'var(--danger)';
+    ? { color: 'var(--accent-cyan)', Icon: Info }
+    : { color: 'var(--danger-text)', Icon: AlertCircle };
+  const ToneIcon = tone.Icon;
 
   return (
     <>
@@ -36,10 +38,7 @@ export default function Toast() {
         role="alert"
         aria-live="assertive"
       >
-        <span
-          className="toast-bar__dot"
-          style={{ background: dotColor }}
-        />
+        <ToneIcon size={18} className="shrink-0" style={{ color: tone.color }} aria-hidden="true" />
         <span className="toast-bar__text">{appError}</span>
       </div>
       <style>{`
@@ -52,22 +51,18 @@ export default function Toast() {
           display: inline-flex; align-items: center; gap: var(--space-2);
           min-height: 44px;
           padding: 0 var(--space-4);
-          border-radius: var(--radius-full);
-          background: var(--surface);
+          border-radius: var(--radius-md);
+          background: var(--surface-2);
           border: 1px solid var(--border-strong);
           box-shadow: var(--shadow-lg);
           white-space: nowrap;
           cursor: pointer;
           max-width: calc(100vw - 32px);
         }
-        .toast-bar__dot {
-          width: 8px; height: 8px; border-radius: 50%;
-          background: var(--danger); flex-shrink: 0;
-        }
         .toast-bar__text {
           color: var(--text-primary);
           font-size: var(--text-sm);
-          font-weight: var(--weight-semi);
+          font-weight: var(--weight-medium);
           overflow: hidden;
           text-overflow: ellipsis;
         }

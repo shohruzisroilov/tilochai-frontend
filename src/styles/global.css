@@ -1235,9 +1235,9 @@ textarea:focus-visible {
   width: 100%;
   max-width: 360px;
   background: var(--surface);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-5);
   box-shadow: var(--shadow-lg);
   animation: scaleIn 0.22s var(--ease-out) both;
 }

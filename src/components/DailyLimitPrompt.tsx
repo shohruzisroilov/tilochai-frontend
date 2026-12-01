@@ -85,8 +85,9 @@ export default function DailyLimitPrompt({
         .dlp__icon {
           width: 56px;
           height: 56px;
-          border-radius: var(--radius-lg);
+          border-radius: 50%;
           background: var(--vip-bg);
+          border: 1px solid var(--vip-border);
           color: var(--vip-text);
           display: flex;
           align-items: center;
@@ -98,8 +99,9 @@ export default function DailyLimitPrompt({
           gap: var(--space-1-5);
         }
         .dlp__title {
-          font-size: var(--text-md);
+          font-size: var(--text-lg);
           font-weight: var(--weight-bold);
+          line-height: 1.3;
           color: var(--text-primary);
           letter-spacing: -0.01em;
         }
