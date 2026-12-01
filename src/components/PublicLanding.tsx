@@ -53,6 +53,9 @@ const COPY = {
   ratingOf: (avg: string, total: number) => `${avg} / 5 · ${total} ratings`,
   finalTitle: 'The first 5 minutes are the hardest. Start today.',
   finalCta: 'Start in Telegram',
+  previewStatus: 'Live voice call',
+  previewLabel: 'IELTS Part 2',
+  previewQuestion: 'Describe a skill you learned recently that helped you in daily life.',
 } as const;
 
 const FEATURE_ICONS = [
@@ -116,24 +119,24 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
     window.setTimeout(() => setCopied(false), 2000);
   }
 
-  const primaryCta = (label: string) => (
+  const primaryCta = (label: string, cls = '') => (
     <a
       href={telegramUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex-1 min-h-[48px] px-5 rounded-xl bg-white text-brand font-bold text-base inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+      className={`min-h-[48px] px-6 rounded-full bg-success text-white font-semibold text-base inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform ${cls}`}
     >
-      <Send size={16} aria-hidden="true" />
+      <Send size={18} aria-hidden="true" />
       <span>{label}</span>
     </a>
   );
 
   return (
-    <div className="min-h-[100dvh] w-full overflow-y-auto bg-bg text-content px-4 py-8 sm:py-12">
-      <div className="max-w-xl mx-auto space-y-8">
-        <header className="flex items-center justify-between">
-          <div className="inline-flex items-baseline select-none" aria-label="Tiloch">
-            <svg width="26" height="23" viewBox="0 2 52 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <div className="min-h-[100dvh] w-full overflow-y-auto bg-bg text-content">
+      <header className="max-w-5xl mx-auto px-5 sm:px-8 py-6 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 select-none" aria-label="Tiloch">
+          <span className="w-10 h-10 rounded-full bg-brand border border-border flex items-center justify-center text-white" aria-hidden="true">
+            <svg width="20" height="18" viewBox="0 2 52 46" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M 6 5 H 26 Q 29 5 29 8 V 44 Q 29 48 25 48 H 20 Q 16 48 16 44 V 19.5 Q 16 17 13.5 17 H 6 Q 2 17 2 13 V 9 Q 2 5 6 5 Z"
                 fill="currentColor"
@@ -143,127 +146,164 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
                 fill="var(--accent-cyan)"
               />
             </svg>
-            <span className="font-extrabold text-xl leading-none tracking-[-0.045em] -ml-0.5" aria-hidden="true">iloch.</span>
-          </div>
+          </span>
+          <span className="font-bold text-xl tracking-tight" aria-hidden="true">Tiloch</span>
+        </div>
+        <a
+          href={telegramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 min-h-[44px] px-5 rounded-full bg-brand text-white font-semibold text-sm inline-flex items-center gap-2 active:scale-[0.98] transition-transform"
+        >
+          <Send size={16} aria-hidden="true" />
+          <span>@{BOT_USERNAME}</span>
+        </a>
+      </header>
 
-        </header>
-
-        <main className="space-y-8">
-          <section className="rounded-3xl p-6 sm:p-8 bg-brand text-on-brand space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-semibold">
+      <main className="max-w-5xl mx-auto px-5 sm:px-8 pb-12 flex flex-col gap-12">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center pt-2 sm:pt-6">
+          <div className="flex flex-col gap-5">
+            <div className="self-start inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border text-xs font-semibold text-content-secondary">
               <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
               <span>{c.badge}</span>
             </div>
-
-            <div className="space-y-2.5">
-              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">{c.title}</h1>
-              <p className="text-base text-white/85 leading-relaxed">{c.sub}</p>
+            <h1 className="text-[32px] sm:text-5xl font-bold tracking-tight leading-[1.1] text-balance">{c.title}</h1>
+            <p className="text-base sm:text-lg text-content-secondary leading-relaxed text-pretty">{c.sub}</p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              {primaryCta(c.cta)}
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="min-h-[48px] px-5 rounded-full bg-surface border border-border text-content font-semibold text-base inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+              >
+                {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                <span>{copied ? c.copied : c.copy}</span>
+              </button>
             </div>
-
-            <div className="space-y-2.5 pt-1">
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                {primaryCta(c.cta)}
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  className="min-h-[48px] px-4 rounded-xl bg-white/10 border border-white/20 text-on-brand font-bold text-base inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
-                >
-                  {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                  <span>{copied ? c.copied : c.copy}</span>
-                </button>
-              </div>
-              <p className="text-xs text-white/75 text-center sm:text-left">{c.under} · @{BOT_USERNAME}</p>
-            </div>
-          </section>
-
-          <section aria-label={c.featuresLabel} className="grid grid-cols-1 gap-3">
-            {c.features.map((f, i) => {
-              const { Icon, cls } = FEATURE_ICONS[i];
-              return (
-                <div key={f.title} className="flex items-start gap-3 p-4 rounded-2xl bg-surface border border-border">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${cls}`}>
-                    <Icon size={19} aria-hidden="true" />
-                  </div>
-                  <div className="space-y-1">
-                    <h2 className="text-base font-bold text-content">{f.title}</h2>
-                    <p className="text-sm text-content-secondary leading-relaxed">{f.text}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </section>
-
-          {(statItems.length > 0 || reviews.length > 0) && (
-            <section aria-labelledby="proof-title" className="space-y-3">
-              <h2 id="proof-title" className="text-lg font-extrabold tracking-tight">
-                {statItems.length > 0 ? c.proofTitle : c.reviewsTitle}
-              </h2>
-              {statItems.length > 0 && (
-                <div className={`grid gap-2.5 ${GRID_COLS[statItems.length] ?? 'grid-cols-3'}`}>
-                  {statItems.map((x) => (
-                    <div key={x.label} className="p-3.5 rounded-2xl bg-surface border border-border text-center">
-                      <div className="text-xl font-extrabold tabular-nums text-primary">{fmtNum(x.n)}+</div>
-                      <div className="text-xs text-content-secondary">{x.label}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-content-secondary">
+              <span>{c.under}</span>
               {proof?.rating.avg && proof.rating.total >= 5 ? (
-                <p className="text-sm font-bold text-content-secondary inline-flex items-center gap-1.5">
-                  <Star size={16} className="text-vip fill-current" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 font-semibold text-vip tabular-nums">
+                  <Star size={14} className="fill-current" aria-hidden="true" />
                   {c.ratingOf(proof.rating.avg.toFixed(1), proof.rating.total)}
-                </p>
+                </span>
               ) : null}
-              {reviews.map((r) => (
-                <figure key={r.name + r.comment.slice(0, 20)} className="p-4 rounded-2xl bg-surface border border-border space-y-2">
-                  <div className="flex gap-0.5" aria-label={`${r.rating} / 5`}>
-                    {Array.from({ length: r.rating }).map((_, i) => (
-                      <Star key={i} size={16} className="text-vip fill-current" aria-hidden="true" />
-                    ))}
-                  </div>
-                  <blockquote className="text-sm leading-relaxed">“{r.comment}”</blockquote>
-                  <figcaption className="text-xs font-bold text-content-secondary">— {r.name}</figcaption>
-                </figure>
-              ))}
-            </section>
-          )}
+            </div>
+          </div>
 
-          <section aria-labelledby="how-title" className="space-y-3">
-            <h2 id="how-title" className="text-lg font-extrabold tracking-tight">{c.howTitle}</h2>
-            <ol className="space-y-2.5">
-              {c.steps.map((s, i) => (
-                <li key={s.title} className="flex items-start gap-3 p-4 rounded-2xl bg-surface border border-border">
-                  <span className="w-8 h-8 rounded-full bg-brand text-on-brand text-sm font-bold flex items-center justify-center shrink-0" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-base font-bold">{s.title}</h3>
-                    <p className="text-sm text-content-secondary leading-relaxed">{s.text}</p>
+          <div className="rounded-2xl bg-gradient-to-br from-primary-subtle to-surface border border-border p-5 sm:p-6 flex flex-col gap-4" aria-hidden="true">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-12 h-12 rounded-full bg-surface-2 border border-border flex items-center justify-center text-primary shrink-0">
+                  <Mic size={22} />
+                </span>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-base font-semibold truncate">{c.features[0].title}</span>
+                  <span className="text-sm text-success">{c.previewStatus}</span>
+                </div>
+              </div>
+              <span className="shrink-0 px-3 py-1 rounded-full bg-success-soft text-success text-xs font-semibold">A1–C2</span>
+            </div>
+            <div className="rounded-xl bg-surface border border-border p-4 flex flex-col gap-1">
+              <span className="text-xs font-semibold uppercase tracking-wide text-accent-cyan">{c.previewLabel}</span>
+              <p className="text-base font-semibold leading-snug">{c.previewQuestion}</p>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label={c.featuresLabel} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {c.features.map((f, i) => {
+            const { Icon, cls } = FEATURE_ICONS[i];
+            return (
+              <div key={f.title} className="flex items-start gap-3 p-5 rounded-2xl bg-surface border border-border">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${cls}`}>
+                  <Icon size={19} aria-hidden="true" />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <h2 className="text-base font-semibold text-content">{f.title}</h2>
+                  <p className="text-sm text-content-secondary leading-relaxed">{f.text}</p>
+                </div>
+              </div>
+            );
+          })}
+        </section>
+
+        {(statItems.length > 0 || reviews.length > 0) && (
+          <section aria-labelledby="proof-title" className="flex flex-col gap-4">
+            <h2 id="proof-title" className="text-2xl font-bold tracking-tight">
+              {statItems.length > 0 ? c.proofTitle : c.reviewsTitle}
+            </h2>
+            {statItems.length > 0 && (
+              <div className={`grid gap-3 ${GRID_COLS[statItems.length] ?? 'grid-cols-3'}`}>
+                {statItems.map((x) => (
+                  <div key={x.label} className="p-4 rounded-2xl bg-surface border border-border text-center">
+                    <div className="text-2xl font-bold tabular-nums text-primary">{fmtNum(x.n)}+</div>
+                    <div className="text-xs text-content-secondary">{x.label}</div>
                   </div>
-                </li>
-              ))}
-            </ol>
+                ))}
+              </div>
+            )}
+            {reviews.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {reviews.map((r) => (
+                  <figure key={r.name + r.comment.slice(0, 20)} className="p-5 rounded-2xl bg-surface border border-border flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <figcaption className="text-base font-semibold truncate">{r.name}</figcaption>
+                      <span className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-vip tabular-nums" aria-label={`${r.rating} / 5`}>
+                        {r.rating.toFixed(1)}
+                        <Star size={12} className="fill-current" aria-hidden="true" />
+                      </span>
+                    </div>
+                    <blockquote className="text-sm text-content-secondary leading-relaxed">“{r.comment}”</blockquote>
+                  </figure>
+                ))}
+              </div>
+            )}
           </section>
+        )}
 
-          <section aria-labelledby="faq-title" className="rounded-2xl p-5 bg-surface border border-border space-y-1">
-            <h2 id="faq-title" className="text-lg font-extrabold tracking-tight pb-2">{c.faqTitle}</h2>
-            {c.faq.map((item) => (
-              <details key={item.q} className="group border-t border-border first-of-type:border-t-0">
-                <summary className="list-none cursor-pointer min-h-[44px] py-3 flex items-center justify-between gap-3 text-base font-bold">
-                  <span>{item.q}</span>
-                  <span className="text-primary text-xl leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-                </summary>
-                <p className="pb-3 text-sm text-content-secondary leading-relaxed">{item.a}</p>
-              </details>
+        <section aria-labelledby="how-title" className="flex flex-col gap-4">
+          <h2 id="how-title" className="text-2xl font-bold tracking-tight">{c.howTitle}</h2>
+          <ol className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {c.steps.map((s, i) => (
+              <li key={s.title} className="flex items-start gap-3 p-5 rounded-2xl bg-surface border border-border">
+                <span className="w-8 h-8 rounded-full bg-brand text-white text-sm font-bold flex items-center justify-center shrink-0" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="text-base font-semibold">{s.title}</h3>
+                  <p className="text-sm text-content-secondary leading-relaxed">{s.text}</p>
+                </div>
+              </li>
             ))}
-          </section>
+          </ol>
+        </section>
 
-          <section className="rounded-3xl p-6 bg-brand text-on-brand text-center space-y-4">
-            <h2 className="text-xl font-extrabold tracking-tight">{c.finalTitle}</h2>
-            <div className="flex">{primaryCta(c.finalCta)}</div>
-          </section>
-        </main>
-      </div>
+        <section aria-labelledby="faq-title" className="rounded-2xl p-5 sm:p-6 bg-surface border border-border flex flex-col">
+          <h2 id="faq-title" className="text-2xl font-bold tracking-tight pb-3">{c.faqTitle}</h2>
+          {c.faq.map((item) => (
+            <details key={item.q} className="group border-t border-border">
+              <summary className="list-none cursor-pointer min-h-[48px] py-3 flex items-center justify-between gap-3 text-base font-semibold">
+                <span>{item.q}</span>
+                <span className="text-primary text-xl leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p className="pb-4 text-sm text-content-secondary leading-relaxed">{item.a}</p>
+            </details>
+          ))}
+        </section>
+
+        <section className="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-primary-subtle to-surface border border-border text-center flex flex-col items-center gap-5">
+          <h2 className="text-2xl font-bold tracking-tight text-balance">{c.finalTitle}</h2>
+          {primaryCta(c.finalCta, 'w-full sm:w-auto')}
+        </section>
+      </main>
+
+      <footer className="max-w-5xl mx-auto px-5 sm:px-8 py-5 border-t border-border flex flex-wrap items-center justify-between gap-3 text-sm text-content-secondary">
+        <span>© {new Date().getFullYear()} Tiloch</span>
+        <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary">
+          @{BOT_USERNAME}
+        </a>
+      </footer>
     </div>
   );
 }
