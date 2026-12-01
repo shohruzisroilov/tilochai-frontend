@@ -102,12 +102,11 @@ export default function HomeHeader({
       </header>
 
       <style>{`
-        /* Yuqori panel: global .app-bar bilan bir xil fon va chegara (docs/DESIGN_SYSTEM.md). */
+        /* Yuqori panel (design-reference/2._home_lobby): kanvas bilan bir xil fon, chegarasiz. */
         .hh {
           display: flex; align-items: center; gap: var(--space-3);
-          padding: calc(var(--space-2) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-2);
-          border-bottom: 1px solid var(--border);
-          background: var(--chrome-bg);
+          padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-2);
+          background: var(--bg);
           flex-shrink: 0; z-index: 10;
         }
         .hh__avatar-wrapper { position: relative; flex-shrink: 0; }

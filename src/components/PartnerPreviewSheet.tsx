@@ -42,28 +42,30 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
       labelledBy="partner-preview-name"
       variant="sheet"
     >
-      <div className="flex items-center justify-between">
-        <span className="w-11" aria-hidden="true" />
-        <div className="sheet-handle" aria-hidden="true" />
-        <button type="button" onClick={onClose} className="btn-icon" aria-label={'Close'}>
+      <div className="sheet-handle" aria-hidden="true" />
+
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <Avatar name={p.displayName} avatarUrl={p.avatarUrl ?? undefined} size={56} isPremium={p.isPremium} />
+          <div className="flex flex-col gap-1 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
+              {p.isPremium && <Crown size={18} className="shrink-0 text-vip" fill="currentColor" aria-label="Premium" />}
+              <h2 id="partner-preview-name" className="text-xl font-bold text-content truncate">{p.displayName}</h2>
+              <span className="shrink-0 px-2 py-0.5 rounded-sm bg-surface-2 text-accent-cyan text-sm font-semibold">{levelCode}</span>
+            </div>
+            <p className="text-sm text-content-secondary truncate">
+              <span className={`font-semibold ${ready ? "text-success" : "text-vip"}`}>● {ready ? "Searching now" : "Online"}</span>
+              {gender && <> · {gender}</>}
+              {p.isFriend && <> · {"Your friend"}</>}
+            </p>
+          </div>
+        </div>
+        <button type="button" onClick={onClose} className="btn-icon shrink-0 bg-surface-2" aria-label={"Close"}>
           <X size={20} />
         </button>
       </div>
 
-      <div className="flex flex-col items-center text-center gap-2">
-        <Avatar name={p.displayName} avatarUrl={p.avatarUrl ?? undefined} size={88} isPremium={p.isPremium} levelCode={levelCode} />
-        <h2 id="partner-preview-name" className="text-lg font-bold text-content flex items-center gap-1.5">
-          {p.isPremium && <Crown size={20} className="text-vip" fill="currentColor" aria-label="Premium" />}
-          {p.displayName}
-        </h2>
-        <p className="text-sm text-content-secondary">
-          <span className="text-success font-semibold">● {ready ? 'Searching now' : 'Online'}</span>
-          {gender && <> · {gender}</>}
-          {p.isFriend && <> · {'Your friend'}</>}
-        </p>
-      </div>
-
-      <dl className="grid grid-cols-3 rounded-2xl border border-border divide-x divide-border">
+      <dl className="grid grid-cols-3 rounded-2xl bg-surface-2 border border-border divide-x divide-border">
         {stats.map((s) => (
           <div key={s.label} className="py-3 text-center">
             <dt className="text-xs text-content-tertiary">{s.label}</dt>
@@ -83,15 +85,24 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
         </p>
       ) : null}
 
-      <button
-        type="button"
-        disabled={connecting}
-        onClick={() => onCall(p)}
-        className={`btn-primary ${ready ? 'btn--success' : ''}`}
-      >
-        {ready ? <PhoneIncoming size={20} aria-hidden="true" /> : <PhoneCall size={20} aria-hidden="true" />}
-        {ready ? 'Talk now' : 'Call'}
-      </button>
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={onClose}
+          className="min-h-[48px] rounded-full bg-surface-2 border border-border text-content font-semibold active:scale-[0.98] transition-transform"
+        >
+          {"Cancel"}
+        </button>
+        <button
+          type="button"
+          disabled={connecting}
+          onClick={() => onCall(p)}
+          className={`min-h-[48px] rounded-full text-on-brand font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform disabled:opacity-55 ${ready ? "bg-success-strong" : "bg-brand"}`}
+        >
+          {ready ? <PhoneIncoming size={18} aria-hidden="true" /> : <PhoneCall size={18} aria-hidden="true" />}
+          {ready ? "Talk now" : "Call"}
+        </button>
+      </div>
       {!ready && (
         <p className="-mt-1 text-center text-xs text-content-tertiary flex items-center justify-center gap-1.5">
           <MessageCircle size={16} aria-hidden="true" />

@@ -15,7 +15,7 @@ import {
   ShieldCheck,
   RefreshCw,
   SlidersHorizontal,
-  Sparkles,
+  Phone,
   Users,
 } from 'lucide-react';
 
@@ -31,7 +31,7 @@ import type { LobbyPartner } from '../types';
  * 1) "Online now": one list — people searching right now first (green "Talk now",
  *    pairs at once), then everyone idle in the app ("Call", rings them). Tapping a
  *    row opens a short profile before calling.
- * 2) Sticky bottom "Find a partner" primary CTA.
+ * 2) "Find a partner" sits in the hero card at the top (design-reference/2._home_lobby).
  */
 export default function Home() {
   const {
@@ -181,46 +181,62 @@ export default function Home() {
       />
 
       <div className="lobby-scroll">
-        {/* Compact Quick Pills (Filter, Women-only) */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+        {/* ── HERO: quick-match card (design-reference/2._home_lobby) ── */}
+        <section className="rounded-2xl bg-surface border border-border p-5 flex flex-col gap-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-col gap-1 min-w-0">
+              <span className="text-sm font-semibold text-primary">{t('home.heroEyebrow')}</span>
+              <h1 className="text-xl font-bold text-content leading-tight">{t('home.heroTitle')}</h1>
+            </div>
+            {lobbyPartners.length > 0 && (
+              <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-soft text-success text-xs font-semibold tabular-nums">
+                <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
+                {t('home.onlineCount', { count: lobbyPartners.length })}
+              </span>
+            )}
+          </div>
+
+          {!isUnlimited && (
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="text-content-secondary">{t('home.dailyQuota')}</span>
+                <span className="font-semibold text-content tabular-nums">
+                  {t('home.minutesLeft', { left: availableMins, total: dailyLimit })}
+                </span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-surface-2 overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${availableMins <= 3 ? 'bg-warning' : 'bg-accent-cyan'}`}
+                  style={{ width: `${Math.min(100, (availableMins / Math.max(1, dailyLimit)) * 100)}%` }}
+                />
+              </div>
+            </div>
+          )}
+
           <button
             type="button"
+            className="btn-primary w-full"
             onClick={() => {
-              tapHaptic('light');
+              tapHaptic('heavy');
               if (!isUnlimited && availableMins <= 0) {
                 setLimitModalOpen(true);
               } else {
-                navigate('matching', { openSettings: true });
+                navigate('matching');
               }
             }}
-            className="chip shrink-0"
           >
-            <SlidersHorizontal size={16} className="text-primary" />
-            <span>{"Filter"}</span>
+            <Phone size={20} aria-hidden="true" />
+            <span>{"Find a partner"}</span>
           </button>
-          {isFemale && (
-            <button
-              type="button"
-              onClick={() => {
-                selectionHaptic();
-                setPartnerPref(womenOnly ? 'any' : 'female');
-              }}
-              aria-pressed={womenOnly}
-              className={`chip shrink-0 ${womenOnly ? 'chip--active' : ''}`}
-            >
-              <ShieldCheck size={16} />
-              <span>{t('match.pref.womenOnly')}</span>
-            </button>
-          )}
-        </div>
+        </section>
 
         {/* ── ONLINE NOW ──
             One list instead of the old horizontal "ready" cards plus a separate list.
             People already searching come first with a green "Talk now" (pairs at
             once); everyone else idle in the app follows with "Call" (rings them). */}
-        <section className="space-y-3" aria-labelledby="lobby-online-title">
+        <section className="flex flex-col gap-3" aria-labelledby="lobby-online-title">
           <div className="flex items-center justify-between gap-2">
-            <h2 id="lobby-online-title" className="text-md font-bold text-content">
+            <h2 id="lobby-online-title" className="text-lg font-bold text-content">
               {"Online now"}
               {lobbyPartners.length > 0 && (
                 <span className="ml-1.5 text-content-tertiary font-bold">{lobbyPartners.length}</span>
@@ -229,11 +245,46 @@ export default function Home() {
             <button
               type="button"
               onClick={refreshLobby}
-              className="btn-icon border border-border bg-surface"
+              className="btn-icon border border-border bg-surface-2"
               aria-label={"Refresh list"}
             >
               <RefreshCw size={20} className={lobbyRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
             </button>
+          </div>
+
+          {/* Filter chips */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => {
+                tapHaptic('light');
+                if (!isUnlimited && availableMins <= 0) {
+                  setLimitModalOpen(true);
+                } else {
+                  navigate('matching', { openSettings: true });
+                }
+              }}
+              className="shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-full bg-surface-2 border border-border text-sm font-semibold text-content-secondary active:scale-[0.98] transition-transform"
+            >
+              <SlidersHorizontal size={16} className="text-primary" aria-hidden="true" />
+              <span>{"Filter"}</span>
+            </button>
+            {isFemale && (
+              <button
+                type="button"
+                onClick={() => {
+                  selectionHaptic();
+                  setPartnerPref(womenOnly ? 'any' : 'female');
+                }}
+                aria-pressed={womenOnly}
+                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-full text-sm font-semibold transition-colors ${
+                  womenOnly ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
+                }`}
+              >
+                <ShieldCheck size={16} aria-hidden="true" />
+                <span>{t('match.pref.womenOnly')}</span>
+              </button>
+            )}
           </div>
 
           {lobbyPartners.length === 0 ? (
@@ -258,7 +309,7 @@ export default function Home() {
               )}
             </div>
           ) : (
-            <ul className="rounded-2xl bg-surface border border-border divide-y divide-border overflow-hidden">
+            <ul className="flex flex-col gap-2">
               {lobbyPartners.map(({ partner, ready }) => (
                 <LobbyPartnerRow
                   key={partner.id}
@@ -275,25 +326,6 @@ export default function Home() {
             </ul>
           )}
         </section>
-      </div>
-
-      {/* ── STICKY PRIMARY CTA ABOVE BOTTOM NAV ── */}
-      <div className="lobby-cta-dock">
-        <button
-          type="button"
-          className="btn-primary lobby-cta-btn"
-          onClick={() => {
-            tapHaptic('heavy');
-            if (!isUnlimited && availableMins <= 0) {
-              setLimitModalOpen(true);
-            } else {
-              navigate('matching');
-            }
-          }}
-        >
-          <Sparkles size={20} />
-          <span>{"Find a partner"}</span>
-        </button>
       </div>
 
       <PartnerPreviewSheet
@@ -367,26 +399,10 @@ export default function Home() {
         .lobby-scroll {
           flex: 1;
           overflow-y: auto;
-          padding: var(--space-4) var(--space-4) calc(154px + env(safe-area-inset-bottom, 0px));
+          padding: var(--space-4) var(--space-4) calc(96px + env(safe-area-inset-bottom, 0px));
           display: flex;
           flex-direction: column;
           gap: var(--space-5);
-        }
-        .lobby-cta-dock {
-          position: fixed;
-          left: 0;
-          right: 0;
-          bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-          z-index: 90;
-          padding: 0 var(--space-4);
-          pointer-events: none;
-        }
-        /* .btn-primary asosida; faqat joylashuv va suzuvchi qatlam soyasi qo'shiladi. */
-        .lobby-cta-btn {
-          pointer-events: auto;
-          max-width: 440px;
-          margin: 0 auto;
-          box-shadow: var(--shadow-md);
         }
       `}</style>
     </div>

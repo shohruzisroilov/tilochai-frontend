@@ -16,22 +16,22 @@ const TABS: Tab[] = [
   {
     key: 'home',
     label: 'Home',
-    icon: <Home size={20} />,
+    icon: <Home size={22} />,
   },
   {
     key: 'friends',
     label: 'Chats',
-    icon: <MessageCircle size={20} />,
+    icon: <MessageCircle size={22} />,
   },
   {
     key: 'leaderboard',
     label: 'Ranking',
-    icon: <Trophy size={20} />,
+    icon: <Trophy size={22} />,
   },
   {
     key: 'profile',
     label: 'Profile',
-    icon: <User size={20} />,
+    icon: <User size={22} />,
   },
 ];
 
@@ -88,54 +88,43 @@ export default function BottomNav({ active }: BottomNavProps) {
       </div>
 
       <style>{`
-        /* Suzuvchi navigatsiya paneli: suzuvchi qatlam bo'lgani uchun soyasi bor, lekin shisha emas —
-           tekis yuza va 1px chegara, qolgan ilova bilan bir xil (docs/DESIGN_SYSTEM.md). */
+        /* Pastga yopishgan navigatsiya paneli (design-reference/2._home_lobby): tekis yuza,
+           yuqorida 1px chegara, 4 ta teng ustun. Faol tab faqat rang bilan ajraladi. */
         .bottom-nav {
           position: fixed;
           left: 0;
           right: 0;
-          bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+          bottom: 0;
           z-index: 100;
-          pointer-events: none;
-          padding: 0 var(--space-3);
+          background: var(--bg-secondary);
+          border-top: 1px solid var(--border);
+          padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
         }
         .bottom-nav__inner {
-          pointer-events: auto;
-          display: flex;
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
           align-items: center;
-          justify-content: space-between;
-          gap: var(--space-0-5);
-          height: 62px;
           max-width: 440px;
           margin: 0 auto;
-          padding: var(--space-1);
-          border-radius: var(--radius-full);
-          background: var(--surface);
-          border: 1px solid var(--border-strong);
-          box-shadow: var(--shadow-md);
         }
         .bottom-nav__item {
-          flex: 1;
-          height: 100%;
+          min-height: 48px;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          gap: 2px;
-          border-radius: var(--radius-full);
+          gap: 4px;
+          border-radius: var(--radius-md);
           color: var(--text-secondary);
           position: relative;
-          transition: color var(--t), background var(--t), transform var(--t);
+          transition: color var(--t), transform var(--t);
         }
         .bottom-nav__item:active { transform: scale(0.95); }
         .bottom-nav__item:focus-visible {
           outline: 2px solid var(--primary);
           outline-offset: 2px;
         }
-        .bottom-nav__item.active {
-          color: var(--primary);
-          background: var(--primary-subtle);
-        }
+        .bottom-nav__item.active { color: var(--primary); }
         .bottom-nav__icon-wrap {
           position: relative;
           display: flex;
@@ -166,7 +155,7 @@ export default function BottomNav({ active }: BottomNavProps) {
           align-items: center;
           justify-content: center;
           line-height: 1;
-          border: 2px solid var(--surface);
+          border: 2px solid var(--bg-secondary);
         }
       `}</style>
     </nav>
