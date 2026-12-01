@@ -167,34 +167,36 @@ export default function Profile() {
   if (viewMode === 'review') {
     return (
       <div className="flex flex-col h-full bg-bg text-content">
-        <div className="app-bar">
+        {/* Header — mockup 14._app_reviews: round back button + large left-aligned title */}
+        <header className="flex items-center gap-3 px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-2 shrink-0">
           <button
             type="button"
-            className="btn-icon"
+            className="w-11 h-11 rounded-full bg-surface border border-border text-content flex items-center justify-center shrink-0 active:scale-95 transition-transform"
             onClick={() => { tapHaptic('light'); setViewMode('profile'); }}
             aria-label={'Back to profile'}
           >
             <ArrowLeft size={20} />
           </button>
-          <h1 className="app-bar__title">{'Rate Tiloch'}</h1>
-          <div className="w-11" />
-        </div>
+          <h1 className="text-2xl font-bold text-content tracking-tight truncate">{'Rate Tiloch'}</h1>
+        </header>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-[calc(110px+env(safe-area-inset-bottom,0px))]">
+        <div className="flex-1 overflow-y-auto p-4 pb-[calc(110px+env(safe-area-inset-bottom,0px))]">
           {reviewSent ? (
-            <div className="text-center py-16 space-y-2">
-              <Check size={40} className="mx-auto text-success" />
-              <p className="font-bold text-base">{'Thank you!'}</p>
+            <div className="rounded-2xl bg-surface border border-border p-6 text-center flex flex-col items-center gap-2">
+              <span className="w-14 h-14 rounded-full bg-success-soft text-success flex items-center justify-center" aria-hidden="true">
+                <Check size={28} />
+              </span>
+              <p className="font-bold text-lg">{'Thank you!'}</p>
               <p className="text-sm text-content-secondary max-w-xs mx-auto leading-relaxed">
                 {'Your review will appear after a quick check.'}
               </p>
             </div>
           ) : (
-            <>
-              <p className="text-sm text-content-secondary text-center">
+            <section className="rounded-2xl bg-surface border border-border p-4 flex flex-col gap-4">
+              <p className="text-base font-semibold text-content text-center">
                 {'How do you like Tiloch?'}
               </p>
-              <div className="flex justify-center gap-2" role="radiogroup" aria-label={'Rating'}>
+              <div className="flex justify-center gap-1" role="radiogroup" aria-label={'Rating'}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     key={n}
@@ -215,7 +217,7 @@ export default function Profile() {
                 maxLength={500}
                 rows={4}
                 placeholder={'What do you like? What can be better?'}
-                className="input-base resize-none"
+                className="input-base resize-none bg-surface-2 rounded-lg"
               />
               <button
                 type="button"
@@ -225,7 +227,7 @@ export default function Profile() {
               >
                 {reviewSending ? t('se.submitting') : t('se.submit')}
               </button>
-            </>
+            </section>
           )}
         </div>
       </div>
