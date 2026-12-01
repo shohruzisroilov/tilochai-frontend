@@ -312,6 +312,12 @@ body {
     var(--bg);
 }
 
+/* Ekranlar (h-full / flex:1) aloqa banneri chiqqanda qolgan joyga sig'ishi uchun:
+   flex elementining standart min-height:auto si ularni kichrayishga qo'ymaydi. */
+#root > * {
+  min-height: 0;
+}
+
 .light #root {
   background:
     radial-gradient(circle at 15% 0%, rgba(var(--primary-rgb), 0.08) 0%, transparent 45%),

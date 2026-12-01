@@ -16,9 +16,12 @@ export default function ConnectionBanner() {
         <span>{t('conn.disconnected')}</span>
       </div>
       <style>{`
+        /* Oqim ichida (fixed emas): ilgari ekranning yuqori panelini, jumladan "Orqaga"
+           tugmasini yopib, bosishni o'ziga olardi. Endi #root (flex ustun) ichida joy
+           egallaydi va ekran shu balandlikcha pastga suriladi. */
         .conn-banner {
-          position: fixed;
-          top: 0; left: 0; right: 0;
+          position: relative;
+          flex-shrink: 0;
           z-index: 9999;
           padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 10px;
           background: linear-gradient(135deg, #dc2626, #b91c1c);
