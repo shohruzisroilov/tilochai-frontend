@@ -47,6 +47,7 @@ Hal qilingan qarorlar: `docs/qarorlar.md` (narx, to'lov, mock va AI olib tashlan
 | 31 | Audit P2: socket xatolari/ban ko'rsatiladi, toast rangi va tarjimalar, html lang, 500 javoblarida ichki xato yo'q, sessiya tugatish race'i, broadcast URL | 6 | backend + frontend | ✅ bajarildi | backend fdbf641, 675c370; frontend afa37df, 9b89463 |
 | 32 | Audit P3: ranglarni tokenlarga o'tkazish, do'stga qo'ng'iroq taymauti, yangi foydalanuvchi kirish race'i, react-query, aria matnlari | 7 | frontend + backend | ⏳ kutyapti | docs/PRODUCT_AUDIT.md #12–18 |
 | 33 | Ilova faqat ingliz tilida; matnlar qayta yozildi (sodda, psixologiyaga e'tibor) | 6 | frontend + kontent | ✅ bajarildi | frontend 4339208 |
+| 34 | Bot xabarlari va ochiq landing (SEO meta, FAQ schema) ham inglizcha | 6 | backend + frontend | ✅ bajarildi | backend c099cd3, frontend 29a3795 |
 
 Holatlar: ⏳ kutyapti, 🔄 jarayonda, ✅ bajarildi, ❌ to'xtadi, ⏸ egasi qarorini kutyapti.
 

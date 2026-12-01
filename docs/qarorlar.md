@@ -24,3 +24,4 @@ Yangi qarorni oxiriga qo'shing.
 | 2026-12-01 | Onboarding'da "O'tkazib yuborish" darajani B1 qiladi (interfeys inglizcha), o'zgartirilmaydi | Egasi tanlovi (PRODUCT_AUDIT #13) | egasi |
 | 2026-12-01 | Asosiy brend rangi #360CA8 (logo foni), aksent #00B2FE. Ilova va admin shu rangda: to'ldirilgan yuzalar --brand, matn --primary (to'q temada och tusi #9A77F8) | Brend izchilligi; to'q fonda #360CA8 matn o'qilmaydi (1.7:1) | egasi |
 | 2026-12-01 | Ilova interfeysi hamma uchun faqat ingliz tilida (2026-11-30 dagi "A1–A2 o'zbekcha" qarori bekor). Matnlar qisqa, boshlang'ich o'quvchi tushunadigan, funksiya emas odamga qaratilgan | Ilovaning o'zi til mashqi; sodda va iliq matn qo'rquvni kamaytiradi | egasi |
+| 2026-12-01 | Bot xabarlari va ochiq landing ham faqat inglizcha (2026-11-30 dagi "landing va bot o'zbekcha" qarori bekor) | Ilova bilan bir xil til; matnlar boshlang'ich o'quvchi tushunadigan darajada sodda | egasi |

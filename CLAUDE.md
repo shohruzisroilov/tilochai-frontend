@@ -14,8 +14,8 @@ loyihaning markaziy reposi: hujjatlar faqat shu yerda saqlanadi.
 - **Ilova:** https://t.me/tilochaibot (Mini App), sayt: https://tilochai.vercel.app
 - **Til:** ilova interfeysi hamma uchun faqat ingliz tilida (2026-12-01 dan; o'zbekcha interfeys va til sozlamasi
   olib tashlangan). Matnlar qisqa, A1–A2 so'zlarda, odamga qaratilgan (qo'rquvni kamaytiradi, yutuqni nishonlaydi):
-  `src/i18n/translations.ts` boshidagi qoidalarga qara. Auditoriya o'zbek tilida so'zlashadi; bot xabarlari va ochiq
-  landing hozircha o'zbekcha.
+  `src/i18n/translations.ts` boshidagi qoidalarga qara. Bot xabarlari va ochiq landing ham shu qoidalar bilan
+  inglizcha. Auditoriya o'zbek tilida so'zlashadi (admin panel va hujjatlar o'zbekcha qoladi).
 - **Asosiy maqsad:** reklama boshlashdan oldin ilovani to'liq tayyor holatga keltirish: yangi
   foydalanuvchi birinchi daqiqada qiymatni ko'rsin, qaytib kelsin va Premium sotib olsin.
 
