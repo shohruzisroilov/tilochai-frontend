@@ -114,68 +114,66 @@ export default function CallControls({
   };
 
   if (!camOn && elapsedText) {
+    // Voice call dock (design-reference/4._voice_call): a floating card of four equal
+    // tiles — Mute, Camera, Chat, End. The running timer now sits in the call's top
+    // bar, so here it is only announced to screen readers.
     return (
       <div className={`cc-dock${hidden ? ' cc-bar--hidden' : ''}`} aria-hidden={hidden}>
+        <span className="sr-only" aria-live="polite">
+          {partnerConnected ? "You're talking" : t('call.waiting')} {elapsedText}
+        </span>
         <div className="cc-dock__inner">
-          <div className="cc-dock__status">
-            <span className="cc-dock__title">
-              {partnerConnected ? "You're talking" : t('call.waiting')}
-            </span>
-            <span className="cc-dock__time num">{elapsedText}</span>
-          </div>
-
-          <div className="cc-dock__actions">
+          <button
+            type="button"
+            className={`cc-tile${!micOn ? ' cc-tile--muted' : ''}${speaking ? ' cc-tile--speaking' : ''}`}
+            onClick={handleMic}
+            aria-label={micOn ? t('cc.mute') : t('cc.unmute')}
+            aria-pressed={!micOn}
+          >
+            <MicIcon off={!micOn} />
+            <span className="cc-tile__label">{micOn ? t('cc.mute') : t('cc.unmute')}</span>
+          </button>
+          {showCamera && (
             <button
               type="button"
-              className="cc-dock__btn cc-dock__btn--soft"
-              onClick={handleChat}
-              aria-label={t('cc.chat')}
+              className="cc-tile"
+              onClick={handleCam}
+              aria-label={t('cc.camera')}
             >
-              <ChatBubbleIcon />
-              {unread > 0 && <span className="cc-badge">{unread > 9 ? '9+' : unread}</span>}
+              <CamIcon off={!camOn} />
+              <span className="cc-tile__label">{t('cc.camera')}</span>
             </button>
-            {showCamera && (
-              <button
-                type="button"
-                className="cc-dock__btn cc-dock__btn--soft"
-                onClick={handleCam}
-                aria-label={t('cc.camera')}
-              >
-                <CamIcon off={!camOn} />
-              </button>
-            )}
-            <button
-              type="button"
-              className={`cc-dock__btn ${!micOn ? 'cc-dock__btn--muted' : 'cc-dock__btn--soft'}`}
-              onClick={handleMic}
-              aria-label={micOn ? t('cc.mute') : t('cc.unmute')}
-            >
-              <MicIcon off={!micOn} />
-            </button>
-            <button
-              type="button"
-              className="cc-dock__btn cc-dock__btn--end"
-              onClick={handleEnd}
-              aria-label={t('cc.end')}
-            >
-              <PhoneHangupIcon />
-            </button>
-          </div>
+          )}
+          <button
+            type="button"
+            className="cc-tile"
+            onClick={handleChat}
+            aria-label={t('cc.chat')}
+          >
+            <ChatBubbleIcon />
+            <span className="cc-tile__label">{t('cc.chat')}</span>
+            {unread > 0 && <span className="cc-badge">{unread > 9 ? '9+' : unread}</span>}
+          </button>
+          <button
+            type="button"
+            className="cc-tile cc-tile--end"
+            onClick={handleEnd}
+            aria-label={t('cc.end')}
+          >
+            <PhoneHangupIcon />
+            <span className="cc-tile__label">{t('cc.end')}</span>
+          </button>
         </div>
         <style>{`
-          /* Ovozli qo'ng'iroq paneli: suzuvchi qatlam (BottomNav bilan bir xil yuza va soya).
-             Ilgari brend gradient fon edi — ekrandagi yagona brend rang asosiy harakatga qolsin. */
+          /* Ovozli qo'ng'iroq paneli: pastda suzuvchi karta, ichida 4 ta teng plitka
+             (design-reference/4._voice_call). Yakunlash plitkasi yagona qizil element. */
           .cc-dock {
             position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            left: var(--space-4);
+            right: var(--space-4);
+            bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
             z-index: 25;
-            background: var(--surface);
-            border-top: 1px solid var(--border-strong);
-            padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
-            box-shadow: var(--shadow-md);
-            transition: transform 0.28s var(--ease-out), opacity 0.25s ease;
+            transition: transform 0.24s var(--ease-out), opacity 0.24s ease;
           }
           .cc-bar--hidden {
             transform: translateY(140%);
@@ -183,65 +181,51 @@ export default function CallControls({
             pointer-events: none;
           }
           .cc-dock__inner {
-            max-width: 520px;
+            max-width: 440px;
             margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: var(--space-3);
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(0, 1fr);
+            gap: var(--space-2);
+            padding: var(--space-3);
+            border-radius: var(--radius-xl);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
           }
-          .cc-dock__status {
+          .cc-tile {
+            position: relative;
+            min-height: 56px;
             display: flex;
             flex-direction: column;
-            gap: 2px;
-            min-width: 0;
-          }
-          .cc-dock__title {
-            font-size: var(--text-sm);
-            font-weight: var(--weight-bold);
-            color: var(--text-primary);
-            line-height: 1.2;
-          }
-          .cc-dock__time {
-            font-size: var(--text-sm);
-            font-weight: var(--weight-semi);
-            color: var(--text-secondary);
-          }
-          .cc-dock__actions {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-            flex-shrink: 0;
-          }
-          .cc-dock__btn {
-            position: relative;
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius-full);
-            display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--text-primary);
-            transition: transform var(--t), background var(--t);
-          }
-          .cc-dock__btn:active { transform: scale(0.94); }
-          .cc-dock__btn--soft {
+            gap: 4px;
+            border-radius: var(--radius-md);
             background: var(--surface-2);
-            border: 1px solid var(--border);
+            color: var(--text-primary);
+            transition: transform var(--t), background var(--t), color var(--t);
+          }
+          .cc-tile:active { transform: scale(0.96); }
+          .cc-tile__label {
+            font-size: var(--text-2xs);
+            font-weight: var(--weight-semi);
+            line-height: 1;
           }
           /* Mikrofon o'chiq: teskari rang — holat bir qarashda ko'rinsin. */
-          .cc-dock__btn--muted {
+          .cc-tile--muted {
             background: var(--text-primary);
             color: var(--bg);
           }
-          .cc-dock__btn--end {
+          .cc-tile--speaking { color: var(--success); }
+          .cc-tile--end {
             background: var(--danger);
             color: var(--on-brand);
           }
           .cc-badge {
             position: absolute;
-            top: -2px;
-            right: -2px;
+            top: 6px;
+            right: 10px;
             min-width: 16px;
             height: 16px;
             padding: 0 var(--space-1);
@@ -253,7 +237,7 @@ export default function CallControls({
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 2px solid var(--surface);
+            border: 2px solid var(--surface-2);
           }
         `}</style>
       </div>

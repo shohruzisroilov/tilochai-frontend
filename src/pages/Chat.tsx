@@ -24,9 +24,7 @@ import {
   BookOpen,
   ChevronRight,
   ThumbsUp,
-  PhoneCall,
-  User,
-  BarChart2,
+  ThumbsDown,
 } from 'lucide-react';
 
 function fmt(s: number): string {
@@ -492,6 +490,8 @@ export default function Chat() {
     );
   }
 
+  const partnerLevel = session?.partnerLevel || user?.level || 3;
+
   return (
     <div className="call-screen">
 
@@ -584,53 +584,71 @@ export default function Chat() {
         </div>
       )}
 
-      {/* ── Top-right Heart (Add Friend) + Topics toggle in Audio mode ── */}
+      {/* ── Top bar (design-reference/4._voice_call): call timer pill on the left,
+          questions toggle + add friend on the right ── */}
       {!camOn && (
-        <div className="flex items-center justify-between px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-2 z-10 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              tapHaptic('light');
-              setShowTopics((v) => !v);
-            }}
-            className={`chip ${showTopics ? 'chip--active' : ''}`}
+        <div className="flex items-center justify-between gap-2 px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-2 z-10 shrink-0">
+          <span
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold tabular-nums ${
+              partnerConnected ? 'bg-success-soft text-success' : 'bg-surface-2 text-content-secondary'
+            }`}
           >
-            <BookOpen size={16} />
-            <span>{showTopics ? 'About partner' : 'Questions'}</span>
-          </button>
+            <span
+              className={`w-2.5 h-2.5 rounded-full ${partnerConnected ? 'bg-success' : 'bg-warning'}`}
+              aria-hidden="true"
+            />
+            <span className="num">{fmt(elapsed)}</span>
+          </span>
 
-          {session?.id && (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              disabled={friendSent}
-              onClick={async () => {
+              onClick={() => {
                 tapHaptic('light');
-                try {
-                  const res = await sendFriendRequest({ sessionId: String(session.id) });
-                  setFriendSent(true);
-                  playConfirmSound();
-                  bumpFriendsRefresh();
-                  setAppError(
-                    res?.status === 'accepted' ? 'Friend added!' : 'Friend request sent!'
-                  );
-                } catch (err: any) {
-                  setAppError(err?.response?.data?.error || 'Could not add friend');
-                }
+                setShowTopics((v) => !v);
               }}
-              className={`btn-icon border ${
-                friendSent ? 'bg-danger-soft border-danger-border text-danger-text' : 'bg-surface-2 border-border text-content'
+              aria-pressed={showTopics}
+              className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full text-sm font-semibold transition-colors ${
+                showTopics ? 'bg-brand text-on-brand' : 'bg-surface border border-border text-content'
               }`}
-              aria-label={"Add Friend"}
             >
-              <Heart size={20} fill={friendSent ? 'currentColor' : 'none'} />
+              <BookOpen size={16} aria-hidden="true" />
+              <span>{showTopics ? 'About partner' : 'Questions'}</span>
             </button>
-          )}
+
+            {session?.id && (
+              <button
+                type="button"
+                disabled={friendSent}
+                onClick={async () => {
+                  tapHaptic('light');
+                  try {
+                    const res = await sendFriendRequest({ sessionId: String(session.id) });
+                    setFriendSent(true);
+                    playConfirmSound();
+                    bumpFriendsRefresh();
+                    setAppError(
+                      res?.status === 'accepted' ? 'Friend added!' : 'Friend request sent!'
+                    );
+                  } catch (err: any) {
+                    setAppError(err?.response?.data?.error || 'Could not add friend');
+                  }
+                }}
+                className={`btn-icon border ${
+                  friendSent ? 'bg-danger-soft border-danger-border text-danger-text' : 'bg-surface border-border text-content'
+                }`}
+                aria-label={"Add Friend"}
+              >
+                <Heart size={20} fill={friendSent ? 'currentColor' : 'none'} />
+              </button>
+            )}
+          </div>
         </div>
       )}
 
-      {/* ── Middle: SpeakPal Partner Profile Card OR Speaking Topics ── */}
+      {/* ── Middle: partner card OR speaking questions ── */}
       {!camOn && (
-        <div className="flex-1 overflow-y-auto px-4 pb-[calc(96px+env(safe-area-inset-bottom,0px))] z-10">
+        <div className="flex-1 overflow-y-auto px-4 pb-[calc(116px+env(safe-area-inset-bottom,0px))] z-10">
           {!partnerConnected && (
             <div className="call-waiting-note mb-3">
               <span className="call-waiting-spinner" />
@@ -641,115 +659,87 @@ export default function Chat() {
           {showTopics ? (
             <SpeakingQuestions onDetailChange={setSpeakingDetail} />
           ) : (
-            <div className="max-w-md mx-auto pt-2 space-y-5">
-              {/* Avatar + Status Bubble + Name */}
-              <div className="flex flex-col items-center text-center gap-2.5">
-                {((session as any)?.partnerBio || partnerSpeaking) && (
-                  <div className="px-3.5 py-1.5 rounded-full bg-surface-2 border border-border text-xs font-semibold text-content">
-                    {(session as any)?.partnerBio
-                      ? (session as any).partnerBio
-                      : 'Speaking now…'}
-                  </div>
-                )}
-
+            <div className="max-w-md mx-auto pt-4 flex flex-col items-center gap-5">
+              {/* Avatar + name + level/gender tags */}
+              <div className="flex flex-col items-center text-center gap-3">
                 <div className={`call-presence${partnerSpeaking ? ' call-presence--speaking' : ''}`}>
                   <Avatar
                     name={session?.partnerName}
                     avatarUrl={session?.partnerAvatarUrl}
-                    size={84}
+                    size={96}
                     isPremium={Boolean(session?.partnerIsPremium)}
                   />
                 </div>
 
-                <h2 className="text-lg font-bold text-content">
-                  {session?.partnerName || t('se.partner')}
-                </h2>
-              </div>
-
-              {/* 3-Column Stats: Feedback | Talks | Hours */}
-              <div className="grid grid-cols-3 gap-2 py-3 px-2 rounded-2xl bg-surface border border-border">
-                <div className="flex flex-col items-center text-center gap-0.5">
-                  <div className="flex items-center gap-1 text-2xs font-semibold text-content-secondary">
-                    <ThumbsUp size={16} />
-                    <span>{"Ratings"}</span>
-                  </div>
-                  <span className="text-base font-bold text-content num">
-                    👍 {(session as any)?.partnerStats?.goodCount || 0} · 👎 {(session as any)?.partnerStats?.badCount || 0}
-                  </span>
-                </div>
-                <div className="flex flex-col items-center text-center gap-0.5 border-x border-border">
-                  <div className="flex items-center gap-1 text-2xs font-semibold text-content-secondary">
-                    <PhoneCall size={16} />
-                    <span>{"Talks"}</span>
-                  </div>
-                  <span className="text-base font-bold text-content num">
-                    {(session as any)?.partnerStats?.talks || 0}
-                  </span>
-                </div>
-                <div className="flex flex-col items-center text-center gap-0.5">
-                  <div className="flex items-center gap-1 text-2xs font-semibold text-content-secondary">
-                    <Clock size={16} />
-                    <span>{"Hours"}</span>
-                  </div>
-                  <span className="text-base font-bold text-content num">
-                    {(session as any)?.partnerStats?.hours || 0}
-                  </span>
-                </div>
-              </div>
-
-              {/* Information Card */}
-              <div className="rounded-2xl bg-surface border border-border p-4 space-y-3.5">
-                <h3 className="text-sm font-bold text-content">{"Information"}</h3>
-
-                <div className="flex items-center gap-3">
-                  <span className="w-9 h-9 rounded-full bg-primary-subtle text-primary flex items-center justify-center shrink-0">
-                    <BarChart2 size={16} />
-                  </span>
-                  <div>
-                    <div className="text-2xs font-medium text-content-secondary">
-                      {"English level"}
-                    </div>
-                    <div className="text-sm font-bold text-content">
-                      {t(`level.${session?.partnerLevel || user?.level || 3}`)} ({t(`levelName.${session?.partnerLevel || user?.level || 3}`)})
-                    </div>
-                  </div>
-                </div>
-
-                {(session as any)?.partnerGender && (
-                  <div className="flex items-center gap-3">
-                    <span className="w-9 h-9 rounded-full bg-primary-subtle text-primary flex items-center justify-center shrink-0">
-                      <User size={16} />
+                <div className="flex flex-col items-center gap-1.5">
+                  <div className="flex items-center justify-center flex-wrap gap-2">
+                    <h2 className="text-xl font-bold text-content">
+                      {session?.partnerName || t('se.partner')}
+                    </h2>
+                    <span
+                      className="px-2.5 py-0.5 rounded-full bg-accent-soft text-accent-cyan text-xs font-bold"
+                      title={t(`levelName.${partnerLevel}`)}
+                    >
+                      {t(`level.${partnerLevel}`)}
                     </span>
-                    <div>
-                      <div className="text-2xs font-medium text-content-secondary">
-                        {"Gender"}
-                      </div>
-                      <div className="text-sm font-bold text-content">
+                    {(session as any)?.partnerGender && (
+                      <span className="px-2.5 py-0.5 rounded-full bg-surface-2 text-content-secondary text-xs font-semibold">
                         {(session as any).partnerGender === 'female' ? t('gender.female') : t('gender.male')}
-                      </div>
-                    </div>
+                      </span>
+                    )}
                   </div>
-                )}
+                  <p className="text-sm text-content-secondary max-w-[300px]">
+                    {t(`levelName.${partnerLevel}`)}
+                    {(session as any)?.partnerBio ? ` · ${(session as any).partnerBio}` : ''}
+                  </p>
+                  {partnerSpeaking && (
+                    <span className="text-xs font-semibold text-success">{'Speaking now…'}</span>
+                  )}
+                </div>
+
+                {/* Compact stats strip: ratings · talks · hours */}
+                <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-surface border border-border text-sm font-semibold tabular-nums">
+                  <span className="inline-flex items-center gap-1 text-success">
+                    <ThumbsUp size={14} aria-hidden="true" />
+                    {(session as any)?.partnerStats?.goodCount || 0}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-content-secondary">
+                    <ThumbsDown size={14} aria-hidden="true" />
+                    {(session as any)?.partnerStats?.badCount || 0}
+                  </span>
+                  <span className="text-content-tertiary" aria-hidden="true">·</span>
+                  <span className="text-content">
+                    {(session as any)?.partnerStats?.talks || 0} {"talks"}
+                  </span>
+                  <span className="text-content-tertiary" aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 text-accent-cyan">
+                    <Clock size={14} aria-hidden="true" />
+                    {(session as any)?.partnerStats?.hours || 0}{'h'}
+                  </span>
+                </div>
               </div>
 
-              {/* Gentle Icebreaker + Quick link to Speaking Topics */}
+              {/* Gentle icebreaker + quick link to the speaking questions */}
               <button
                 type="button"
                 onClick={() => {
                   tapHaptic('light');
                   setShowTopics(true);
                 }}
-                className="card card--interactive w-full text-left flex items-center justify-between gap-3"
+                className="w-full rounded-2xl bg-surface border border-border px-4 py-3.5 text-left flex items-center justify-between gap-3 active:scale-[0.99] transition-transform"
               >
                 <div className="min-w-0">
-                  <div className="eyebrow text-primary">
+                  <div className="text-xs font-semibold text-primary">
                     {"Easy starter"}
                   </div>
-                  <div className="text-sm font-semibold text-content truncate mt-0.5">
-                    &ldquo;Hi! How is your day going?&rdquo; · {'More topics'}
+                  <div className="text-base font-semibold text-content mt-0.5">
+                    &ldquo;Hi! How is your day going?&rdquo;
                   </div>
+                  <div className="text-xs text-content-secondary mt-0.5">{'More topics'}</div>
                 </div>
-                <ChevronRight size={20} className="text-primary shrink-0" />
+                <span className="w-10 h-10 rounded-full bg-surface-2 border border-border text-primary flex items-center justify-center shrink-0">
+                  <ChevronRight size={20} aria-hidden="true" />
+                </span>
               </button>
             </div>
           )}
@@ -811,10 +801,14 @@ export default function Chat() {
         .call-header__left {
           display: flex; align-items: center; gap: 12px;
         }
+        /* Avatar halqasi (design-reference/4._voice_call): yashildan indigoga gradient
+           chegara, gapirayotganda ustidan yashil puls. */
         .call-presence {
           position: relative;
           flex-shrink: 0;
           border-radius: 50%;
+          padding: 4px;
+          background: linear-gradient(135deg, var(--success), var(--brand));
         }
         .call-presence::after {
           content: '';

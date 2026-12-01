@@ -20,11 +20,12 @@ export default function EndSessionSheet({ onConfirm, onCancel, isEnding }: EndSe
       describedBy="end-sheet-desc"
     >
       <div className="sheet-handle" aria-hidden="true" />
-      <h3 id="end-sheet-title" className="sheet-title">{t('es.title')}</h3>
-      <p id="end-sheet-desc" className="sheet-desc">{t('es.desc')}</p>
-      <button type="button" className="btn-destructive" onClick={onConfirm} disabled={isEnding}>
-        {isEnding ? t('es.ending') : t('es.end')}
-      </button>
+      <div className="flex flex-col gap-1">
+        <h3 id="end-sheet-title" className="text-xl font-bold text-content">{t('es.title')}</h3>
+        <p id="end-sheet-desc" className="sheet-desc">{t('es.desc')}</p>
+      </div>
+      {/* design-reference/4._voice_call: "Keep talking" and "End call" side by side. */}
+      <div className="grid grid-cols-2 gap-3">
       <button
         type="button"
         className="btn-secondary"
@@ -36,6 +37,10 @@ export default function EndSessionSheet({ onConfirm, onCancel, isEnding }: EndSe
       >
         {t('es.keep')}
       </button>
+      <button type="button" className="btn-destructive" onClick={onConfirm} disabled={isEnding}>
+        {isEnding ? t('es.ending') : t('es.end')}
+      </button>
+      </div>
     </Modal>
   );
 }
