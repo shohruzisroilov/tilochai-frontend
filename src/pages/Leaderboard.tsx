@@ -6,52 +6,67 @@ import { selectionHaptic } from '../utils/haptics';
 import { LEVEL_CODES as LEVEL_CODE } from '../lib/utils';
 import Avatar from '../components/Avatar';
 import SkeletonRow from '../components/SkeletonRow';
-import { Flame, Star, Trophy, Crown, Calendar, BarChart3 } from 'lucide-react';
+import { Trophy, Crown } from 'lucide-react';
 
-function Row({ row, index, me, valueText, isRated }: { row: any; index: number; me: any; valueText: React.ReactNode; isRated?: boolean }) {
+// Ranked row (#4 and below, or everyone when there are fewer than 3 people).
+// Mockup 7._leaderboard: plain rank number on the left, name + level tag, value right.
+function Row({ row, index, me, valueText }: { row: any; index: number; me: any; valueText: React.ReactNode }) {
   const t = useT();
   const isMe = me && row.id === me;
   const name = row.display_name || row.username || t('common.anonymous');
   const rank = index + 1;
 
-  let rankBadge = null;
-  if (rank === 1) {
-    rankBadge = <Crown size={20} className="text-vip fill-[var(--vip-text)]" />;
-  } else if (rank === 2) {
-    rankBadge = <span className="lb-rank-badge lb-rank-badge--2">2</span>;
-  } else if (rank === 3) {
-    rankBadge = <span className="lb-rank-badge lb-rank-badge--3">3</span>;
-  } else {
-    rankBadge = <span className="lb-rank-num">#{rank}</span>;
-  }
-
   return (
-    <div className={`lb-row ${rank === 1 ? 'lb-row--rank-1' : ''} ${isMe ? 'me' : ''}`}>
-      <div className="lb-rank-col">
-        {rankBadge}
-      </div>
-      <Avatar name={name} avatarUrl={row.avatar_url} size={42} isPremium={Boolean(row.is_premium)} />
+    <div className={`lb-row ${isMe ? 'me' : ''}`}>
+      <span className="lb-rank-num">{rank}</span>
+      <Avatar name={name} avatarUrl={row.avatar_url} size={40} isPremium={Boolean(row.is_premium)} />
       <div className="lb-row__info">
         <div className="lb-row__name-line">
           <span className="lb-row__nametext">{name}</span>
+          {LEVEL_CODE[row.level] && (
+            <span className="lb-row__level">{LEVEL_CODE[row.level]}</span>
+          )}
           {isMe && <span className="lb-you">{t('lb.you')}</span>}
         </div>
-        {LEVEL_CODE[row.level] && (
-          <span className="lb-row__level">{LEVEL_CODE[row.level]}</span>
-        )}
       </div>
-      <div className="lb-row__value-col">
-        {!isRated && <Flame size={16} className="text-vip" />}
-        <span className="lb-row__value">{valueText}</span>
-      </div>
+      <span className="lb-row__value">{valueText}</span>
+    </div>
+  );
+}
+
+// Top-3 podium card. #1 sits in the middle, a little taller, with a gold border
+// and crown (vip tokens); #2 and #3 get a small rank pill.
+function PodiumCard({ row, rank, me, valueText }: { row: any; rank: 1 | 2 | 3; me: any; valueText: React.ReactNode }) {
+  const t = useT();
+  const name = row.display_name || row.username || t('common.anonymous');
+  const isMe = me && row.id === me;
+  const first = rank === 1;
+  return (
+    <div
+      className={`flex flex-col items-center text-center gap-1.5 px-2 py-4 min-w-0 border ${
+        first ? 'rounded-2xl bg-surface-2 border-vip-border' : 'rounded-lg bg-surface border-border'
+      } ${isMe ? '!border-primary' : ''}`}
+    >
+      {first ? (
+        <Crown size={20} className="text-vip fill-[var(--vip-text)]" aria-label="#1" />
+      ) : (
+        <span className="px-2 py-0.5 rounded-full bg-surface-2 text-content-secondary text-xs font-semibold tabular-nums">
+          #{rank}
+        </span>
+      )}
+      <Avatar name={name} avatarUrl={row.avatar_url} size={first ? 52 : 44} isPremium={Boolean(row.is_premium)} />
+      <span className="text-sm font-semibold text-content truncate w-full">{name}</span>
+      <span className={`text-xs font-semibold tabular-nums ${first ? 'text-vip' : 'text-accent-cyan'}`}>
+        {valueText}
+      </span>
     </div>
   );
 }
 
 const SCOPES = [
-  { key: 'today',   label: 'lb.scopeToday', icon: Calendar },
-  { key: 'weekly',  label: 'lb.scopeWeekly', icon: BarChart3 },
-  { key: 'monthly', label: 'lb.scopeMonthly', icon: Calendar },
+  { key: 'today',   label: 'lb.scopeToday' },
+  { key: 'weekly',  label: 'lb.scopeWeekly' },
+  { key: 'monthly', label: 'lb.scopeMonthly' },
 ];
 
 const LEADERBOARD_STALE_MS = 60_000;
@@ -107,63 +122,56 @@ export default function Leaderboard() {
     }
   }
 
+  // Podium only when there are 3+ people; with fewer, a plain list reads better.
+  const showPodium = activeList.length >= 3;
+  const restList = showPodium ? activeList.slice(3) : activeList;
+  const myIndex = user?.id ? activeList.findIndex((r: any) => r.id === user.id) : -1;
+
   return (
     <div className="lb">
-      {/* Header */}
+      {/* Header — mockup 7._leaderboard: big title, "your rank" on the right */}
       <div className="lb-head">
-        <div className="lb-head__left">
-          <div className="lb-head__icon">
-            <Trophy size={24} />
-          </div>
-          <div>
-            <h1 className="lb-title">{t('lb.title')}</h1>
-          </div>
-        </div>
+        <h1 className="lb-title">{t('lb.title')}</h1>
+        {myIndex >= 0 && (
+          <span className="text-sm font-semibold text-vip tabular-nums">
+            {"Your rank"}: #{myIndex + 1}
+          </span>
+        )}
       </div>
 
-      {/* Scope filter (Time Period) */}
-      <div className="lb-scope">
-        {SCOPES.map((s) => {
-          const Icon = s.icon;
-          return (
-            <button
-              key={s.key}
-              className={`lb-scope-btn ${scope === s.key ? 'on' : ''}`}
-              onClick={() => { if (scope !== s.key) { selectionHaptic(); setScope(s.key as any); } }}
-            >
-              <Icon size={14} />
-              <span>{t(s.label)}</span>
-            </button>
-          );
-        })}
+      {/* Category tabs — pill segmented control */}
+      <div className="lb-cat" role="tablist">
+        {([
+          ['active', 'lb.mostActive'],
+          ['rated', 'lb.topRated'],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className={`lb-cat-btn ${tab === key ? 'on' : ''}`}
+            onClick={() => { if (tab !== key) { selectionHaptic(); setTab(key); } }}
+          >
+            {t(label)}
+          </button>
+        ))}
       </div>
 
-      {/* Category Tabs */}
-      <div className="segmented mx-4 mb-3">
-        <button
-          type="button"
-          className={`segmented__item ${tab === 'active' ? 'segmented__item--active' : ''}`}
-          onClick={() => { if (tab !== 'active') { selectionHaptic(); setTab('active'); } }}
-        >
-          <Flame size={16} className="text-vip" />
-          <span>{t('lb.mostActive')}</span>
-        </button>
-        <button
-          type="button"
-          className={`segmented__item ${tab === 'rated' ? 'segmented__item--active' : ''}`}
-          onClick={() => { if (tab !== 'rated') { selectionHaptic(); setTab('rated'); } }}
-        >
-          <Star size={16} className="text-vip" />
-          <span>{t('lb.topRated')}</span>
-        </button>
-      </div>
-
-      {/* SpeakPal-style motivational banner */}
-      <div className="mx-4 mb-3 px-4 py-3 rounded-xl bg-primary-subtle text-primary flex items-center gap-3">
-        <Trophy size={20} className="shrink-0" />
-        <span className="text-sm font-semibold leading-snug">
-          {"One talk puts you on the list."}
-        </span>
+      {/* Scope filter (time period) */}
+      <div className="lb-scope" role="tablist">
+        {SCOPES.map((s) => (
+          <button
+            key={s.key}
+            type="button"
+            role="tab"
+            aria-selected={scope === s.key}
+            className={`lb-scope-btn ${scope === s.key ? 'on' : ''}`}
+            onClick={() => { if (scope !== s.key) { selectionHaptic(); setScope(s.key as any); } }}
+          >
+            {t(s.label)}
+          </button>
+        ))}
       </div>
 
       <div className="lb-scroll">
@@ -172,21 +180,37 @@ export default function Leaderboard() {
             {[0, 1, 2, 3, 4].map(i => <SkeletonRow key={i} rank avatar={40} />)}
           </div>
         ) : activeList.length > 0 ? (
-          <div className="lb-list">
-            {activeList.map((row: any, i: number) => (
-              <Row
-                key={row.id || i}
-                row={row}
-                index={i}
-                me={user?.id}
-                valueText={formatValue(row)}
-                isRated={tab === 'rated'}
-              />
-            ))}
-          </div>
+          <>
+            {showPodium && (
+              <div className="grid grid-cols-3 gap-2 items-end">
+                <PodiumCard row={activeList[1]} rank={2} me={user?.id} valueText={formatValue(activeList[1])} />
+                <PodiumCard row={activeList[0]} rank={1} me={user?.id} valueText={formatValue(activeList[0])} />
+                <PodiumCard row={activeList[2]} rank={3} me={user?.id} valueText={formatValue(activeList[2])} />
+              </div>
+            )}
+            {restList.length > 0 && (
+              <div className="lb-list">
+                {restList.map((row: any, i: number) => (
+                  <Row
+                    key={row.id || i}
+                    row={row}
+                    index={showPodium ? i + 3 : i}
+                    me={user?.id}
+                    valueText={formatValue(row)}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         ) : (
           <p className="lb-empty">{t(tab === 'active' ? 'lb.emptyActive' : 'lb.emptyRated')}</p>
         )}
+
+        {/* Motivational nudge — kept from the old banner, now a quiet hairline card */}
+        <div className="px-4 py-3 rounded-lg bg-surface border border-border text-content-secondary flex items-center gap-3">
+          <Trophy size={18} className="shrink-0 text-vip" />
+          <span className="text-sm leading-snug">{"One talk puts you on the list."}</span>
+        </div>
         <div className="lb-footer" />
       </div>
 
@@ -196,51 +220,52 @@ export default function Leaderboard() {
           height: 100%; overflow: hidden; background: var(--bg);
         }
         .lb-head {
-          display: flex; align-items: center; justify-content: space-between;
-          padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-3);
-          position: relative;
+          display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+          padding: calc(var(--space-5) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-4);
         }
-        .lb-head__left { display: flex; align-items: center; gap: var(--space-3); }
-        .lb-head__icon {
-          width: 44px; height: 44px; border-radius: var(--radius-md);
-          display: flex; align-items: center; justify-content: center;
-          background: var(--vip-bg);
-          color: var(--vip-text);
-          flex-shrink: 0;
-        }
-        .lb-title { font-size: var(--text-lg); font-weight: var(--weight-heavy); color: var(--text-primary); letter-spacing: -0.01em; }
-        .lb-sub { font-size: var(--text-xs); color: var(--text-secondary); margin-top: 2px; }
+        .lb-title { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--text-primary); letter-spacing: -0.01em; }
 
-        /* Davr va toifa filtrlari — global .chip bilan bir xil ko'rinish. */
-        .lb-scope,
-        .lb-tabs {
-          display: flex; gap: var(--space-2);
+        /* Category: pill segmented (active = indigo). */
+        .lb-cat {
+          display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1);
           margin: 0 var(--space-4) var(--space-3);
+          padding: var(--space-1);
+          background: var(--surface); border: 1px solid var(--border);
+          border-radius: var(--radius-full);
         }
-        .lb-scope-btn,
-        .lb-tab {
-          flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1-5);
-          min-height: 36px; padding: 0 var(--space-3);
+        .lb-cat-btn {
+          min-height: 40px; border-radius: var(--radius-full);
           font-size: var(--text-sm); font-weight: var(--weight-semi);
-          color: var(--text-primary);
-          background: var(--surface-2);
+          color: var(--text-secondary);
+          transition: background var(--t), color var(--t);
+        }
+        .lb-cat-btn.on { background: var(--brand); color: var(--on-brand); }
+
+        /* Time period: quieter outline pills (active = raised surface + indigo hairline). */
+        .lb-scope {
+          display: flex; gap: var(--space-2);
+          margin: 0 var(--space-4) var(--space-4);
+        }
+        .lb-scope-btn {
+          flex: 1; min-height: 36px; padding: 0 var(--space-3);
+          font-size: var(--text-sm); font-weight: var(--weight-semi);
+          color: var(--text-secondary);
+          background: var(--surface);
           border: 1px solid var(--border);
           border-radius: var(--radius-full);
           transition: background var(--t), color var(--t), border-color var(--t), transform var(--t);
         }
-        .lb-scope-btn:active,
-        .lb-tab:active { transform: scale(0.97); }
-        .lb-scope-btn.on,
-        .lb-tab.on {
-          color: var(--on-brand);
-          background: var(--brand);
-          border-color: var(--brand);
+        .lb-scope-btn:active { transform: scale(0.97); }
+        .lb-scope-btn.on {
+          color: var(--text-primary);
+          background: var(--surface-2);
+          border-color: var(--primary);
         }
 
         .lb-scroll {
           flex: 1; overflow-y: auto;
           padding: 0 var(--space-4) calc(120px + env(safe-area-inset-bottom, 0px));
-          display: flex; flex-direction: column; gap: var(--space-3);
+          display: flex; flex-direction: column; gap: var(--space-4);
         }
         .lb-list { display: flex; flex-direction: column; gap: var(--space-2); }
 
@@ -257,48 +282,30 @@ export default function Leaderboard() {
           border-color: var(--primary);
           background: var(--primary-subtle);
         }
-        .lb-row--rank-1 { border-color: var(--vip-border); }
 
-        .lb-rank-col {
-          min-width: 28px; display: flex; align-items: center; justify-content: center;
-          flex-shrink: 0;
-        }
-        .lb-rank-num { font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--text-tertiary); }
-        .lb-rank-badge {
-          display: flex; align-items: center; justify-content: center;
-          width: 26px; height: 26px; border-radius: 50%;
-          font-size: var(--text-xs); font-weight: var(--weight-bold);
-        }
-        .lb-rank-badge--2 {
-          background: var(--surface-2);
-          color: var(--text-primary);
-          border: 1px solid var(--border);
-        }
-        .lb-rank-badge--3 {
-          background: var(--vip-bg);
-          color: var(--vip-text);
-          border: 1px solid var(--vip-border);
+        .lb-rank-num {
+          width: 24px; flex-shrink: 0; text-align: center;
+          font-size: var(--text-base); font-weight: var(--weight-semi);
+          color: var(--text-secondary); font-variant-numeric: tabular-nums;
         }
         .lb-row__info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .lb-row__name-line { display: flex; align-items: center; gap: var(--space-1-5); min-width: 0; }
         .lb-row__nametext {
-          font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--text-primary);
+          font-size: var(--text-base); font-weight: var(--weight-semi); color: var(--text-primary);
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
         }
         .lb-you,
         .lb-row__level {
           font-size: var(--text-2xs); font-weight: var(--weight-bold);
-          padding: 2px var(--space-1-5); border-radius: var(--radius-full);
-          background: var(--primary-subtle); color: var(--primary);
+          padding: 2px var(--space-1-5); border-radius: var(--radius-sm);
+          background: var(--surface-2); color: var(--accent-cyan);
           flex-shrink: 0; width: fit-content;
         }
-        .lb-row__value-col {
-          display: flex; align-items: center; gap: var(--space-1);
-          flex-shrink: 0; text-align: right;
-        }
+        .lb-you { background: var(--primary-subtle); color: var(--primary); }
         .lb-row__value {
-          font-size: var(--text-sm); font-weight: var(--weight-bold);
-          color: var(--text-primary); white-space: nowrap;
+          flex-shrink: 0;
+          font-size: var(--text-sm); font-weight: var(--weight-semi);
+          color: var(--accent-cyan); white-space: nowrap; font-variant-numeric: tabular-nums;
         }
         .lb-empty {
           font-size: var(--text-sm); color: var(--text-secondary);
