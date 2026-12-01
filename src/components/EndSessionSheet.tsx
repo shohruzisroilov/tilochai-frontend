@@ -37,7 +37,7 @@ export default function EndSessionSheet({ onConfirm, onCancel, isEnding }: EndSe
       >
         {t('es.keep')}
       </button>
-      <button type="button" className="btn-destructive" onClick={onConfirm} disabled={isEnding}>
+      <button type="button" className="btn-destructive !bg-danger !text-on-brand !border-danger" onClick={onConfirm} disabled={isEnding}>
         {isEnding ? t('es.ending') : t('es.end')}
       </button>
       </div>

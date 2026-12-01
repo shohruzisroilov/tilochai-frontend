@@ -84,7 +84,7 @@ export default function ReportSheet({ sessionId, partnerName, onClose, onDone }:
         ))}
       </div>
 
-      <button type="button" className="btn-destructive mt-1" onClick={handleBlockOnly} disabled={busy}>
+      <button type="button" className="btn-destructive mt-1 !bg-danger !text-on-brand !border-danger" onClick={handleBlockOnly} disabled={busy}>
         {t('rep.blockOnly')}
       </button>
       <button type="button" className="btn-secondary w-full" onClick={onClose} disabled={busy}>
