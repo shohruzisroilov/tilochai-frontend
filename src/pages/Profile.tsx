@@ -18,6 +18,8 @@ import {
   Star,
   Flame,
   Crown,
+  ThumbsUp,
+  ThumbsDown,
 } from 'lucide-react';
 
 const SUPPORT_URL = 'https://t.me/Shohruz_Isroilov';
@@ -415,8 +417,22 @@ export default function Profile() {
         {/* Stats — 2×2 grid, label left, value right */}
         <section className="grid grid-cols-2 gap-2 tabular-nums shrink-0" aria-label={'Progress'}>
           <button type="button" className="profile__stat" onClick={openRatings}>
-            <span className="profile__stat-label">{"My ratings"}</span>
-            <span className="profile__stat-value text-success">{ratingsLabel ?? 'New'}</span>
+            <span className="profile__stat-label">{"Rating"}</span>
+            {/* design-reference/8._profile: thumbs icons instead of emoji so the cell fits at 375px. */}
+            {ratingsLabel ? (
+              <span className="profile__stat-value inline-flex items-center gap-2" aria-label={ratingsLabel}>
+                <span className="inline-flex items-center gap-1 text-success">
+                  <ThumbsUp size={14} aria-hidden="true" />
+                  {goodCount}
+                </span>
+                <span className="inline-flex items-center gap-1 text-content-secondary text-sm">
+                  <ThumbsDown size={13} aria-hidden="true" />
+                  {badCount}
+                </span>
+              </span>
+            ) : (
+              <span className="profile__stat-value text-success">{'New'}</span>
+            )}
           </button>
           <div className="profile__stat">
             <span className="profile__stat-label">{t('profile.timeTalked')}</span>
@@ -565,7 +581,7 @@ export default function Profile() {
         /* 2×2 statistika: chapda nom, o'ngda qiymat. */
         .profile__stat {
           display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
-          padding: 10px var(--space-4);
+          padding: 10px var(--space-3);
           background: var(--surface);
           border: 1px solid var(--border);
           border-radius: var(--radius-lg);
