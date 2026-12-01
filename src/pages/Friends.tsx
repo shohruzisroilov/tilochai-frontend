@@ -17,7 +17,6 @@ import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { tapHaptic } from '../utils/haptics';
 import { LEVEL_CODES as LEVEL_CODE } from '../lib/utils';
-import { useTr } from '../i18n';
 import {
   getBlockedUsers,
   getFriendMessages,
@@ -53,8 +52,7 @@ interface RequestItem {
 }
 
 export default function Friends() {
-  const tr = useTr();
-  const uiLocale = tr('en-US', 'uz-UZ');
+  const uiLocale = 'en-US';
   const {
     screen,
     screenParams,
@@ -217,7 +215,7 @@ export default function Friends() {
     try {
       const res = await sendFriendRequest({ partnerId, sessionId });
       bumpFriendsRefresh();
-      setAppError(res?.status === 'accepted' ? tr('Friend added!', "Do'st qo'shildi!") : tr('Friend request sent!', "Do'stlik so'rovi yuborildi!"));
+      setAppError(res?.status === 'accepted' ? 'Friend added!' : 'Friend request sent!');
     } catch (err: any) {
       setAppError(err?.response?.data?.error || 'Could not send request');
     } finally {
@@ -325,10 +323,10 @@ export default function Friends() {
     const rawDate = s.ended_at || s.started_at || new Date().toISOString();
     const dt = new Date(rawDate);
     const monthLabel = Number.isNaN(dt.getTime())
-      ? tr('Recent', 'Yaqinda')
+      ? 'Recent'
       : dt.toLocaleDateString(uiLocale, { month: 'long', year: 'numeric' });
     const dateLabel = Number.isNaN(dt.getTime())
-      ? tr('Recently', 'Yaqinda')
+      ? 'Recently'
       : dt.toLocaleDateString(uiLocale, { month: 'short', day: 'numeric' }) +
         ', ' +
         dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -337,7 +335,7 @@ export default function Friends() {
     list.push({
       sessionId: s.id,
       partnerId: s.partner_id,
-      name: s.partner_name || tr('Partner', 'Sherik'),
+      name: s.partner_name || 'Partner',
       avatarUrl: s.partner_avatar_url,
       isPremium: Boolean(s.partner_is_premium),
       dateLabel,
@@ -382,13 +380,13 @@ export default function Friends() {
       <header className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3 bg-[var(--surface)] border-b border-[var(--border)] space-y-3 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-lg font-extrabold text-[var(--text-primary)] leading-tight">
-            {tr('Chats', 'Chatlar')}
+            {'Chats'}
           </h1>
 
           {onlineFriends.length > 0 && (
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>{onlineFriends.length} {tr('online', 'onlayn')}</span>
+              <span>{onlineFriends.length} {'online'}</span>
             </div>
           )}
         </div>
@@ -396,10 +394,10 @@ export default function Friends() {
         {/* Segmented Tabs */}
         <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
           {([
-            ['friends', tr('Friends', "Do'stlar"), 0],
-            ['requests', tr('Requests', "So'rovlar"), incoming.length],
-            ['calls', tr('Calls', "Qo'ng'iroq"), 0],
-            ['blocked', tr('Blocked', 'Blok'), 0],
+            ['friends', 'Friends', 0],
+            ['requests', 'Requests', incoming.length],
+            ['calls', 'Calls', 0],
+            ['blocked', 'Blocked', 0],
           ] as const).map(([key, label, badge]) => (
             <button
               key={key}
@@ -438,10 +436,10 @@ export default function Friends() {
               </div>
               <div className="space-y-1">
                 <h2 className="text-sm font-extrabold text-[var(--text-primary)]">
-                  {tr("No friends yet", "Hali do'stlar yo'q")}
+                  {"No friends yet"}
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  {tr("Talk with a partner, then add them as a friend. You can message and call friends when they are online. Past calls are in the Calls tab.", "Sherik bilan gaplashing, keyin uni do'st qilib qo'shing. Do'stlar onlayn bo'lsa, ularga yozish va qo'ng'iroq qilish mumkin. O'tgan qo'ng'iroqlar \"Qo'ng'iroq\" bo'limida.")}
+                  {"Liked a partner? Add them as a friend after the call. Then you can talk again anytime."}
                 </p>
               </div>
               <div className="flex items-center justify-center gap-2 pt-1">
@@ -451,7 +449,7 @@ export default function Friends() {
                     onClick={() => setTab('calls')}
                     className="h-10 px-4 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold"
                   >
-                    {tr("Recent Calls", "So'nggi qo'ng'iroqlar")}
+                    {"Recent calls"}
                   </button>
                 )}
                 <button
@@ -459,7 +457,7 @@ export default function Friends() {
                   onClick={() => navigate('matching')}
                   className="h-10 px-4 rounded-full bg-[var(--brand)] text-white text-xs font-bold"
                 >
-                  {tr("Find Partner", "Sherik topish")}
+                  {"Find a partner"}
                 </button>
               </div>
             </div>
@@ -472,7 +470,7 @@ export default function Friends() {
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder={tr("Search friends…", "Do'st qidirish…")}
+                    placeholder={"Search friends…"}
                     className="w-full h-10 pl-9 pr-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
                   />
                 </div>
@@ -482,7 +480,7 @@ export default function Friends() {
               {onlineFriends.length > 0 && (
                 <section className="space-y-2">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-500">
-                    {tr("Online Now · Ready to Talk", "Hozir onlayn · Gaplashishga tayyor")}
+                    {"Online now"}
                   </div>
                   <div className="space-y-2">
                     {onlineFriends.map((f) => (
@@ -529,7 +527,7 @@ export default function Friends() {
                             className="h-9 px-3.5 rounded-full bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
                           >
                             <PhoneCall size={13} />
-                            <span>{tr("Call", "Qo'ng'iroq")}</span>
+                            <span>{"Call"}</span>
                           </button>
                           <button
                             type="button"
@@ -592,7 +590,7 @@ export default function Friends() {
                           className="h-9 px-3.5 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-primary)] text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
                         >
                           <MessageCircle size={13} />
-                          <span>{tr("Message", "Xabar")}</span>
+                          <span>{"Message"}</span>
                         </button>
                       </div>
                     ))}
@@ -605,7 +603,7 @@ export default function Friends() {
           <div className="space-y-4">
             {incoming.length === 0 && outgoing.length === 0 ? (
               <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
-                {tr("No pending friend requests right now.", "Hozircha do'stlik so'rovlari yo'q.")}
+                {"No friend requests yet."}
               </div>
             ) : (
               <>
@@ -631,7 +629,7 @@ export default function Friends() {
                               {req.displayName}
                             </div>
                             <div className="text-xs text-[var(--text-secondary)]">
-                              {req.level ? `${LEVEL_CODE[req.level] || ''}` : tr('Partner', 'Sherik')}
+                              {req.level ? `${LEVEL_CODE[req.level] || ''}` : 'Partner'}
                             </div>
                           </div>
                         </div>
@@ -643,14 +641,14 @@ export default function Friends() {
                             className="h-9 px-3.5 rounded-full bg-[var(--brand)] text-white text-xs font-bold inline-flex items-center gap-1"
                           >
                             <Check size={14} />
-                            <span>{tr("Accept", "Qabul qilish")}</span>
+                            <span>{"Accept"}</span>
                           </button>
                           <button
                             type="button"
                             disabled={busyId === req.id}
                             onClick={() => handleRespond(req.id, 'decline')}
                             className="w-9 h-9 rounded-full bg-[var(--surface-2)] text-[var(--text-secondary)] flex items-center justify-center"
-                            aria-label={tr("Decline", "Rad etish")}
+                            aria-label={"Decline"}
                           >
                             <X size={15} />
                           </button>
@@ -677,7 +675,7 @@ export default function Friends() {
                           </span>
                         </div>
                         <span className="text-xs font-semibold text-[var(--text-secondary)] px-2.5 py-1 rounded-full bg-[var(--surface-2)]">
-                          {tr("Pending", "Kutilmoqda")}
+                          {"Pending"}
                         </span>
                       </div>
                     ))}
@@ -689,7 +687,7 @@ export default function Friends() {
         ) : tab === 'calls' ? (
           callHistoryGroups.length === 0 ? (
             <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
-              {tr("No calls yet. Start a talk from Home!", "Hali qo'ng'iroq yo'q. Bosh sahifadan suhbat boshlang!")}
+              {"No calls yet. Your first talk is one tap away."}
             </div>
           ) : (
             <div className="space-y-5">
@@ -723,7 +721,7 @@ export default function Friends() {
                         <div className="flex items-center gap-2.5 shrink-0">
                           <div className="text-right leading-tight">
                             <div className="text-sm font-extrabold text-[var(--text-primary)]">{c.minutes}</div>
-                            <div className="text-[10px] font-semibold text-[var(--text-secondary)]">{tr("min", "daq")}</div>
+                            <div className="text-[10px] font-semibold text-[var(--text-secondary)]">{"min"}</div>
                           </div>
                           {c.isFriend ? (
                             <button
@@ -732,11 +730,11 @@ export default function Friends() {
                               className="h-8 px-3 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-transform"
                             >
                               <MessageCircle size={13} />
-                              <span>{tr("Chat", "Chat")}</span>
+                              <span>{"Chat"}</span>
                             </button>
                           ) : c.isPending ? (
                             <span className="text-[11px] font-bold text-[var(--text-secondary)] px-2">
-                              {tr("Pending", "Kutilmoqda")}
+                              {"Pending"}
                             </span>
                           ) : (
                             <button
@@ -746,7 +744,7 @@ export default function Friends() {
                               className="h-8 px-3 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-transform"
                             >
                               <UserPlus size={13} />
-                              <span>{tr("Add", "Qo'shish")}</span>
+                              <span>{"Add"}</span>
                             </button>
                           )}
                         </div>
@@ -759,7 +757,7 @@ export default function Friends() {
           )
         ) : blockedUsers.length === 0 ? (
           <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
-            {tr("No blocked users.", "Bloklangan foydalanuvchi yo'q.")}
+            {"No blocked users."}
           </div>
         ) : (
           <div className="space-y-2">
@@ -793,7 +791,7 @@ export default function Friends() {
                   className="h-9 px-3.5 rounded-full bg-[var(--surface-2)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold inline-flex items-center gap-1.5 shrink-0 active:scale-95 transition-transform"
                 >
                   <ShieldOff size={14} />
-                  <span>{tr("Unblock", "Blokdan chiqarish")}</span>
+                  <span>{"Unblock"}</span>
                 </button>
               </div>
             ))}

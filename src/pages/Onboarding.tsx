@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { updateMe, trackEvent } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
-import { useT, useTr } from '../i18n';
+import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
@@ -12,7 +12,6 @@ const LEVELS = [1, 2, 3, 4, 5, 6];
 export default function Onboarding() {
   const { setUser, navigate } = useAppStore();
   const t = useT();
-  const tr = useTr();
 
   const [level, setLevel] = useState(3);
   const [loading, setLoading] = useState(false);
@@ -76,7 +75,7 @@ export default function Onboarding() {
             {t('ob.welcome.sub')}
           </p>
           <p className="text-xs font-semibold text-[var(--primary)]">
-            {tr("Voice only · Mistakes are welcome — everyone here is practicing.", "Faqat ovoz · Xato qilish mumkin — bu yerda hamma mashq qilyapti.")}
+            {"Voice only. Mistakes are OK. Everyone here is learning."}
           </p>
         </div>
 

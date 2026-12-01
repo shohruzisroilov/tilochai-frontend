@@ -272,7 +272,7 @@ function attachListeners(sock: Socket) {
   // shuning uchun bloklangan odam izohsiz qidiruv ekranida qolardi (api/client.ts dagi 403
   // bilan bir xil xatti-harakat).
   sock.on('banned', () => {
-    const message = translate(undefined, 'auth.banned');
+    const message = translate('auth.banned');
     const store = useAppStore.getState();
     store.clearSession();
     store.setMatchingStatus('idle');

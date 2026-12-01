@@ -3,9 +3,9 @@ import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { useMutation } from '@tanstack/react-query';
 import { updateMe, updateNotifications } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
-import { useT, useLangPref, setLangPref, useTr } from '../i18n';
+import { useT } from '../i18n';
 import { selectionHaptic, tapHaptic } from '../utils/haptics';
-import { ArrowLeft, ChevronRight, Bell, Check, Loader2, Mic, Volume2, VolumeX, Square, Globe } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Bell, Check, Loader2, Mic, Volume2, VolumeX, Square } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { notifyHaptic } from '../utils/haptics';
@@ -39,8 +39,6 @@ const TITLES: Record<string, string> = {
 export default function Settings() {
   const { user, setUser, navigate, screenParams, setMicErrorModal } = useAppStore();
   const t = useT();
-  const tr = useTr();
-  const langPref = useLangPref();
 
   useTelegramBackButton(() => back());
 
@@ -71,7 +69,7 @@ export default function Settings() {
     },
     onError: () => {
       if (prevUserRef.current) setUser(prevUserRef.current);
-      setSaveError(tr('Could not save. Try again.', "Saqlab bo'lmadi. Qayta urinib ko'ring."));
+      setSaveError('Could not save. Try again.');
       notifyHaptic('error');
     },
   });
@@ -84,7 +82,7 @@ export default function Settings() {
       if (data?.user) setUser(data.user);
     },
     onError: () => {
-      setSaveError(tr('Could not save. Try again.', "Saqlab bo'lmadi. Qayta urinib ko'ring."));
+      setSaveError('Could not save. Try again.');
       notifyHaptic('error');
     },
   });
@@ -222,7 +220,7 @@ export default function Settings() {
     <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)]">
       {/* Topbar */}
       <div className="flex items-center justify-between px-4 pb-3 pt-[calc(12px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
-        <Button variant="ghost" size="icon" aria-label={tr("Back", "Orqaga")} className="w-11 h-11 rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]" onClick={back}>
+        <Button variant="ghost" size="icon" aria-label={"Back"} className="w-11 h-11 rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]" onClick={back}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <h1 className="text-base font-bold text-[var(--text-primary)]">{t(TITLES[section])}</h1>
@@ -286,40 +284,6 @@ export default function Settings() {
               </div>
             </Card>
 
-            {/* Ilova tili: avto (darajaga qarab) yoki qo'lda. i18n/index.ts ga qara. */}
-            <Card className="w-full p-4 border-[var(--border)] bg-[var(--surface)] shadow-md rounded-2xl">
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[rgba(var(--primary-rgb),0.22)] text-[var(--primary)]">
-                  <Globe className="h-5 w-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-bold text-[var(--text-primary)]">{t('settings.langTitle')}</div>
-                  <div className="text-xs text-[var(--text-secondary)]">{t('settings.langSub')}</div>
-                </div>
-              </div>
-              <div role="radiogroup" aria-label={t('settings.langTitle')} className="grid grid-cols-3 gap-2 mt-3">
-                {([['auto', t('settings.langAuto')], ['uz', "O'zbekcha"], ['en', 'English']] as const).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="radio"
-                    aria-checked={langPref === value}
-                    onClick={() => {
-                      tapHaptic('light');
-                      setLangPref(value);
-                    }}
-                    className={`min-h-[40px] rounded-xl text-xs font-bold border transition-colors ${
-                      langPref === value
-                        ? 'bg-[var(--brand)] text-white border-[var(--primary)]'
-                        : 'bg-[var(--surface-2)] text-[var(--text-primary)] border-[var(--border)]'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </Card>
-
             <Card
               as="button"
               type="button"
@@ -348,19 +312,19 @@ export default function Settings() {
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-bold text-[var(--text-primary)]">
                     {micStatus === 'ok'
-                      ? tr('Microphone is ready', 'Mikrofon tayyor')
+                      ? 'Microphone is ready'
                       : micStatus === 'testing'
-                      ? tr('Checking microphone…', 'Mikrofon tekshirilmoqda…')
+                      ? 'Checking microphone…'
                       : micStatus === 'fail'
-                      ? tr('Permission needed', 'Ruxsat kerak')
-                      : tr('Microphone test', 'Mikrofonni tekshirish')}
+                      ? 'Permission needed'
+                      : 'Microphone test'}
                   </div>
                   <div className="text-xs text-[var(--text-secondary)] truncate">
                     {micStatus === 'ok'
-                      ? tr('Access is on and working', 'Ruxsat bor va ishlayapti')
+                      ? 'Access is on and working'
                       : micStatus === 'fail'
-                      ? tr('Tap to see how to allow it', "Ruxsat berish yo'lini ko'rish uchun bosing")
-                      : tr('Tap to check your microphone', 'Mikrofonni tekshirish uchun bosing')}
+                      ? 'Tap to see how to allow it'
+                      : 'Tap to check your microphone'}
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-[#64748B]" />
@@ -493,7 +457,7 @@ export default function Settings() {
         {section === 'mic' && (
           <div className="space-y-4">
             <p className="text-xs text-[var(--text-secondary)] px-1">
-              {tr("Check your microphone and sound before a call.", "Qo'ng'iroqdan oldin mikrofon va ovozni tekshiring.")}
+              {"Check your microphone and sound before a call."}
             </p>
 
             <Card className="p-6 border-[var(--border)] bg-[var(--surface)] rounded-2xl shadow-lg text-center flex flex-col items-center gap-4">
@@ -516,28 +480,28 @@ export default function Settings() {
               <div>
                 <h3 className="font-bold text-base text-[var(--text-primary)]">
                   {micStatus === 'ok'
-                    ? tr('Your microphone works', 'Mikrofon ishlayapti')
+                    ? 'Your microphone works'
                     : micStatus === 'testing'
-                    ? tr('Listening… Say something', 'Tinglanmoqda… Biror narsa deng')
+                    ? 'Listening… Say something'
                     : micStatus === 'fail'
-                    ? tr('No microphone access', "Mikrofonga ruxsat yo'q")
-                    : tr('Check your microphone', 'Mikrofonni tekshiring')}
+                    ? 'No microphone access'
+                    : 'Check your microphone'}
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-[260px]">
                   {micStatus === 'ok'
-                    ? tr('It is ready for voice calls.', "Ovozli qo'ng'iroqlarga tayyor.")
+                    ? 'It is ready for voice calls.'
                     : micStatus === 'testing'
-                    ? tr('Speak normally. The bars move with your voice.', 'Odatdagidek gapiring. Chiziqlar ovozingiz bilan harakatlanadi.')
+                    ? 'Speak normally. The bars move with your voice.'
                     : micStatus === 'fail'
-                    ? tr('Allow microphone access in Telegram or phone settings.', 'Telegram yoki telefon sozlamalarida mikrofonga ruxsat bering.')
-                    : tr('Tap the button below and say something.', 'Pastdagi tugmani bosing va biror narsa deng.')}
+                    ? 'Allow microphone access in Telegram or phone settings.'
+                    : 'Tap the button below and say something.'}
                 </p>
               </div>
 
               {micStatus === 'testing' && (
                 <div
                   className="w-full max-w-[240px] h-12 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] flex items-end justify-center gap-1 py-2"
-                  aria-label={tr("Live microphone input level", "Mikrofon ovoz darajasi")}
+                  aria-label={"Live microphone input level"}
                 >
                   {micBars.map((levelPct, idx) => (
                     <span
@@ -557,12 +521,12 @@ export default function Settings() {
                 {micStatus === 'testing' ? (
                   <>
                     <Square className="w-3.5 h-3.5 mr-2 fill-current" />
-                    {tr("Stop Test", "Testni to'xtatish")}
+                    {"Stop test"}
                   </>
                 ) : micStatus === 'ok' ? (
-                  tr('Test again', 'Qayta tekshirish')
+                  'Test again'
                 ) : (
-                  tr('Start test', 'Tekshirishni boshlash')
+                  'Start test'
                 )}
               </Button>
             </Card>
@@ -575,20 +539,20 @@ export default function Settings() {
             {[
               {
                 key: 'uiSounds' as const,
-                title: tr('Button sounds', 'Tugma ovozlari'),
-                desc: tr('Taps and confirmations', 'Bosish va tasdiqlash'),
+                title: 'Button sounds',
+                desc: 'Taps and confirmations',
                 test: playConfirmSound,
               },
               {
                 key: 'callSounds' as const,
-                title: tr('Call sounds', "Qo'ng'iroq ovozlari"),
-                desc: tr('Ringing, mute and call end', "Jiringlash, mikrofon va qo'ng'iroq tugashi"),
+                title: 'Call sounds',
+                desc: 'Ringing, mute and call end',
                 test: playPartnerJoinedSound,
               },
               {
                 key: 'notificationSounds' as const,
-                title: tr('Notification sounds', 'Bildirishnoma ovozlari'),
-                desc: tr('New messages and friend requests', "Yangi xabarlar va do'stlik so'rovlari"),
+                title: 'Notification sounds',
+                desc: 'New messages and friend requests',
                 test: playNotificationSound,
               },
             ].map((item) => {

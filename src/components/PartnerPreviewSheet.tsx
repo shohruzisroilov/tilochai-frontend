@@ -2,7 +2,6 @@ import { Crown, MessageCircle, PhoneCall, PhoneIncoming, ThumbsUp, X } from 'luc
 import Modal from './Modal';
 import Avatar from './Avatar';
 import { getLevelCode } from '../lib/utils';
-import { useTr } from '../i18n';
 import type { LobbyPartner } from '../types';
 
 interface PartnerPreviewSheetProps {
@@ -22,17 +21,16 @@ interface PartnerPreviewSheetProps {
  * Only fields the lobby already returns are shown, so opening it makes no request.
  */
 export default function PartnerPreviewSheet({ partner: p, ready, connecting, onClose, onCall }: PartnerPreviewSheetProps) {
-  const tr = useTr();
   if (!p) return null;
 
   const levelCode = getLevelCode(p.level);
   const isNew = p.talksCount === 0;
-  const gender = p.gender === 'female' ? tr('Female', 'Ayol') : p.gender === 'male' ? tr('Male', 'Erkak') : null;
+  const gender = p.gender === 'female' ? 'Female' : p.gender === 'male' ? 'Male' : null;
 
   const stats = [
-    { label: tr('Level', 'Daraja'), value: levelCode },
-    { label: tr('Talks', 'Suhbatlar'), value: String(p.talksCount) },
-    { label: tr('Liked', 'Ijobiy baho'), value: p.positivePct != null ? `${p.positivePct}%` : '—' },
+    { label: 'Level', value: levelCode },
+    { label: 'Talks', value: String(p.talksCount) },
+    { label: 'Liked', value: p.positivePct != null ? `${p.positivePct}%` : '—' },
   ];
 
   return (
@@ -50,7 +48,7 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
           type="button"
           onClick={onClose}
           className="w-9 h-9 rounded-full bg-[var(--surface-2)] text-[var(--text-secondary)] flex items-center justify-center"
-          aria-label={tr('Close', 'Yopish')}
+          aria-label={'Close'}
         >
           <X size={18} />
         </button>
@@ -63,9 +61,9 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
           {p.displayName}
         </h2>
         <p className="text-sm text-[var(--text-secondary)]">
-          <span className="text-[var(--success)] font-semibold">● {ready ? tr('Searching now', 'Hozir qidiryapti') : tr('Online', 'Onlayn')}</span>
+          <span className="text-[var(--success)] font-semibold">● {ready ? 'Searching now' : 'Online'}</span>
           {gender && <> · {gender}</>}
-          {p.isFriend && <> · {tr('Your friend', "Do'stingiz")}</>}
+          {p.isFriend && <> · {'Your friend'}</>}
         </p>
       </div>
 
@@ -80,15 +78,12 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
 
       {isNew ? (
         <p className="mt-4 rounded-2xl bg-[var(--success-bg)] px-4 py-3 text-sm text-[var(--text-primary)]">
-          {tr(
-            'This will be one of their first talks. Be kind — everyone starts somewhere.',
-            "Bu uning ilk suhbatlaridan biri bo'ladi. Unga mehribon bo'ling — hamma shunday boshlagan."
-          )}
+          {'They are new here. Be kind. Everyone starts somewhere.'}
         </p>
       ) : p.positivePct != null && p.positivePct >= 80 ? (
         <p className="mt-4 rounded-2xl bg-[var(--primary-subtle)] px-4 py-3 text-sm text-[var(--text-primary)] flex items-center gap-2">
           <ThumbsUp size={16} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
-          {tr('People enjoy talking with this partner.', 'Odamlar bu sherik bilan gaplashishni yoqtiradi.')}
+          {'People like talking with them.'}
         </p>
       ) : null}
 
@@ -101,12 +96,12 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
         }`}
       >
         {ready ? <PhoneIncoming size={20} aria-hidden="true" /> : <PhoneCall size={20} aria-hidden="true" />}
-        {ready ? tr('Talk now', 'Hozir gaplashish') : tr('Call', "Qo'ng'iroq qilish")}
+        {ready ? 'Talk now' : 'Call'}
       </button>
       {!ready && (
         <p className="mt-2 text-center text-xs text-[var(--text-tertiary)] flex items-center justify-center gap-1">
           <MessageCircle size={13} aria-hidden="true" />
-          {tr('They get a call invite and can accept or skip.', "Unga taklif boradi, u qabul qilishi yoki o'tkazib yuborishi mumkin.")}
+          {'They get your call and can say yes or no.'}
         </p>
       )}
     </Modal>

@@ -98,7 +98,7 @@ api.interceptors.response.use(
         store.setToken(null);
         store.setUser(null);
         store.setAppError(
-          translate(undefined, expired ? 'auth.expired' : 'auth.error'),
+          translate(expired ? 'auth.expired' : 'auth.error'),
           expired ? 'reopen' : 'reload'
         );
         return Promise.reject(err);
@@ -110,7 +110,7 @@ api.interceptors.response.use(
     // no explanation. Say what happened once, and stop the session.
     if (status === 403 && err.response?.data?.banned) {
       // Matn foydalanuvchi o'chirilishidan oldin olinadi: til darajaga qarab tanlanadi.
-      const message = translate(undefined, 'auth.banned');
+      const message = translate('auth.banned');
       const store = useAppStore.getState();
       store.clearSession();
       store.setToken(null);

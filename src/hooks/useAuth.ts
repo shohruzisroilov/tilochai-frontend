@@ -110,7 +110,7 @@ export function useAuth() {
             initData = `test:${userId}`;
           } else {
             setPendingStartParam(startParam);
-            setAppError(translate(undefined, 'auth.notInTelegram'), 'open_telegram');
+            setAppError(translate('auth.notInTelegram'), 'open_telegram');
             return;
           }
         }
@@ -172,7 +172,6 @@ export function useAuth() {
         else if (friendIdParam) navigate('friend_chat', { friendId: friendIdParam });
         else navigate('home');
       } catch (err: any) {
-        const tgLang = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code;
         const status = err?.response?.status;
         const serverMsg = err?.response?.data?.error || err?.response?.data?.message;
         const code = err?.response?.data?.code;
@@ -185,7 +184,7 @@ export function useAuth() {
         // contact, not a generic "could not sign in" that reads as a bug and sends
         // them round the retry loop forever.
         if (status === 403 || err?.response?.data?.banned) {
-          setAppError(translate(tgLang, 'auth.banned'));
+          setAppError(translate('auth.banned'));
           return;
         }
 
@@ -195,18 +194,18 @@ export function useAuth() {
         // the same stale signature back, so the usual "try again" is a loop with no
         // exit. Closing is what produces a fresh launch, so that is what is offered.
         if (code === 'INITDATA_EXPIRED') {
-          setAppError(translate(tgLang, 'auth.expired'), 'reopen');
+          setAppError(translate('auth.expired'), 'reopen');
           return;
         }
 
         if (err?.message?.includes('Telegram')) {
           setAppError(err.message);
         } else if (serverMsg) {
-          setAppError(`${translate(tgLang, 'auth.error')} (${serverMsg})`);
+          setAppError(`${translate('auth.error')} (${serverMsg})`);
         } else if (err?.message) {
-          setAppError(`${translate(tgLang, 'auth.error')} (${err.message})`);
+          setAppError(`${translate('auth.error')} (${err.message})`);
         } else {
-          setAppError(translate(tgLang, 'auth.error'));
+          setAppError(translate('auth.error'));
         }
       } finally {
         setAuthLoading(false);

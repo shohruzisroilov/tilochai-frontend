@@ -4,7 +4,6 @@ import Avatar from './Avatar';
 import { LEVEL_CODES } from '../lib/utils';
 import { tapHaptic } from '../utils/haptics';
 
-import { useTr } from '../i18n';
 const QUICK_STARTERS = ['Free to talk now?', "Let's practice!", 'In 10 mins?'];
 
 function formatMsgTime(iso?: string): string {
@@ -56,7 +55,6 @@ export default function FriendChatView({
   onUnfriend,
   onSend,
 }: FriendChatViewProps) {
-  const tr = useTr();
   return (
     <div className="fixed inset-0 w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-[var(--bg)]">
       <header className="flex items-center justify-between gap-2.5 px-3.5 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] bg-[var(--surface)] border-b border-[var(--border)] shrink-0">
@@ -68,7 +66,7 @@ export default function FriendChatView({
               onClose();
             }}
             className="w-11 h-11 rounded-full flex items-center justify-center bg-[var(--surface-2)] text-[var(--text-primary)] shrink-0"
-            aria-label={tr("Back to chats", "Chatlarga qaytish")}
+            aria-label={"Back to chats"}
           >
             <ArrowLeft size={18} />
           </button>
@@ -93,7 +91,7 @@ export default function FriendChatView({
             </div>
             <div className="text-[11px] font-medium flex items-center gap-1.5">
               <span className={activeFriend.online ? 'text-emerald-500 font-bold' : 'text-[var(--text-secondary)]'}>
-                {activeFriend.online ? tr('Online now', 'Hozir onlayn') : tr('Offline', 'Oflayn')}
+                {activeFriend.online ? 'Online now' : 'Offline'}
               </span>
               {activeFriend.level ? (
                 <span className="text-[var(--text-tertiary)]">· {LEVEL_CODES[activeFriend.level] || ''}</span>
@@ -111,7 +109,7 @@ export default function FriendChatView({
               className="h-9 px-3.5 rounded-full bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
             >
               <PhoneCall size={14} />
-              <span>{tr("Call", "Qo'ng'iroq")}</span>
+              <span>{"Call"}</span>
             </button>
           )}
           {confirmUnfriend ? (
@@ -120,14 +118,14 @@ export default function FriendChatView({
               onClick={onUnfriend}
               className="h-9 px-3 rounded-full bg-rose-500/15 text-rose-500 text-xs font-bold"
             >
-              {tr("Remove?", "O'chirilsinmi?")}
+              {"Remove?"}
             </button>
           ) : (
             <button
               type="button"
               onClick={() => setConfirmUnfriend(true)}
               className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--surface-2)]"
-              aria-label={tr("Remove friend", "Do'stni o'chirish")}
+              aria-label={"Remove friend"}
             >
               <UserMinus size={16} />
             </button>
@@ -138,7 +136,7 @@ export default function FriendChatView({
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-2.5">
         {chatLoading ? (
-          <div className="text-center text-xs text-[var(--text-secondary)] py-12">{tr("Loading chat…", "Chat yuklanmoqda…")}</div>
+          <div className="text-center text-xs text-[var(--text-secondary)] py-12">{"Loading chat…"}</div>
         ) : messages.length === 0 ? (
           <div className="text-center py-12 px-6 space-y-2">
             <p className="text-sm font-bold text-[var(--text-primary)]">
@@ -146,8 +144,8 @@ export default function FriendChatView({
             </p>
             <p className="text-xs text-[var(--text-secondary)]">
               {activeFriend.online
-                ? tr('Online now. Tap Call or send a message.', "Hozir onlayn. Qo'ng'iroq qiling yoki xabar yozing.")
-                : tr('Offline now. Leave a message for later.', 'Hozir oflayn. Keyinroq uchun xabar qoldiring.')}
+                ? 'Online now. Call or say hi!'
+                : 'Offline now. Leave a message. They will see it later.'}
             </p>
           </div>
         ) : (
@@ -205,14 +203,14 @@ export default function FriendChatView({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             maxLength={1000}
-            placeholder={tr("Write a message…", "Xabar yozing…")}
+            placeholder={"Write a message…"}
             className="flex-1 min-w-0 h-11 px-4 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
           />
           <button
             type="submit"
             disabled={sending || !draft.trim()}
             className="w-11 h-11 rounded-full bg-[var(--brand)] text-white flex items-center justify-center shrink-0 disabled:opacity-40 active:scale-95 transition-transform"
-            aria-label={tr("Send message", "Yuborish")}
+            aria-label={"Send message"}
           >
             <Send size={17} />
           </button>

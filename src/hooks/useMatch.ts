@@ -14,15 +14,15 @@ function micErrorMessage(err: any) {
   switch (err?.name) {
     case 'NotAllowedError':
     case 'SecurityError':
-      return translate(undefined, 'mic.denied');
+      return translate('mic.denied');
     case 'NotFoundError':
     case 'OverconstrainedError':
-      return translate(undefined, 'mic.notFound');
+      return translate('mic.notFound');
     case 'NotReadableError':
     case 'AbortError':
-      return translate(undefined, 'mic.busy');
+      return translate('mic.busy');
     default:
-      return translate(undefined, 'mic.unsupported');
+      return translate('mic.unsupported');
   }
 }
 

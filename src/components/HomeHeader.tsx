@@ -1,5 +1,5 @@
 import Avatar from './Avatar';
-import { useT, useTr } from '../i18n';
+import { useT } from '../i18n';
 import { Flame, ChevronDown, Clock, Crown } from 'lucide-react';
 import { User } from '../types';
 import useAppStore from '../store/useAppStore';
@@ -18,7 +18,6 @@ export default function HomeHeader({
   doneToday = false,
 }: HomeHeaderProps) {
   const t = useT();
-  const tr = useTr();
   const navigate = useAppStore((s) => s.navigate);
 
   const level = user?.level || 1;
@@ -71,7 +70,7 @@ export default function HomeHeader({
               type="button"
               className="hh__pill hh__pill--time"
               onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
-              aria-label={tr("Unlimited speaking", "Cheksiz suhbat")}
+              aria-label={"Unlimited speaking"}
             >
               <Clock size={12} className="text-[var(--accent-cyan)]" />
               <span className="hh__pill-text">∞</span>
@@ -81,10 +80,10 @@ export default function HomeHeader({
               type="button"
               className={`hh__pill hh__pill--time ${availableMinutes <= 3 ? 'hh__pill--low' : ''}`}
               onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
-              aria-label={tr("Available minutes today", "Bugungi daqiqalar")}
+              aria-label={"Available minutes today"}
             >
               <Clock size={12} style={{ color: availableMinutes <= 3 ? 'var(--warning)' : 'var(--accent-cyan)' }} />
-              <span className="hh__pill-text">{availableMinutes}{tr('m', ' daq')}</span>
+              <span className="hh__pill-text">{availableMinutes}{'m'}</span>
             </button>
           )}
 
@@ -93,10 +92,10 @@ export default function HomeHeader({
               type="button"
               className={`hh__pill hh__pill--streak ${doneToday ? 'hh__pill--streak-active' : ''}`}
               onClick={() => { tapHaptic('light'); navigate('profile'); }}
-              aria-label={tr("Speaking streak", "Ketma-ket kunlar")}
+              aria-label={"Speaking streak"}
             >
               <Flame size={13} strokeWidth={2.5} className="hh__flame-icon" />
-              <span className="hh__pill-text">{shown}{tr('d', ' kun')}</span>
+              <span className="hh__pill-text">{shown}{'d'}</span>
             </button>
           )}
         </div>

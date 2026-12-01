@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { rateSession, sendFriendRequest, trackEvent, getMe } from '../api/endpoints';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
-import { useT, useTr } from '../i18n';
+import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
 import { playStarSound } from '../utils/audio';
 import ReportSheet from '../components/ReportSheet';
@@ -11,11 +11,10 @@ import { getDailyQuota } from '../lib/utils';
 import { Check, Flag, PartyPopper, LogOut, Clock, UserPlus, Gift } from 'lucide-react';
 
 function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) => void }) {
-  const tr = useTr();
   const isUp = value >= 4;
   const isDown = value > 0 && value < 4;
   return (
-    <div className="grid grid-cols-2 gap-3 w-full max-w-[260px] mx-auto" role="radiogroup" aria-label={tr('Rating', 'Baho')}>
+    <div className="grid grid-cols-2 gap-3 w-full max-w-[260px] mx-auto" role="radiogroup" aria-label={'Rating'}>
       <button
         type="button"
         role="radio"
@@ -28,7 +27,7 @@ function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) 
         }`}
       >
         <span className="text-xl leading-none">👍</span>
-        <span>{tr('Good', 'Yaxshi')}</span>
+        <span>{'Good'}</span>
       </button>
       <button
         type="button"
@@ -42,7 +41,7 @@ function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) 
         }`}
       >
         <span className="text-xl leading-none">👎</span>
-        <span>{tr('Bad', 'Yomon')}</span>
+        <span>{'Bad'}</span>
       </button>
     </div>
   );
@@ -52,7 +51,6 @@ export default function SessionEnd() {
   const { user, session, screenParams, navigate, clearSession, setMatchingStatus } = useAppStore();
   const { dailyLimit } = getDailyQuota(user);
   const t = useT();
-  const tr = useTr();
   const [progress, setProgress] = useState<{ total_sessions: number; total_minutes: number; streakCount: number } | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -162,10 +160,7 @@ export default function SessionEnd() {
           </h2>
           <p>
             {reason === 'daily_limit'
-              ? tr(
-                  `Your free ${dailyLimit} minutes for today are used. New minutes come tomorrow. Need more now? Invite a friend (you both get +15 min) or get Premium.`,
-                  `Bugungi ${dailyLimit} daqiqalik bepul vaqtingiz tugadi. Yangi daqiqalar ertaga keladi. Hozir kerakmi? Do'st taklif qiling (ikkalangizga +15 daq) yoki Premium oling.`
-                )
+              ? `Great practice! Today's ${dailyLimit} free minutes are done. New minutes come tomorrow. Want more now? Invite a friend (+15 min for both) or get Premium.`
               : reason === 'partner_left'
                 ? t('se.partnerLeftDesc', { name: partnerName })
                 : t('se.greatConv', { name: partnerName })}
@@ -188,30 +183,30 @@ export default function SessionEnd() {
         {/* Progress: suhbatdan keyin "nimaga erishdim?" degan savolga javob va ertaga qaytishga
             sabab (streak). Suhbat yozilgach /me dan yangi raqamlar olinadi. */}
         {progress && progress.total_sessions > 0 && (
-          <div className="end-progress fade-up" aria-label={tr('Your progress', 'Natijangiz')}>
-            <div className="end-progress__title">{tr('Your progress', 'Natijangiz')}</div>
+          <div className="end-progress fade-up" aria-label={'Your progress'}>
+            <div className="end-progress__title">{'Your progress'}</div>
             <div className="end-progress__row">
               {progress.streakCount > 0 && (
                 <div className="end-progress__item">
                   <span className="end-progress__val">🔥 {progress.streakCount}</span>
                   <span className="end-progress__lbl">
-                    {progress.streakCount === 1 ? tr('day in a row', 'kun ketma-ket') : tr('days in a row', 'kun ketma-ket')}
+                    {progress.streakCount === 1 ? 'day in a row' : 'days in a row'}
                   </span>
                 </div>
               )}
               <div className="end-progress__item">
                 <span className="end-progress__val">{progress.total_minutes}</span>
-                <span className="end-progress__lbl">{tr('minutes spoken', 'daqiqa gapirdingiz')}</span>
+                <span className="end-progress__lbl">{'minutes spoken'}</span>
               </div>
               <div className="end-progress__item">
                 <span className="end-progress__val">{progress.total_sessions}</span>
-                <span className="end-progress__lbl">{tr('talks', 'suhbat')}</span>
+                <span className="end-progress__lbl">{'talks'}</span>
               </div>
             </div>
             <p className="end-progress__hint">
               {progress.streakCount > 0
-                ? tr('Come back tomorrow to keep your streak.', 'Ketma-ketlikni uzmaslik uchun ertaga ham keling.')
-                : tr('Talk again tomorrow to start a streak.', 'Ertaga ham gaplashsangiz, ketma-ketlik boshlanadi.')}
+                ? 'Come back tomorrow. Don’t lose your streak!'
+                : 'Talk again tomorrow and start a streak.'}
             </p>
           </div>
         )}
@@ -240,7 +235,7 @@ export default function SessionEnd() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold active:scale-95 transition-transform"
                 >
                   <Gift size={13} />
-                  <span>{tr("Enjoyed it? Invite a friend (+15 min)", "Yoqdimi? Do'st taklif qiling (+15 daq)")}</span>
+                  <span>{"Enjoyed it? Invite a friend (+15 min)"}</span>
                 </button>
               )}
             </div>
@@ -279,22 +274,22 @@ export default function SessionEnd() {
               {friendStatus === 'accepted' ? (
                 <>
                   <Check size={16} />
-                  <span>{tr("Friend Added", "Do'st qo'shildi")}</span>
+                  <span>{"Friend added"}</span>
                 </>
               ) : friendStatus === 'pending' ? (
                 <>
                   <Check size={16} />
-                  <span>{tr("Friend Request Sent", "Do'stlik so'rovi yuborildi")}</span>
+                  <span>{"Request sent"}</span>
                 </>
               ) : (
                 <>
                   <UserPlus size={16} />
-                  <span>{friendStatus === 'sending' ? t('se.submitting') : tr('Add friend', "Do'st qo'shish")}</span>
+                  <span>{friendStatus === 'sending' ? t('se.submitting') : 'Add friend'}</span>
                 </>
               )}
             </button>
           )}
-          <button className="btn-secondary" style={{ marginTop: 8 }} onClick={handleGoHome}>{tr("Back to Home", "Bosh sahifaga")}</button>
+          <button className="btn-secondary" style={{ marginTop: 8 }} onClick={handleGoHome}>{"Back home"}</button>
         </div>
 
         {(reportDone ? (

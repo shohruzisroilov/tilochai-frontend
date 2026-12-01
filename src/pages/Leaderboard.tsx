@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getLeaderboard } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
-import { useT, useTr } from '../i18n';
+import { useT } from '../i18n';
 import { selectionHaptic } from '../utils/haptics';
 import { LEVEL_CODES as LEVEL_CODE } from '../lib/utils';
 import Avatar from '../components/Avatar';
@@ -62,7 +62,6 @@ const LEADERBOARD_STALE_MS = 60_000;
 const scopeFetchedAt: Record<string, number> = {};
 
 export default function Leaderboard() {
-  const tr = useTr();
   const user = useAppStore((s) => s.user);
   const leaderboardCache = useAppStore((s) => s.leaderboardCache);
   const setLeaderboardScope = useAppStore((s) => s.setLeaderboardScope);
@@ -168,7 +167,7 @@ export default function Leaderboard() {
       <div className="mx-4 mt-2.5 mb-1 px-4 py-3 rounded-2xl bg-gradient-to-r from-[var(--brand)] to-[#4B1FD6] text-white flex items-center gap-3 shadow-sm">
         <Trophy size={18} className="shrink-0 opacity-95" />
         <span className="text-xs font-bold leading-snug">
-          {tr("Have a talk to get into the ranking.", "Reytingga kirish uchun suhbat qiling.")}
+          {"One talk puts you on the list."}
         </span>
       </div>
 

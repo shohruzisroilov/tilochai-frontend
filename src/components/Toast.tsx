@@ -1,11 +1,8 @@
 import { useEffect } from 'react';
 import useAppStore from '../store/useAppStore';
-import { useLang } from '../i18n';
-import { localizeMessage } from '../i18n/messages';
 
 export default function Toast() {
   const appError = useAppStore((s) => s.appError);
-  const lang = useLang();
   const setAppError = useAppStore((s) => s.setAppError);
 
   useEffect(() => {
@@ -16,20 +13,14 @@ export default function Toast() {
 
   if (!appError) return null;
 
-  // Asl va tarjima qilingan matn birga tekshiriladi: ba'zi joylar (Chat.tsx) xabarni
-  // allaqachon o'zbekcha uzatadi va u ilgari xato (qizil) sifatida ko'rinardi.
-  const lower = `${appError} ${localizeMessage(appError, 'uz')}`.toLowerCase();
+  const lower = appError.toLowerCase();
   const isSuccess =
     lower.includes('added') ||
     lower.includes('sent') ||
     lower.includes('now your friend') ||
     lower.includes('unblocked') ||
     lower.includes('saved') ||
-    lower.includes('copied') ||
-    lower.includes("qo'shildi") ||
-    lower.includes('yuborildi') ||
-    lower.includes("blokdan chiqarildi") ||
-    lower.includes('saqlandi');
+    lower.includes('copied');
   const isInfo = !isSuccess && lower.includes(': ');
   const dotColor = isSuccess
     ? 'var(--success)'
@@ -49,7 +40,7 @@ export default function Toast() {
           className="toast-bar__dot"
           style={{ background: dotColor, boxShadow: `0 0 6px ${dotColor}` }}
         />
-        <span className="toast-bar__text">{localizeMessage(appError, lang)}</span>
+        <span className="toast-bar__text">{appError}</span>
       </div>
       <style>{`
         .toast-bar {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useT, useTr } from '../i18n';
+import { useT } from '../i18n';
 import { Message } from '../types';
 
 function msgTime(d: string) {
@@ -24,7 +24,6 @@ export default function ChatOverlay({
   sendTyping,
 }: ChatOverlayProps) {
   const t = useT();
-  const tr = useTr();
   const [input, setInput] = useState('');
   const messagesRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -92,7 +91,7 @@ export default function ChatOverlay({
     <div className="chat-overlay">
       <div className="chat-overlay__header">
         <span className="chat-overlay__title">{t('co.title')}</span>
-        <button className="chat-overlay__close" onClick={onClose} aria-label={tr("Close chat", "Chatni yopish")}>
+        <button className="chat-overlay__close" onClick={onClose} aria-label={"Close chat"}>
           <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
@@ -147,7 +146,7 @@ export default function ChatOverlay({
           className={`chat-overlay__send${input.trim() ? ' active' : ''}`}
           onClick={handleSend}
           disabled={!input.trim()}
-          aria-label={tr("Send", "Yuborish")}
+          aria-label={"Send"}
         >
           <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
             <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />

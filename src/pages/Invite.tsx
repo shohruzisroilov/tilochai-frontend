@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getInvite } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
-import { useT, useTr } from '../i18n';
+import { useT } from '../i18n';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 import { ArrowLeft, Check, Copy, Gift, RotateCcw, Send } from 'lucide-react';
 import { Card } from '../components/ui/card';
@@ -10,7 +10,6 @@ import { Button } from '../components/ui/button';
 
 export default function Invite() {
   const t = useT();
-  const tr = useTr();
   const { invite, setInvite, navigate, screenParams, setUser } = useAppStore();
 
   useTelegramBackButton(() => navigate(screenParams?.from || 'profile'));
@@ -115,7 +114,7 @@ export default function Invite() {
               className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--text-primary)] font-bold active:scale-95 transition-transform"
             >
               <RotateCcw size={14} />
-              <span>{tr("Retry", "Qayta urinish")}</span>
+              <span>{"Retry"}</span>
             </button>
           </div>
         ) : (
@@ -128,7 +127,7 @@ export default function Invite() {
               </div>
               <div className="w-px h-8 bg-[var(--border)]" />
               <div className="flex flex-col items-center gap-0.5">
-                <span className="text-2xl font-black text-[#34D399] font-mono">{loaded ? `+${invite?.bonusMinutes ?? count * 15}${tr('m', ' daq')}` : '-'}</span>
+                <span className="text-2xl font-black text-[#34D399] font-mono">{loaded ? `+${invite?.bonusMinutes ?? count * 15}${'m'}` : '-'}</span>
                 <span className="text-xs text-[var(--text-secondary)] font-semibold">{t('im.daysEarned')}</span>
               </div>
             </Card>

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import useAppStore from '../store/useAppStore';
 import { useSocket } from '../hooks/useSocket';
 import { PART1, PART3, topicsForPart, findTopic } from '../constants/speakingTopics';
-import { useT, useTr } from '../i18n';
+import { useT } from '../i18n';
 import { selectionHaptic, tapHaptic, notifyHaptic } from '../utils/haptics';
 import { playNewQuestionSound, playStarSound, playTimerDoneSound, playTapSound } from '../utils/audio';
 import {
@@ -68,7 +68,6 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
   } = useAppStore();
   const { changeSpeakingTopic } = useSocket();
   const t = useT();
-  const tr = useTr();
 
   const [view, setView] = useState<'parts' | 'topics' | 'questions' | 'saved'>('parts');
   const [browsePart, setBrowsePart] = useState(speakingPart || 1);
@@ -282,11 +281,11 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
               <span className="sq-featured__icon">
                 <MessageSquare size={16} />
               </span>
-              <span className="sq-featured__heading">{tr("Today's Question", "Bugungi savol")}</span>
+              <span className="sq-featured__heading">{"Today's Question"}</span>
             </div>
             <button className="sq-featured__new-btn" onClick={pickNewQuestion}>
               <RotateCcw size={13} />
-              <span>{tr("New Question", "Yangi savol")}</span>
+              <span>{"New Question"}</span>
             </button>
           </div>
 
@@ -321,7 +320,7 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
               onClick={toggleFeaturedSave}
             >
               <Star size={14} fill={isFeaturedSaved ? 'currentColor' : 'none'} strokeWidth={1.8} />
-              <span>{isFeaturedSaved ? tr('Saved', 'Saqlandi') : tr('Save', 'Saqlash')}</span>
+              <span>{isFeaturedSaved ? 'Saved' : 'Save'}</span>
             </button>
           </div>
         </div>
@@ -370,8 +369,8 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
             </div>
             <div className="sq-card__bottom">
               <div className="sq-card__text">
-                <span className="sq-card__title">{tr("Saved", "Saqlanganlar")}</span>
-                <span className="sq-card__desc">{tr("Your favourites", "Sevimlilar")}</span>
+                <span className="sq-card__title">{"Saved"}</span>
+                <span className="sq-card__desc">{"Your favourites"}</span>
               </div>
               <div className="sq-card__arrow">
                 <ArrowRight size={13} />
@@ -413,7 +412,7 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
                 <button
                   className="sq-star sq-star--on"
                   onClick={() => toggleSave(s)}
-                  aria-label={tr("Unsave", "Olib tashlash")}
+                  aria-label={"Unsave"}
                 >
                   <Star size={17} fill="currentColor" strokeWidth={0} />
                 </button>
@@ -512,7 +511,7 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
                   savedAt: new Date().toISOString(),
                 })
               }
-              aria-label={tr("Save", "Saqlash")}
+              aria-label={"Save"}
             >
               <Star size={17} fill={isSaved(2, topic.id, 0) ? 'currentColor' : 'none'} strokeWidth={1.75} />
             </button>
@@ -544,7 +543,7 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
                   {t('sq.pause')}
                 </button>
               )}
-              <button className="sq-tbtn sq-tbtn--reset" onClick={resetTimer} aria-label={tr("Reset", "Qaytarish")}>
+              <button className="sq-tbtn sq-tbtn--reset" onClick={resetTimer} aria-label={"Reset"}>
                 ↺
               </button>
             </div>
@@ -575,7 +574,7 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
                       savedAt: new Date().toISOString(),
                     })
                   }
-                  aria-label={tr("Save", "Saqlash")}
+                  aria-label={"Save"}
                 >
                   <Star size={17} fill={saved ? 'currentColor' : 'none'} strokeWidth={1.75} />
                 </button>

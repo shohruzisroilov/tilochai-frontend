@@ -1,7 +1,6 @@
 import { Crown, PhoneCall, PhoneIncoming } from 'lucide-react';
 import Avatar from './Avatar';
 import { getLevelCode } from '../lib/utils';
-import { useTr } from '../i18n';
 import type { LobbyPartner } from '../types';
 
 interface LobbyPartnerRowProps {
@@ -27,10 +26,9 @@ interface LobbyPartnerRowProps {
  * inside a button is invalid HTML and screen readers announce it unpredictably.
  */
 export default function LobbyPartnerRow({ partner: p, variant, connecting, onCall, onOpen }: LobbyPartnerRowProps) {
-  const tr = useTr();
   const isNew = p.talksCount === 0;
   const levelCode = getLevelCode(p.level);
-  const gender = p.gender === 'female' ? tr('Female', 'Ayol') : p.gender === 'male' ? tr('Male', 'Erkak') : null;
+  const gender = p.gender === 'female' ? 'Female' : p.gender === 'male' ? 'Male' : null;
   const ready = variant === 'ready';
 
   return (
@@ -39,12 +37,12 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
         type="button"
         onClick={() => onOpen(p)}
         className="flex items-center gap-3 min-w-0 flex-1 text-left rounded-xl active:opacity-70 transition-opacity"
-        aria-label={tr(`${p.displayName}, level ${levelCode}. Open profile`, `${p.displayName}, ${levelCode} daraja. Profilni ochish`)}
+        aria-label={`${p.displayName}, level ${levelCode}. Open profile`}
       >
         <div className="flex flex-col items-center gap-1 shrink-0">
           <Avatar name={p.displayName} avatarUrl={p.avatarUrl ?? undefined} size={52} isPremium={p.isPremium} levelCode={levelCode} />
           <span className="text-[11px] font-semibold text-[var(--success)] leading-none">
-            {ready ? tr('searching', 'qidiryapti') : tr('online', 'onlayn')}
+            {ready ? 'searching' : 'online'}
           </span>
         </div>
 
@@ -54,13 +52,13 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
             <span className="text-[15px] font-bold text-[var(--text-primary)] truncate">{p.displayName}</span>
             {p.isFriend && (
               <span className="shrink-0 px-1.5 py-0.5 rounded-md bg-[var(--primary-subtle)] text-[var(--primary)] text-[11px] font-bold leading-none">
-                {tr('Friend', "Do'st")}
+                {'Friend'}
               </span>
             )}
           </div>
           <div className="text-[13px] text-[var(--text-secondary)] truncate">
             {isNew ? (
-              <span className="font-semibold text-[var(--success)]">{tr('New here', 'Yangi')}</span>
+              <span className="font-semibold text-[var(--success)]">{'New here'}</span>
             ) : p.positivePct != null ? (
               <span>👍 {p.positivePct}%</span>
             ) : null}
@@ -68,7 +66,7 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
           </div>
           {!isNew && (
             <div className="text-[13px] text-[var(--text-tertiary)]">
-              {tr(`${p.talksCount} talks`, `${p.talksCount} ta suhbat`)}
+              {`${p.talksCount} talks`}
             </div>
           )}
         </div>
@@ -80,7 +78,7 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
         onClick={() => onCall(p)}
         // Fixed width so "Talk now" and "Call" rows keep their buttons in one column.
         className="flex flex-col items-center gap-1 shrink-0 w-[76px] active:scale-95 transition-transform disabled:opacity-55"
-        aria-label={ready ? tr(`Talk now with ${p.displayName}`, `${p.displayName} bilan hozir gaplashish`) : tr(`Call ${p.displayName}`, `${p.displayName} ga qo'ng'iroq`)}
+        aria-label={ready ? `Talk now with ${p.displayName}` : `Call ${p.displayName}`}
       >
         <span
           className={`w-12 h-12 rounded-full text-white flex items-center justify-center ${
@@ -90,7 +88,7 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
           {ready ? <PhoneIncoming size={20} aria-hidden="true" /> : <PhoneCall size={20} aria-hidden="true" />}
         </span>
         <span className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wide">
-          {ready ? tr('Talk now', 'Gaplashish') : tr('Call', "Qo'ng'iroq")}
+          {ready ? 'Talk now' : 'Call'}
         </span>
       </button>
     </li>

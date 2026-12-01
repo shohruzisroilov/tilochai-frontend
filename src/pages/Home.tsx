@@ -7,7 +7,7 @@ import {
 } from '../api/endpoints';
 import { useShallow } from 'zustand/react/shallow';
 import useAppStore from '../store/useAppStore';
-import { useT, useTr } from '../i18n';
+import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
 import { getDailyQuota } from '../lib/utils';
 import { ensureMicPermission } from '../hooks/useMatch';
@@ -64,7 +64,6 @@ export default function Home() {
     }))
   );
   const t = useT();
-  const tr = useTr();
 
   const isFemale = user?.gender === 'female';
   const womenOnly = isFemale && partnerPref === 'female';
@@ -197,7 +196,7 @@ export default function Home() {
             className="shrink-0 h-9 px-3.5 rounded-full text-xs font-bold bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)] inline-flex items-center gap-1.5 active:scale-95 transition-transform"
           >
             <SlidersHorizontal size={14} className="text-[var(--primary)]" />
-            <span>{tr("Filter", "Filtr")}</span>
+            <span>{"Filter"}</span>
           </button>
           {isFemale && (
             <button
@@ -225,7 +224,7 @@ export default function Home() {
         <section className="space-y-3" aria-labelledby="lobby-online-title">
           <div className="flex items-center justify-between gap-2">
             <h2 id="lobby-online-title" className="text-[17px] font-extrabold text-[var(--text-primary)] tracking-tight">
-              {tr("Online now", "Hozir onlayn")}
+              {"Online now"}
               {lobbyPartners.length > 0 && (
                 <span className="ml-1.5 text-[var(--text-tertiary)] font-bold">{lobbyPartners.length}</span>
               )}
@@ -234,7 +233,7 @@ export default function Home() {
               type="button"
               onClick={refreshLobby}
               className="w-10 h-10 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] inline-flex items-center justify-center active:scale-95 transition-transform"
-              aria-label={tr("Refresh list", "Ro'yxatni yangilash")}
+              aria-label={"Refresh list"}
             >
               <RefreshCw size={17} className={lobbyRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
             </button>
@@ -246,18 +245,18 @@ export default function Home() {
                 <Users size={18} aria-hidden="true" />
               </div>
               <p className="text-sm font-bold text-[var(--text-primary)]">
-                {tr("No one is free right now", "Hozir hech kim bo'sh emas")}
+                {"No one is free right now"}
               </p>
               <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
-                {tr('That is normal. Tap “Find a partner” and wait a little. We connect you as soon as someone at your level joins. Most people practice in the evening.', "Bu odatiy hol. “Sherik topish” ni bosing va biroz kuting. Darajangizdagi odam qo'shilishi bilan ulaymiz. Ko'pchilik kechqurun mashq qiladi.")}
+                {'Tap “Find a partner” and wait a little. We connect you when someone at your level joins. Evenings are the busiest.'}
               </p>
               {/* Yangi foydalanuvchi uchun: bo'sh ro'yxat "ilova ishlamayapti" deb o'qilmasin,
                   birinchi suhbat qanday o'tishini qisqa aytamiz (docs/dizayn/audit.md). */}
               {(stats?.total_sessions || 0) === 0 && (
                 <ol className="text-left text-[13px] text-[var(--text-secondary)] leading-relaxed space-y-1 pt-1 max-w-[280px] mx-auto">
-                  <li><b className="text-[var(--text-primary)]">1.</b> {tr("Voice only. No camera.", "Faqat ovoz. Kamera shart emas.")}</li>
-                  <li><b className="text-[var(--text-primary)]">2.</b> {tr("Questions on the screen help you start.", "Ekrandagi savollar boshlashga yordam beradi.")}</li>
-                  <li><b className="text-[var(--text-primary)]">3.</b> {tr("Mistakes are OK. Everyone here is practicing.", "Xato qilish mumkin. Bu yerda hamma mashq qilyapti.")}</li>
+                  <li><b className="text-[var(--text-primary)]">1.</b> {"Voice only. No camera."}</li>
+                  <li><b className="text-[var(--text-primary)]">2.</b> {"Questions on the screen help you start."}</li>
+                  <li><b className="text-[var(--text-primary)]">3.</b> {"Mistakes are OK. Everyone here is learning."}</li>
                 </ol>
               )}
             </div>
@@ -296,7 +295,7 @@ export default function Home() {
           }}
         >
           <Sparkles size={17} />
-          <span>{tr("Find a partner", "Sherik topish")}</span>
+          <span>{"Find a partner"}</span>
         </button>
       </div>
 
@@ -317,12 +316,12 @@ export default function Home() {
       <Modal
         isOpen={Boolean(connectingId)}
         dismissible={false}
-        label={tr('Connecting', 'Ulanmoqda')}
+        label={'Connecting'}
         className="w-full max-w-xs mx-4 rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 text-center shadow-2xl space-y-2.5"
       >
-        <h3 className="text-lg font-extrabold text-[var(--text-primary)]">{tr("Connecting", "Ulanmoqda")}</h3>
+        <h3 className="text-lg font-extrabold text-[var(--text-primary)]">{"Connecting"}</h3>
         <p className="text-xs font-medium text-[var(--text-secondary)]">
-          {tr('Get ready to meet your partner.', 'Sherigingiz bilan tanishishga tayyorlaning.')}
+          {'Tip: say “Hi!” first and smile.'}
         </p>
         <div className="flex items-center justify-center gap-1.5 pt-2">
           <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-bounce" />
@@ -341,7 +340,7 @@ export default function Home() {
       <Modal
         isOpen={limitModalOpen}
         onClose={() => setLimitModalOpen(false)}
-        label={tr(`Today's ${dailyLimit} free minutes are used`, `Bugungi ${dailyLimit} bepul daqiqa tugadi`)}
+        label={`Great practice! Today's ${dailyLimit} free minutes are done.`}
       >
         <div className="w-full max-w-sm rounded-3xl bg-[var(--surface)] border border-[var(--border-strong)] p-6 shadow-[var(--shadow-lg)] animate-in zoom-in-95">
           <DailyLimitPrompt

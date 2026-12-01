@@ -13,7 +13,6 @@ import BottomNav from './components/BottomNav';
 import MicPermissionModal from './components/MicPermissionModal';
 import IncomingCallBanner from './components/IncomingCallBanner';
 import { lazyWithRetry } from './utils/lazyWithRetry';
-import { trNow, useLang } from './i18n';
 
 const PublicLanding = lazyWithRetry(() => import('./components/PublicLanding.tsx'));
 
@@ -108,7 +107,7 @@ function AuthErrorScreen({
           cursor: 'pointer',
         }}
       >
-        {action === 'reopen' ? trNow('Close the app', 'Ilovani yopish') : trNow('Try again', 'Qayta urinish')}
+        {action === 'reopen' ? 'Close the app' : 'Try again'}
       </button>
     </div>
   );
@@ -129,15 +128,13 @@ function TelegramApp() {
     );
   useAuth();
   useSocket();
-  const uiLang = useLang();
 
-  // index.html o'zbekcha (lang="uz") — u ochiq landing va qidiruv tizimlari uchun. Kirgandan
-  // keyin interfeys tili darajaga qarab (A1–A2 o'zbekcha, B1+ inglizcha), shuning uchun
-  // <html lang> ham shunga mos: ekran o'quvchi to'g'ri talaffuz qilsin, brauzer keraksiz
-  // tarjima taklif qilmasin. Ilgari har doim 'en' qo'yilardi.
+  // index.html o'zbekcha (lang="uz") — u ochiq landing va qidiruv tizimlari uchun. Ilovaning
+  // o'zi faqat inglizcha, shuning uchun kirgandan keyin <html lang="en">: ekran o'quvchi
+  // to'g'ri talaffuz qilsin, brauzer keraksiz tarjima taklif qilmasin.
   useEffect(() => {
-    if (user) document.documentElement.lang = uiLang;
-  }, [user, uiLang]);
+    if (user) document.documentElement.lang = 'en';
+  }, [user]);
 
   if (isAuthLoading) return <LoadingScreen />;
 

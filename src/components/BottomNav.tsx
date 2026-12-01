@@ -5,10 +5,7 @@ import { playTapSound } from '../utils/audio';
 import { getFriends } from '../api/endpoints';
 import { Home, MessageCircle, Trophy, User } from 'lucide-react';
 
-import { useTr } from '../i18n';
 
-/** Pastki menyu yorliqlarining o'zbekchasi (tab.key bo'yicha). */
-const NAV_UZ: Record<string, string> = { home: 'Asosiy', friends: 'Chatlar', leaderboard: 'Reyting', profile: 'Profil' };
 interface Tab {
   key: string;
   label: string;
@@ -43,7 +40,6 @@ interface BottomNavProps {
 }
 
 export default function BottomNav({ active }: BottomNavProps) {
-  const tr = useTr();
   const navigate = useAppStore((s) => s.navigate);
   const friendsRefreshKey = useAppStore((s) => s.friendsRefreshKey);
   const token = useAppStore((s) => s.token);
@@ -85,7 +81,7 @@ export default function BottomNav({ active }: BottomNavProps) {
                   </span>
                 )}
               </div>
-              <span className="bottom-nav__label">{tr(tab.label, NAV_UZ[tab.key] ?? tab.label)}</span>
+              <span className="bottom-nav__label">{tab.label}</span>
             </button>
           );
         })}
