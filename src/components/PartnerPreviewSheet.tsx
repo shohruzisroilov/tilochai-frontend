@@ -27,10 +27,12 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
   const isNew = p.talksCount === 0;
   const gender = p.gender === 'female' ? 'Female' : p.gender === 'male' ? 'Male' : null;
 
+  const good = p.goodCount ?? 0;
+  const bad = p.badCount ?? 0;
   const stats = [
     { label: 'Level', value: levelCode },
     { label: 'Talks', value: String(p.talksCount) },
-    { label: 'Liked', value: p.positivePct != null ? `${p.positivePct}%` : '—' },
+    { label: 'Ratings', value: good + bad > 0 ? `👍 ${good} · 👎 ${bad}` : '—' },
   ];
 
   return (
@@ -74,7 +76,7 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
         <p className="rounded-xl bg-success-soft px-4 py-3 text-sm text-content">
           {'They are new here. Be kind. Everyone starts somewhere.'}
         </p>
-      ) : p.positivePct != null && p.positivePct >= 80 ? (
+      ) : good >= 3 && good >= bad * 4 ? (
         <p className="rounded-xl bg-primary-subtle px-4 py-3 text-sm text-content flex items-center gap-2">
           <ThumbsUp size={16} className="shrink-0 text-primary" aria-hidden="true" />
           {'People like talking with them.'}

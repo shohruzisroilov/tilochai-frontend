@@ -104,7 +104,10 @@ export interface LobbyPartner {
   gender?: string | null;
   isPremium: boolean;
   talksCount: number;
-  /** Share of positive ratings, 0–100; null until someone has rated them. */
+  /** Sheriklar bergan 👍 (score >= 4) va 👎 (score < 4) baholar soni. */
+  goodCount?: number;
+  badCount?: number;
+  /** Eski maydon (foiz); ilova endi goodCount/badCount ni ko'rsatadi. */
   positivePct: number | null;
   isFriend: boolean;
 }

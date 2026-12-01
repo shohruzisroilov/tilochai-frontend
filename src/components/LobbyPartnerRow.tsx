@@ -27,6 +27,9 @@ interface LobbyPartnerRowProps {
  */
 export default function LobbyPartnerRow({ partner: p, variant, connecting, onCall, onOpen }: LobbyPartnerRowProps) {
   const isNew = p.talksCount === 0;
+  const good = p.goodCount ?? 0;
+  const bad = p.badCount ?? 0;
+  const rated = good + bad > 0;
   const levelCode = getLevelCode(p.level);
   const gender = p.gender === 'female' ? 'Female' : p.gender === 'male' ? 'Male' : null;
   const ready = variant === 'ready';
@@ -59,14 +62,14 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
           <div className="text-sm text-content-secondary truncate">
             {isNew ? (
               <span className="font-semibold text-success">{'New here'}</span>
-            ) : p.positivePct != null ? (
-              <span>👍 {p.positivePct}%</span>
+            ) : rated ? (
+              <span>👍 {good} · 👎 {bad}</span>
             ) : null}
-            {gender && <span>{isNew || p.positivePct != null ? ' · ' : ''}{gender}</span>}
+            {gender && <span>{isNew || rated ? ' · ' : ''}{gender}</span>}
           </div>
           {!isNew && (
             <div className="text-sm text-content-tertiary">
-              {`${p.talksCount} talks`}
+              {`${p.talksCount} ${p.talksCount === 1 ? 'talk' : 'talks'}`}
             </div>
           )}
         </div>

@@ -160,8 +160,9 @@ export default function Profile() {
 
   const level = user?.level || 1;
   const ratingCount = stats.rating_count || 0;
-  const avgScore = Number(stats.avg_rating || 0);
-  const positivePct = ratingCount > 0 && avgScore > 0 ? Math.round((avgScore / 5) * 100) : null;
+  const goodCount = Number(stats.good_count || 0);
+  const badCount = Number(stats.bad_count || 0);
+  const ratingsLabel = ratingCount > 0 ? `👍 ${goodCount} · 👎 ${badCount}` : null;
   const uniquePartners = stats.unique_partners || 0;
   const totalMinutes = stats.total_minutes || 0;
   const streakCount = stats?.streakCount || user?.streakCount || 0;
@@ -360,7 +361,7 @@ export default function Profile() {
 
           <div className="profile__pills-row">
             <span className="profile__level-badge">
-              <span>{positivePct !== null ? `👍 ${positivePct}%` : '👍 New'}</span>
+              <span>{ratingsLabel ?? '👍 New'}</span>
             </span>
             {isPremium ? (
               <button
@@ -477,9 +478,9 @@ export default function Profile() {
             </span>
             <div className="profile__row-text">
               <span className="profile__row-title">{"My ratings"}</span>
-              <span className="profile__row-sub">{`${ratingCount} ratings from partners`}</span>
+              <span className="profile__row-sub">{`${ratingCount} ${ratingCount === 1 ? "rating" : "ratings"} from partners`}</span>
             </div>
-            <span className="profile__row-val">{positivePct !== null ? `👍 ${positivePct}%` : 'New'}</span>
+            <span className="profile__row-val">{ratingsLabel ?? 'New'}</span>
             <Chevron />
           </button>
 

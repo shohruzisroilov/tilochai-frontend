@@ -41,11 +41,7 @@ function Row({ row, index, me, valueText, isRated }: { row: any; index: number; 
         )}
       </div>
       <div className="lb-row__value-col">
-        {isRated ? (
-          <Star size={16} fill="currentColor" className="text-vip" />
-        ) : (
-          <Flame size={16} className="text-vip" />
-        )}
+        {!isRated && <Flame size={16} className="text-vip" />}
         <span className="lb-row__value">{valueText}</span>
       </div>
     </div>
@@ -107,8 +103,7 @@ export default function Leaderboard() {
       const timeStr = h === 0 ? `${m}m` : `${h}h ${m}m`;
       return <>{timeStr}</>;
     } else {
-      const pct = Math.round((Number(row.avg_rating || 0) / 5) * 100);
-      return <>👍 {pct}%</>;
+      return <>👍 {Number(row.good_count || 0)} · 👎 {Number(row.bad_count || 0)}</>;
     }
   }
 

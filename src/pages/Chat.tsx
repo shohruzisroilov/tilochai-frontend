@@ -23,7 +23,7 @@ import {
   Heart,
   BookOpen,
   ChevronRight,
-  MessageSquare,
+  ThumbsUp,
   PhoneCall,
   User,
   BarChart2,
@@ -670,11 +670,11 @@ export default function Chat() {
               <div className="grid grid-cols-3 gap-2 py-3 px-2 rounded-2xl bg-surface border border-border">
                 <div className="flex flex-col items-center text-center gap-0.5">
                   <div className="flex items-center gap-1 text-2xs font-semibold text-content-secondary">
-                    <MessageSquare size={16} />
-                    <span>{"Feedback"}</span>
+                    <ThumbsUp size={16} />
+                    <span>{"Ratings"}</span>
                   </div>
                   <span className="text-base font-bold text-content num">
-                    {(session as any)?.partnerStats?.ratingCount || 0}
+                    👍 {(session as any)?.partnerStats?.goodCount || 0} · 👎 {(session as any)?.partnerStats?.badCount || 0}
                   </span>
                 </div>
                 <div className="flex flex-col items-center text-center gap-0.5 border-x border-border">

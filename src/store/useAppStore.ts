@@ -68,6 +68,8 @@ export interface AppState {
     unique_partners?: number;
     avg_rating: string | number;
     rating_count?: number;
+    good_count?: number;
+    bad_count?: number;
     streakCount?: number;
     streak_count?: number;
     longestStreak?: number;
