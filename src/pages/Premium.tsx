@@ -95,8 +95,7 @@ export default function Premium() {
         <button type="button" className="prem-back" onClick={() => { tapHaptic('light'); back(); }} aria-label={"Back"}>
           <ArrowLeft size={20} />
         </button>
-        <h1 className="prem-topbar-title">{'Premium'}</h1>
-        <div style={{ width: 44 }} />
+        <h1 className="prem-topbar-title flex-1">{'Premium'}</h1>
       </div>
 
       <div className="prem-scroll">
@@ -156,7 +155,7 @@ export default function Premium() {
                   <span>{"Real people, not bots"}</span>
                 </li>
                 <li>
-                  <Users size={16} className="prem-feat-icon text-sky-400" />
+                  <Users size={16} className="prem-feat-icon text-accent-cyan" />
                   <span>{'Invite a friend: you both get +15 minutes'}</span>
                 </li>
               </ul>
@@ -248,17 +247,17 @@ export default function Premium() {
                         tapHaptic('light');
                         setPlanIdx(i);
                       }}
-                      className={`min-h-[64px] rounded-2xl border px-2 py-2.5 text-center transition-colors ${
+                      className={`relative min-h-[68px] rounded-xl px-2 py-2.5 text-left transition-colors ${
                         planIdx === i
-                          ? 'border-vip-border bg-vip-soft'
-                          : 'border-border bg-surface'
+                          ? 'border-2 border-vip-border bg-surface-2'
+                          : 'border border-border bg-surface'
                       }`}
                     >
-                      <div className="text-xs font-bold text-content-secondary">{p.label}</div>
-                      <div className="text-sm font-bold text-content tabular-nums">
+                      <div className={`text-2xs font-bold uppercase tracking-wide ${planIdx === i ? 'text-vip' : 'text-content-secondary'}`}>{p.label}</div>
+                      <div className="text-base font-bold text-content tabular-nums">
                         {p.amount.toLocaleString('en-US')}
                       </div>
-                      <div className="text-2xs font-bold text-success min-h-[14px]">{p.save}</div>
+                      <div className="text-2xs font-bold text-accent-cyan min-h-[14px]">{p.save}</div>
                     </button>
                   ))}
                 </div>
@@ -333,64 +332,64 @@ export default function Premium() {
           display: flex; flex-direction: column; height: 100%;
           background: var(--bg); color: var(--text-primary);
         }
-        /* Yuqori panel: global .app-bar bilan bir xil o'lcham va chegara. */
+        /* Yuqori panel — mockup 10._premium_paywall: dumaloq orqaga tugmasi + katta sarlavha, chegarasiz. */
         .prem-topbar {
-          display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
-          min-height: calc(56px + env(safe-area-inset-top, 0px));
-          padding: env(safe-area-inset-top, 0px) var(--space-2) 0;
-          border-bottom: 1px solid var(--border);
-          background: var(--chrome-bg);
+          display: flex; align-items: center; gap: var(--space-3);
+          padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-2);
+          background: var(--bg);
           flex-shrink: 0; z-index: 10;
         }
         .prem-back {
-          width: 44px; height: 44px; border-radius: 50%;
+          width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
-          color: var(--text-secondary);
-          transition: background var(--t), color var(--t);
+          background: var(--surface); border: 1px solid var(--border);
+          color: var(--text-primary);
+          transition: background var(--t);
         }
-        .prem-back:active { background: var(--surface-2); color: var(--text-primary); }
+        .prem-back:active { background: var(--surface-2); }
         .prem-topbar-title {
-          font-size: var(--text-base); font-weight: var(--weight-bold); color: var(--text-primary);
+          font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--text-primary);
+          letter-spacing: -0.01em;
         }
         .prem-scroll {
           flex: 1; overflow-y: auto;
-          padding: var(--space-4) var(--space-4) calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
+          padding: var(--space-3) var(--space-4) calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
           display: flex; flex-direction: column; gap: var(--space-5);
           max-width: 480px; margin: 0 auto; width: 100%;
         }
+        /* VIP hero: indigo gradient + oltin chiziq. Ikkala uchi ham to'q indigo, shuning uchun
+           oq matn yorug' temada ham o'qiladi. */
         .prem-hero {
           position: relative; overflow: hidden;
-          text-align: center; display: flex; flex-direction: column; align-items: center;
-          padding: var(--space-5) var(--space-4); border-radius: var(--radius-lg);
-          background: var(--surface); border: 1px solid var(--border);
+          text-align: left; display: flex; flex-direction: column; align-items: flex-start;
+          padding: var(--space-5); border-radius: var(--radius-xl, 20px);
+          background: linear-gradient(135deg, var(--brand), var(--brand-active));
+          border: 1px solid var(--vip-border);
+          color: var(--on-brand);
           flex-shrink: 0; width: 100%;
         }
         .prem-hero__badge {
           display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1-5);
           min-height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-full);
-          background: var(--primary-subtle); color: var(--primary);
+          background: rgba(255, 255, 255, 0.14); color: var(--on-brand);
           font-size: var(--text-xs); font-weight: var(--weight-bold);
           margin-bottom: var(--space-3); flex-shrink: 0;
         }
-        .prem-hero__badge--active {
-          background: var(--vip-bg);
-          color: var(--vip-text);
-        }
+        .prem-hero__badge--active { color: var(--on-brand); }
         .prem-sparkle { color: var(--vip-text); }
         .prem-hero__title {
-          font-size: var(--text-lg); font-weight: var(--weight-heavy); line-height: 1.3; margin: 0 0 var(--space-2);
-          color: var(--text-primary);
+          font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.25; margin: 0 0 var(--space-2);
+          color: var(--on-brand);
         }
         .prem-hero__sub {
-          font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5; margin: 0;
-          max-width: 320px;
+          font-size: var(--text-sm); color: var(--on-brand); opacity: 0.88; line-height: 1.5; margin: 0;
         }
         .prem-cards-grid {
           display: flex; flex-direction: column; gap: var(--space-5);
           width: 100%;
         }
         .prem-tier-card {
-          position: relative; border-radius: var(--radius-lg);
+          position: relative; border-radius: var(--radius-xl, 20px);
           padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4);
           background: var(--surface); border: 1px solid var(--border);
           flex-shrink: 0; width: 100%;
@@ -439,7 +438,7 @@ export default function Premium() {
         }
         .prem-feat-icon { flex-shrink: 0; }
         .prem-tier-btn {
-          width: 100%; min-height: 48px; border-radius: var(--radius-md);
+          width: 100%; min-height: 48px; border-radius: var(--radius-full);
           display: flex; align-items: center; justify-content: center; gap: var(--space-2);
           font-size: var(--text-base); font-weight: var(--weight-bold);
           transition: transform var(--t), background var(--t);
@@ -453,8 +452,8 @@ export default function Premium() {
         /* To'lov kartasi: ilovadagi boshqa kartalar bilan bir xil yuza. */
         .prem-bank-card {
           border-radius: var(--radius-lg); padding: var(--space-4);
-          background: var(--surface-2);
-          border: 1px solid var(--border-strong);
+          background: var(--surface);
+          border: 1px solid var(--border);
           color: var(--text-primary); display: flex; flex-direction: column; gap: var(--space-3);
           cursor: pointer;
           transition: transform var(--t);
@@ -495,17 +494,17 @@ export default function Premium() {
         }
         .prem-copy-btn {
           display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1-5);
-          background: var(--brand); color: var(--on-brand); flex-shrink: 0;
-          min-height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-md);
+          background: var(--primary-subtle); color: var(--primary); flex-shrink: 0;
+          min-height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-full); border: 1px solid var(--primary);
           font-size: var(--text-sm); font-weight: var(--weight-bold);
           transition: transform var(--t), background var(--t); white-space: nowrap;
         }
-        .prem-copy-btn.copied { background: var(--success-strong); }
+        .prem-copy-btn.copied { background: var(--success-bg); color: var(--success); border-color: var(--success); }
         .prem-copy-btn:active { transform: scale(0.97); }
 
         .prem-steps {
           display: flex; flex-direction: column; gap: var(--space-2);
-          background: var(--surface); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+          background: var(--surface); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg);
           border: 1px solid var(--border);
         }
         .prem-step { display: flex; align-items: center; gap: var(--space-3); }
@@ -520,7 +519,7 @@ export default function Premium() {
         }
         .prem-step p strong { color: var(--text-primary); }
         .prem-cta-btn {
-          width: 100%; min-height: 48px; border-radius: var(--radius-md);
+          width: 100%; min-height: 48px; border-radius: var(--radius-full);
           display: flex; align-items: center; justify-content: center; gap: var(--space-2);
           font-size: var(--text-base); font-weight: var(--weight-bold);
           background: var(--brand); color: var(--on-brand);
