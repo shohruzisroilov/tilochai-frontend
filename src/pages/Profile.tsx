@@ -8,18 +8,14 @@ import { getDailyQuota } from '../lib/utils';
 import Avatar from '../components/Avatar';
 import {
   ArrowLeft,
-  BarChart2,
   Check,
   ChevronRight,
-  Clock,
   Gift,
   LifeBuoy,
   MessageSquare,
   Pencil,
   SlidersHorizontal,
   Star,
-  User as UserIcon,
-  Users,
   Flame,
   Crown,
 } from 'lucide-react';
@@ -305,12 +301,73 @@ export default function Profile() {
   return (
     <div className="profile">
       <div className="profile__scroll">
-        {/* User Hero Header */}
-        <div className="profile__hero">
-          {/* SpeakPal-style editable topic / status bubble */}
-          <div className="mb-3 flex justify-center w-full">
+        {/* Header — mockup 8._profile: big title + round settings button */}
+        <header className="flex items-center justify-between gap-3 shrink-0">
+          <h1 className="text-2xl font-bold text-content tracking-tight">{t('nav.profile')}</h1>
+          <button
+            type="button"
+            onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile' }); }}
+            className="w-11 h-11 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content"
+            aria-label={t('settings.title')}
+          >
+            <SlidersHorizontal size={20} />
+          </button>
+        </header>
+
+        {/* User card: avatar, name + plan pill, level + gender pills, then the bio row */}
+        <section className="rounded-2xl bg-surface border border-border p-5 flex flex-col gap-4 shrink-0">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="profile__avatar-ring shrink-0">
+              <Avatar name={user?.displayName || undefined} avatarUrl={user?.avatarUrl || undefined} size={64} isPremium={isPremium} />
+            </div>
+            <div className="flex flex-col gap-1.5 min-w-0">
+              <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                <h2 className="text-xl font-bold text-content truncate">{user?.displayName || t('common.anonymous')}</h2>
+                {isPremium ? (
+                  <button
+                    type="button"
+                    className="profile__plan-pill profile__plan-pill--premium"
+                    onClick={() => { tapHaptic('light'); navigate('premium', { from: 'profile' }); }}
+                  >
+                    <Crown size={12} />
+                    <span>Premium {premiumUntil ? `• ${premiumUntil}` : ''}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="profile__plan-pill"
+                    onClick={() => { tapHaptic('light'); navigate('premium', { from: 'profile' }); }}
+                  >
+                    <span>{isUnlimited ? t('home.getPremium') : `${t('home.getPremium')} • ${availableMinutes}${'m'}`}</span>
+                  </button>
+                )}
+              </div>
+              {user?.username && <p className="text-sm text-content-secondary truncate -mt-1">@{user.username}</p>}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  className="profile__tag profile__tag--level"
+                  onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile', section: 'level' }); }}
+                  aria-label={"English level"}
+                >
+                  {`${t(`level.${level}`)} · ${t(`levelName.${level}`)}`}
+                </button>
+                <button
+                  type="button"
+                  className="profile__tag"
+                  onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile', section: 'gender' }); }}
+                  aria-label={"Gender"}
+                >
+                  {user?.gender === 'male' ? t('gender.male') : user?.gender === 'female' ? t('gender.female') : t('settings.genderNotSet')}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Editable topic / status line */}
+          <div className="pt-3 border-t border-border flex items-center justify-between gap-3">
             {editingBio ? (
-              <div className="flex items-center gap-1.5 pl-3 pr-1 min-h-[40px] rounded-full bg-surface-2 border border-primary w-full max-w-[280px]">
+              <>
                 <input
                   type="text"
                   maxLength={80}
@@ -318,222 +375,113 @@ export default function Profile() {
                   onChange={(e) => setBioDraft(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') saveBio(); }}
                   placeholder={'Favourite topics?'}
-                  className="flex-1 min-w-0 bg-transparent text-sm text-content outline-none"
+                  className="flex-1 min-w-0 min-h-[36px] rounded-md bg-surface-2 border border-primary px-3 text-sm text-content outline-none"
                   autoFocus
                 />
                 <button
                   type="button"
                   disabled={savingBio}
                   onClick={saveBio}
-                  className="chip chip--active min-h-[32px] shrink-0"
+                  className="chip chip--active min-h-[36px] shrink-0"
                 >
                   <Check size={16} />
                   <span>{"Save"}</span>
                 </button>
-              </div>
+              </>
             ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  tapHaptic('light');
-                  setBioDraft(user?.bio || '');
-                  setEditingBio(true);
-                }}
-                className="chip"
-              >
-                <span className="truncate max-w-[190px]">{user?.bio || 'Favourite topics?'}</span>
-                <span className="text-primary font-bold inline-flex items-center gap-1 text-xs">
-                  <Pencil size={16} />
+              <>
+                <p className={`flex-1 min-w-0 text-base truncate ${user?.bio ? 'text-content' : 'text-content-tertiary'}`}>
+                  {user?.bio || 'Favourite topics?'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    tapHaptic('light');
+                    setBioDraft(user?.bio || '');
+                    setEditingBio(true);
+                  }}
+                  className="chip min-h-[36px] shrink-0 text-primary"
+                >
+                  <Pencil size={14} />
                   <span>{"Edit"}</span>
-                </span>
-              </button>
+                </button>
+              </>
             )}
           </div>
+        </section>
 
-          <div className="profile__avatar-wrap">
-            <div className="profile__avatar-ring">
-              <Avatar name={user?.displayName || undefined} avatarUrl={user?.avatarUrl || undefined} size={76} isPremium={isPremium} />
-            </div>
-          </div>
-
-          <h1 className="profile__name">{user?.displayName || t('common.anonymous')}</h1>
-          {user?.username && <p className="profile__username">@{user.username}</p>}
-
-          <div className="profile__pills-row">
-            <span className="profile__level-badge">
-              <span>{ratingsLabel ?? '👍 New'}</span>
-            </span>
-            {isPremium ? (
-              <button
-                type="button"
-                className="profile__status-badge profile__status-badge--premium"
-                onClick={() => {
-                  tapHaptic('light');
-                  navigate('premium', { from: 'profile' });
-                }}
-              >
-                <Crown size={16} className="profile__crown-icon" />
-                <span>Premium {premiumUntil ? `• ${premiumUntil}` : ''}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="profile__status-badge profile__status-badge--free"
-                onClick={() => {
-                  tapHaptic('light');
-                  navigate('premium', { from: 'profile' });
-                }}
-              >
-                <Crown size={16} className="text-vip" />
-                <span>{isUnlimited ? t('home.getPremium') : `${t('home.getPremium')} • ${availableMinutes}${'m'}`}</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* 3-Item Quick Stats Grid */}
-        <div className="profile__stats-grid">
-          <div className="profile__stat-box">
-            <span className="profile__stat-icon profile__stat-icon--time">
-              <Clock size={16} />
-            </span>
-            <span className="profile__stat-value">{formatPracticeTime(totalMinutes)}</span>
+        {/* Stats — 2×2 grid, label left, value right */}
+        <section className="grid grid-cols-2 gap-2 tabular-nums shrink-0" aria-label={'Progress'}>
+          <button type="button" className="profile__stat" onClick={openRatings}>
+            <span className="profile__stat-label">{"My ratings"}</span>
+            <span className="profile__stat-value text-success">{ratingsLabel ?? 'New'}</span>
+          </button>
+          <div className="profile__stat">
             <span className="profile__stat-label">{t('profile.timeTalked')}</span>
+            <span className="profile__stat-value text-accent-cyan">{formatPracticeTime(totalMinutes)}</span>
           </div>
-
-          <div className="profile__stat-box">
-            <span className="profile__stat-icon profile__stat-icon--users">
-              <Users size={16} />
-            </span>
-            <span className="profile__stat-value">{uniquePartners}</span>
+          <div className="profile__stat">
             <span className="profile__stat-label">{t('profile.partners')}</span>
+            <span className="profile__stat-value">{uniquePartners}</span>
           </div>
-
-          <div className="profile__stat-box">
-            <span className="profile__stat-icon profile__stat-icon--flame">
-              <Flame size={16} />
-            </span>
-            <span className="profile__stat-value">{streakCount}</span>
+          <div className="profile__stat">
             <span className="profile__stat-label">
-              {longestStreak > streakCount
-                ? `Days in a row (best ${longestStreak})`
-                : 'Days in a row'}
+              {longestStreak > streakCount ? `Days in a row (best ${longestStreak})` : 'Days in a row'}
+            </span>
+            <span className="profile__stat-value inline-flex items-center gap-1 text-vip">
+              <Flame size={16} />
+              {streakCount}
             </span>
           </div>
-        </div>
+        </section>
 
-        {/* Information (SpeakPal-style profile info card) */}
-        <div className="profile__section-header">
-          <UserIcon size={16} className="text-primary" />
-          <span>{"Information"}</span>
-        </div>
-        <div className="profile__card">
-          <button
-            type="button"
-            className="profile__row"
-            onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile', section: 'level' }); }}
-          >
-            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--cyan">
-              <BarChart2 size={20} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-sub">{"English level"}</span>
-              <span className="profile__row-title">
-                {`${t(`level.${level}`)} (${t(`levelName.${level}`)})`}
-              </span>
-            </div>
-            <Chevron />
-          </button>
-          <button
-            type="button"
-            className="profile__row"
-            onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile', section: 'gender' }); }}
-          >
-            <span className="profile__row-icon-wrapper">
-              <UserIcon size={20} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-sub">{"Gender"}</span>
-              <span className="profile__row-title">
-                {user?.gender === 'male' ? t('gender.male') : user?.gender === 'female' ? t('gender.female') : t('settings.genderNotSet')}
-              </span>
-            </div>
-            <Chevron />
-          </button>
-        </div>
-
-        {/* Section 1: Activity & Progress */}
-        <div className="profile__section-header">
-          <BarChart2 size={16} className="text-primary" />
-          <span>{'Progress'}</span>
-        </div>
-        <div className="profile__card">
-          <button
-            type="button"
-            className="profile__row"
-            onClick={openRatings}
-          >
-            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--amber">
-              <Star size={20} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-title">{"My ratings"}</span>
-              <span className="profile__row-sub">{`${ratingCount} ${ratingCount === 1 ? "rating" : "ratings"} from partners`}</span>
-            </div>
-            <span className="profile__row-val">{ratingsLabel ?? 'New'}</span>
-            <Chevron />
-          </button>
-
-        </div>
-
-        {/* Section 2: Community & Invites */}
-        <div className="profile__section-header">
-          <Users size={16} className="text-primary" />
-          <span>{'Premium and friends'}</span>
-        </div>
-        <div className="profile__card">
-          <button
-            type="button"
-            className="profile__row"
-            onClick={() => {
-              tapHaptic('light');
-              navigate('premium', { from: 'profile' });
-            }}
-          >
-            <span className="profile__row-icon-wrapper" style={{ background: 'rgba(245, 158, 11, 0.15)', color: 'var(--vip-text)' }}>
+        {/* Premium entry — gold hairline card */}
+        <button
+          type="button"
+          className="rounded-2xl bg-surface border border-vip-border px-5 py-4 flex items-center justify-between gap-4 text-left active:bg-surface-2 transition-colors shrink-0"
+          onClick={() => { tapHaptic('light'); navigate('premium', { from: 'profile' }); }}
+        >
+          <div className="flex items-center gap-4 min-w-0">
+            <span className="w-10 h-10 rounded-lg bg-vip-soft text-vip inline-flex items-center justify-center shrink-0">
               <Crown size={20} />
             </span>
-            <div className="profile__row-text">
-              <span className="profile__row-title">{'Premium'}</span>
-              <span className="profile__row-sub">{isPremium ? 'Unlimited Premium Active' : 'Unlimited Speaking (26,000 UZS)'}</span>
+            <div className="flex flex-col min-w-0">
+              <span className="text-base font-semibold text-content">{'Premium'}</span>
+              <span className="text-sm text-content-secondary truncate">{isPremium ? 'Unlimited Premium Active' : 'Unlimited Speaking (26,000 UZS)'}</span>
             </div>
-            <Chevron />
-          </button>
+          </div>
+          <Chevron />
+        </button>
 
+        {/* Invite banner */}
+        <section className="rounded-2xl bg-surface border border-border p-5 flex items-center justify-between gap-4 shrink-0">
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <span className="text-base font-semibold text-content inline-flex items-center gap-2">
+              <Gift size={18} className="text-success" />
+              {t('nav.invite')}
+            </span>
+            <span className="text-sm text-content-secondary">{t('profile.inviteSub')}</span>
+          </div>
           <button
             type="button"
-            className="profile__row"
-            onClick={() => {
-              tapHaptic('light');
-              navigate('invite', { from: 'profile' });
-            }}
+            className="min-h-[40px] px-5 rounded-full bg-brand text-on-brand text-sm font-semibold shrink-0 active:scale-[0.97] transition-transform"
+            onClick={() => { tapHaptic('light'); navigate('invite', { from: 'profile' }); }}
           >
-            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--green">
-              <Gift size={20} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-title">{t('nav.invite')}</span>
-              <span className="profile__row-sub">{t('profile.inviteSub')}</span>
-            </div>
-            <Chevron />
+            {t('nav.invite')}
           </button>
-        </div>
+        </section>
 
-        {/* Section 3: Preferences & Support */}
-        <div className="profile__section-header">
-          <SlidersHorizontal size={16} className="text-content-tertiary" />
-          <span>{'Settings and help'}</span>
-        </div>
+        {/* Rate Tiloch — full-width pill */}
+        <button
+          type="button"
+          onClick={openReview}
+          className="w-full min-h-[48px] rounded-full bg-surface-2 border border-border text-content text-sm font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-transform shrink-0"
+        >
+          <MessageSquare size={18} className="text-vip" />
+          <span>{'Rate Tiloch'} · {'Tell us what you think'}</span>
+        </button>
+
+        {/* Settings and help */}
         <div className="profile__card">
           <button
             type="button"
@@ -550,18 +498,6 @@ export default function Profile() {
               <span className="profile__row-title">{t('settings.title')}</span>
               <span className="profile__row-sub">{t('profile.settingsSub')}</span>
             </div>
-            <span className="profile__row-val">{t(`level.${level}`)}</span>
-            <Chevron />
-          </button>
-
-          <button type="button" className="profile__row" onClick={openReview}>
-            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--amber">
-              <MessageSquare size={20} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-title">{'Rate Tiloch'}</span>
-              <span className="profile__row-sub">{'Tell us what you think'}</span>
-            </div>
             <Chevron />
           </button>
 
@@ -573,7 +509,7 @@ export default function Profile() {
               openSupport();
             }}
           >
-            <span className="profile__row-icon-wrapper">
+            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--slate">
               <LifeBuoy size={20} />
             </span>
             <div className="profile__row-text">
@@ -600,89 +536,47 @@ export default function Profile() {
           padding: calc(var(--space-3) + env(safe-area-inset-top, 0px)) var(--space-4) calc(115px + env(safe-area-inset-bottom, 0px));
           display: flex; flex-direction: column; gap: var(--space-4);
         }
-        .profile__hero {
-          display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
-          padding: var(--space-2) 0 var(--space-1);
-          flex-shrink: 0;
-        }
-        .profile__avatar-wrap { position: relative; display: inline-block; }
         /* Avatar halqasi: bitta brend chizig'i, nur va gradientsiz. */
         .profile__avatar-ring {
-          padding: 3px;
+          padding: 2px;
           border-radius: 50%;
           border: 2px solid var(--primary);
         }
-        .profile__name {
-          font-size: var(--text-lg);
-          font-weight: var(--weight-heavy);
-          letter-spacing: -0.01em;
-          text-align: center;
-          color: var(--text-primary);
-        }
-        .profile__username {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          margin-top: calc(var(--space-1) * -1);
-        }
-        .profile__pills-row {
-          display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1);
-          flex-wrap: wrap; justify-content: center;
-        }
-        .profile__level-badge,
-        .profile__status-badge {
-          display: inline-flex; align-items: center; gap: var(--space-1-5);
-          min-height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-full);
+        /* Ism yonidagi tarif belgisi (Free / Premium) — mockup 8._profile. */
+        .profile__plan-pill {
+          display: inline-flex; align-items: center; gap: 4px;
+          padding: 2px var(--space-2); border-radius: var(--radius-full);
           font-size: var(--text-xs); font-weight: var(--weight-semi);
-          transition: transform var(--t);
+          background: var(--surface-2); color: var(--text-secondary);
+          white-space: nowrap;
         }
-        .profile__level-badge:active,
-        .profile__status-badge:active { transform: scale(0.97); }
-        .profile__level-badge {
-          background: var(--primary-subtle);
-          color: var(--primary);
+        .profile__plan-pill--premium { background: var(--vip-bg); color: var(--vip-text); }
+        /* Daraja va jins teglari: bosilsa sozlamalarning tegishli bo'limi ochiladi. */
+        .profile__tag {
+          display: inline-flex; align-items: center;
+          min-height: 26px; padding: 0 10px; border-radius: var(--radius-full);
+          font-size: var(--text-xs); font-weight: var(--weight-semi);
+          background: var(--surface-2); color: var(--text-secondary);
         }
-        .profile__level-icon { color: var(--primary); }
-        .profile__status-badge {
-          background: var(--surface-2);
-          border: 1px solid var(--border);
-          color: var(--text-primary);
-        }
-        .profile__status-badge--premium {
-          background: var(--vip-bg);
-          border-color: var(--vip-border);
-          color: var(--vip-text);
-        }
-        .profile__crown-icon { color: var(--vip-text); }
+        .profile__tag--level { background: var(--primary-subtle); color: var(--accent-cyan); }
 
-        .profile__stats-grid {
-          display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2);
-          flex-shrink: 0;
-        }
-        .profile__stat-box {
+        /* 2×2 statistika: chapda nom, o'ngda qiymat. */
+        .profile__stat {
+          display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+          padding: 10px var(--space-4);
           background: var(--surface);
           border: 1px solid var(--border);
           border-radius: var(--radius-lg);
-          padding: var(--space-3) var(--space-1-5);
-          display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-          gap: var(--space-1);
-          transition: transform var(--t), background var(--t);
+          text-align: left; min-width: 0;
         }
-        .profile__stat-box--clickable { cursor: pointer; }
-        .profile__stat-box--clickable:active {
-          transform: scale(0.98);
-          background: var(--surface-3);
-        }
-        .profile__stat-icon {
-          width: 28px; height: 28px; border-radius: var(--radius-sm);
-          display: flex; align-items: center; justify-content: center; margin-bottom: 2px;
-          background: var(--primary-subtle); color: var(--primary);
-        }
-        .profile__stat-icon--flame { background: var(--vip-bg); color: var(--vip-text); }
+        button.profile__stat:active { background: var(--surface-2); }
         .profile__stat-value {
-          font-size: var(--text-base); font-weight: var(--weight-heavy); color: var(--text-primary); line-height: 1.1;
+          font-size: var(--text-base); font-weight: var(--weight-semi); color: var(--text-primary);
+          white-space: nowrap;
         }
         .profile__stat-label {
-          font-size: var(--text-2xs); color: var(--text-secondary); font-weight: var(--weight-bold); text-transform: uppercase; letter-spacing: 0.06em; line-height: 1.1;
+          font-size: var(--text-sm); color: var(--text-secondary); font-weight: var(--weight-medium);
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
         }
 
         .profile__section-header {
