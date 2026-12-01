@@ -10,6 +10,8 @@ import {
   UserPlus,
   ChevronDown,
   SlidersHorizontal,
+  Timer,
+  Mic,
   X,
 } from 'lucide-react';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
@@ -292,53 +294,53 @@ export default function Matching() {
 
   return (
     <div className="mt-page">
-      {/* Top Bar */}
-      <div className="app-bar app-bar--plain">
-        <button type="button" onClick={handleCancel} className="btn-icon" aria-label={"Cancel"}>
-          <ChevronDown size={24} />
-        </button>
-        <span className="app-bar__title">
+      {/* Header: title + elapsed timer pill (design-reference/3._matching) */}
+      <header className="mt-header">
+        <span className="text-lg font-bold text-content truncate">
           {isFriendRoom || isPrivateRoom ? 'Call a friend' : 'Find a partner'}
         </span>
-        <span className="app-bar__spacer" />
-      </div>
+        <span className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-border text-sm font-semibold text-accent-cyan tabular-nums">
+          <Timer size={16} aria-hidden="true" />
+          <span className="num">{fmtElapsed(elapsed)}</span>
+        </span>
+      </header>
 
       {/* Main Centered Search Body */}
       <div className="mt-center">
-        <h2 className="text-lg font-bold text-content text-center leading-snug max-w-[240px]">
-          {isFriendRoom
-            ? 'Calling your friend…'
-            : isPrivateRoom
-            ? 'Waiting for your friend…'
-            : 'Finding someone at your level…'}
-        </h2>
-
-        {/* Circular Progress Ring with Timer */}
-        <div className="mt-ring-wrap">
-          <div className="mt-ring-arc" aria-hidden="true" />
-          <div className="mt-ring-inner">
-            <span className="text-3xl font-extrabold text-content num">
-              {fmtElapsed(elapsed)}
-            </span>
-            <span className="text-2xs font-semibold text-content-secondary text-center leading-tight mt-1">
-              {isFriendRoom
-                ? 'Ringing in Tiloch'
-                : waitingCount >= 2
-                ? `${waitingCount} people in queue`
-                : 'Waiting for a partner'}
-            </span>
-          </div>
+        {/* Radar pulse: two rings breathing out of the brand disc — the "we are searching" signal. */}
+        <div className="mt-radar" aria-hidden="true">
+          <span className="mt-radar__ring" />
+          <span className="mt-radar__ring mt-radar__ring--late" />
+          <span className="mt-radar__core">
+            <Mic size={40} />
+          </span>
         </div>
 
-        <p className="text-xs font-medium text-content-secondary text-center max-w-[250px] leading-relaxed">
-          {isFriendRoom
-            ? 'The call starts when they tap Answer.'
-            : isPrivateRoom
-            ? 'The call starts when your friend joins.'
-            : "Keep the app open while we search."}
-        </p>
+        <div className="flex flex-col items-center text-center gap-2">
+          <h1 className="text-2xl font-bold text-content leading-snug max-w-[280px]">
+            {isFriendRoom
+              ? 'Calling your friend…'
+              : isPrivateRoom
+              ? 'Waiting for your friend…'
+              : 'Finding someone at your level…'}
+          </h1>
+          <p className="text-sm text-content-secondary max-w-[280px] leading-relaxed">
+            {isFriendRoom
+              ? 'The call starts when they tap Answer.'
+              : isPrivateRoom
+              ? 'The call starts when your friend joins.'
+              : "Keep the app open while we search."}
+          </p>
+          <span className="text-xs font-semibold text-content-tertiary">
+            {isFriendRoom
+              ? 'Ringing in Tiloch'
+              : waitingCount >= 2
+              ? `${waitingCount} people in queue`
+              : 'Waiting for a partner'}
+          </span>
+        </div>
 
-        {/* Search settings button */}
+        {/* Active filter pill: tap to edit the search settings */}
         {!isPrivateRoom && (
           <button
             type="button"
@@ -348,22 +350,27 @@ export default function Matching() {
               setDraftPref(partnerPref || 'any');
               setFilterOpen(true);
             }}
-            className="chip"
+            className="inline-flex items-center gap-2 min-h-[36px] pl-3.5 pr-2 rounded-full bg-surface-2 border border-border text-sm font-semibold text-content active:scale-[0.98] transition-transform"
+            aria-label={'Search settings'}
           >
-            <SlidersHorizontal size={16} className="text-primary" />
             <span>
-              {'Search settings'} · {t(`level.${minLevel}`)}–{t(`level.${maxLevel}`)}
+              {t(`level.${minLevel}`)}–{t(`level.${maxLevel}`)}
+              {partnerPref === 'female' ? ` · ${t('match.pref.womenOnly')}` : ''}
+            </span>
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full text-content-secondary">
+              <SlidersHorizontal size={16} aria-hidden="true" />
             </span>
           </button>
         )}
 
         {!isPrivateRoom && elapsed >= 10 && renderFriendReconnectCard()}
+      </div>
 
-
-        <button type="button" className="btn-secondary" onClick={handleCancel}>
+      <footer className="mt-footer">
+        <button type="button" className="btn-secondary w-full" onClick={handleCancel}>
           {"Cancel the search"}
         </button>
-      </div>
+      </footer>
 
       {/* Search Settings Bottom Sheet */}
       <Modal
@@ -374,11 +381,11 @@ export default function Matching() {
         className="gap-5"
       >
         <div className="flex items-center justify-between">
-          <h3 className="sheet-title">{"Find a partner"}</h3>
+          <h3 className="text-xl font-bold text-content">{"Search settings"}</h3>
           <button
             type="button"
             onClick={() => setFilterOpen(false)}
-            className="btn-icon -mr-2"
+            className="btn-icon bg-surface-2 border border-border"
             aria-label={"Close"}
           >
             <X size={20} />
@@ -387,7 +394,7 @@ export default function Matching() {
 
         {user?.gender === 'female' && (
           <div className="space-y-2">
-            <div className="text-sm font-semibold text-content">{"Gender"}</div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner gender"}</div>
             <div className="grid grid-cols-2 gap-2">
               {[
                 { key: 'any', label: 'Everyone' },
@@ -397,7 +404,9 @@ export default function Matching() {
                   key={opt.key}
                   type="button"
                   onClick={() => setDraftPref(opt.key)}
-                  className={`chip chip--block ${draftPref === opt.key ? 'chip--active' : ''}`}
+                  className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
+                    draftPref === opt.key ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
+                  }`}
                 >
                   {opt.label}
                 </button>
@@ -408,7 +417,7 @@ export default function Matching() {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-content">{"English level"}</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner English level"}</span>
             <span className="text-sm font-bold text-primary">
               {t(`level.${draftMinLvl}`)} – {t(`level.${draftMaxLvl}`)}
             </span>
@@ -437,7 +446,7 @@ export default function Matching() {
                 >
                   <span
                     className={`w-full max-w-[26px] rounded-sm transition-colors ${
-                      inRange ? 'bg-primary' : 'bg-surface-3'
+                      inRange ? 'bg-brand' : 'bg-surface-3'
                     }`}
                     style={{ height: `${LEVEL_BAR_HEIGHTS[idx]}px` }}
                   />
@@ -459,7 +468,7 @@ export default function Matching() {
 
         <button
           type="button"
-          className="btn-primary"
+          className="btn-primary w-full"
           onClick={() => {
             setPartnerPref(draftPref);
             setLevelRange(draftMinLvl, draftMaxLvl);
@@ -473,7 +482,7 @@ export default function Matching() {
             startSearch();
           }}
         >
-          {"Apply"}
+          {"Apply and keep searching"}
         </button>
       </Modal>
 
@@ -492,6 +501,57 @@ const Styles = React.memo(function Styles() {
         flex-direction: column;
         background: var(--bg);
         overflow-y: auto;
+      }
+      .mt-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: calc(var(--space-5) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-2);
+      }
+      .mt-footer {
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+        padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+      }
+      /* Radar: brend diski va undan tarqaluvchi ikki halqa (design-reference/3._matching). */
+      .mt-radar {
+        position: relative;
+        width: 224px;
+        height: 224px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mt-radar__ring {
+        position: absolute;
+        inset: 16px;
+        border-radius: 50%;
+        background: var(--primary-subtle);
+        border: 1px solid var(--border-strong);
+        animation: mtPulse 2.4s cubic-bezier(0.2, 0, 0, 1) infinite;
+      }
+      .mt-radar__ring--late { animation-delay: 1.2s; }
+      .mt-radar__core {
+        position: relative;
+        z-index: 1;
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--brand), var(--brand-active));
+        border: 2px solid var(--primary);
+        color: var(--on-brand);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      @keyframes mtPulse {
+        0% { transform: scale(0.55); opacity: 0.9; }
+        100% { transform: scale(1); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mt-radar__ring { animation: none; opacity: 0.5; }
       }
       .mt-center {
         flex: 1;
