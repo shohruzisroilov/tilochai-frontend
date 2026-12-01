@@ -5,7 +5,6 @@ import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { useT } from '../i18n';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 import { ArrowLeft, Check, Copy, Gift, RotateCcw, Send } from 'lucide-react';
-import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 
 export default function Invite() {
@@ -80,30 +79,44 @@ export default function Invite() {
 
   return (
     <div className="flex flex-col h-full bg-bg text-content overflow-hidden">
-      {/* Top bar */}
-      <div className="app-bar">
+      {/* Header — mockup 11._invite: round back button + large left-aligned title */}
+      <header className="flex items-center gap-3 px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-2 shrink-0">
         <Button
           variant="ghost"
           size="icon"
-          className="rounded-full"
+          className="w-11 h-11 rounded-full bg-surface border border-border text-content shrink-0"
           onClick={() => { tapHaptic('light'); navigate(screenParams?.from || 'profile'); }}
           aria-label={t('common.goBack')}
         >
-          <ArrowLeft size={24} />
+          <ArrowLeft size={20} />
         </Button>
-        <span className="app-bar__title">{t('im.title')}</span>
-        <div className="app-bar__spacer" />
-      </div>
+        <h1 className="text-2xl font-bold tracking-tight text-content truncate">{t('im.title')}</h1>
+      </header>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 pt-3">
-        {/* Header */}
-        <div className="flex flex-col items-center text-center space-y-2 py-2">
-          <div className="w-14 h-14 rounded-2xl bg-vip-soft text-vip flex items-center justify-center">
-            <Gift size={28} />
+      <div className="flex-1 overflow-y-auto px-4 pt-3 pb-4 flex flex-col gap-5">
+        {/* Referral hero card */}
+        <section className="rounded-2xl bg-surface border border-border p-5 flex flex-col items-center text-center gap-3">
+          <div className="w-12 h-12 rounded-full bg-primary-subtle text-primary flex items-center justify-center">
+            <Gift size={24} />
           </div>
-          <h1 className="text-lg font-extrabold tracking-tight text-content">{t('im.title')}</h1>
+          <p className="text-2xl font-bold text-content tracking-tight">{"Give +15m, get +15m"}</p>
           <p className="text-sm text-content-secondary max-w-[300px] leading-relaxed">{t('im.subtitle')}</p>
-        </div>
+        </section>
+
+        {/* How it works — 3 micro-steps */}
+        <section className="grid grid-cols-3 gap-2" aria-label={"How it works"}>
+          {([
+            ['1', 'Share link', 'In Telegram', 'bg-primary-subtle text-primary'],
+            ['2', 'Friend joins', 'Opens the bot', 'bg-surface-2 text-accent-cyan'],
+            ['3', 'Get +15m', 'For both of you', 'bg-success-soft text-success'],
+          ] as const).map(([n, title, sub, tone]) => (
+            <div key={n} className="rounded-lg bg-surface border border-border px-2 py-3 flex flex-col items-center text-center gap-1">
+              <span className={`w-7 h-7 rounded-full text-sm font-semibold flex items-center justify-center ${tone}`}>{n}</span>
+              <span className="text-sm font-semibold text-content leading-tight">{title}</span>
+              <span className="text-xs text-content-secondary leading-tight">{sub}</span>
+            </div>
+          ))}
+        </section>
 
         {error && !loaded ? (
           <div className="p-4 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text text-center flex flex-col items-center gap-3">
@@ -119,40 +132,49 @@ export default function Invite() {
           </div>
         ) : (
           <>
-            {/* Stats */}
-            <Card className="p-4 flex items-center justify-around text-center">
-              <div className="flex flex-col items-center gap-0.5">
-                <span className="text-2xl font-extrabold text-content tabular-nums">{loaded ? count : '-'}</span>
-                <span className="text-xs text-content-secondary">{t('im.invited')}</span>
-              </div>
-              <div className="w-px h-8 bg-border" />
-              <div className="flex flex-col items-center gap-0.5">
-                <span className="text-2xl font-extrabold text-success tabular-nums">{loaded ? `+${invite?.bonusMinutes ?? count * 15}${'m'}` : '-'}</span>
-                <span className="text-xs text-content-secondary">{t('im.daysEarned')}</span>
-              </div>
-            </Card>
-
-            {/* Link Box */}
+            {/* Link box */}
             {loaded && link && (
-              <Card
-                onClick={handleCopy}
-                className="p-3.5 border-dashed border-primary bg-surface flex items-center justify-between gap-2 cursor-pointer hover:bg-surface-2 transition-colors rounded-2xl"
-              >
-                <span className="text-sm text-primary truncate flex-1">{link}</span>
-                <Button size="sm" type="button" className="shrink-0">
-                  {copied ? <Check size={16} /> : <Copy size={16} />}
-                  <span>{copied ? t('im.copied') : t('im.copy')}</span>
-                </Button>
-              </Card>
+              <section className="flex flex-col gap-2">
+                <span className="eyebrow px-1">{"Your invite link"}</span>
+                <div
+                  onClick={handleCopy}
+                  className="rounded-lg bg-surface border border-border py-2 pl-4 pr-2 flex items-center justify-between gap-2 cursor-pointer active:bg-surface-2 transition-colors"
+                >
+                  <span className="text-sm text-content truncate flex-1">{link}</span>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); handleCopy(); }}
+                    className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors ${
+                      copied
+                        ? 'bg-success-soft border-success text-success'
+                        : 'bg-primary-subtle border-primary text-primary'
+                    }`}
+                  >
+                    {copied ? <Check size={16} /> : <Copy size={16} />}
+                    <span>{copied ? t('im.copied') : t('im.copy')}</span>
+                  </button>
+                </div>
+              </section>
             )}
 
+            {/* Stats — 2 cells, label left, value right */}
+            <section className="grid grid-cols-2 gap-2 tabular-nums">
+              <div className="rounded-lg bg-surface border border-border px-4 py-2.5 flex items-center justify-between gap-2">
+                <span className="text-sm text-content-secondary truncate">{t('im.invited')}</span>
+                <span className="text-base font-semibold text-content">{loaded ? count : '-'}</span>
+              </div>
+              <div className="rounded-lg bg-surface border border-border px-4 py-2.5 flex items-center justify-between gap-2">
+                <span className="text-sm text-content-secondary truncate">{t('im.daysEarned')}</span>
+                <span className="text-base font-semibold text-success">{loaded ? `+${invite?.bonusMinutes ?? count * 15}${'m'}` : '-'}</span>
+              </div>
+            </section>
           </>
         )}
       </div>
 
       {/* CTA */}
-      <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] border-t border-border bg-chrome shrink-0">
-        <Button onClick={handleShare} disabled={!loaded || !link} className="w-full" size="lg">
+      <div className="px-4 pt-2 pb-[calc(16px+env(safe-area-inset-bottom,0px))] bg-bg shrink-0">
+        <Button onClick={handleShare} disabled={!loaded || !link} className="w-full rounded-full" size="lg">
           <Send size={20} />
           <span>{t('im.share')}</span>
         </Button>
