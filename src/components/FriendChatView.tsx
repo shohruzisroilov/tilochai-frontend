@@ -57,7 +57,7 @@ export default function FriendChatView({
 }: FriendChatViewProps) {
   return (
     <div className="fixed inset-0 w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
-      <header className="app-bar gap-3 pr-3">
+      <header className="app-bar gap-3 px-4 bg-bg">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
@@ -65,7 +65,7 @@ export default function FriendChatView({
               tapHaptic('light');
               onClose();
             }}
-            className="btn-icon shrink-0"
+            className="w-11 h-11 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content shrink-0"
             aria-label={"Back to chats"}
           >
             <ArrowLeft size={20} />
@@ -79,14 +79,14 @@ export default function FriendChatView({
               isPremium={activeFriend.isPremium}
             />
             <span
-              className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-surface ${
-                activeFriend.online ? 'bg-success' : 'bg-slate-400'
+              className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-bg ${
+                activeFriend.online ? 'bg-success' : 'bg-content-tertiary'
               }`}
             />
           </div>
 
           <div className="min-w-0">
-            <div className="text-sm font-bold text-content truncate">
+            <div className="text-lg font-semibold text-content truncate leading-tight">
               {activeFriend.displayName}
             </div>
             <div className="text-xs flex items-center gap-1.5">
@@ -106,7 +106,7 @@ export default function FriendChatView({
               type="button"
               disabled={busyId === `call:${activeFriend.userId}`}
               onClick={() => onCall(activeFriend.userId)}
-              className="chip chip--success disabled:opacity-45"
+              className="min-h-[40px] px-4 rounded-full bg-success-strong text-on-brand text-sm font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-transform disabled:opacity-45"
             >
               <PhoneCall size={16} />
               <span>{"Call"}</span>
@@ -124,7 +124,7 @@ export default function FriendChatView({
             <button
               type="button"
               onClick={() => setConfirmUnfriend(true)}
-              className="btn-icon"
+              className="w-10 h-10 rounded-full border border-border bg-surface inline-flex items-center justify-center text-content-secondary"
               aria-label={"Remove friend"}
             >
               <UserMinus size={16} />
@@ -134,7 +134,7 @@ export default function FriendChatView({
       </header>
 
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-2.5">
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-3 space-y-3">
         {chatLoading ? (
           <div className="text-center text-sm text-content-secondary py-12">{"Loading chat…"}</div>
         ) : messages.length === 0 ? (
@@ -154,16 +154,16 @@ export default function FriendChatView({
             return (
               <div key={m.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
                 <div
-                  className={`max-w-[78%] px-3.5 py-2.5 rounded-2xl text-base leading-snug break-words ${
+                  className={`max-w-[82%] px-4 py-2.5 rounded-2xl text-base leading-snug break-words ${
                     isMine
-                      ? 'bg-brand text-on-brand rounded-br-sm'
-                      : 'bg-surface-2 text-content border border-border rounded-bl-sm'
+                      ? 'bg-brand text-on-brand rounded-tr-sm'
+                      : 'bg-surface text-content border border-border rounded-tl-sm'
                   }`}
                 >
                   <div>{m.body}</div>
                   <div
-                    className={`text-2xs mt-0.5 text-right ${
-                      isMine ? 'text-white/70' : 'text-content-tertiary'
+                    className={`text-xs mt-0.5 text-right tabular-nums ${
+                      isMine ? 'text-on-brand opacity-75' : 'text-content-tertiary'
                     }`}
                   >
                     {formatMsgTime(m.createdAt)}
@@ -176,7 +176,7 @@ export default function FriendChatView({
       </div>
 
       {/* Quick Starter Chips + Composer */}
-      <div className="px-3 pt-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))] border-t border-border bg-chrome space-y-2 shrink-0">
+      <div className="px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] border-t border-border bg-bg space-y-2 shrink-0">
         {!draft && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
             {QUICK_STARTERS.map((q) => (
@@ -184,7 +184,7 @@ export default function FriendChatView({
                 key={q}
                 type="button"
                 onClick={() => onSend(q)}
-                className="chip shrink-0"
+                className="chip shrink-0 bg-surface text-content-secondary text-xs"
               >
                 {q}
               </button>
@@ -204,7 +204,7 @@ export default function FriendChatView({
             onChange={(e) => setDraft(e.target.value)}
             maxLength={1000}
             placeholder={"Write a message…"}
-            className="input-base flex-1 min-w-0 min-h-[44px] rounded-3xl py-0"
+            className="input-base flex-1 min-w-0 min-h-[44px] !rounded-full bg-surface py-0 px-5"
           />
           <button
             type="submit"

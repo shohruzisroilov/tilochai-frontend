@@ -377,14 +377,14 @@ export default function Friends() {
   return (
     <div className="flex flex-col h-full bg-bg">
       {/* Header */}
-      <header className="px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-3 bg-chrome border-b border-border space-y-3 shrink-0">
+      <header className="px-4 pt-[calc(20px+env(safe-area-inset-top,0px))] pb-3 bg-bg space-y-4 shrink-0">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-lg font-extrabold text-content leading-tight tracking-tight">
+          <h1 className="text-2xl font-bold text-content leading-tight tracking-tight">
             {'Chats'}
           </h1>
 
           {onlineFriends.length > 0 && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-soft text-success text-2xs font-bold">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-2 border border-border text-success text-xs font-semibold tabular-nums">
               <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
               <span>{onlineFriends.length} {'online'}</span>
             </div>
@@ -467,7 +467,7 @@ export default function Friends() {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder={"Search friends…"}
-                    className="input-base pl-10"
+                    className="input-base pl-10 !rounded-full bg-surface"
                   />
                 </div>
               )}
@@ -475,14 +475,14 @@ export default function Friends() {
               {/* Online Now Section */}
               {onlineFriends.length > 0 && (
                 <section className="space-y-2">
-                  <div className="eyebrow text-success">
+                  <div className="eyebrow">
                     {"Online now"}
                   </div>
                   <div className="space-y-2">
                     {onlineFriends.map((f) => (
                       <div
                         key={f.userId}
-                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border"
+                        className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
                       >
                         <button
                           type="button"
@@ -496,11 +496,11 @@ export default function Friends() {
                               size={44}
                               isPremium={f.isPremium}
                             />
-                            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success ring-2 ring-surface" />
+                            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success border-2 border-surface" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-sm font-bold text-content truncate">
+                              <span className="text-base font-semibold text-content truncate">
                                 {f.displayName}
                               </span>
                               {(f.unreadCount || 0) > 0 && (
@@ -509,7 +509,7 @@ export default function Friends() {
                                 </span>
                               )}
                             </div>
-                            <div className="text-xs text-content-secondary truncate">
+                            <div className="text-sm text-content-secondary truncate">
                               {f.lastMessage || `Online · ${LEVEL_CODE[f.level || 1] || 'English'}`}
                             </div>
                           </div>
@@ -520,7 +520,7 @@ export default function Friends() {
                             type="button"
                             disabled={busyId === `call:${f.userId}`}
                             onClick={() => handleCallFriend(f.userId)}
-                            className="chip chip--success disabled:opacity-45"
+                            className="min-h-[40px] px-4 rounded-full bg-success-strong text-on-brand text-sm font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-transform disabled:opacity-45"
                           >
                             <PhoneCall size={16} />
                             <span>{"Call"}</span>
@@ -528,7 +528,7 @@ export default function Friends() {
                           <button
                             type="button"
                             onClick={() => openChatPage(f.userId)}
-                            className="btn-icon border border-border bg-surface-2"
+                            className="w-10 h-10 rounded-full border border-border bg-surface-2 inline-flex items-center justify-center text-content-secondary"
                             aria-label={`Message ${f.displayName}`}
                           >
                             <MessageCircle size={16} />
@@ -550,7 +550,7 @@ export default function Friends() {
                     {offlineFriends.map((f) => (
                       <div
                         key={f.userId}
-                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border"
+                        className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
                       >
                         <button
                           type="button"
@@ -565,7 +565,7 @@ export default function Friends() {
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-sm font-bold text-content truncate">
+                              <span className="text-base font-semibold text-content truncate">
                                 {f.displayName}
                               </span>
                               {(f.unreadCount || 0) > 0 && (
@@ -574,7 +574,7 @@ export default function Friends() {
                                 </span>
                               )}
                             </div>
-                            <div className="text-xs text-content-secondary truncate">
+                            <div className="text-sm text-content-secondary truncate">
                               {f.lastMessage || `Offline · ${LEVEL_CODE[f.level || 1] || 'English'}`}
                             </div>
                           </div>
@@ -611,7 +611,7 @@ export default function Friends() {
                     {incoming.map((req) => (
                       <div
                         key={req.id}
-                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border-strong"
+                        className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <Avatar
@@ -621,7 +621,7 @@ export default function Friends() {
                             isPremium={req.isPremium}
                           />
                           <div className="min-w-0">
-                            <div className="text-sm font-bold text-content truncate">
+                            <div className="text-base font-semibold text-content truncate">
                               {req.displayName}
                             </div>
                             <div className="text-xs text-content-secondary">
@@ -629,24 +629,25 @@ export default function Friends() {
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            disabled={busyId === req.id}
-                            onClick={() => handleRespond(req.id, 'accept')}
-                            className="chip chip--active"
-                          >
-                            <Check size={16} />
-                            <span>{"Accept"}</span>
-                          </button>
+                        {/* Mockup (6._friends_chat): decline = neutral circle, accept = green circle */}
+                        <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
                             disabled={busyId === req.id}
                             onClick={() => handleRespond(req.id, 'decline')}
-                            className="btn-icon"
+                            className="w-10 h-10 rounded-full bg-surface-2 border border-border inline-flex items-center justify-center text-content-secondary active:scale-95 transition-transform disabled:opacity-45"
                             aria-label={"Decline"}
                           >
-                            <X size={16} />
+                            <X size={18} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyId === req.id}
+                            onClick={() => handleRespond(req.id, 'accept')}
+                            className="w-10 h-10 rounded-full bg-success-strong text-on-brand inline-flex items-center justify-center active:scale-95 transition-transform disabled:opacity-45"
+                            aria-label={"Accept"}
+                          >
+                            <Check size={18} />
                           </button>
                         </div>
                       </div>
@@ -662,11 +663,11 @@ export default function Friends() {
                     {outgoing.map((req) => (
                       <div
                         key={req.id}
-                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border"
+                        className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <Avatar name={req.displayName} avatarUrl={req.avatarUrl} size={38} />
-                          <span className="text-sm font-bold text-content truncate">
+                          <span className="text-base font-semibold text-content truncate">
                             {req.displayName}
                           </span>
                         </div>
@@ -696,7 +697,7 @@ export default function Friends() {
                     {group.items.map((c) => (
                       <div
                         key={c.sessionId}
-                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border"
+                        className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <Avatar
@@ -706,7 +707,7 @@ export default function Friends() {
                             isPremium={c.isPremium}
                           />
                           <div className="min-w-0">
-                            <div className="text-sm font-bold text-content truncate">
+                            <div className="text-base font-semibold text-content truncate">
                               {c.name}
                             </div>
                             <div className="text-2xs font-semibold text-content-secondary">
@@ -760,7 +761,7 @@ export default function Friends() {
             {blockedUsers.map((b) => (
               <div
                 key={b.userId}
-                className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border"
+                className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Avatar
@@ -770,7 +771,7 @@ export default function Friends() {
                     isPremium={b.isPremium}
                   />
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-content truncate">
+                    <div className="text-base font-semibold text-content truncate">
                       {b.displayName}
                     </div>
                     {b.level && (
