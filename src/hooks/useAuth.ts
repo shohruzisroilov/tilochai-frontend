@@ -60,7 +60,7 @@ export function useAuth() {
       const tg = window.Telegram?.WebApp;
       // Matches --bg in global.css for each theme, so Telegram's own header and the
       // bar under the app blend into the page instead of framing it in another colour.
-      const chromeColor = isLight ? '#F8FAFC' : '#070512';
+      const chromeColor = isLight ? '#F8FAFC' : '#09090B';
       root.classList.toggle('light', isLight);
       root.classList.toggle('dark', !isLight);
       try {

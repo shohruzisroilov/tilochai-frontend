@@ -3,12 +3,12 @@ import { Crown } from 'lucide-react';
 
 const GRADIENTS = [
   'linear-gradient(135deg, #14B8A6 0%, #06B6D4 100%)', // teal/cyan
-  'linear-gradient(135deg, #360CA8 0%, #00B2FE 100%)', // purple/blue
+  'linear-gradient(135deg, #4F46E5 0%, #38BDF8 100%)', // purple/blue
   'linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)', // pink/purple
   'linear-gradient(135deg, #10B981 0%, #059669 100%)', // emerald
   'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)', // amber/orange
   'linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)', // indigo/violet
-  'linear-gradient(135deg, #0284C7 0%, #00B2FE 100%)', // electric sky
+  'linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)', // electric sky
   'linear-gradient(135deg, #8B5CF6 0%, #D946EF 100%)', // purple/fuchsia
 ];
 
