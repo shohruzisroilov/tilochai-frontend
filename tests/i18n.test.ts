@@ -39,12 +39,10 @@ describe('Interfeys matnlari (faqat inglizcha)', () => {
     assert.deepEqual([...missing], []);
   });
 
-  // Ilova 2026-12-01 dan faqat inglizcha. Ochiq landing (PublicLanding) Telegram'dan tashqaridagi
-  // o'zbek tilli mehmonlar va qidiruv tizimlari uchun alohida, u bu tekshiruvga kirmaydi.
+  // Ilova, landing va bot 2026-12-01 dan faqat inglizcha.
   it("ilova ichida o'zbekcha interfeys qoldig'i yo'q", () => {
     const leftovers: string[] = [];
     for (const file of walk(SRC)) {
-      if (/PublicLanding\.tsx$/.test(file)) continue;
       const src = readFileSync(file, 'utf8');
       if (/\btr(Now)?\(|useTr\b|i18n\/uz|i18n\/messages/.test(src)) leftovers.push(file);
     }

@@ -129,9 +129,8 @@ function TelegramApp() {
   useAuth();
   useSocket();
 
-  // index.html o'zbekcha (lang="uz") — u ochiq landing va qidiruv tizimlari uchun. Ilovaning
-  // o'zi faqat inglizcha, shuning uchun kirgandan keyin <html lang="en">: ekran o'quvchi
-  // to'g'ri talaffuz qilsin, brauzer keraksiz tarjima taklif qilmasin.
+  // Ilova, landing va index.html faqat inglizcha (lang="en"). Bu yana bir bor qo'yiladi:
+  // ekran o'quvchi to'g'ri talaffuz qilsin, brauzer keraksiz tarjima taklif qilmasin.
   useEffect(() => {
     if (user) document.documentElement.lang = 'en';
   }, [user]);

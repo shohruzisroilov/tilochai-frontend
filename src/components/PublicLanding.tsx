@@ -11,92 +11,48 @@ const BOT_USERNAME = 'tilochaibot';
 /**
  * Telegram'dan tashqarida ochilganda ko'rinadigan ochiq sahifa (reklama va qidiruvdan kelganlar).
  *
- * Ilovaning o'zi inglizcha (A2), lekin bu sahifani hali ilovani ko'rmagan o'zbek o'quvchi o'qiydi,
- * shuning uchun u o'zbekcha ochiladi va inglizchaga almashtirsa bo'ladi. Matnlar
- * docs/marketing/matnlar.md dan olingan va faqat ilovada haqiqatan bor narsani va'da qiladi
- * (IELTS/CEFR mock olib tashlangan, shuning uchun u tilga olinmaydi).
+ * Ilova va bot kabi faqat ingliz tilida (egasi qarori, 2026-12-01). Matnlar sodda (A1–A2),
+ * odamga qaratilgan va faqat ilovada haqiqatan bor narsani va'da qiladi (AI suhbatdosh va
+ * IELTS/CEFR mock olib tashlangan, shuning uchun ular tilga olinmaydi).
  */
-type Lang = 'uz' | 'en';
-
 const COPY = {
-  uz: {
-    badge: 'Telegram ichida jonli ingliz tili',
-    title: 'Ingliz tilini bilasiz. Endi gapiring.',
-    sub: "Ko'pchilik ingliz tilini tushunadi, lekin gapirishga qo'rqadi. Tiloch sizni o'z darajangizdagi (A1–C2) sherik bilan 1-ga-1 ovozli suhbatga ulaydi. Xato qilish mumkin — bu yerda hamma mashq qilyapti.",
-    cta: "Telegram'da bepul boshlash",
-    copy: 'Havolani nusxalash',
-    copied: 'Nusxalandi',
-    under: 'Kuniga 15 daqiqa bepul · Yuklab olish shart emas',
-    featuresLabel: 'Imkoniyatlar',
-    features: [
-      { title: 'Jonli sherik, sizning darajangizda', text: "A1 dan C2 gacha. Faqat ovoz — kamera shart emas. Mavzu topolmasangiz, tayyor savollar yordam beradi." },
-      { title: "Har kuni bepul, do'st bilan ko'proq", text: "Kuniga 15 daqiqa bepul. Do'stingiz havolangiz orqali qo'shilsa, ikkalangizga +15 daqiqa. Cheksiz gaplashish uchun — Premium." },
-      { title: 'IELTS Speaking savollari ichida', text: "Part 1, Part 2 (cue card, tayyorlanish vaqti bilan) va Part 3 — sherik bilan imtihon formatida mashq qiling." },
-      { title: 'Xavfsiz va qulay', text: "Qizlar \"faqat qizlar bilan\" filtrini yoqishi mumkin. Har qanday odamni bir bosishda bloklaysiz. Yoqqan sherikni do'st qilib, keyin qo'ng'iroq qilasiz." },
-    ],
-    howTitle: 'Qanday ishlaydi',
-    steps: [
-      { title: `@${BOT_USERNAME} ni oching`, text: '"Start" tugmasini bosing.' },
-      { title: 'Darajangizni tanlang', text: 'A1 dan C2 gacha.' },
-      { title: '"Sherik topish" (Find a partner) tugmasini bosing', text: "Va gaplashing. Mavzu kerak bo'lsa, ekranda tayyor savollar bor." },
-    ],
-    faqTitle: "Ko'p beriladigan savollar",
-    faq: [
-      { q: 'Tiloch bepulmi?', a: "Ha. Har kuni 15 daqiqa bepul suhbat. Do'stingiz havolangiz orqali qo'shilsa, ikkalangizga +15 daqiqa. Cheksiz gaplashish uchun — Premium." },
-      { q: "Ingliz tilim past bo'lsa-chi?", a: "Muammo yo'q. A1 ni tanlasangiz, boshlang'ich darajadagi sherik bilan ulaymiz." },
-      { q: 'Ilova yuklab olish kerakmi?', a: `Yo'q. Tiloch Telegram ichida ishlaydi: @${BOT_USERNAME}.` },
-      { q: 'Kim bilan gaplashaman?', a: "Ingliz tilini mashq qilayotgan boshqa foydalanuvchilar bilan, darajangizga qarab. O'qituvchi emas — mashq sherigi." },
-      { q: 'Xavfsizmi?', a: "Suhbat faqat ovoz bilan. Qizlar faqat qizlar bilan gaplashishni tanlashi mumkin. Yoqmagan odamni bir bosishda bloklaysiz — u bilan qayta uchrashmaysiz." },
-      { q: "IELTS'ga tayyorlanishga yordam beradimi?", a: 'Ilovada IELTS Speaking Part 1, 2, 3 savollari bor: sherik bilan shu savollarga javob berib mashq qilasiz.' },
-    ],
-    proofTitle: 'Tiloch raqamlarda',
-    statUsers: 'foydalanuvchi',
-    statTalks: 'jonli suhbat',
-    statMinutes: 'daqiqa ingliz tilida',
-    reviewsTitle: 'Foydalanuvchilar fikri',
-    ratingOf: (avg: string, total: number) => `${avg} / 5 · ${total} ta baho`,
-    finalTitle: 'Bugun birinchi 5 daqiqangizni gapiring.',
-    finalCta: "Telegram'da boshlash",
-  },
-  en: {
-    badge: 'Live English speaking in Telegram',
-    title: 'You know English. Now speak it.',
-    sub: 'Many learners understand English but are afraid to speak. Tiloch connects you 1-on-1 with a partner at your level (A1–C2) for a voice call. Mistakes are OK — everyone here is practicing.',
-    cta: 'Start free in Telegram',
-    copy: 'Copy link',
-    copied: 'Link copied',
-    under: '15 free minutes every day · No download',
-    featuresLabel: 'Features',
-    features: [
-      { title: 'A real partner at your level', text: 'A1 to C2. Voice only — no camera needed. Ready questions help when you run out of words.' },
-      { title: 'Free every day, more with friends', text: '15 free minutes every day. When a friend joins with your link, you both get +15 minutes. Premium removes the daily limit.' },
-      { title: 'IELTS Speaking questions inside', text: 'Part 1, Part 2 (cue card with prep time) and Part 3 — practice the exam format with a partner.' },
-      { title: 'Safe and simple', text: 'Girls can choose to talk only with girls. Block anyone in one tap. Add partners you like as friends and call them later.' },
-    ],
-    howTitle: 'How it works',
-    steps: [
-      { title: `Open @${BOT_USERNAME}`, text: 'Tap Start.' },
-      { title: 'Choose your level', text: 'From A1 to C2.' },
-      { title: 'Tap "Find a partner"', text: 'And talk. Ready questions on the screen help you start.' },
-    ],
-    faqTitle: 'Common questions',
-    faq: [
-      { q: 'Is Tiloch free?', a: 'Yes. 15 free minutes every day. When a friend joins with your link, you both get +15 minutes. Premium removes the daily limit.' },
-      { q: 'My English is weak. Can I still use it?', a: 'Yes. Choose A1 and we match you with other beginners.' },
-      { q: 'Do I need to install an app?', a: `No. Tiloch works inside Telegram: @${BOT_USERNAME}.` },
-      { q: 'Who will I talk to?', a: 'Other English learners at your level. Not a teacher — a practice partner.' },
-      { q: 'Is it safe?', a: 'Calls are voice only. Girls can choose girls only. Block anyone in one tap and you will not meet again.' },
-      { q: 'Does it help with IELTS?', a: 'The app has IELTS Speaking Part 1, 2 and 3 questions. Answer them with a partner.' },
-    ],
-    proofTitle: 'Tiloch in numbers',
-    statUsers: 'learners',
-    statTalks: 'live talks',
-    statMinutes: 'minutes of English',
-    reviewsTitle: 'What learners say',
-    ratingOf: (avg: string, total: number) => `${avg} / 5 · ${total} ratings`,
-    finalTitle: 'Speak your first 5 minutes today.',
-    finalCta: 'Start in Telegram',
-  },
+  badge: 'Live English practice in Telegram',
+  title: 'You know English. Now let’s speak it.',
+  sub: 'Many people understand English but are afraid to speak. On Tiloch you talk 1-on-1 with a real person at your level (A1–C2). Mistakes are OK. Everyone here is learning.',
+  cta: 'Start free in Telegram',
+  copy: 'Copy link',
+  copied: 'Link copied',
+  under: '15 free minutes every day · Nothing to install',
+  featuresLabel: 'Why people like Tiloch',
+  features: [
+    { title: 'A real person at your level', text: 'From A1 to C2. Voice only, no camera. Questions on the screen help when you don’t know what to say.' },
+    { title: 'Free every day', text: '15 free minutes every day. Invite a friend and you both get +15 minutes. Premium has no limit.' },
+    { title: 'IELTS Speaking questions', text: 'Part 1, Part 2 (cue card with prep time) and Part 3. Practice the exam with a partner.' },
+    { title: 'Safe and friendly', text: 'Girls can talk only with girls. Block anyone in one tap. Liked a partner? Add them as a friend and talk again.' },
+  ],
+  howTitle: 'How it works',
+  steps: [
+    { title: `Open @${BOT_USERNAME}`, text: 'Tap Start.' },
+    { title: 'Choose your level', text: 'From A1 to C2.' },
+    { title: 'Tap “Find a partner”', text: 'Then talk! Questions on the screen help you start.' },
+  ],
+  faqTitle: 'Questions',
+  faq: [
+    { q: 'Is Tiloch free?', a: 'Yes. 15 free minutes every day. Invite a friend and you both get +15 minutes. Premium has no limit.' },
+    { q: 'My English is weak. Can I use it?', a: 'Yes! Choose A1 and we connect you with other beginners.' },
+    { q: 'Do I need to install an app?', a: `No. Tiloch works inside Telegram: @${BOT_USERNAME}.` },
+    { q: 'Who will I talk to?', a: 'Other English learners at your level. Not a teacher, a practice partner. You are not alone.' },
+    { q: 'Is it safe?', a: 'Calls are voice only. Girls can choose girls only. Block anyone in one tap and you will not meet again.' },
+    { q: 'Does it help with IELTS?', a: 'Yes. The app has IELTS Speaking Part 1, 2 and 3 questions. Answer them with a partner.' },
+  ],
+  proofTitle: 'Tiloch in numbers',
+  statUsers: 'learners',
+  statTalks: 'live talks',
+  statMinutes: 'minutes of English',
+  reviewsTitle: 'What learners say',
+  ratingOf: (avg: string, total: number) => `${avg} / 5 · ${total} ratings`,
+  finalTitle: 'The first 5 minutes are the hardest. Start today.',
+  finalCta: 'Start in Telegram',
 } as const;
 
 const FEATURE_ICONS = [
@@ -105,8 +61,6 @@ const FEATURE_ICONS = [
   { Icon: GraduationCap, cls: 'bg-[var(--soft-green)] text-[var(--success)]' },
   { Icon: ShieldCheck, cls: 'bg-[var(--primary-subtle)] text-[var(--primary)]' },
 ];
-
-const LANG_KEY = 'tiloch.landingLang';
 
 /**
  * Haqiqiy raqamlar va sharhlar (backend GET /public/landing). Kichik raqam ishonch o'rniga
@@ -123,24 +77,13 @@ const STAT_MIN = 100;
 const GRID_COLS: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3' };
 const fmtNum = (n: number) => n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
 
-function initialLang(): Lang {
-  try {
-    const saved = localStorage.getItem(LANG_KEY);
-    if (saved === 'uz' || saved === 'en') return saved;
-  } catch {
-    // Saqlash yopiq bo'lsa (maxfiy rejim) standart til ishlatiladi.
-  }
-  return 'uz';
-}
-
 export default function PublicLanding({ startParam }: PublicLandingProps) {
   const [copied, setCopied] = useState(false);
-  const [lang, setLang] = useState<Lang>(initialLang);
-  const c = COPY[lang];
+  const c = COPY;
 
   useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
+    document.documentElement.lang = 'en';
+  }, []);
 
   const [proof, setProof] = useState<LandingProof | null>(null);
   useEffect(() => {
@@ -166,15 +109,6 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
   const telegramUrl = safeStart
     ? `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(safeStart)}`
     : `https://t.me/${BOT_USERNAME}`;
-
-  function chooseLang(next: Lang) {
-    setLang(next);
-    try {
-      localStorage.setItem(LANG_KEY, next);
-    } catch {
-      // ahamiyatsiz: keyingi safar yana o'zbekcha ochiladi
-    }
-  }
 
   function handleCopy() {
     navigator.clipboard?.writeText(telegramUrl).catch(() => {});
@@ -212,21 +146,6 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
             <span className="font-extrabold text-[26px] leading-none tracking-[-0.045em] -ml-0.5" aria-hidden="true">iloch.</span>
           </div>
 
-          <div role="group" aria-label="Til / Language" className="inline-flex rounded-full border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs font-bold">
-            {(['uz', 'en'] as const).map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => chooseLang(l)}
-                aria-pressed={lang === l}
-                className={`min-h-[36px] min-w-[44px] px-3 rounded-full transition-colors ${
-                  lang === l ? 'bg-[var(--brand)] text-white' : 'text-[var(--text-secondary)]'
-                }`}
-              >
-                {l.toUpperCase()}
-              </button>
-            ))}
-          </div>
         </header>
 
         <main className="space-y-8">
