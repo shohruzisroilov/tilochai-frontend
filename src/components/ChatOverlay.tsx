@@ -155,8 +155,11 @@ export default function ChatOverlay({
       </div>
 
       <style>{`
+        /* fixed: absolute bo'lganda input fokus olgach ota konteyner aylanib, sarlavha va yopish
+           tugmasi ekran tepasidan chiqib ketardi. Kenglik ilova ustuni bilan bir xil. */
         .chat-overlay {
-          position: absolute; inset: 0;
+          position: fixed; inset: 0;
+          max-width: 540px; margin: 0 auto;
           background: var(--bg);
           display: flex; flex-direction: column;
           z-index: 50;

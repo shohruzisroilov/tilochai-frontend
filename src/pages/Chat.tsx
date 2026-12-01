@@ -924,7 +924,7 @@ export default function Chat() {
         }
 
         .call-error-banner {
-          position: absolute; top: 12px; left: 12px; right: 12px;
+          position: absolute; top: calc(env(safe-area-inset-top, 0px) + 68px); left: var(--space-3); right: var(--space-3);
           display: flex; align-items: center; justify-content: space-between;
           background: var(--danger);
           border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
