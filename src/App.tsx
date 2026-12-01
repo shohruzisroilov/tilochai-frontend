@@ -90,7 +90,7 @@ function AuthErrorScreen({
         minHeight: '100dvh',
       }}
     >
-      <AlertTriangle size={44} strokeWidth={1.75} color="var(--danger, var(--danger))" aria-hidden="true" />
+      <AlertTriangle size={44} color="var(--danger, var(--danger))" aria-hidden="true" />
       <p style={{ fontSize: 16, lineHeight: 1.5, maxWidth: 280 }}>{message}</p>
       <button
         onClick={action === 'reopen' ? reopen : () => window.location.reload()}

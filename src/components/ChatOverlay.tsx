@@ -160,25 +160,27 @@ export default function ChatOverlay({
           background: var(--bg);
           display: flex; flex-direction: column;
           z-index: 50;
-          animation: slideUp 0.26s cubic-bezier(0.34,1.1,0.64,1);
+          animation: slideUp 0.26s var(--ease-out);
         }
 
         .chat-overlay__header {
           display: flex; align-items: center; justify-content: space-between;
-          padding: calc(var(--space-3) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-3);
+          min-height: calc(56px + env(safe-area-inset-top, 0px));
+          padding: env(safe-area-inset-top, 0px) var(--space-2) 0 var(--space-4);
           border-bottom: 1px solid var(--border);
+          background: var(--chrome-bg);
           flex-shrink: 0;
         }
         .chat-overlay__title {
-          font-size: var(--text-md); font-weight: var(--weight-bold); letter-spacing: -0.3px;
+          font-size: var(--text-base); font-weight: var(--weight-bold);
         }
         .chat-overlay__close {
-          width: 40px; height: 40px; border-radius: 50%;
-          background: var(--bg-secondary); color: var(--text-secondary);
+          width: 44px; height: 44px; border-radius: 50%;
+          color: var(--text-secondary);
           display: flex; align-items: center; justify-content: center;
-          transition: opacity var(--t);
+          transition: background var(--t), color var(--t);
         }
-        .chat-overlay__close:active { opacity: 0.6; }
+        .chat-overlay__close:active { background: var(--surface-2); color: var(--text-primary); }
 
         .chat-overlay__messages {
           flex: 1; overflow-y: auto;
@@ -188,7 +190,7 @@ export default function ChatOverlay({
         }
         .chat-overlay__empty {
           flex: 1; display: flex; align-items: center; justify-content: center;
-          color: var(--text-secondary); font-size: var(--text-base); padding: var(--space-7);
+          color: var(--text-secondary); font-size: var(--text-sm); padding: var(--space-7);
           text-align: center;
         }
         .chat-overlay__timesep {
@@ -205,12 +207,12 @@ export default function ChatOverlay({
           animation: fadeUp 0.15s ease forwards;
         }
         .co-bubble--own {
-          background: var(--btn-bg); color: var(--btn-text);
-          border-bottom-right-radius: 5px;
+          background: var(--brand); color: var(--on-brand);
+          border-bottom-right-radius: var(--radius-xs);
         }
         .co-bubble--other {
-          background: var(--bg-secondary); color: var(--text-primary);
-          border: 1px solid var(--border); border-bottom-left-radius: 5px;
+          background: var(--surface-2); color: var(--text-primary);
+          border: 1px solid var(--border); border-bottom-left-radius: var(--radius-xs);
         }
         .co-bubble p { font-size: var(--text-base); line-height: 1.45; }
         .co-typing {
@@ -236,15 +238,15 @@ export default function ChatOverlay({
           flex-shrink: 0; background: var(--bg);
         }
         .chat-overlay__input-wrap {
-          flex: 1; background: var(--bg-secondary);
+          flex: 1; background: var(--surface-2);
           border: 1px solid var(--border); border-radius: var(--radius-xl);
-          padding: var(--space-3) var(--space-4); min-height: 42px;
+          padding: var(--space-2) var(--space-4); min-height: 44px;
           display: flex; align-items: center;
           transition: border-color var(--t), box-shadow var(--t);
         }
         .chat-overlay__input-wrap:focus-within {
-          border-color: rgba(42, 171, 238, 0.6);
-          box-shadow: 0 0 0 2px rgba(42, 171, 238, 0.2);
+          border-color: var(--primary);
+          box-shadow: 0 0 0 3px var(--primary-subtle);
         }
         .chat-overlay__input {
           width: 100%; background: transparent; color: var(--text-primary);
@@ -255,18 +257,18 @@ export default function ChatOverlay({
         .chat-overlay__input:focus {
           border: none !important; outline: none !important; box-shadow: none !important;
         }
-        .chat-overlay__input::placeholder { color: var(--text-secondary); }
+        .chat-overlay__input::placeholder { color: var(--text-tertiary); }
         .chat-overlay__send {
-          width: 42px; height: 42px; border-radius: var(--radius-full);
-          background: var(--border); color: var(--text-secondary);
+          width: 44px; height: 44px; border-radius: var(--radius-full);
+          background: var(--surface-2); color: var(--text-tertiary);
           display: flex; align-items: center; justify-content: center;
           flex-shrink: 0; transition: all var(--t);
           border: none; outline: none;
         }
         .chat-overlay__send.active {
-          background: var(--btn-bg); color: var(--btn-text);
+          background: var(--brand); color: var(--on-brand);
         }
-        .chat-overlay__send:active:not(:disabled) { transform: scale(0.92); }
+        .chat-overlay__send:active:not(:disabled) { transform: scale(0.94); }
       `}</style>
     </div>
   );

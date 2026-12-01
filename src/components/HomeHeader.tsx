@@ -62,7 +62,7 @@ export default function HomeHeader({
               onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
               aria-label="Premium"
             >
-              <Crown size={14} />
+              <Crown size={16} />
               <span className="hh__pill-text hh__pill-text--vip">Premium</span>
             </button>
           ) : isUnlimited ? (
@@ -72,7 +72,7 @@ export default function HomeHeader({
               onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
               aria-label={"Unlimited speaking"}
             >
-              <Clock size={14} className="text-accent-cyan" />
+              <Clock size={16} className="text-accent-cyan" />
               <span className="hh__pill-text">∞</span>
             </button>
           ) : (
@@ -82,7 +82,7 @@ export default function HomeHeader({
               onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
               aria-label={"Available minutes today"}
             >
-              <Clock size={14} style={{ color: availableMinutes <= 3 ? 'var(--warning)' : 'var(--accent-cyan)' }} />
+              <Clock size={16} style={{ color: availableMinutes <= 3 ? 'var(--warning)' : 'var(--accent-cyan)' }} />
               <span className="hh__pill-text">{availableMinutes}{'m'}</span>
             </button>
           )}
@@ -94,7 +94,7 @@ export default function HomeHeader({
               onClick={() => { tapHaptic('light'); navigate('profile'); }}
               aria-label={"Speaking streak"}
             >
-              <Flame size={14} className="hh__flame-icon" />
+              <Flame size={16} className="hh__flame-icon" />
               <span className="hh__pill-text">{shown}{'d'}</span>
             </button>
           )}

@@ -219,12 +219,12 @@ export default function Settings() {
   return (
     <div className="flex flex-col h-full bg-bg text-content">
       {/* Topbar */}
-      <div className="flex items-center justify-between px-4 pb-3 pt-[calc(12px+env(safe-area-inset-top,0px))] border-b border-border shrink-0 bg-chrome z-10">
-        <Button variant="ghost" size="icon" aria-label={"Back"} className="w-11 h-11 rounded-full text-content active:bg-surface-2" onClick={back}>
-          <ArrowLeft className="h-5 w-5" />
+      <div className="app-bar">
+        <Button variant="ghost" size="icon" aria-label={"Back"} className="rounded-full" onClick={back}>
+          <ArrowLeft size={24} />
         </Button>
-        <h1 className="text-base font-bold text-content">{t(TITLES[section])}</h1>
-        <div className="w-11" />
+        <h1 className="app-bar__title">{t(TITLES[section])}</h1>
+        <div className="app-bar__spacer" />
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-[calc(40px+env(safe-area-inset-bottom,0px))]">
@@ -241,11 +241,11 @@ export default function Settings() {
             <Card
               as="button"
               type="button"
-              className="w-full text-left p-4 cursor-pointer hover:bg-surface-2 transition-all active:scale-[0.99] border-border bg-surface shadow-md rounded-2xl"
+              className="w-full text-left p-4"
               onClick={() => { selectionHaptic(); setSection('notifications'); }}
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[rgba(16,185,129,0.22)] text-success flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0">
                   <Bell className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -259,7 +259,7 @@ export default function Settings() {
             <Card
               as="button"
               type="button"
-              className="w-full text-left p-4 cursor-pointer hover:bg-surface-2 transition-all active:scale-[0.99] border-border bg-surface shadow-md rounded-2xl"
+              className="w-full text-left p-4"
               onClick={() => {
                 tapHaptic('light');
                 playTapSound();
@@ -267,8 +267,8 @@ export default function Settings() {
               }}
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[rgba(245,158,11,0.22)] text-vip flex items-center justify-center shrink-0">
-                  {soundOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5 text-slate-400" />}
+                <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0">
+                  {soundOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-bold text-content">
@@ -287,7 +287,7 @@ export default function Settings() {
             <Card
               as="button"
               type="button"
-              className="w-full text-left p-4 cursor-pointer hover:bg-surface-2 transition-all active:scale-[0.99] border-border bg-surface shadow-md rounded-2xl"
+              className="w-full text-left p-4"
               onClick={() => {
                 tapHaptic('light');
                 setSection('mic');
@@ -299,7 +299,7 @@ export default function Settings() {
                     ? 'bg-success-soft text-success'
                     : micStatus === 'fail'
                     ? 'bg-danger-soft text-danger-text'
-                    : 'bg-[rgba(var(--primary-rgb),0.22)] text-primary'
+                    : 'bg-primary-subtle text-primary'
                 }`}>
                   {micStatus === 'testing' ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
@@ -337,7 +337,7 @@ export default function Settings() {
         {/* Level Section */}
         {section === 'level' && (
           <div className="space-y-3">
-            <p className="text-xs text-content-secondary px-1">{t('settings.levelSub')}</p>
+            <p className="text-sm text-content-secondary px-1">{t('settings.levelSub')}</p>
             <div className="space-y-2.5" role="radiogroup" aria-label={t('settings.levelTitle')}>
               {LEVELS.map((lv) => {
                 const selected = level === lv.value;
@@ -349,14 +349,10 @@ export default function Settings() {
                     aria-checked={selected}
                     key={lv.value}
                     onClick={() => pickLevel(lv.value)}
-                    className={`w-full text-left p-4 cursor-pointer transition-all active:scale-[0.98] border rounded-2xl ${
-                      selected
-                        ? 'border-primary bg-primary-subtle shadow-md ring-1 ring-primary'
-                        : 'border-border bg-surface hover:bg-surface-2'
-                    }`}
+                    className={`select-card ${selected ? 'select-card--active' : ''}`}
                   >
                     <div className="flex items-center gap-3.5">
-                      <span className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black text-primary bg-surface-2 border border-border font-mono shrink-0">
+                      <span className="select-card__code">
                         {t(`level.${lv.value}`)}
                       </span>
                       <div className="flex-1 min-w-0">
@@ -364,13 +360,9 @@ export default function Settings() {
                         <div className="text-xs text-content-secondary truncate">{t(`ob.level${lv.value}.sub`)}</div>
                       </div>
                       <div
-                        className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                          selected
-                            ? 'bg-brand border-brand text-[#FFFFFF]'
-                            : 'border-border-strong'
-                        }`}
+                        className="select-card__check"
                       >
-                        {selected && <Check className="h-3 w-3" strokeWidth={3} />}
+                        {selected && <Check size={14} strokeWidth={3} />}
                       </div>
                     </div>
                   </Card>
@@ -383,7 +375,7 @@ export default function Settings() {
         {/* Gender Section */}
         {section === 'gender' && (
           <div className="space-y-3">
-            <p className="text-xs text-content-secondary px-1">{t('settings.genderSub')}</p>
+            <p className="text-sm text-content-secondary px-1">{t('settings.genderSub')}</p>
             <div className="space-y-2.5" role="radiogroup" aria-label={t('settings.genderTitle')}>
               {GENDERS.map((g) => {
                 const selected = (g.v === 'skip' ? null : g.v) === gender;
@@ -395,24 +387,16 @@ export default function Settings() {
                     aria-checked={selected}
                     key={g.v}
                     onClick={() => pickGender(g.v)}
-                    className={`w-full text-left p-4 cursor-pointer transition-all active:scale-[0.98] border rounded-2xl ${
-                      selected
-                        ? 'border-primary bg-primary-subtle shadow-md ring-1 ring-primary'
-                        : 'border-border bg-surface hover:bg-surface-2'
-                    }`}
+                    className={`select-card ${selected ? 'select-card--active' : ''}`}
                   >
                     <div className="flex items-center gap-3.5">
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-bold text-content">{t(g.key)}</div>
                       </div>
                       <div
-                        className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                          selected
-                            ? 'bg-brand border-brand text-[#FFFFFF]'
-                            : 'border-border-strong'
-                        }`}
+                        className="select-card__check"
                       >
-                        {selected && <Check className="h-3 w-3" strokeWidth={3} />}
+                        {selected && <Check size={14} strokeWidth={3} />}
                       </div>
                     </div>
                   </Card>
@@ -425,8 +409,8 @@ export default function Settings() {
         {/* Notifications Section */}
         {section === 'notifications' && (
           <div className="space-y-3">
-            <p className="text-xs text-content-secondary px-1">{t('settings.notifSub')}</p>
-            <Card className="p-4 border-border bg-surface rounded-2xl shadow-md">
+            <p className="text-sm text-content-secondary px-1">{t('settings.notifSub')}</p>
+            <Card className="p-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <div className="text-sm font-bold text-content">{t('settings.notifReminders')}</div>
@@ -438,15 +422,8 @@ export default function Settings() {
                   aria-checked={reminders}
                   onClick={() => toggleNotif('remindersEnabled', !reminders)}
                   disabled={updateNotifMutation.isPending}
-                  className={`w-12 h-7 rounded-full transition-colors relative p-0.5 ${
-                    reminders ? 'bg-brand' : 'bg-surface-3'
-                  }`}
+                  className={`switch ${reminders ? 'switch--on' : ''}`}
                 >
-                  <span
-                    className={`block w-6 h-6 rounded-full bg-white transition-transform shadow-md ${
-                      reminders ? 'translate-x-5' : 'translate-x-0'
-                    }`}
-                  />
                 </button>
               </div>
             </Card>
@@ -456,17 +433,17 @@ export default function Settings() {
         {/* Microphone Test Section */}
         {section === 'mic' && (
           <div className="space-y-4">
-            <p className="text-xs text-content-secondary px-1">
+            <p className="text-sm text-content-secondary px-1">
               {"Check your microphone and sound before a call."}
             </p>
 
-            <Card className="p-6 border-border bg-surface rounded-2xl shadow-lg text-center flex flex-col items-center gap-4">
+            <Card className="p-6 text-center flex flex-col items-center gap-4">
               <div className={`w-16 h-16 rounded-full flex items-center justify-center transition-colors ${
                 micStatus === 'ok'
                   ? 'bg-success-soft text-success'
                   : micStatus === 'fail'
                   ? 'bg-danger-soft text-danger-text'
-                  : 'bg-[rgba(var(--primary-rgb),0.22)] text-primary'
+                  : 'bg-primary-subtle text-primary'
               }`}>
                 {micStatus === 'testing' ? (
                   <Loader2 className="w-8 h-8 animate-spin" />
@@ -575,17 +552,7 @@ export default function Settings() {
                       <div className="text-sm font-bold text-content">{item.title}</div>
                       <div className="text-xs text-content-secondary">{item.desc}</div>
                     </div>
-                    <div
-                      className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 shrink-0 ${
-                        enabled ? 'bg-brand' : 'bg-surface-3'
-                      }`}
-                    >
-                      <div
-                        className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-200 ${
-                          enabled ? 'translate-x-5' : 'translate-x-0'
-                        }`}
-                      />
-                    </div>
+                    <div className={`switch ${enabled ? 'switch--on' : ''}`} aria-hidden="true" />
                   </div>
                 </Card>
               );

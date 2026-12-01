@@ -62,76 +62,20 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         this.props.fallback || (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              minHeight: '80vh',
-              padding: '24px',
-              textAlign: 'center',
-              gap: '16px',
-              color: 'var(--text-primary, #ffffff)',
-              background: 'var(--bg, transparent)',
-            }}
-          >
-            <div
-              style={{
-                width: '64px',
-                height: '64px',
-                borderRadius: '50%',
-                background: 'rgba(239, 68, 68, 0.12)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--danger)',
-                marginBottom: '4px',
-              }}
-            >
-              <AlertTriangle size={32} />
+          <div className="flex flex-col items-center justify-center min-h-[80vh] p-6 text-center gap-4 bg-bg text-content">
+            <div className="w-16 h-16 rounded-full bg-danger-soft text-danger-text flex items-center justify-center">
+              <AlertTriangle size={28} />
             </div>
-            <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>{"Something went wrong"}</h2>
-            <p style={{ color: 'var(--text-secondary, var(--text-tertiary))', margin: 0, fontSize: '14px', maxWidth: '280px', lineHeight: 1.5 }}>
+            <h2 className="text-lg font-bold">{"Something went wrong"}</h2>
+            <p className="text-sm text-content-secondary max-w-[280px] leading-relaxed">
               {"It is not your fault. Please reload the app."}
             </p>
-            <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
-              <button
-                onClick={this.handleTryAgain}
-                style={{
-                  padding: '10px 18px',
-                  borderRadius: '12px',
-                  border: '1px solid var(--border, rgba(255,255,255,0.15))',
-                  background: 'var(--surface-2, rgba(255,255,255,0.08))',
-                  color: 'var(--text-primary, #fff)',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
+            <div className="flex gap-2 w-full max-w-[300px] mt-2">
+              <button type="button" className="btn-secondary flex-1" onClick={this.handleTryAgain}>
                 {"Try again"}
               </button>
-              <button
-                onClick={this.handleReload}
-                style={{
-                  padding: '10px 22px',
-                  borderRadius: '12px',
-                  border: 'none',
-                  background: 'var(--primary, var(--accent-cyan))',
-                  color: '#fff',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  boxShadow: '0 4px 14px rgba(0, 168, 255, 0.35)',
-                }}
-              >
-                <RefreshCw size={14} />
+              <button type="button" className="btn-primary flex-1" onClick={this.handleReload}>
+                <RefreshCw size={20} />
                 {"Reload"}
               </button>
             </div>

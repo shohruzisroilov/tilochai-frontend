@@ -38,37 +38,36 @@ export default function Toast() {
       >
         <span
           className="toast-bar__dot"
-          style={{ background: dotColor, boxShadow: `0 0 6px ${dotColor}` }}
+          style={{ background: dotColor }}
         />
         <span className="toast-bar__text">{appError}</span>
       </div>
       <style>{`
+        /* Toast: suzuvchi qatlam — yuza, chegara va soya boshqa suzuvchi qatlamlar bilan bir xil. */
         .toast-bar {
           position: fixed;
           bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
           left: 50%; transform: translateX(-50%);
           z-index: 9999;
-          display: inline-flex; align-items: center; gap: 8px;
-          padding: 10px 18px;
+          display: inline-flex; align-items: center; gap: var(--space-2);
+          min-height: 44px;
+          padding: 0 var(--space-4);
           border-radius: var(--radius-full);
-          background: rgba(30, 36, 48, 0.95);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          backdrop-filter: blur(16px);
-          -webkit-backdrop-filter: blur(16px);
-          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+          background: var(--surface);
+          border: 1px solid var(--border-strong);
+          box-shadow: var(--shadow-lg);
           white-space: nowrap;
           cursor: pointer;
           max-width: calc(100vw - 32px);
         }
         .toast-bar__dot {
-          width: 7px; height: 7px; border-radius: 50%;
+          width: 8px; height: 8px; border-radius: 50%;
           background: var(--danger); flex-shrink: 0;
-          box-shadow: 0 0 6px var(--danger);
         }
         .toast-bar__text {
-          color: #F8FAFC;
+          color: var(--text-primary);
           font-size: var(--text-sm);
-          font-weight: 600;
+          font-weight: var(--weight-semi);
           overflow: hidden;
           text-overflow: ellipsis;
         }

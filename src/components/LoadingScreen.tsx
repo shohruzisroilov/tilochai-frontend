@@ -58,7 +58,7 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           }
           .loading-inline__text {
             font-size: var(--text-xs);
-            font-weight: 600;
+            font-weight: var(--weight-semi);
             color: var(--text-secondary);
           }
           @keyframes tilochFloat {
@@ -94,31 +94,21 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 24px;
-          background:
-            radial-gradient(circle at 50% 45%, rgba(55, 20, 182, 0.34) 0%, transparent 60%),
-            var(--bg);
-        }
-        .light .loading-screen {
-          background:
-            radial-gradient(circle at 50% 45%, rgba(var(--primary-rgb), 0.12) 0%, transparent 60%),
-            var(--bg);
+          padding: var(--space-5);
+          background: var(--bg);
         }
         .loading-brand {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 20px;
+          gap: var(--space-5);
           animation: fadeIn 0.28s ease both;
         }
         .tiloch-lockup {
           display: inline-flex;
           align-items: baseline;
-          color: #FFFFFF;
+          color: var(--text-primary);
           user-select: none;
-        }
-        .light .tiloch-lockup {
-          color: #2E1065;
         }
         .tiloch-mark {
           display: block;
@@ -130,9 +120,9 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           animation: bubblePulse 1.8s ease-in-out infinite;
         }
         .tiloch-wordmark {
-          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-family: var(--font-display);
           font-size: 46px;
-          font-weight: 800;
+          font-weight: var(--weight-heavy);
           line-height: 1;
           letter-spacing: -0.045em;
           margin-left: -1px;
@@ -142,14 +132,13 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
         }
         .loading-sub {
           font-size: var(--text-sm);
-          font-weight: 600;
-          letter-spacing: 0.03em;
+          font-weight: var(--weight-semi);
           color: var(--text-secondary);
-          margin-top: -10px;
+          margin-top: calc(var(--space-2) * -1);
         }
         .loading-track {
           width: 118px;
-          height: 3.5px;
+          height: 4px;
           border-radius: var(--radius-full);
           background: var(--surface-3);
           overflow: hidden;
@@ -160,7 +149,7 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           inset: 0;
           width: 45%;
           border-radius: var(--radius-full);
-          background: linear-gradient(90deg, #360CA8 0%, var(--accent-cyan) 100%);
+          background: var(--primary);
           animation: loadingSlide 1.15s ease-in-out infinite;
         }
 

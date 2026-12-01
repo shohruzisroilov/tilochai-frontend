@@ -102,7 +102,7 @@ function AudioUnlocker() {
       onClick={() => room?.startAudio().then(() => setCanPlay(true)).catch(() => {})}
       className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-gradient-to-r from-amber-500 to-amber-600 text-black px-4 py-2 rounded-full font-bold text-xs shadow-2xl animate-bounce flex items-center gap-1.5 border border-amber-300/40"
     >
-      <Volume2 size={14} />
+      <Volume2 size={16} />
       <span>{"Tap to enable audio"}</span>
     </button>
   );
@@ -553,20 +553,19 @@ export default function Chat() {
       )}
 
       {/* Gradient bg */}
-      {!camOn && <div className="call-bg-glow" />}
 
       {/* LiveKit error banner */}
       {liveKitError && (
         <div className="call-error-banner">
-          <span><AlertTriangle size={14} /> {friendlyError(liveKitError, t)}</span>
-          <button onClick={() => setLiveKitError(null)} aria-label={"Close"}><X size={15} /></button>
+          <span><AlertTriangle size={16} /> {friendlyError(liveKitError, t)}</span>
+          <button onClick={() => setLiveKitError(null)} aria-label={"Close"}><X size={16} /></button>
         </div>
       )}
 
       {/* Limit countdown warning when <= 60s remain */}
       {remainingSeconds <= 60 && remainingSeconds > 0 && (
         <div className="call-limit-banner fade-down">
-          <Clock size={13} />
+          <Clock size={16} />
           <span>{remainingSeconds}s remaining before {dailyLimit}m limit</span>
         </div>
       )}
@@ -594,13 +593,9 @@ export default function Chat() {
               tapHaptic('light');
               setShowTopics((v) => !v);
             }}
-            className={`h-9 px-3 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition-colors ${
-              showTopics
-                ? 'bg-brand text-on-brand border-primary'
-                : 'bg-surface text-content border-border'
-            }`}
+            className={`chip ${showTopics ? 'chip--active' : ''}`}
           >
-            <BookOpen size={14} />
+            <BookOpen size={16} />
             <span>{showTopics ? 'About partner' : 'Questions'}</span>
           </button>
 
@@ -622,14 +617,12 @@ export default function Chat() {
                   setAppError(err?.response?.data?.error || 'Could not add friend');
                 }
               }}
-              className={`w-11 h-11 rounded-full flex items-center justify-center border transition-colors ${
-                friendSent
-                  ? 'bg-danger-soft border-rose-500/40 text-danger-text'
-                  : 'bg-surface border-border text-content'
+              className={`btn-icon border ${
+                friendSent ? 'bg-danger-soft border-danger-border text-danger-text' : 'bg-surface-2 border-border text-content'
               }`}
               aria-label={"Add Friend"}
             >
-              <Heart size={18} fill={friendSent ? 'currentColor' : 'none'} />
+              <Heart size={20} fill={friendSent ? 'currentColor' : 'none'} />
             </button>
           )}
         </div>
@@ -652,7 +645,7 @@ export default function Chat() {
               {/* Avatar + Status Bubble + Name */}
               <div className="flex flex-col items-center text-center gap-2.5">
                 {((session as any)?.partnerBio || partnerSpeaking) && (
-                  <div className="px-3.5 py-1.5 rounded-2xl bg-surface border border-border text-xs font-semibold text-content shadow-sm">
+                  <div className="px-3.5 py-1.5 rounded-full bg-surface-2 border border-border text-xs font-semibold text-content">
                     {(session as any)?.partnerBio
                       ? (session as any).partnerBio
                       : 'Speaking now…'}
@@ -668,7 +661,7 @@ export default function Chat() {
                   />
                 </div>
 
-                <h2 className="text-xl font-extrabold text-content">
+                <h2 className="text-lg font-bold text-content">
                   {session?.partnerName || t('se.partner')}
                 </h2>
               </div>
@@ -677,28 +670,28 @@ export default function Chat() {
               <div className="grid grid-cols-3 gap-2 py-3 px-2 rounded-2xl bg-surface border border-border">
                 <div className="flex flex-col items-center text-center gap-0.5">
                   <div className="flex items-center gap-1 text-2xs font-semibold text-content-secondary">
-                    <MessageSquare size={12} />
+                    <MessageSquare size={16} />
                     <span>{"Feedback"}</span>
                   </div>
-                  <span className="text-base font-extrabold text-content num">
+                  <span className="text-base font-bold text-content num">
                     {(session as any)?.partnerStats?.ratingCount || 0}
                   </span>
                 </div>
                 <div className="flex flex-col items-center text-center gap-0.5 border-x border-border">
                   <div className="flex items-center gap-1 text-2xs font-semibold text-content-secondary">
-                    <PhoneCall size={12} />
+                    <PhoneCall size={16} />
                     <span>{"Talks"}</span>
                   </div>
-                  <span className="text-base font-extrabold text-content num">
+                  <span className="text-base font-bold text-content num">
                     {(session as any)?.partnerStats?.talks || 0}
                   </span>
                 </div>
                 <div className="flex flex-col items-center text-center gap-0.5">
                   <div className="flex items-center gap-1 text-2xs font-semibold text-content-secondary">
-                    <Clock size={12} />
+                    <Clock size={16} />
                     <span>{"Hours"}</span>
                   </div>
-                  <span className="text-base font-extrabold text-content num">
+                  <span className="text-base font-bold text-content num">
                     {(session as any)?.partnerStats?.hours || 0}
                   </span>
                 </div>
@@ -706,7 +699,7 @@ export default function Chat() {
 
               {/* Information Card */}
               <div className="rounded-2xl bg-surface border border-border p-4 space-y-3.5">
-                <h3 className="text-sm font-extrabold text-content">{"Information"}</h3>
+                <h3 className="text-sm font-bold text-content">{"Information"}</h3>
 
                 <div className="flex items-center gap-3">
                   <span className="w-9 h-9 rounded-full bg-primary-subtle text-primary flex items-center justify-center shrink-0">
@@ -746,17 +739,17 @@ export default function Chat() {
                   tapHaptic('light');
                   setShowTopics(true);
                 }}
-                className="w-full p-3.5 rounded-2xl bg-surface border border-border text-left flex items-center justify-between gap-3 active:scale-[0.99] transition-transform"
+                className="card card--interactive w-full text-left flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <div className="text-2xs font-bold text-primary uppercase tracking-wide">
+                  <div className="eyebrow text-primary">
                     {"Easy starter"}
                   </div>
-                  <div className="text-xs font-semibold text-content truncate mt-0.5">
+                  <div className="text-sm font-semibold text-content truncate mt-0.5">
                     &ldquo;Hi! How is your day going?&rdquo; · {'More topics'}
                   </div>
                 </div>
-                <ChevronRight size={16} className="text-primary shrink-0" />
+                <ChevronRight size={20} className="text-primary shrink-0" />
               </button>
             </div>
           )}
@@ -807,14 +800,6 @@ export default function Chat() {
           flex-direction: column;
         }
 
-        .call-bg-glow {
-          position: absolute; inset: 0; z-index: 0;
-          background:
-            radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,168,255,0.08) 0%, transparent 65%),
-            radial-gradient(ellipse 60% 40% at 80% 110%, rgba(var(--primary-rgb),0.06) 0%, transparent 60%);
-          pointer-events: none;
-        }
-
         .call-header {
           position: relative; z-index: 10;
           display: flex; align-items: center; justify-content: space-between;
@@ -844,38 +829,27 @@ export default function Chat() {
           animation: speakPulse 1.3s ease-out infinite;
         }
         @keyframes speakPulse {
-          0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
-          100% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); }
+          0%   { box-shadow: 0 0 0 0 var(--success-bg); }
+          100% { box-shadow: 0 0 0 9px transparent; }
         }
 
         .call-header__info {
           display: flex; flex-direction: column; gap: 3px;
         }
         .call-header__name {
-          font-size: var(--text-base); font-weight: 700;
-          color: #FFFFFF;
+          font-size: var(--text-base); font-weight: var(--weight-bold);
+          color: var(--text-primary);
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
           line-height: 1.2;
-          letter-spacing: -0.2px;
-        }
-        .light .call-header__name {
-          color: #0F172A;
         }
 
         .call-header__level-pill {
           display: inline-flex; align-items: center; gap: 5px;
-          background: rgba(var(--primary-rgb), 0.18);
-          border: 1px solid rgba(var(--primary-rgb), 0.35);
-          border-radius: var(--radius-full); padding: 2px 8px;
-          font-size: var(--text-2xs); font-weight: 600;
+          background: var(--primary-subtle);
+          border-radius: var(--radius-full); padding: 2px var(--space-2);
+          font-size: var(--text-2xs); font-weight: var(--weight-bold);
           color: var(--primary);
-          letter-spacing: 0.1px;
           width: fit-content;
-        }
-        .light .call-header__level-pill {
-          background: rgba(var(--primary-rgb), 0.1);
-          border: 1px solid rgba(var(--primary-rgb), 0.25);
-          color: var(--primary);
         }
         .call-level-bars {
           color: currentColor;
@@ -885,28 +859,19 @@ export default function Chat() {
           width: 5px; height: 5px; border-radius: 50%;
           background: var(--success);
           margin-left: 2px;
-          box-shadow: 0 0 4px var(--success);
           animation: dotPulse 1.5s infinite;
         }
 
         .call-header__timer-pill {
           display: flex; align-items: center; gap: 7px;
-          background: rgba(18, 15, 34, 0.75);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          border-radius: var(--radius-full); padding: 6px 14px;
-          font-size: var(--text-sm); font-weight: 700;
-          color: #FFFFFF;
+          background: var(--surface-2);
+          border: 1px solid var(--border);
+          border-radius: var(--radius-full); padding: var(--space-1-5) var(--space-3);
+          font-size: var(--text-sm); font-weight: var(--weight-bold);
+          color: var(--text-primary);
           font-variant-numeric: tabular-nums;
           white-space: nowrap;
           flex-shrink: 0;
-          backdrop-filter: blur(16px);
-          -webkit-backdrop-filter: blur(16px);
-        }
-        .light .call-header__timer-pill {
-          background: rgba(255, 255, 255, 0.85);
-          border: 1px solid rgba(0, 0, 0, 0.08);
-          color: #0F172A;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.06);
         }
         .call-timer-dot {
           width: 7px; height: 7px; border-radius: 50%;
@@ -933,16 +898,16 @@ export default function Chat() {
           display: flex; align-items: center; justify-content: center; gap: var(--space-2);
           margin: var(--space-0-5) var(--space-4) var(--space-1-5);
           padding: var(--space-2) var(--space-3);
-          background: var(--warning-bg);
-          border: 1px solid rgba(245, 158, 11, 0.3);
-          border-radius: var(--radius-sm);
+          background: var(--vip-bg);
+          border: 1px solid var(--vip-border);
+          border-radius: var(--radius-md);
           font-size: var(--text-sm); font-weight: var(--weight-semi);
-          color: var(--warning);
+          color: var(--vip-text);
         }
         .call-waiting-spinner {
           width: 13px; height: 13px; border-radius: 50%;
-          border: 2px solid rgba(245, 158, 11, 0.35);
-          border-top-color: var(--warning);
+          border: 2px solid var(--vip-border);
+          border-top-color: var(--vip-text);
           animation: spin 0.8s linear infinite;
         }
 
@@ -961,31 +926,25 @@ export default function Chat() {
         .call-error-banner {
           position: absolute; top: 12px; left: 12px; right: 12px;
           display: flex; align-items: center; justify-content: space-between;
-          background: rgba(220,38,38,0.9);
-          backdrop-filter: blur(8px);
-          border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4);
-          font-size: var(--text-sm); font-weight: var(--weight-semi); color: #fff;
+          background: var(--danger);
+          border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+          font-size: var(--text-sm); font-weight: var(--weight-semi); color: var(--on-brand);
           z-index: 30; gap: var(--space-3);
-          box-shadow: 0 4px 20px rgba(220,38,38,0.4);
+          box-shadow: var(--shadow-md);
         }
         .call-error-banner button {
-          font-size: var(--text-md); color: rgba(255,255,255,0.7);
+          color: var(--on-brand); opacity: 0.8;
           flex-shrink: 0;
         }
 
         .call-limit-banner {
           position: absolute; top: calc(68px + env(safe-area-inset-top, 0px)); left: 16px; right: 16px;
-          display: flex; align-items: center; justify-content: center; gap: 7px;
-          background: rgba(245, 158, 11, 0.94);
-          backdrop-filter: blur(10px);
-          border-radius: var(--radius-md); padding: 10px 16px;
-          font-size: var(--text-sm); font-weight: 700; color: #ffffff;
-          z-index: 28; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
-          animation: bannerPulse 1.6s ease-in-out infinite;
-        }
-        @keyframes bannerPulse {
-          0%, 100% { opacity: 0.94; transform: scale(1); }
-          50% { opacity: 1; transform: scale(1.02); }
+          display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+          background: var(--surface);
+          border: 1px solid var(--vip-border);
+          border-radius: var(--radius-md); padding: var(--space-2) var(--space-4);
+          font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--vip-text);
+          z-index: 28; box-shadow: var(--shadow-md);
         }
 
         .video-grid {
@@ -1072,7 +1031,7 @@ export default function Chat() {
           flex: 1; height: 100%; background: var(--bg); text-align: center;
         }
         .timeout-info { display: flex; flex-direction: column; gap: var(--space-2); }
-        .timeout-info h2 { font-size: var(--text-lg); font-weight: var(--weight-heavy); color: var(--text-primary); }
+        .timeout-info h2 { font-size: var(--text-lg); font-weight: var(--weight-bold); color: var(--text-primary); }
         .timeout-info p { font-size: var(--text-base); color: var(--text-secondary); line-height: 1.6; }
         .timeout-actions {
           display: flex; flex-direction: column; gap: var(--space-2); width: 100%; max-width: 260px;

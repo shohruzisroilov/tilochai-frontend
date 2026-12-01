@@ -12,7 +12,7 @@ export default function ConnectionBanner() {
   return (
     <>
       <div className="conn-banner" role="alert" aria-live="assertive">
-        <WifiOff size={13} />
+        <WifiOff size={16} />
         <span>{t('conn.disconnected')}</span>
       </div>
       <style>{`
@@ -23,14 +23,13 @@ export default function ConnectionBanner() {
           position: relative;
           flex-shrink: 0;
           z-index: 9999;
-          padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 10px;
-          background: linear-gradient(135deg, var(--danger), #b91c1c);
-          color: #fff;
+          padding: calc(env(safe-area-inset-top, 0px) + var(--space-2)) var(--space-4) var(--space-2);
+          background: var(--danger);
+          color: var(--on-brand);
           font-size: var(--text-xs);
-          font-weight: 700;
+          font-weight: var(--weight-bold);
           text-align: center;
-          display: flex; align-items: center; justify-content: center; gap: 6px;
-          box-shadow: 0 2px 12px rgba(220, 38, 38, 0.4);
+          display: flex; align-items: center; justify-content: center; gap: var(--space-1-5);
           animation: fadeIn 0.2s ease both;
         }
       `}</style>

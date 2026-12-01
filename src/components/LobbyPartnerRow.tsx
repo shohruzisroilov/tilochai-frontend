@@ -48,7 +48,7 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
 
         <div className="min-w-0 space-y-0.5">
           <div className="flex items-center gap-1.5 min-w-0">
-            {p.isPremium && <Crown size={14} className="shrink-0 text-vip" fill="currentColor" aria-hidden="true" />}
+            {p.isPremium && <Crown size={16} className="shrink-0 text-vip" fill="currentColor" aria-hidden="true" />}
             <span className="text-base font-bold text-content truncate">{p.displayName}</span>
             {p.isFriend && (
               <span className="shrink-0 px-1.5 py-0.5 rounded-sm bg-primary-subtle text-primary text-2xs font-bold leading-none">

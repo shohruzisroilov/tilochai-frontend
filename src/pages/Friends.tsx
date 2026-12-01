@@ -377,14 +377,14 @@ export default function Friends() {
   return (
     <div className="flex flex-col h-full bg-bg">
       {/* Header */}
-      <header className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3 bg-surface border-b border-border space-y-3 shrink-0">
+      <header className="px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-3 bg-chrome border-b border-border space-y-3 shrink-0">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-lg font-extrabold text-content leading-tight">
+          <h1 className="text-lg font-extrabold text-content leading-tight tracking-tight">
             {'Chats'}
           </h1>
 
           {onlineFriends.length > 0 && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-soft text-success text-2xs font-extrabold">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-soft text-success text-2xs font-bold">
               <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
               <span>{onlineFriends.length} {'online'}</span>
             </div>
@@ -392,7 +392,7 @@ export default function Friends() {
         </div>
 
         {/* Segmented Tabs */}
-        <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-surface-2 border border-border">
+        <div className="segmented">
           {([
             ['friends', 'Friends', 0],
             ['requests', 'Requests', incoming.length],
@@ -403,11 +403,7 @@ export default function Friends() {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`h-10 rounded-xl text-2xs font-bold transition-colors inline-flex items-center justify-center gap-1 ${
-                tab === key
-                  ? 'bg-surface text-content shadow-sm'
-                  : 'text-content-secondary'
-              }`}
+              className={`segmented__item ${tab === key ? 'segmented__item--active' : ''}`}
             >
               <span className="truncate">{label}</span>
               {badge > 0 && (
@@ -430,15 +426,15 @@ export default function Friends() {
           </div>
         ) : tab === 'friends' ? (
           friends.length === 0 ? (
-            <div className="text-center py-12 px-6 rounded-3xl bg-surface border border-border space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-primary-subtle text-primary flex items-center justify-center mx-auto">
-                <Users size={22} />
+            <div className="empty-state py-8">
+              <div className="empty-state__icon">
+                <Users size={24} />
               </div>
               <div className="space-y-1">
-                <h2 className="text-sm font-extrabold text-content">
+                <h2 className="empty-state__title">
                   {"No friends yet"}
                 </h2>
-                <p className="text-xs text-content-secondary leading-relaxed">
+                <p className="empty-state__text">
                   {"Liked a partner? Add them as a friend after the call. Then you can talk again anytime."}
                 </p>
               </div>
@@ -447,7 +443,7 @@ export default function Friends() {
                   <button
                     type="button"
                     onClick={() => setTab('calls')}
-                    className="h-10 px-4 rounded-full bg-primary-subtle text-primary text-xs font-bold"
+                    className="chip"
                   >
                     {"Recent calls"}
                   </button>
@@ -455,7 +451,7 @@ export default function Friends() {
                 <button
                   type="button"
                   onClick={() => navigate('matching')}
-                  className="h-10 px-4 rounded-full bg-brand text-on-brand text-xs font-bold"
+                  className="chip chip--active"
                 >
                   {"Find a partner"}
                 </button>
@@ -465,13 +461,13 @@ export default function Friends() {
             <>
               {friends.length >= 5 && (
                 <div className="relative">
-                  <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-content-tertiary pointer-events-none" />
+                  <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-content-tertiary pointer-events-none" />
                   <input
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder={"Search friends…"}
-                    className="w-full h-10 pl-9 pr-3.5 rounded-2xl bg-surface border border-border text-sm text-content outline-none focus:border-primary"
+                    className="input-base pl-10"
                   />
                 </div>
               )}
@@ -479,14 +475,14 @@ export default function Friends() {
               {/* Online Now Section */}
               {onlineFriends.length > 0 && (
                 <section className="space-y-2">
-                  <div className="text-2xs font-bold uppercase tracking-wider text-success">
+                  <div className="eyebrow text-success">
                     {"Online now"}
                   </div>
                   <div className="space-y-2">
                     {onlineFriends.map((f) => (
                       <div
                         key={f.userId}
-                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-emerald-500/35 shadow-sm"
+                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border"
                       >
                         <button
                           type="button"
@@ -500,15 +496,15 @@ export default function Friends() {
                               size={44}
                               isPremium={f.isPremium}
                             />
-                            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success ring-2 ring-[var(--surface)]" />
+                            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success ring-2 ring-surface" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-sm font-extrabold text-content truncate">
+                              <span className="text-sm font-bold text-content truncate">
                                 {f.displayName}
                               </span>
                               {(f.unreadCount || 0) > 0 && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-brand text-on-brand text-2xs font-extrabold leading-none">
+                                <span className="px-1.5 py-0.5 rounded-full bg-brand text-on-brand text-2xs font-bold leading-none">
                                   {f.unreadCount}
                                 </span>
                               )}
@@ -524,18 +520,18 @@ export default function Friends() {
                             type="button"
                             disabled={busyId === `call:${f.userId}`}
                             onClick={() => handleCallFriend(f.userId)}
-                            className="h-9 px-3.5 rounded-full bg-success-strong text-on-brand text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
+                            className="chip chip--success disabled:opacity-45"
                           >
-                            <PhoneCall size={13} />
+                            <PhoneCall size={16} />
                             <span>{"Call"}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => openChatPage(f.userId)}
-                            className="w-9 h-9 rounded-full bg-surface-2 border border-border text-content flex items-center justify-center"
+                            className="btn-icon border border-border bg-surface-2"
                             aria-label={`Message ${f.displayName}`}
                           >
-                            <MessageCircle size={15} />
+                            <MessageCircle size={16} />
                           </button>
                         </div>
                       </div>
@@ -547,7 +543,7 @@ export default function Friends() {
               {/* Offline Section — Message only */}
               {offlineFriends.length > 0 && (
                 <section className="space-y-2">
-                  <div className="text-2xs font-bold uppercase tracking-wider text-content-secondary">
+                  <div className="eyebrow">
                     Offline ({offlineFriends.length})
                   </div>
                   <div className="space-y-2">
@@ -573,7 +569,7 @@ export default function Friends() {
                                 {f.displayName}
                               </span>
                               {(f.unreadCount || 0) > 0 && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-brand text-on-brand text-2xs font-extrabold leading-none">
+                                <span className="px-1.5 py-0.5 rounded-full bg-brand text-on-brand text-2xs font-bold leading-none">
                                   {f.unreadCount}
                                 </span>
                               )}
@@ -587,9 +583,9 @@ export default function Friends() {
                         <button
                           type="button"
                           onClick={() => openChatPage(f.userId)}
-                          className="h-9 px-3.5 rounded-full bg-surface-2 border border-border text-content text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+                          className="chip shrink-0"
                         >
-                          <MessageCircle size={13} />
+                          <MessageCircle size={16} />
                           <span>{"Message"}</span>
                         </button>
                       </div>
@@ -602,20 +598,20 @@ export default function Friends() {
         ) : tab === 'requests' ? (
           <div className="space-y-4">
             {incoming.length === 0 && outgoing.length === 0 ? (
-              <div className="text-center py-12 text-xs text-content-secondary">
+              <div className="empty-state empty-state__text">
                 {"No friend requests yet."}
               </div>
             ) : (
               <>
                 {incoming.length > 0 && (
                   <div className="space-y-2">
-                    <div className="text-2xs font-bold uppercase tracking-wider text-content-secondary">
+                    <div className="eyebrow">
                       Incoming ({incoming.length})
                     </div>
                     {incoming.map((req) => (
                       <div
                         key={req.id}
-                        className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-surface border border-border-strong"
+                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border-strong"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <Avatar
@@ -638,19 +634,19 @@ export default function Friends() {
                             type="button"
                             disabled={busyId === req.id}
                             onClick={() => handleRespond(req.id, 'accept')}
-                            className="h-9 px-3.5 rounded-full bg-brand text-on-brand text-xs font-bold inline-flex items-center gap-1"
+                            className="chip chip--active"
                           >
-                            <Check size={14} />
+                            <Check size={16} />
                             <span>{"Accept"}</span>
                           </button>
                           <button
                             type="button"
                             disabled={busyId === req.id}
                             onClick={() => handleRespond(req.id, 'decline')}
-                            className="w-9 h-9 rounded-full bg-surface-2 text-content-secondary flex items-center justify-center"
+                            className="btn-icon"
                             aria-label={"Decline"}
                           >
-                            <X size={15} />
+                            <X size={16} />
                           </button>
                         </div>
                       </div>
@@ -660,13 +656,13 @@ export default function Friends() {
 
                 {outgoing.length > 0 && (
                   <div className="space-y-2">
-                    <div className="text-2xs font-bold uppercase tracking-wider text-content-secondary">
+                    <div className="eyebrow">
                       Sent ({outgoing.length})
                     </div>
                     {outgoing.map((req) => (
                       <div
                         key={req.id}
-                        className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-surface border border-border"
+                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <Avatar name={req.displayName} avatarUrl={req.avatarUrl} size={38} />
@@ -674,7 +670,7 @@ export default function Friends() {
                             {req.displayName}
                           </span>
                         </div>
-                        <span className="text-xs font-semibold text-content-secondary px-2.5 py-1 rounded-full bg-surface-2">
+                        <span className="pill">
                           {"Pending"}
                         </span>
                       </div>
@@ -686,14 +682,14 @@ export default function Friends() {
           </div>
         ) : tab === 'calls' ? (
           callHistoryGroups.length === 0 ? (
-            <div className="text-center py-12 text-xs text-content-secondary">
+            <div className="empty-state empty-state__text">
               {"No calls yet. Your first talk is one tap away."}
             </div>
           ) : (
             <div className="space-y-5">
               {callHistoryGroups.map((group) => (
                 <div key={group.monthLabel} className="space-y-2">
-                  <div className="text-sm font-extrabold text-content px-1">
+                  <div className="text-sm font-bold text-content px-1">
                     {group.monthLabel}
                   </div>
                   <div className="space-y-2">
@@ -720,16 +716,16 @@ export default function Friends() {
                         </div>
                         <div className="flex items-center gap-2.5 shrink-0">
                           <div className="text-right leading-tight">
-                            <div className="text-sm font-extrabold text-content">{c.minutes}</div>
+                            <div className="text-sm font-bold text-content">{c.minutes}</div>
                             <div className="text-2xs font-semibold text-content-secondary">{"min"}</div>
                           </div>
                           {c.isFriend ? (
                             <button
                               type="button"
                               onClick={() => openChatPage(c.partnerId)}
-                              className="h-8 px-3 rounded-full bg-primary-subtle text-primary text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-transform"
+                              className="chip"
                             >
-                              <MessageCircle size={13} />
+                              <MessageCircle size={16} />
                               <span>{"Chat"}</span>
                             </button>
                           ) : c.isPending ? (
@@ -741,9 +737,9 @@ export default function Friends() {
                               type="button"
                               disabled={busyId === c.partnerId}
                               onClick={() => handleQuickAdd(c.partnerId, c.sessionId)}
-                              className="h-8 px-3 rounded-full bg-primary-subtle text-primary text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-transform"
+                              className="chip"
                             >
-                              <UserPlus size={13} />
+                              <UserPlus size={16} />
                               <span>{"Add"}</span>
                             </button>
                           )}
@@ -756,7 +752,7 @@ export default function Friends() {
             </div>
           )
         ) : blockedUsers.length === 0 ? (
-          <div className="text-center py-12 text-xs text-content-secondary">
+          <div className="empty-state empty-state__text">
             {"No blocked users."}
           </div>
         ) : (
@@ -790,7 +786,7 @@ export default function Friends() {
                   onClick={() => handleUnblock(b.userId)}
                   className="h-9 px-3.5 rounded-full bg-surface-2 text-content border border-border text-xs font-bold inline-flex items-center gap-1.5 shrink-0 active:scale-95 transition-transform"
                 >
-                  <ShieldOff size={14} />
+                  <ShieldOff size={16} />
                   <span>{"Unblock"}</span>
                 </button>
               </div>

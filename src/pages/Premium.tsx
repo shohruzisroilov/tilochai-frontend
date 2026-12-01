@@ -102,12 +102,11 @@ export default function Premium() {
       <div className="prem-scroll">
         {/* Header Hero */}
         <div className="prem-hero">
-          <div className="prem-hero__glow" />
           <div className={`prem-hero__badge ${isPremium ? 'prem-hero__badge--active' : ''}`}>
             {isPremium ? (
-              <Crown size={14} className="text-vip" />
+              <Crown size={16} className="text-vip" />
             ) : (
-              <Sparkles size={14} className="prem-sparkle" />
+              <Sparkles size={16} className="prem-sparkle" />
             )}
             <span>{isPremium ? 'Premium is on' : 'Choose your plan'}</span>
           </div>
@@ -179,7 +178,7 @@ export default function Premium() {
           {/* PREMIUM PLAN */}
           <div className="prem-tier-card prem-tier-card--premium">
             <div className="prem-premium-ribbon">
-              <Crown size={12} />
+              <Crown size={16} />
               <span>{isPremium ? 'Active Plan' : 'Premium'}</span>
             </div>
 
@@ -187,7 +186,7 @@ export default function Premium() {
               <div>
                 <span className="prem-tier-tag prem-tier-tag--gold">{"Unlimited"}</span>
                 <h3 className="prem-tier-name text-vip flex items-center gap-1.5">
-                  <Crown size={18} className="text-vip" /> Premium
+                  <Crown size={20} className="text-vip" /> Premium
                 </h3>
               </div>
               <div className="prem-tier-price">
@@ -256,7 +255,7 @@ export default function Premium() {
                       }`}
                     >
                       <div className="text-xs font-bold text-content-secondary">{p.label}</div>
-                      <div className="text-sm font-extrabold text-content tabular-nums">
+                      <div className="text-sm font-bold text-content tabular-nums">
                         {p.amount.toLocaleString('en-US')}
                       </div>
                       <div className="text-2xs font-bold text-success min-h-[14px]">{p.save}</div>
@@ -290,7 +289,7 @@ export default function Premium() {
                       }}
                       className={`prem-copy-btn ${copied ? 'copied' : ''}`}
                     >
-                      {copied ? <Check size={14} /> : <Copy size={14} />}
+                      {copied ? <Check size={16} /> : <Copy size={16} />}
                       <span>{copied ? 'Copied!' : 'Copy Card'}</span>
                     </button>
                   </div>
@@ -317,7 +316,7 @@ export default function Premium() {
                   className="prem-cta-btn"
                   onClick={handleSendReceipt}
                 >
-                  <Send size={18} />
+                  <Send size={20} />
                   <span>{"Send Receipt to Admin"}</span>
                 </button>
                 <p className="prem-note">
@@ -334,137 +333,116 @@ export default function Premium() {
           display: flex; flex-direction: column; height: 100%;
           background: var(--bg); color: var(--text-primary);
         }
+        /* Yuqori panel: global .app-bar bilan bir xil o'lcham va chegara. */
         .prem-topbar {
-          display: flex; align-items: center; justify-content: space-between;
-          padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+          display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+          min-height: calc(56px + env(safe-area-inset-top, 0px));
+          padding: env(safe-area-inset-top, 0px) var(--space-2) 0;
           border-bottom: 1px solid var(--border);
           background: var(--chrome-bg);
-          backdrop-filter: blur(20px);
           flex-shrink: 0; z-index: 10;
         }
         .prem-back {
           width: 44px; height: 44px; border-radius: 50%;
           display: flex; align-items: center; justify-content: center;
-          color: var(--text-primary); background: transparent;
-          border: none; cursor: pointer;
-          transition: transform 0.15s, background 0.15s;
+          color: var(--text-secondary);
+          transition: background var(--t), color var(--t);
         }
-        .prem-back:active { transform: scale(0.94); background: var(--surface-2); }
+        .prem-back:active { background: var(--surface-2); color: var(--text-primary); }
         .prem-topbar-title {
-          font-size: var(--text-base); font-weight: 800; color: var(--text-primary);
+          font-size: var(--text-base); font-weight: var(--weight-bold); color: var(--text-primary);
         }
         .prem-scroll {
           flex: 1; overflow-y: auto;
-          padding: 18px 16px calc(48px + env(safe-area-inset-bottom, 0px));
-          display: flex; flex-direction: column; gap: 20px;
+          padding: var(--space-4) var(--space-4) calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
+          display: flex; flex-direction: column; gap: var(--space-5);
           max-width: 480px; margin: 0 auto; width: 100%;
         }
-
         .prem-hero {
           position: relative; overflow: hidden;
-          text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-          padding: 24px 16px; border-radius: var(--radius-xl);
+          text-align: center; display: flex; flex-direction: column; align-items: center;
+          padding: var(--space-5) var(--space-4); border-radius: var(--radius-lg);
           background: var(--surface); border: 1px solid var(--border);
-          flex-shrink: 0; width: 100%; box-sizing: border-box;
-          min-height: fit-content;
-        }
-        .prem-hero__glow {
-          position: absolute; top: -40px; left: 50%; transform: translateX(-50%);
-          width: 220px; height: 110px;
-          border-radius: 50%;
-          background: radial-gradient(circle, rgba(var(--primary-rgb), 0.35) 0%, transparent 70%);
-          pointer-events: none;
+          flex-shrink: 0; width: 100%;
         }
         .prem-hero__badge {
-          display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-          padding: 6px 14px; border-radius: var(--radius-full);
-          background: rgba(var(--primary-rgb), 0.15); color: var(--primary);
-          border: 1px solid rgba(var(--primary-rgb), 0.35);
-          font-size: var(--text-xs); font-weight: 700; line-height: 1.3;
-          margin-bottom: 12px; flex-shrink: 0;
-          box-sizing: border-box;
+          display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1-5);
+          min-height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-full);
+          background: var(--primary-subtle); color: var(--primary);
+          font-size: var(--text-xs); font-weight: var(--weight-bold);
+          margin-bottom: var(--space-3); flex-shrink: 0;
         }
         .prem-hero__badge--active {
-          background: rgba(245, 158, 11, 0.15);
-          border-color: rgba(245, 158, 11, 0.45);
+          background: var(--vip-bg);
           color: var(--vip-text);
         }
         .prem-sparkle { color: var(--vip-text); }
         .prem-hero__title {
-          font-size: var(--text-lg); font-weight: 800; line-height: 1.3; margin: 0 0 8px;
+          font-size: var(--text-lg); font-weight: var(--weight-heavy); line-height: 1.3; margin: 0 0 var(--space-2);
           color: var(--text-primary);
         }
         .prem-hero__sub {
           font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5; margin: 0;
           max-width: 320px;
         }
-
         .prem-cards-grid {
-          display: flex; flex-direction: column; gap: 18px;
+          display: flex; flex-direction: column; gap: var(--space-5);
           width: 100%;
         }
-
         .prem-tier-card {
-          position: relative; border-radius: var(--radius-xl);
-          padding: 20px; display: flex; flex-direction: column; gap: 16px;
+          position: relative; border-radius: var(--radius-lg);
+          padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4);
           background: var(--surface); border: 1px solid var(--border);
-          box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
-          flex-shrink: 0; width: 100%; box-sizing: border-box;
+          flex-shrink: 0; width: 100%;
         }
+        /* Tavsiya etilgan tarif: ajratilgan Premium chegarasi, nur va gradientsiz. */
         .prem-tier-card--premium {
-          border: 2px solid rgba(245, 158, 11, 0.6);
-          background: linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, var(--surface) 35%);
-          box-shadow: 0 12px 40px rgba(245, 158, 11, 0.15);
+          border: 2px solid var(--vip-border);
         }
-
         .prem-premium-ribbon {
-          position: absolute; top: -11px; right: 20px;
-          display: flex; align-items: center; gap: 5px;
-          background: linear-gradient(135deg, var(--vip-text), var(--vip-text));
-          color: #000; font-size: var(--text-2xs); font-weight: 800;
-          padding: 4px 12px; border-radius: var(--radius-full);
-          box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+          position: absolute; top: -12px; right: var(--space-5);
+          display: flex; align-items: center; gap: var(--space-1);
+          background: var(--surface);
+          border: 1px solid var(--vip-border);
+          color: var(--vip-text); font-size: var(--text-2xs); font-weight: var(--weight-bold);
+          padding: var(--space-1) var(--space-3); border-radius: var(--radius-full);
         }
-
         .prem-tier-header {
           display: flex; align-items: flex-start; justify-content: space-between;
         }
         .prem-tier-tag {
-          font-size: var(--text-2xs); font-weight: 700; text-transform: uppercase;
-          letter-spacing: 0.5px; color: var(--text-secondary);
+          font-size: var(--text-2xs); font-weight: var(--weight-bold); text-transform: uppercase;
+          letter-spacing: 0.08em; color: var(--text-secondary);
         }
-        .prem-tier-tag--gold {
-          color: var(--vip-text);
-        }
+        .prem-tier-tag--gold { color: var(--vip-text); }
         .prem-tier-name {
-          font-size: var(--text-lg); font-weight: 800; margin: 2px 0 0; color: var(--text-primary);
+          font-size: var(--text-lg); font-weight: var(--weight-heavy); margin: 2px 0 0; color: var(--text-primary);
         }
         .prem-tier-price {
           text-align: right; display: flex; flex-direction: column; align-items: flex-end;
         }
         .prem-tier-amount {
-          font-size: var(--text-xl); font-weight: 900; line-height: 1; font-family: monospace;
+          font-size: var(--text-xl); font-weight: var(--weight-heavy); line-height: 1;
+          font-variant-numeric: tabular-nums;
           color: var(--text-primary);
         }
         .prem-tier-period {
-          font-size: var(--text-2xs); color: var(--text-secondary); font-weight: 600; margin-top: 2px;
+          font-size: var(--text-2xs); color: var(--text-secondary); font-weight: var(--weight-semi); margin-top: 2px;
         }
-
         .prem-features-list {
           list-style: none; padding: 0; margin: 0;
-          display: flex; flex-direction: column; gap: 10px;
+          display: flex; flex-direction: column; gap: var(--space-2);
         }
         .prem-features-list li {
-          display: flex; align-items: center; gap: 10px;
+          display: flex; align-items: center; gap: var(--space-2);
           font-size: var(--text-sm); color: var(--text-primary); line-height: 1.4;
         }
         .prem-feat-icon { flex-shrink: 0; }
-
         .prem-tier-btn {
-          width: 100%; height: 46px; border-radius: var(--radius-md);
-          display: flex; align-items: center; justify-content: center; gap: 8px;
-          font-size: var(--text-sm); font-weight: 700; border: none; cursor: pointer;
-          transition: transform 0.15s, opacity 0.15s;
+          width: 100%; min-height: 48px; border-radius: var(--radius-md);
+          display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+          font-size: var(--text-base); font-weight: var(--weight-bold);
+          transition: transform var(--t), background var(--t);
         }
         .prem-tier-btn:active { transform: scale(0.98); }
         .prem-tier-btn--free {
@@ -472,94 +450,86 @@ export default function Premium() {
           border: 1px solid var(--border);
         }
 
-        /* Bank card visual */
+        /* To'lov kartasi: ilovadagi boshqa kartalar bilan bir xil yuza. */
         .prem-bank-card {
-          border-radius: var(--radius-lg); padding: 18px 20px;
-          background: linear-gradient(135deg, #181829 0%, #1c2638 50%, #1e1b4b 100%);
-          border: 1px solid rgba(255, 255, 255, 0.16);
-          color: #FFF; display: flex; flex-direction: column; gap: 14px;
-          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+          border-radius: var(--radius-lg); padding: var(--space-4);
+          background: var(--surface-2);
+          border: 1px solid var(--border-strong);
+          color: var(--text-primary); display: flex; flex-direction: column; gap: var(--space-3);
           cursor: pointer;
-          transition: transform 0.15s ease;
+          transition: transform var(--t);
         }
-        .prem-bank-card:active {
-          transform: scale(0.99);
-        }
+        .prem-bank-card:active { transform: scale(0.99); }
         .prem-bank-card__top {
           display: flex; align-items: center; justify-content: space-between;
         }
         .prem-bank-card__chip {
-          font-size: var(--text-2xs); font-weight: 800; letter-spacing: 0.5px;
-          color: var(--accent-cyan); text-transform: uppercase;
+          font-size: var(--text-2xs); font-weight: var(--weight-bold); letter-spacing: 0.08em;
+          color: var(--primary); text-transform: uppercase;
         }
         .prem-bank-card__badge {
-          background: rgba(255, 255, 255, 0.14); padding: 3px 10px; border-radius: var(--radius-sm);
-          font-size: var(--text-2xs); font-weight: 700; color: #FFF;
+          background: var(--surface-3); padding: 2px var(--space-2); border-radius: var(--radius-xs);
+          font-size: var(--text-2xs); font-weight: var(--weight-bold); color: var(--text-primary);
         }
         .prem-bank-card__num-row {
           width: 100%; display: flex; align-items: center;
-          padding: 4px 0;
+          padding: var(--space-1) 0;
         }
         .prem-bank-card__num {
-          font-family: monospace; font-size: clamp(16px, 5.2vw, 20px); font-weight: 900;
-          letter-spacing: 2px; color: #FFF; white-space: nowrap !important;
+          font-size: clamp(16px, 5.2vw, 20px); font-weight: var(--weight-heavy);
+          font-variant-numeric: tabular-nums;
+          letter-spacing: 0.08em; color: var(--text-primary); white-space: nowrap !important;
           word-break: keep-all; flex-shrink: 0;
-          text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
         }
         .prem-bank-card__bot {
-          display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
-          padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12);
+          display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2);
+          padding-top: var(--space-3); border-top: 1px solid var(--border);
           flex-wrap: wrap;
         }
         .prem-bank-card__sublabel {
-          font-size: var(--text-2xs); text-transform: uppercase; color: rgba(255, 255, 255, 0.5);
-          letter-spacing: 0.5px; display: block;
+          font-size: var(--text-2xs); text-transform: uppercase; color: var(--text-tertiary);
+          letter-spacing: 0.08em; display: block;
         }
         .prem-bank-card__holder {
-          font-size: var(--text-sm); font-weight: 700; color: #FFF; margin: 2px 0 0;
+          font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--text-primary); margin: 2px 0 0;
         }
         .prem-copy-btn {
-          display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-          background: var(--brand); color: #FFF; border: none; flex-shrink: 0;
-          padding: 8px 14px; border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 700;
-          cursor: pointer; transition: all 0.15s; white-space: nowrap;
-          box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.35);
+          display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1-5);
+          background: var(--brand); color: var(--on-brand); flex-shrink: 0;
+          min-height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-md);
+          font-size: var(--text-sm); font-weight: var(--weight-bold);
+          transition: transform var(--t), background var(--t); white-space: nowrap;
         }
-        .prem-copy-btn.copied { background: var(--success); }
-        .prem-copy-btn:active { transform: scale(0.94); }
+        .prem-copy-btn.copied { background: var(--success-strong); }
+        .prem-copy-btn:active { transform: scale(0.97); }
 
-        /* Instruction steps */
         .prem-steps {
-          display: flex; flex-direction: column; gap: 8px;
-          background: var(--surface-2); padding: 12px 14px; border-radius: var(--radius-md);
+          display: flex; flex-direction: column; gap: var(--space-2);
+          background: var(--surface); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
           border: 1px solid var(--border);
         }
-        .prem-step {
-          display: flex; align-items: center; gap: 10px;
-        }
+        .prem-step { display: flex; align-items: center; gap: var(--space-3); }
         .prem-step__num {
-          width: 20px; height: 20px; border-radius: 50%;
-          background: rgba(245, 158, 11, 0.2); color: var(--vip-text);
+          width: 22px; height: 22px; border-radius: 50%;
+          background: var(--primary-subtle); color: var(--primary);
           display: flex; align-items: center; justify-content: center;
-          font-size: var(--text-2xs); font-weight: 800; flex-shrink: 0;
+          font-size: var(--text-2xs); font-weight: var(--weight-bold); flex-shrink: 0;
         }
         .prem-step p {
-          font-size: var(--text-xs); color: var(--text-secondary); margin: 0; line-height: 1.4;
+          font-size: var(--text-sm); color: var(--text-secondary); margin: 0; line-height: 1.4;
         }
         .prem-step p strong { color: var(--text-primary); }
-
         .prem-cta-btn {
-          width: 100%; height: 50px; border-radius: var(--radius-md);
-          display: flex; align-items: center; justify-content: center; gap: 8px;
-          font-size: var(--text-base); font-weight: 800; border: none; cursor: pointer;
-          background: var(--brand);
-          color: #FFF; box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.4);
-          transition: transform 0.15s, opacity 0.15s;
+          width: 100%; min-height: 48px; border-radius: var(--radius-md);
+          display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+          font-size: var(--text-base); font-weight: var(--weight-bold);
+          background: var(--brand); color: var(--on-brand);
+          transition: transform var(--t), background var(--t);
         }
-        .prem-cta-btn:active { transform: scale(0.98); opacity: 0.95; }
+        .prem-cta-btn:active { transform: scale(0.98); background: var(--brand-active); }
         .prem-note {
-          font-size: var(--text-2xs); color: var(--text-secondary); text-align: center;
-          margin: -6px 0 0; line-height: 1.4;
+          font-size: var(--text-xs); color: var(--text-secondary); text-align: center;
+          margin: calc(var(--space-2) * -1) 0 0; line-height: 1.4;
         }
       `}</style>
     </div>

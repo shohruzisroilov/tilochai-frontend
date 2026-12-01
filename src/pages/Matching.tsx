@@ -122,23 +122,23 @@ export default function Matching() {
     const showPast = friends.length === 0 && pastPartners.length > 0;
     if (onlineFriends.length === 0 && !showPast) return null;
     return (
-      <div className="w-full p-3.5 rounded-2xl bg-surface border border-border space-y-2 text-left">
-        <div className="text-2xs font-bold uppercase tracking-wider text-content-secondary">
+      <div className="card w-full space-y-3 text-left">
+        <div className="eyebrow">
           {onlineFriends.length > 0 ? 'Friends online' : 'Add your last partners'}
         </div>
         {onlineFriends.slice(0, 3).map((f: any) => (
           <div key={f.userId} className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full shrink-0 bg-success" />
-              <span className="text-xs font-bold text-content truncate">{f.displayName}</span>
+              <span className="text-sm font-semibold text-content truncate">{f.displayName}</span>
             </div>
             <button
               type="button"
               disabled={busyId === f.userId}
               onClick={() => handleInviteFriendToCall(f.userId)}
-              className="h-7 px-3 rounded-full bg-success-strong text-on-brand text-2xs font-extrabold inline-flex items-center gap-1 shrink-0"
+              className="chip chip--success shrink-0"
             >
-              <PhoneCall size={11} />
+              <PhoneCall size={16} />
               <span>{"Call"}</span>
             </button>
           </div>
@@ -146,14 +146,14 @@ export default function Matching() {
         {showPast &&
           pastPartners.map((p) => (
             <div key={p.partnerId} className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-content truncate">{p.name}</span>
+              <span className="text-sm font-semibold text-content truncate">{p.name}</span>
               <button
                 type="button"
                 disabled={busyId === p.partnerId || sentIds.has(p.partnerId)}
                 onClick={() => handleQuickAddPastPartner(p.partnerId, p.sessionId)}
-                className="h-7 px-2.5 rounded-full bg-primary-subtle text-primary text-2xs font-bold inline-flex items-center gap-1 shrink-0"
+                className="chip shrink-0"
               >
-                <UserPlus size={11} />
+                <UserPlus size={16} className="text-primary" />
                 <span>{sentIds.has(p.partnerId) ? 'Sent' : 'Add friend'}</span>
               </button>
             </div>
@@ -241,26 +241,26 @@ export default function Matching() {
   if (isTimeout) {
     return (
       <div className="mt-page">
-        <div className="mt-topbar">
-          <button type="button" onClick={() => navigate('home')} className="mt-back-btn" aria-label={"Close"}>
-            <ChevronDown size={22} />
+        <div className="app-bar app-bar--plain">
+          <button type="button" onClick={() => navigate('home')} className="btn-icon" aria-label={"Close"}>
+            <ChevronDown size={24} />
           </button>
-          <span className="mt-topbar-title">{"Find a partner"}</span>
-          <span className="w-9" />
+          <span className="app-bar__title">{"Find a partner"}</span>
+          <span className="app-bar__spacer" />
         </div>
 
         <div className="mt-center scale-in">
-          <div className="w-16 h-16 rounded-2xl bg-primary-subtle text-primary flex items-center justify-center">
-            <Users size={30} />
+          <div className="empty-state__icon">
+            <Users size={20} />
           </div>
 
           <div className="space-y-1.5 text-center">
-            <h2 className="text-lg font-extrabold text-content">{t('match.noneTitle')}</h2>
-            <p className="text-xs text-content-secondary max-w-[260px] mx-auto leading-relaxed">
+            <h2 className="text-lg font-bold text-content">{t('match.noneTitle')}</h2>
+            <p className="text-sm text-content-secondary max-w-[280px] mx-auto leading-relaxed">
               {t('match.noneDesc')}
             </p>
             {typeof user?.primeTimeHour === 'number' && (
-              <p className="text-xs font-bold text-primary max-w-[260px] mx-auto leading-relaxed">
+              <p className="text-sm font-semibold text-primary max-w-[280px] mx-auto leading-relaxed">
                 {`Most people are here around ${String(user.primeTimeHour).padStart(2, '0')}:00. Come back then.`}
               </p>
             )}
@@ -277,11 +277,11 @@ export default function Matching() {
               startSearch();
             }}
           >
-            <RotateCcw size={16} />
+            <RotateCcw size={20} />
             <span>{t('common.tryAgain')}</span>
           </button>
 
-          <button type="button" className="mt-cancel-pill" onClick={() => navigate('home')}>
+          <button type="button" className="btn-secondary" onClick={() => navigate('home')}>
             {t('common.goBack')}
           </button>
         </div>
@@ -293,19 +293,19 @@ export default function Matching() {
   return (
     <div className="mt-page">
       {/* Top Bar */}
-      <div className="mt-topbar">
-        <button type="button" onClick={handleCancel} className="mt-back-btn" aria-label={"Cancel"}>
-          <ChevronDown size={22} />
+      <div className="app-bar app-bar--plain">
+        <button type="button" onClick={handleCancel} className="btn-icon" aria-label={"Cancel"}>
+          <ChevronDown size={24} />
         </button>
-        <span className="mt-topbar-title">
+        <span className="app-bar__title">
           {isFriendRoom || isPrivateRoom ? 'Call a friend' : 'Find a partner'}
         </span>
-        <span className="w-9" />
+        <span className="app-bar__spacer" />
       </div>
 
       {/* Main Centered Search Body */}
       <div className="mt-center">
-        <h2 className="text-xl font-extrabold text-content text-center leading-snug max-w-[240px]">
+        <h2 className="text-lg font-bold text-content text-center leading-snug max-w-[240px]">
           {isFriendRoom
             ? 'Calling your friend…'
             : isPrivateRoom
@@ -317,7 +317,7 @@ export default function Matching() {
         <div className="mt-ring-wrap">
           <div className="mt-ring-arc" aria-hidden="true" />
           <div className="mt-ring-inner">
-            <span className="text-3xl font-black tracking-tight text-content num">
+            <span className="text-3xl font-extrabold text-content num">
               {fmtElapsed(elapsed)}
             </span>
             <span className="text-2xs font-semibold text-content-secondary text-center leading-tight mt-1">
@@ -348,9 +348,9 @@ export default function Matching() {
               setDraftPref(partnerPref || 'any');
               setFilterOpen(true);
             }}
-            className="inline-flex items-center gap-2 text-xs font-extrabold text-primary px-4 py-2 rounded-full bg-primary-subtle active:scale-95 transition-transform"
+            className="chip"
           >
-            <SlidersHorizontal size={14} />
+            <SlidersHorizontal size={16} className="text-primary" />
             <span>
               {'Search settings'} · {t(`level.${minLevel}`)}–{t(`level.${maxLevel}`)}
             </span>
@@ -360,7 +360,7 @@ export default function Matching() {
         {!isPrivateRoom && elapsed >= 10 && renderFriendReconnectCard()}
 
 
-        <button type="button" className="mt-cancel-pill" onClick={handleCancel}>
+        <button type="button" className="btn-secondary" onClick={handleCancel}>
           {"Cancel the search"}
         </button>
       </div>
@@ -370,25 +370,25 @@ export default function Matching() {
         isOpen={filterOpen}
         onClose={() => setFilterOpen(false)}
         label={'Search settings'}
-        backdropClassName="fixed inset-0 z-50 bg-overlay flex items-end justify-center"
-        className="w-full max-w-md rounded-t-3xl bg-surface border-t border-border p-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-5"
+        variant="sheet"
+        className="gap-5"
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-extrabold text-content">{"Find a partner"}</h3>
+          <h3 className="sheet-title">{"Find a partner"}</h3>
           <button
             type="button"
             onClick={() => setFilterOpen(false)}
-            className="w-8 h-8 rounded-full bg-surface-2 text-content-secondary flex items-center justify-center"
+            className="btn-icon -mr-2"
             aria-label={"Close"}
           >
-            <X size={16} />
+            <X size={20} />
           </button>
         </div>
 
         {user?.gender === 'female' && (
           <div className="space-y-2">
-            <div className="text-xs font-bold text-content">{"Gender"}</div>
-            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-surface-2 border border-border">
+            <div className="text-sm font-semibold text-content">{"Gender"}</div>
+            <div className="grid grid-cols-2 gap-2">
               {[
                 { key: 'any', label: 'Everyone' },
                 { key: 'female', label: t('match.pref.womenOnly') },
@@ -397,11 +397,7 @@ export default function Matching() {
                   key={opt.key}
                   type="button"
                   onClick={() => setDraftPref(opt.key)}
-                  className={`h-9 rounded-xl text-xs font-bold transition-colors ${
-                    draftPref === opt.key
-                      ? 'bg-brand text-on-brand shadow-sm'
-                      : 'text-content-secondary'
-                  }`}
+                  className={`chip chip--block ${draftPref === opt.key ? 'chip--active' : ''}`}
                 >
                   {opt.label}
                 </button>
@@ -412,8 +408,8 @@ export default function Matching() {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-content">{"English level"}</span>
-            <span className="text-xs font-extrabold text-primary">
+            <span className="text-sm font-semibold text-content">{"English level"}</span>
+            <span className="text-sm font-bold text-primary">
               {t(`level.${draftMinLvl}`)} – {t(`level.${draftMaxLvl}`)}
             </span>
           </div>
@@ -440,13 +436,13 @@ export default function Matching() {
                   className="flex flex-col items-center justify-end gap-1.5 h-full"
                 >
                   <span
-                    className={`w-full max-w-[26px] rounded-md transition-colors ${
+                    className={`w-full max-w-[26px] rounded-sm transition-colors ${
                       inRange ? 'bg-primary' : 'bg-surface-3'
                     }`}
                     style={{ height: `${LEVEL_BAR_HEIGHTS[idx]}px` }}
                   />
                   <span
-                    className={`text-2xs font-extrabold ${
+                    className={`text-xs font-bold ${
                       inRange ? 'text-primary' : 'text-content-secondary'
                     }`}
                   >
@@ -456,7 +452,7 @@ export default function Matching() {
               );
             })}
           </div>
-          <p className="text-2xs text-content-secondary">
+          <p className="text-xs text-content-secondary">
             {"Tap levels to choose. Tap again to reset."}
           </p>
         </div>
@@ -497,40 +493,19 @@ const Styles = React.memo(function Styles() {
         background: var(--bg);
         overflow-y: auto;
       }
-      .mt-topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
-        flex-shrink: 0;
-      }
-      .mt-back-btn {
-        width: 36px;
-        height: 36px;
-        border-radius: var(--radius-full);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--text-primary);
-        background: var(--surface-2);
-      }
-      .mt-topbar-title {
-        font-size: var(--text-base);
-        font-weight: 800;
-        color: var(--text-primary);
-      }
       .mt-center {
         flex: 1;
         width: 100%;
-        max-width: 340px;
+        max-width: 360px;
         margin: 0 auto;
-        padding: 12px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+        padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 20px;
+        gap: var(--space-5);
       }
+      /* Qidiruv halqasi: bitta brend rangidagi aylanuvchi yoy — jarayon belgisi, bezak emas. */
       .mt-ring-wrap {
         position: relative;
         width: 172px;
@@ -543,9 +518,9 @@ const Styles = React.memo(function Styles() {
         position: absolute;
         inset: 0;
         border-radius: 50%;
-        background: conic-gradient(from 0deg, var(--primary) 0deg, var(--accent-cyan) 120deg, transparent 260deg);
-        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
-        mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+        background: conic-gradient(from 0deg, var(--primary) 0deg, transparent 240deg);
+        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+        mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
         animation: mtSpin 1.8s linear infinite;
       }
       .mt-ring-inner {
@@ -558,21 +533,7 @@ const Styles = React.memo(function Styles() {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 12px;
-      }
-      .mt-cancel-pill {
-        min-height: 44px;
-        padding: 0 24px;
-        border-radius: var(--radius-md);
-        background: var(--surface-2);
-        border: 1px solid var(--border);
-        color: var(--text-primary);
-        font-size: var(--text-sm);
-        font-weight: 700;
-        transition: transform 0.12s;
-      }
-      .mt-cancel-pill:active {
-        transform: scale(0.97);
+        padding: var(--space-3);
       }
       @keyframes mtSpin {
         to { transform: rotate(360deg); }

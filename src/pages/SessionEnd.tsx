@@ -144,9 +144,9 @@ export default function SessionEnd() {
           {reason === 'daily_limit' ? (
             <Clock size={28} className="text-vip" />
           ) : reason === 'partner_left' ? (
-            <LogOut size={26} />
+            <LogOut size={24} />
           ) : (
-            <PartyPopper size={26} />
+            <PartyPopper size={24} />
           )}
         </span>
 
@@ -232,9 +232,9 @@ export default function SessionEnd() {
                     tapHaptic('light');
                     navigate('invite', { from: 'session_end' });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-subtle text-primary text-xs font-bold active:scale-95 transition-transform"
+                  className="chip"
                 >
-                  <Gift size={13} />
+                  <Gift size={16} />
                   <span>{"Enjoyed it? Invite a friend (+15 min)"}</span>
                 </button>
               )}
@@ -293,10 +293,10 @@ export default function SessionEnd() {
         </div>
 
         {(reportDone ? (
-          <p className="end-report-done"><Check size={14} /> {reportDone}</p>
+          <p className="end-report-done"><Check size={16} /> {reportDone}</p>
         ) : sessionId ? (
           <button className="end-report" onClick={() => { tapHaptic('light'); setReportOpen(true); }}>
-            <Flag size={14} /> {t('rep.link')}
+            <Flag size={16} /> {t('rep.link')}
           </button>
         ) : null)}
 
@@ -316,102 +316,84 @@ export default function SessionEnd() {
       <style>{`
         .end-screen {
           display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-          padding: calc(28px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px));
+          padding: calc(var(--space-6) + env(safe-area-inset-top, 0px)) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
           flex: 1; background: var(--bg);
           overflow-y: auto; overflow-x: hidden; width: 100%; position: relative;
         }
         .end-body {
-          width: 100%; max-width: 340px;
+          width: 100%; max-width: 360px;
           display: flex; flex-direction: column; align-items: center;
-          gap: 16px; text-align: center;
+          gap: var(--space-4); text-align: center;
         }
         .end-ico {
-          width: 72px; height: 72px; border-radius: 50%;
+          width: 64px; height: 64px; border-radius: 50%;
           display: flex; align-items: center; justify-content: center;
-          background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.35), rgba(0, 178, 254, 0.35));
-          border: 1.5px solid rgba(var(--primary-rgb), 0.4);
+          background: var(--primary-subtle);
           color: var(--primary);
-          box-shadow: 0 8px 24px rgba(var(--primary-rgb), 0.35);
         }
         .end-head h2 {
-          font-size: var(--text-lg); font-weight: 800; letter-spacing: -0.4px; color: var(--text-primary);
+          font-size: var(--text-lg); font-weight: var(--weight-heavy); letter-spacing: -0.01em; color: var(--text-primary);
         }
-        .end-head p  { font-size: var(--text-sm); color: var(--text-secondary); margin-top: 4px; line-height: 1.4; }
+        .end-head p { font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-1); line-height: 1.45; }
 
         .end-card {
           width: 100%; background: var(--surface);
           border: 1px solid var(--border); border-radius: var(--radius-lg);
-          padding: 6px 0; display: flex; flex-direction: column;
-          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+          display: flex; flex-direction: column;
         }
         .end-row {
           display: flex; justify-content: space-between; align-items: center;
-          padding: 12px 18px;
+          padding: var(--space-3) var(--space-4);
           font-size: var(--text-sm); color: var(--text-secondary);
           border-bottom: 1px solid var(--border);
         }
         .end-row:last-child { border-bottom: none; }
-        .end-row-val { font-weight: 700; color: var(--text-primary); }
+        .end-row-val { font-weight: var(--weight-bold); color: var(--text-primary); }
 
-        .end-rate { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
-        .end-rate-title { font-size: var(--text-base); font-weight: 700; color: var(--text-primary); }
-        .end-rate-label { font-size: var(--text-sm); color: var(--primary); min-height: 20px; font-weight: 600; }
+        .end-rate { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); width: 100%; }
+        .end-rate-title { font-size: var(--text-base); font-weight: var(--weight-bold); color: var(--text-primary); }
+        .end-rate-label { font-size: var(--text-sm); color: var(--primary); min-height: 20px; font-weight: var(--weight-semi); }
 
-        .stars { display: flex; gap: 6px; }
+        .stars { display: flex; gap: var(--space-1-5); }
         .star {
           width: 48px; height: 48px;
           display: flex; align-items: center; justify-content: center;
-          color: rgba(148, 163, 184, 0.35);
-          transition: transform 0.15s, color 0.15s;
-          background: transparent; border: none; cursor: pointer;
+          color: var(--text-tertiary);
+          transition: transform var(--t), color var(--t);
         }
-        .star.on     { color: var(--vip-text); fill: var(--vip-text); filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.5)); }
-        .star:active { transform: scale(0.88); }
+        .star.on { color: var(--vip-text); fill: var(--vip-text); }
+        .star:active { transform: scale(0.9); }
 
         .end-skip {
           font-size: var(--text-sm); color: var(--text-tertiary);
-          padding: 8px; font-weight: 600; transition: color 0.15s;
-          background: transparent; border: none; cursor: pointer;
+          min-height: 44px; padding: 0 var(--space-3); font-weight: var(--weight-semi);
         }
         .end-skip:active { color: var(--text-secondary); }
 
-        .end-thanks { font-size: var(--text-base); font-weight: 700; color: var(--success); }
-        .end-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+        .end-thanks { font-size: var(--text-base); font-weight: var(--weight-bold); color: var(--success); }
+        .end-actions { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
 
-        .end-actions .btn-primary {
-          background: var(--brand);
-          color: #FFFFFF; border: none; font-weight: 700; border-radius: var(--radius-md);
-          min-height: 48px; box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.35);
-        }
-        .end-actions .btn-secondary {
-          background: var(--surface); color: var(--text-primary);
-          border: 1px solid var(--border); border-radius: var(--radius-md);
-          min-height: 48px;
-        }
-
-        /* ── Post-Session Celebration Banner ── */
         .end-progress {
-          margin-top: 14px; padding: 14px 16px; border-radius: var(--radius-lg);
+          margin-top: var(--space-3); padding: var(--space-4); border-radius: var(--radius-lg);
           background: var(--surface); border: 1px solid var(--border);
         }
-        .end-progress__title { font-size: var(--text-sm); font-weight: 800; color: var(--text-secondary); margin-bottom: 10px; }
-        .end-progress__row { display: flex; gap: 10px; }
+        .end-progress__title { font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--text-secondary); margin-bottom: var(--space-3); text-transform: uppercase; letter-spacing: 0.08em; }
+        .end-progress__row { display: flex; gap: var(--space-2); }
         .end-progress__item { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
-        .end-progress__val { font-size: var(--text-lg); font-weight: 900; color: var(--text-primary); font-variant-numeric: tabular-nums; }
-        .end-progress__lbl { font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); }
-        .end-progress__hint { margin-top: 10px; font-size: var(--text-sm); color: var(--text-secondary); text-align: center; }
+        .end-progress__val { font-size: var(--text-lg); font-weight: var(--weight-heavy); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+        .end-progress__lbl { font-size: var(--text-xs); color: var(--text-secondary); }
+        .end-progress__hint { margin-top: var(--space-3); font-size: var(--text-sm); color: var(--text-secondary); text-align: center; }
 
         .end-report {
-          display: flex; align-items: center; justify-content: center; gap: 6px;
+          display: flex; align-items: center; justify-content: center; gap: var(--space-1-5);
           font-size: var(--text-xs); color: var(--text-tertiary);
-          padding: 8px; font-weight: 600; margin-top: 4px;
-          background: transparent; border: none; cursor: pointer;
+          min-height: 44px; padding: 0 var(--space-3); font-weight: var(--weight-semi);
         }
         .end-report:active { color: var(--text-secondary); }
         .end-report-done {
-          display: flex; align-items: center; justify-content: center; gap: 6px;
+          display: flex; align-items: center; justify-content: center; gap: var(--space-1-5);
           font-size: var(--text-xs); color: var(--success);
-          padding: 8px; margin-top: 4px;
+          min-height: 44px;
         }
       `}</style>
     </div>

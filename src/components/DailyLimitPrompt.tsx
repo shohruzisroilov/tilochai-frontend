@@ -37,13 +37,13 @@ export default function DailyLimitPrompt({
       <div className="dlp__actions">
         <button
           type="button"
-          className="dlp__vip-btn"
+          className="btn-primary"
           onClick={() => {
             tapHaptic('medium');
             onPremium();
           }}
         >
-          <Crown size={17} />
+          <Crown size={20} />
           <span>{"Keep talking with Premium"}</span>
         </button>
 
@@ -55,7 +55,7 @@ export default function DailyLimitPrompt({
             onInvite();
           }}
         >
-          <Gift size={16} />
+          <Gift size={20} />
           <span>{"Invite a friend (+15 min)"}</span>
         </button>
 
@@ -80,29 +80,28 @@ export default function DailyLimitPrompt({
           flex-direction: column;
           align-items: center;
           text-align: center;
-          gap: 16px;
+          gap: var(--space-4);
         }
         .dlp__icon {
-          width: 60px;
-          height: 60px;
+          width: 56px;
+          height: 56px;
           border-radius: var(--radius-lg);
-          background: var(--grad-primary);
-          color: #FFFFFF;
+          background: var(--vip-bg);
+          color: var(--vip-text);
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: var(--primary-shadow);
         }
         .dlp__copy {
           display: flex;
           flex-direction: column;
-          gap: 6px;
+          gap: var(--space-1-5);
         }
         .dlp__title {
-          font-size: var(--text-lg);
-          font-weight: 800;
+          font-size: var(--text-md);
+          font-weight: var(--weight-bold);
           color: var(--text-primary);
-          letter-spacing: -0.02em;
+          letter-spacing: -0.01em;
         }
         .dlp__desc {
           font-size: var(--text-sm);
@@ -110,34 +109,12 @@ export default function DailyLimitPrompt({
           line-height: 1.5;
           max-width: 300px;
         }
-        .dlp__desc strong {
-          color: var(--text-primary);
-        }
         .dlp__actions {
           width: 100%;
           display: flex;
           flex-direction: column;
-          gap: 10px;
-          margin-top: 4px;
-        }
-        .dlp__vip-btn {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          width: 100%;
-          min-height: 48px;
-          padding: 12px 18px;
-          border-radius: var(--radius-md);
-          background: linear-gradient(135deg, var(--vip-text) 0%, var(--vip-text) 100%);
-          color: #111827;
-          font-size: var(--text-sm);
-          font-weight: 800;
-          box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25);
-          transition: transform var(--t), opacity var(--t);
-        }
-        .dlp__vip-btn:active {
-          transform: scale(0.98);
+          gap: var(--space-2);
+          margin-top: var(--space-1);
         }
         .dlp__dismiss {
           width: 100%;

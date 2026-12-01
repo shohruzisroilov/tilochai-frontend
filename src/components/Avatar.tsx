@@ -162,7 +162,6 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false, 
           size={iconSize}
           color="#FDE68A"
           fill="#F59E0B"
-          strokeWidth={1.75}
           style={{
             filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.5))',
           }}

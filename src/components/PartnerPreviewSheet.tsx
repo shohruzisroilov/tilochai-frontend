@@ -51,7 +51,7 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
       <div className="flex flex-col items-center text-center gap-2">
         <Avatar name={p.displayName} avatarUrl={p.avatarUrl ?? undefined} size={88} isPremium={p.isPremium} levelCode={levelCode} />
         <h2 id="partner-preview-name" className="text-lg font-bold text-content flex items-center gap-1.5">
-          {p.isPremium && <Crown size={18} className="text-vip" fill="currentColor" aria-label="Premium" />}
+          {p.isPremium && <Crown size={20} className="text-vip" fill="currentColor" aria-label="Premium" />}
           {p.displayName}
         </h2>
         <p className="text-sm text-content-secondary">
@@ -92,7 +92,7 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
       </button>
       {!ready && (
         <p className="-mt-1 text-center text-xs text-content-tertiary flex items-center justify-center gap-1.5">
-          <MessageCircle size={14} aria-hidden="true" />
+          <MessageCircle size={16} aria-hidden="true" />
           {'They get your call and can say yes or no.'}
         </p>
       )}

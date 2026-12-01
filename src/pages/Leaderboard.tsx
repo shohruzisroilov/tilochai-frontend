@@ -42,9 +42,9 @@ function Row({ row, index, me, valueText, isRated }: { row: any; index: number; 
       </div>
       <div className="lb-row__value-col">
         {isRated ? (
-          <Star size={14} fill="currentColor" className="text-vip" />
+          <Star size={16} fill="currentColor" className="text-vip" />
         ) : (
-          <Flame size={14} className="text-vip" />
+          <Flame size={16} className="text-vip" />
         )}
         <span className="lb-row__value">{valueText}</span>
       </div>
@@ -118,7 +118,7 @@ export default function Leaderboard() {
       <div className="lb-head">
         <div className="lb-head__left">
           <div className="lb-head__icon">
-            <Trophy className="text-[#FFD700]" size={26} />
+            <Trophy size={24} />
           </div>
           <div>
             <h1 className="lb-title">{t('lb.title')}</h1>
@@ -144,29 +144,29 @@ export default function Leaderboard() {
       </div>
 
       {/* Category Tabs */}
-      <div className="lb-tabs">
+      <div className="segmented mx-4 mb-3">
         <button
           type="button"
-          className={`lb-tab ${tab === 'active' ? 'on' : ''}`}
+          className={`segmented__item ${tab === 'active' ? 'segmented__item--active' : ''}`}
           onClick={() => { if (tab !== 'active') { selectionHaptic(); setTab('active'); } }}
         >
-          <Flame size={15} className="text-vip" />
+          <Flame size={16} className="text-vip" />
           <span>{t('lb.mostActive')}</span>
         </button>
         <button
           type="button"
-          className={`lb-tab ${tab === 'rated' ? 'on' : ''}`}
+          className={`segmented__item ${tab === 'rated' ? 'segmented__item--active' : ''}`}
           onClick={() => { if (tab !== 'rated') { selectionHaptic(); setTab('rated'); } }}
         >
-          <Star size={15} className="text-vip" />
+          <Star size={16} className="text-vip" />
           <span>{t('lb.topRated')}</span>
         </button>
       </div>
 
       {/* SpeakPal-style motivational banner */}
-      <div className="mx-4 mt-2.5 mb-1 px-4 py-3 rounded-2xl bg-gradient-to-r from-[var(--brand)] to-[#4B1FD6] text-on-brand flex items-center gap-3 shadow-sm">
-        <Trophy size={18} className="shrink-0 opacity-95" />
-        <span className="text-xs font-bold leading-snug">
+      <div className="mx-4 mb-3 px-4 py-3 rounded-xl bg-primary-subtle text-primary flex items-center gap-3">
+        <Trophy size={20} className="shrink-0" />
+        <span className="text-sm font-semibold leading-snug">
           {"One talk puts you on the list."}
         </span>
       </div>
@@ -200,114 +200,79 @@ export default function Leaderboard() {
           display: flex; flex-direction: column;
           height: 100%; overflow: hidden; background: var(--bg);
         }
-
-        /* ── Header Banner ── */
         .lb-head {
           display: flex; align-items: center; justify-content: space-between;
-          padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 14px;
+          padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-3);
           position: relative;
         }
-        .lb-head__left {
-          display: flex; align-items: center; gap: 12px;
-        }
+        .lb-head__left { display: flex; align-items: center; gap: var(--space-3); }
         .lb-head__icon {
           width: 44px; height: 44px; border-radius: var(--radius-md);
           display: flex; align-items: center; justify-content: center;
-          background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.08) 100%);
-          border: 1px solid rgba(245, 158, 11, 0.35);
-          box-shadow: 0 4px 16px rgba(245, 158, 11, 0.2);
+          background: var(--vip-bg);
+          color: var(--vip-text);
           flex-shrink: 0;
         }
-        .lb-title { font-size: var(--text-lg); font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; }
-        .lb-sub { font-size: var(--text-xs); color: var(--text-secondary); margin-top: 1px; }
+        .lb-title { font-size: var(--text-lg); font-weight: var(--weight-heavy); color: var(--text-primary); letter-spacing: -0.01em; }
+        .lb-sub { font-size: var(--text-xs); color: var(--text-secondary); margin-top: 2px; }
 
-        /* ── Scope Filter ── */
-        .lb-scope {
-          display: flex; gap: 8px;
-          margin: 0 16px 12px;
-        }
-        .lb-scope-btn {
-          flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
-          padding: 8px 12px;
-          font-size: var(--text-xs); font-weight: 700;
-          color: var(--text-secondary);
-          background: var(--surface);
-          border: 1px solid var(--border);
-          border-radius: var(--radius-full);
-          transition: all 0.18s var(--ease-out);
-        }
-        .lb-scope-btn.on {
-          color: #FFFFFF;
-          background: var(--grad-brand);
-          border-color: rgba(var(--primary-rgb), 0.5);
-          box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.4);
-        }
-        .lb-scope-btn:active:not(.on) { background: var(--surface-2); color: var(--text-primary); }
-
-        /* ── Category Tabs ── */
+        /* Davr va toifa filtrlari — global .chip bilan bir xil ko'rinish. */
+        .lb-scope,
         .lb-tabs {
-          display: flex; gap: 8px;
-          margin: 0 16px 14px;
+          display: flex; gap: var(--space-2);
+          margin: 0 var(--space-4) var(--space-3);
         }
+        .lb-scope-btn,
         .lb-tab {
-          flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-          padding: 9px 14px;
-          font-size: var(--text-xs); font-weight: 700;
-          color: var(--text-secondary);
-          background: var(--surface);
+          flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1-5);
+          min-height: 36px; padding: 0 var(--space-3);
+          font-size: var(--text-sm); font-weight: var(--weight-semi);
+          color: var(--text-primary);
+          background: var(--surface-2);
           border: 1px solid var(--border);
           border-radius: var(--radius-full);
-          transition: all var(--t);
-          cursor: pointer;
+          transition: background var(--t), color var(--t), border-color var(--t), transform var(--t);
         }
+        .lb-scope-btn:active,
+        .lb-tab:active { transform: scale(0.97); }
+        .lb-scope-btn.on,
         .lb-tab.on {
-          background: var(--primary-subtle);
-          border-color: var(--primary);
-          color: var(--text-primary);
-          box-shadow: 0 2px 14px rgba(var(--primary-rgb), 0.25);
+          color: var(--on-brand);
+          background: var(--brand);
+          border-color: var(--brand);
         }
 
         .lb-scroll {
           flex: 1; overflow-y: auto;
-          padding: 0 16px calc(120px + env(safe-area-inset-bottom, 0px));
-          display: flex; flex-direction: column; gap: 12px;
+          padding: 0 var(--space-4) calc(120px + env(safe-area-inset-bottom, 0px));
+          display: flex; flex-direction: column; gap: var(--space-3);
         }
+        .lb-list { display: flex; flex-direction: column; gap: var(--space-2); }
 
-        .lb-list { display: flex; flex-direction: column; gap: 10px; }
-
-        /* ── Ranking Row Cards ── */
         .lb-row {
-          display: flex; align-items: center; gap: 12px;
-          padding: 12px 14px;
+          display: flex; align-items: center; gap: var(--space-3);
+          padding: var(--space-3) var(--space-4);
           background: var(--surface);
           border: 1px solid var(--border);
           border-radius: var(--radius-lg);
-          box-shadow: var(--shadow-sm);
-          transition: transform 0.15s ease, border-color 0.15s ease;
+          transition: transform var(--t);
         }
         .lb-row:active { transform: scale(0.99); }
         .lb-row.me {
-          border-color: var(--primary) !important;
-          background: var(--surface-2) !important;
+          border-color: var(--primary);
+          background: var(--primary-subtle);
         }
-
-        .lb-row--rank-1 {
-          border-color: rgba(var(--primary-rgb), 0.5);
-          background: var(--surface);
-          box-shadow: 0 4px 20px rgba(var(--primary-rgb), 0.25);
-        }
+        .lb-row--rank-1 { border-color: var(--vip-border); }
 
         .lb-rank-col {
           min-width: 28px; display: flex; align-items: center; justify-content: center;
           flex-shrink: 0;
         }
-        .lb-rank-num {
-          font-size: var(--text-sm); font-weight: 800; color: var(--text-tertiary);
-        }
+        .lb-rank-num { font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--text-tertiary); }
         .lb-rank-badge {
           display: flex; align-items: center; justify-content: center;
           width: 26px; height: 26px; border-radius: 50%;
-          font-size: var(--text-xs); font-weight: 800;
+          font-size: var(--text-xs); font-weight: var(--weight-bold);
         }
         .lb-rank-badge--2 {
           background: var(--surface-2);
@@ -315,47 +280,34 @@ export default function Leaderboard() {
           border: 1px solid var(--border);
         }
         .lb-rank-badge--3 {
-          background: rgba(217, 119, 6, 0.15);
+          background: var(--vip-bg);
           color: var(--vip-text);
-          border: 1px solid rgba(217, 119, 6, 0.35);
+          border: 1px solid var(--vip-border);
         }
-
-        .lb-row__info { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-        .lb-row__name-line {
-          display: flex; align-items: center; gap: 6px; min-width: 0;
-        }
+        .lb-row__info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .lb-row__name-line { display: flex; align-items: center; gap: var(--space-1-5); min-width: 0; }
         .lb-row__nametext {
-          font-size: var(--text-sm); font-weight: 700; color: var(--text-primary);
+          font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--text-primary);
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
         }
-        .lb-you {
-          font-size: var(--text-2xs); font-weight: 700;
-          padding: 2px 7px; border-radius: var(--radius-full);
-          background: var(--primary-subtle); color: var(--primary);
-          border: 1px solid var(--border-strong);
-          flex-shrink: 0;
-        }
+        .lb-you,
         .lb-row__level {
-          font-size: var(--text-2xs); font-weight: 700;
-          color: var(--primary);
-          background: var(--primary-subtle);
-          border: 1px solid var(--border-strong);
-          padding: 1px 7px; border-radius: var(--radius-xs);
-          width: fit-content;
+          font-size: var(--text-2xs); font-weight: var(--weight-bold);
+          padding: 2px var(--space-1-5); border-radius: var(--radius-full);
+          background: var(--primary-subtle); color: var(--primary);
+          flex-shrink: 0; width: fit-content;
         }
-
         .lb-row__value-col {
-          display: flex; align-items: center; gap: 4px;
+          display: flex; align-items: center; gap: var(--space-1);
           flex-shrink: 0; text-align: right;
         }
         .lb-row__value {
-          font-size: var(--text-sm); font-weight: 800;
+          font-size: var(--text-sm); font-weight: var(--weight-bold);
           color: var(--text-primary); white-space: nowrap;
         }
-
         .lb-empty {
           font-size: var(--text-sm); color: var(--text-secondary);
-          text-align: center; padding: 36px 20px;
+          text-align: center; padding: var(--space-6) var(--space-4);
           background: var(--surface); border: 1px solid var(--border);
           border-radius: var(--radius-lg);
         }

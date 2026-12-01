@@ -163,16 +163,19 @@ export default function CallControls({
           </div>
         </div>
         <style>{`
+          /* Ovozli qo'ng'iroq paneli: suzuvchi qatlam (BottomNav bilan bir xil yuza va soya).
+             Ilgari brend gradient fon edi — ekrandagi yagona brend rang asosiy harakatga qolsin. */
           .cc-dock {
             position: absolute;
             left: 0;
             right: 0;
             bottom: 0;
             z-index: 25;
-            background: var(--grad-brand);
-            padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
-            box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.28);
-            transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+            background: var(--surface);
+            border-top: 1px solid var(--border-strong);
+            padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+            box-shadow: var(--shadow-md);
+            transition: transform 0.28s var(--ease-out), opacity 0.25s ease;
           }
           .cc-bar--hidden {
             transform: translateY(140%);
@@ -185,29 +188,29 @@ export default function CallControls({
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: var(--space-3);
           }
           .cc-dock__status {
             display: flex;
             flex-direction: column;
-            gap: 1px;
+            gap: 2px;
             min-width: 0;
           }
           .cc-dock__title {
             font-size: var(--text-sm);
-            font-weight: 800;
-            color: #FFFFFF;
+            font-weight: var(--weight-bold);
+            color: var(--text-primary);
             line-height: 1.2;
           }
           .cc-dock__time {
             font-size: var(--text-sm);
-            font-weight: 700;
-            color: rgba(255, 255, 255, 0.8);
+            font-weight: var(--weight-semi);
+            color: var(--text-secondary);
           }
           .cc-dock__actions {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2);
             flex-shrink: 0;
           }
           .cc-dock__btn {
@@ -218,36 +221,39 @@ export default function CallControls({
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #FFFFFF;
-            transition: transform 0.12s;
+            color: var(--text-primary);
+            transition: transform var(--t), background var(--t);
           }
-          .cc-dock__btn:active { transform: scale(0.92); }
+          .cc-dock__btn:active { transform: scale(0.94); }
           .cc-dock__btn--soft {
-            background: rgba(255, 255, 255, 0.18);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
           }
+          /* Mikrofon o'chiq: teskari rang — holat bir qarashda ko'rinsin. */
           .cc-dock__btn--muted {
-            background: rgba(255, 255, 255, 0.94);
-            color: #1E1B4B;
+            background: var(--text-primary);
+            color: var(--bg);
           }
           .cc-dock__btn--end {
             background: var(--danger);
-            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+            color: var(--on-brand);
           }
           .cc-badge {
             position: absolute;
             top: -2px;
             right: -2px;
-            min-width: 17px;
-            height: 17px;
-            padding: 0 4px;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 var(--space-1);
             border-radius: var(--radius-full);
             background: var(--danger);
-            color: #fff;
+            color: var(--on-brand);
             font-size: var(--text-2xs);
-            font-weight: 800;
+            font-weight: var(--weight-bold);
             display: flex;
             align-items: center;
             justify-content: center;
+            border: 2px solid var(--surface);
           }
         `}</style>
       </div>
@@ -309,65 +315,47 @@ export default function CallControls({
       </div>
 
       <style>{`
+        /* Video rejimidagi boshqaruv kapsulasi: suzuvchi qatlam, tekis yuza. */
         .cc-bar {
           position: absolute;
-          bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
-          left: 16px;
-          right: 16px;
+          bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-4));
+          left: var(--space-4);
+          right: var(--space-4);
           z-index: 25;
           display: flex;
           justify-content: center;
           pointer-events: none;
-          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+          transition: transform 0.3s var(--ease-out), opacity 0.3s ease;
         }
         .cc-bar--hidden {
           transform: translateY(140%);
           opacity: 0;
         }
-
         .cc-capsule {
           pointer-events: auto;
           width: 100%;
           max-width: 375px;
-          background: rgba(18, 15, 34, 0.88);
-          backdrop-filter: blur(24px);
-          -webkit-backdrop-filter: blur(24px);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          border-radius: 38px;
-          padding: 8px 14px;
+          background: var(--surface);
+          border: 1px solid var(--border-strong);
+          border-radius: var(--radius-full);
+          padding: var(--space-2) var(--space-3);
           display: flex;
           align-items: center;
           justify-content: space-between;
-          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+          box-shadow: var(--shadow-lg);
         }
-
-        .light .cc-capsule {
-          background: rgba(255, 255, 255, 0.94);
-          border: 1px solid rgba(0, 0, 0, 0.08);
-          box-shadow: 0 10px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-        }
-
         .cc-col {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 4px;
+          gap: var(--space-1);
           flex: 1;
-          background: transparent;
-          border: none;
-          padding: 4px 0;
-          cursor: pointer;
-          color: rgba(255, 255, 255, 0.8);
-          transition: transform 0.12s ease, color 0.15s ease;
+          padding: var(--space-1) 0;
+          color: var(--text-secondary);
+          transition: transform var(--t), color var(--t);
           position: relative;
         }
-        .light .cc-col {
-          color: #475569;
-        }
-        .cc-col:active {
-          transform: scale(0.92);
-        }
-
+        .cc-col:active { transform: scale(0.94); }
         .cc-icon-box {
           width: 40px;
           height: 40px;
@@ -377,36 +365,27 @@ export default function CallControls({
           border-radius: 50%;
           position: relative;
           color: currentColor;
-          transition: background 0.15s ease, color 0.15s ease;
+          transition: background var(--t), color var(--t);
         }
-
+        .cc-col--muted .cc-icon-box {
+          background: var(--surface-2);
+        }
         .cc-col--speaking .cc-icon-box {
           color: var(--success);
           animation: ccPulse 1.4s infinite;
         }
         @keyframes ccPulse {
-          0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
-          70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-          100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+          0% { box-shadow: 0 0 0 0 var(--success-bg); }
+          70% { box-shadow: 0 0 0 8px transparent; }
+          100% { box-shadow: 0 0 0 0 transparent; }
         }
-
-        .cc-col--active .cc-icon-box {
-          color: var(--primary);
-        }
-        .light .cc-col--active .cc-icon-box {
-          color: var(--primary);
-        }
-
+        .cc-col--active .cc-icon-box { color: var(--primary); }
         .cc-divider {
           width: 1px;
-          height: 30px;
-          background: rgba(255, 255, 255, 0.1);
+          height: 28px;
+          background: var(--border);
           flex-shrink: 0;
         }
-        .light .cc-divider {
-          background: rgba(0, 0, 0, 0.08);
-        }
-
         .cc-end-btn {
           width: 48px;
           height: 48px;
@@ -415,52 +394,33 @@ export default function CallControls({
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #ffffff;
-          box-shadow: 0 4px 18px rgba(239, 68, 68, 0.55);
-          transition: transform 0.12s ease, filter 0.15s ease;
+          color: var(--on-brand);
+          transition: transform var(--t);
         }
-        .cc-col--end:active .cc-end-btn {
-          transform: scale(0.92);
-          filter: brightness(0.9);
-        }
-
+        .cc-col--end:active .cc-end-btn { transform: scale(0.94); }
         .cc-label {
           font-size: var(--text-2xs);
-          font-weight: 500;
-          color: rgba(255, 255, 255, 0.7);
-          letter-spacing: -0.1px;
+          font-weight: var(--weight-semi);
+          color: var(--text-secondary);
           line-height: 1;
         }
-        .light .cc-label {
-          color: var(--text-tertiary);
-        }
-        .cc-label--end {
-          color: rgba(255, 255, 255, 0.85);
-          font-weight: 600;
-        }
-        .light .cc-label--end {
-          color: var(--danger);
-        }
-
+        .cc-label--end { color: var(--danger-text); }
         .cc-badge {
           position: absolute;
           top: 0;
           right: 0;
-          background: var(--brand);
-          color: #fff;
+          background: var(--danger);
+          color: var(--on-brand);
           font-size: var(--text-2xs);
-          font-weight: 700;
+          font-weight: var(--weight-bold);
           min-width: 16px;
           height: 16px;
           border-radius: var(--radius-full);
-          padding: 0 4px;
+          padding: 0 var(--space-1);
           display: flex;
           align-items: center;
           justify-content: center;
-          border: 1.5px solid rgba(18, 15, 34, 0.9);
-        }
-        .light .cc-badge {
-          border-color: #ffffff;
+          border: 2px solid var(--surface);
         }
       `}</style>
     </div>
