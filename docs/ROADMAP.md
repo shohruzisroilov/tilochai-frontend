@@ -48,6 +48,7 @@ Hal qilingan qarorlar: `docs/qarorlar.md` (narx, to'lov, mock va AI olib tashlan
 | 32 | Audit P3: ranglarni tokenlarga o'tkazish, do'stga qo'ng'iroq taymauti, yangi foydalanuvchi kirish race'i, react-query, aria matnlari | 7 | frontend + backend | ⏳ kutyapti | docs/PRODUCT_AUDIT.md #12–18 |
 | 33 | Ilova faqat ingliz tilida; matnlar qayta yozildi (sodda, psixologiyaga e'tibor) | 6 | frontend + kontent | ✅ bajarildi | frontend 4339208 |
 | 34 | Bot xabarlari va ochiq landing (SEO meta, FAQ schema) ham inglizcha | 6 | backend + frontend | ✅ bajarildi | backend c099cd3, frontend 29a3795 |
+| 35 | Yagona dizayn tizimi: audit, docs/DESIGN_SYSTEM.md, tokenlar, umumiy komponentlar, barcha sahifalar va admin panel | 6 | dizayner + frontend | ✅ bajarildi | frontend 36cb93c, faa54af; admin |
 
 Holatlar: ⏳ kutyapti, 🔄 jarayonda, ✅ bajarildi, ❌ to'xtadi, ⏸ egasi qarorini kutyapti.
 

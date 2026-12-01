@@ -78,12 +78,30 @@ bo'limlar orasida 24, ro'yxat elementlari orasida 8–12.
 
 - **Tugmalar:** `components/ui/button.tsx` (`primary`, `secondary`, `ghost`, `danger`, `outline`)
   yoki global `.btn-primary` / `.btn-secondary` / `.btn-ghost` / `.btn-destructive` — bir xil o'lcham va radius.
-- **Chip (tanlov/filtr):** `.chip`, tanlangani `.chip--active` (brend fon, oq matn).
-- **Karta:** `.card` yoki `components/ui/card.tsx`; ro'yxat qatori `.row`.
-- **Modal va bottom sheet:** `components/Modal.tsx` (`sheet` varianti) — hamma sheet bir xil.
-- **Toast:** `components/Toast.tsx`; **bo'sh holat:** `.empty-state`; **yuklanish:** `Skeleton`, `SkeletonRow`.
+  "Talk now" (sherik kutyapti) uchun `.btn--success`.
+- **Chip (filtr, kichik harakat):** `.chip`; tanlangani `.chip--active`; yashil harakat `.chip--success`;
+  to'liq kenglikdagi variant `.chip--block`.
+- **Segmented control (bir ekrandagi ko'rinishlar):** `.segmented` + `.segmented__item`(`--active`) —
+  Friends tablari, reytingdagi toifa. Filtr uchun chip, ko'rinish almashtirish uchun segmented.
+- **Tanlov kartasi (bitta variant):** `.select-card`(`--active`), `__code`, `__check` — onboarding va
+  sozlamalardagi daraja/jins.
+- **Yuqori panel:** `.app-bar` (orqaga `.btn-icon` + `.app-bar__title` + `.app-bar__spacer`); fonsiz
+  variant `.app-bar--plain` (qidiruv ekrani).
+- **Karta:** `.card` yoki `components/ui/card.tsx`; ro'yxat qatori `.row`; tanlov qatori `.option`.
+- **Modal va bottom sheet:** `components/Modal.tsx` — `variant="dialog"` (standart) yoki `"sheet"`;
+  ichida `.sheet-handle`, `.sheet-title`, `.sheet-desc`. Panel uslubini qayta yozmang.
+- **Input:** `.input-base` (48 px, fokusda brend chegara + yengil halqa). **O'chirgich:** `.switch`(`--on`).
+- **Toast:** `components/Toast.tsx`; **bo'sh holat:** `.empty-state` + `__icon`, `__title`, `__text`;
+  **yuklanish:** `Skeleton`, `SkeletonRow`.
 - **Holatlar:** hover `--surface-3`, bosilganda `scale(0.98)`, fokus `--primary` outline 2 px,
   o'chirilgan `opacity: .45`.
+
+## Ataylab qilingan istisnolar
+
+- **Avatar gradientlari** (`Avatar.tsx`): rasmsiz foydalanuvchini ajratish uchun bezak palitrasi.
+- **Video ustidagi qatlamlar** (`Chat.tsx`): kamera tasviri ustida o'qilishi uchun yarim shaffof qora fon
+  va blur — media ustida bu funksional.
+- **Logo** ko'k tomchisi `#00B2FE` (brend belgisi).
 
 ## Admin panel
 
