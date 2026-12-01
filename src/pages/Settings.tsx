@@ -219,13 +219,13 @@ export default function Settings() {
   return (
     <div className="flex flex-col h-full bg-bg text-content">
       {/* Topbar */}
-      <div className="app-bar">
-        <Button variant="ghost" size="icon" aria-label={"Back"} className="rounded-full" onClick={back}>
-          <ArrowLeft size={24} />
+      {/* Header — mockup 9._settings: round back button + large left-aligned title */}
+      <header className="flex items-center gap-3 px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-2 shrink-0">
+        <Button variant="ghost" size="icon" aria-label={"Back"} className="w-11 h-11 rounded-full bg-surface border border-border text-content shrink-0" onClick={back}>
+          <ArrowLeft size={20} />
         </Button>
-        <h1 className="app-bar__title">{t(TITLES[section])}</h1>
-        <div className="app-bar__spacer" />
-      </div>
+        <h1 className="text-2xl font-bold text-content tracking-tight truncate">{t(TITLES[section])}</h1>
+      </header>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-[calc(40px+env(safe-area-inset-bottom,0px))]">
         {saveError && (
@@ -235,22 +235,24 @@ export default function Settings() {
         )}
         {/* Main Menu */}
         {section === 'menu' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
+            <h2 className="eyebrow px-1">{"Preferences"}</h2>
+            <div className="rounded-2xl bg-surface border border-border overflow-hidden">
             {/* Daraja va jins bu menyuda yo'q: ular Profil'da ko'rsatiladi va o'sha yerdan
                 shu ekranning 'level' / 'gender' bo'limlari to'g'ridan-to'g'ri ochiladi. */}
             <Card
               as="button"
               type="button"
-              className="w-full text-left p-4"
+              className="w-full text-left px-5 py-4 min-h-[60px] !rounded-none !border-0 [&:not(:first-child)]:!border-t !bg-transparent active:!bg-surface-2 active:!scale-100"
               onClick={() => { selectionHaptic(); setSection('notifications'); }}
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-primary-subtle text-primary flex items-center justify-center shrink-0">
                   <Bell className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-bold text-content">{t('settings.notifTitle')}</div>
-                  <div className="text-xs text-content-secondary truncate">{notifSummary}</div>
+                  <div className="text-base font-semibold text-content">{t('settings.notifTitle')}</div>
+                  <div className="text-sm text-content-secondary truncate">{notifSummary}</div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-content-tertiary" />
               </div>
@@ -259,7 +261,7 @@ export default function Settings() {
             <Card
               as="button"
               type="button"
-              className="w-full text-left p-4"
+              className="w-full text-left px-5 py-4 min-h-[60px] !rounded-none !border-0 [&:not(:first-child)]:!border-t !bg-transparent active:!bg-surface-2 active:!scale-100"
               onClick={() => {
                 tapHaptic('light');
                 playTapSound();
@@ -267,14 +269,14 @@ export default function Settings() {
               }}
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-primary-subtle text-primary flex items-center justify-center shrink-0">
                   {soundOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-bold text-content">
+                  <div className="text-base font-semibold text-content">
                     {t('settings.soundTitle')}
                   </div>
-                  <div className="text-xs text-content-secondary truncate">
+                  <div className="text-sm text-content-secondary truncate">
                     {soundOn
                       ? t('settings.soundEnabled')
                       : t('settings.soundDisabled')}
@@ -287,14 +289,14 @@ export default function Settings() {
             <Card
               as="button"
               type="button"
-              className="w-full text-left p-4"
+              className="w-full text-left px-5 py-4 min-h-[60px] !rounded-none !border-0 [&:not(:first-child)]:!border-t !bg-transparent active:!bg-surface-2 active:!scale-100"
               onClick={() => {
                 tapHaptic('light');
                 setSection('mic');
               }}
             >
               <div className="flex items-center gap-3.5">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                   micStatus === 'ok'
                     ? 'bg-success-soft text-success'
                     : micStatus === 'fail'
@@ -310,7 +312,7 @@ export default function Settings() {
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-bold text-content">
+                  <div className="text-base font-semibold text-content">
                     {micStatus === 'ok'
                       ? 'Microphone is ready'
                       : micStatus === 'testing'
@@ -319,7 +321,7 @@ export default function Settings() {
                       ? 'Permission needed'
                       : 'Microphone test'}
                   </div>
-                  <div className="text-xs text-content-secondary truncate">
+                  <div className="text-sm text-content-secondary truncate">
                     {micStatus === 'ok'
                       ? 'Access is on and working'
                       : micStatus === 'fail'
@@ -330,6 +332,7 @@ export default function Settings() {
                 <ChevronRight className="h-4 w-4 text-content-tertiary" />
               </div>
             </Card>
+            </div>
           </div>
         )}
 
@@ -356,7 +359,7 @@ export default function Settings() {
                         {t(`level.${lv.value}`)}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-bold text-content">{t(`levelName.${lv.value}`)}</div>
+                        <div className="text-base font-semibold text-content">{t(`levelName.${lv.value}`)}</div>
                         <div className="text-xs text-content-secondary truncate">{t(`ob.level${lv.value}.sub`)}</div>
                       </div>
                       <div
@@ -391,7 +394,7 @@ export default function Settings() {
                   >
                     <div className="flex items-center gap-3.5">
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-bold text-content">{t(g.key)}</div>
+                        <div className="text-base font-semibold text-content">{t(g.key)}</div>
                       </div>
                       <div
                         className="select-card__check"
@@ -410,11 +413,11 @@ export default function Settings() {
         {section === 'notifications' && (
           <div className="space-y-3">
             <p className="text-sm text-content-secondary px-1">{t('settings.notifSub')}</p>
-            <Card className="p-4">
+            <Card className="px-5 py-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <div className="text-sm font-bold text-content">{t('settings.notifReminders')}</div>
-                  <div className="text-xs text-content-secondary">{t('settings.notifRemindersSub')}</div>
+                  <div className="text-base font-semibold text-content">{t('settings.notifReminders')}</div>
+                  <div className="text-sm text-content-secondary">{t('settings.notifRemindersSub')}</div>
                 </div>
                 <button
                   type="button"
@@ -549,7 +552,7 @@ export default function Settings() {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-content">{item.title}</div>
+                      <div className="text-base font-semibold text-content">{item.title}</div>
                       <div className="text-xs text-content-secondary">{item.desc}</div>
                     </div>
                     <div className={`switch ${enabled ? 'switch--on' : ''}`} aria-hidden="true" />
