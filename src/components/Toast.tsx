@@ -67,7 +67,7 @@ export default function Toast() {
         }
         .toast-bar__text {
           color: #F8FAFC;
-          font-size: 13px;
+          font-size: var(--text-sm);
           font-weight: 600;
           overflow: hidden;
           text-overflow: ellipsis;

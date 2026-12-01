@@ -16,22 +16,22 @@ const TABS: Tab[] = [
   {
     key: 'home',
     label: 'Home',
-    icon: <Home size={20} strokeWidth={2.2} />,
+    icon: <Home size={20} />,
   },
   {
     key: 'friends',
     label: 'Chats',
-    icon: <MessageCircle size={20} strokeWidth={2.2} />,
+    icon: <MessageCircle size={20} />,
   },
   {
     key: 'leaderboard',
     label: 'Ranking',
-    icon: <Trophy size={20} strokeWidth={2.2} />,
+    icon: <Trophy size={20} />,
   },
   {
     key: 'profile',
     label: 'Profile',
-    icon: <User size={20} strokeWidth={2.2} />,
+    icon: <User size={20} />,
   },
 ];
 
@@ -88,41 +88,31 @@ export default function BottomNav({ active }: BottomNavProps) {
       </div>
 
       <style>{`
+        /* Suzuvchi navigatsiya paneli: suzuvchi qatlam bo'lgani uchun soyasi bor, lekin shisha emas —
+           tekis yuza va 1px chegara, qolgan ilova bilan bir xil (docs/DESIGN_SYSTEM.md). */
         .bottom-nav {
           position: fixed;
           left: 0;
           right: 0;
-          bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+          bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
           z-index: 100;
           pointer-events: none;
-          padding: 0 12px;
+          padding: 0 var(--space-3);
         }
         .bottom-nav__inner {
           pointer-events: auto;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 2px;
+          gap: var(--space-0-5);
           height: 62px;
           max-width: 440px;
           margin: 0 auto;
-          padding: 5px;
-          border-radius: 9999px;
-          background: rgba(24, 24, 30, 0.64);
-          backdrop-filter: blur(16px) saturate(170%);
-          -webkit-backdrop-filter: blur(16px) saturate(170%);
-          border: 1px solid rgba(255, 255, 255, 0.16);
-          box-shadow:
-            0 12px 36px rgba(0, 0, 0, 0.45),
-            inset 0 1px 0 rgba(255, 255, 255, 0.22),
-            inset 0 -1px 0 rgba(255, 255, 255, 0.06);
-        }
-        .light .bottom-nav__inner {
-          background: rgba(255, 255, 255, 0.72);
-          border-color: rgba(15, 23, 42, 0.08);
-          box-shadow:
-            0 12px 32px rgba(15, 23, 42, 0.12),
-            inset 0 1px 0 rgba(255, 255, 255, 0.9);
+          padding: var(--space-1);
+          border-radius: var(--radius-full);
+          background: var(--surface);
+          border: 1px solid var(--border-strong);
+          box-shadow: var(--shadow-md);
         }
         .bottom-nav__item {
           flex: 1;
@@ -132,15 +122,12 @@ export default function BottomNav({ active }: BottomNavProps) {
           align-items: center;
           justify-content: center;
           gap: 2px;
-          border-radius: 9999px;
-          color: rgba(255, 255, 255, 0.85);
+          border-radius: var(--radius-full);
+          color: var(--text-secondary);
           position: relative;
-          transition: color 0.18s var(--ease-out), background 0.22s var(--ease-out), transform 0.12s var(--ease-out);
+          transition: color var(--t), background var(--t), transform var(--t);
         }
-        .light .bottom-nav__item {
-          color: rgba(15, 23, 42, 0.72);
-        }
-        .bottom-nav__item:active { transform: scale(0.92); }
+        .bottom-nav__item:active { transform: scale(0.95); }
         .bottom-nav__item:focus-visible {
           outline: 2px solid var(--primary);
           outline-offset: 2px;
@@ -148,15 +135,7 @@ export default function BottomNav({ active }: BottomNavProps) {
         .bottom-nav__item.active {
           color: var(--primary);
           background: var(--primary-subtle);
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-          font-weight: 700;
         }
-        .light .bottom-nav__item.active {
-          color: var(--primary);
-          background: var(--primary-subtle);
-          box-shadow: none;
-        }
-
         .bottom-nav__icon-wrap {
           position: relative;
           display: flex;
@@ -164,35 +143,30 @@ export default function BottomNav({ active }: BottomNavProps) {
           justify-content: center;
           width: 24px;
           height: 24px;
-          transition: transform 0.2s var(--ease-out);
-        }
-        .bottom-nav__item.active .bottom-nav__icon-wrap {
-          transform: translateY(-1px);
         }
         .bottom-nav__label {
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: 0.01em;
+          font-size: var(--text-2xs);
+          font-weight: var(--weight-semi);
           line-height: 1.15;
-          transition: color 0.18s var(--ease-out);
         }
+        .bottom-nav__item.active .bottom-nav__label { font-weight: var(--weight-bold); }
         .bottom-nav__badge {
           position: absolute;
           top: -3px;
           right: -7px;
           min-width: 16px;
           height: 16px;
-          padding: 0 4px;
-          border-radius: 9999px;
-          background: #EF4444;
-          color: #FFFFFF;
-          font-size: 9.5px;
-          font-weight: 800;
+          padding: 0 var(--space-1);
+          border-radius: var(--radius-full);
+          background: var(--danger);
+          color: var(--on-brand);
+          font-size: var(--text-2xs);
+          font-weight: var(--weight-bold);
           display: inline-flex;
           align-items: center;
           justify-content: center;
           line-height: 1;
-          border: 1.5px solid var(--bg);
+          border: 2px solid var(--surface);
         }
       `}</style>
     </nav>

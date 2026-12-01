@@ -106,7 +106,7 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false, 
         {/* Decorative for screen readers: the row that uses this states the level in text. */}
         <span
           aria-hidden="true"
-          className="absolute -bottom-0.5 -right-1 min-w-[26px] h-[20px] px-1 rounded-full bg-[var(--bg)] border border-[var(--border-strong)] text-[11px] font-extrabold leading-[18px] text-center text-[var(--text-primary)] shadow-sm"
+          className="absolute -bottom-0.5 -right-1 min-w-[26px] h-[20px] px-1 rounded-full bg-bg border border-border-strong text-[11px] font-extrabold leading-[18px] text-center text-content shadow-sm"
         >
           {levelCode}
         </span>

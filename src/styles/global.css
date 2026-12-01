@@ -9,18 +9,16 @@
 :root {
   color-scheme: dark;
 
-  /* ─── Premium Dark Glass UI System (Tiloch) ──────────────────────────── */
+  /* ─── Tiloch dizayn tizimi — docs/DESIGN_SYSTEM.md ─────────────────────
+     "Calm, confident, human": tekis, shaffof bo'lmagan yuzalar + 1px chegara.
+     Shisha (blur) va fon nurlari olib tashlangan: bezak e'tiborni odamdan tortardi. */
   --bg: #070512;
-  /* Deep navy / almost black */
-  --surface: rgba(18, 13, 40, 0.72);
-  /* Translucent dark purple glass */
-  --bg-secondary: rgba(18, 13, 40, 0.68);
-  --surface-2: rgba(28, 20, 62, 0.62);
-  /* Inset glass panels / chips */
-  --surface-3: rgba(38, 28, 82, 0.72);
-  /* Elevated interactive glass */
-  --surface-inset: rgba(12, 8, 30, 0.75);
-  --surface-hover: rgba(32, 23, 70, 0.78);
+  --surface: #110C26;
+  --bg-secondary: #110C26;
+  --surface-2: #1A1338;
+  --surface-3: #241A4C;
+  --surface-inset: #0C081E;
+  --surface-hover: #1E1642;
 
   /* Brend rangi (logo foni): #360CA8. Ikki vazifaga bo'lingan:
      --brand  — to'ldirilgan yuzalar (tugma, tanlangan chip, toggle). Oq matn bilan 11.8:1.
@@ -31,6 +29,14 @@
   --brand-hover: #4416CC;
   --brand-active: #2C0A8A;
   --brand-rgb: 54, 12, 168;
+  /* Rangli (brend, yashil, qizil) fon ustidagi matn. */
+  --on-brand: #FFFFFF;
+  /* Oq matn bilan ishlatiladigan yashil fon ("Talk now"): #10B981 da oq matn 2.5:1, bu 5.5:1. */
+  --success-strong: #047857;
+  --danger-text: #F87171;
+  --danger-border: rgba(239, 68, 68, 0.35);
+  /* Modal va bottom sheet orqa foni. */
+  --overlay: rgba(4, 2, 12, 0.66);
 
   --primary: #9A77F8;
   --primary-rgb: 154, 119, 248;
@@ -38,7 +44,7 @@
   --primary-active: #8660F5;
   --primary-subtle: rgba(154, 119, 248, 0.18);
   --primary-contrast: #FFFFFF;
-  --primary-shadow: 0 8px 24px rgba(54, 12, 168, 0.55);
+  --primary-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 
   --btn-bg: #360CA8;
   --btn-bg-hover: #4416CC;
@@ -94,9 +100,9 @@
   --border-strong: rgba(154, 119, 248, 0.35);
 
   /* Translucent Chrome & Liquid Glassmorphism */
-  --chrome-bg: rgba(9, 6, 24, 0.76);
-  --chrome-bg-soft: rgba(9, 6, 24, 0.66);
-  --glass-bg: rgba(20, 14, 46, 0.64);
+  --chrome-bg: var(--bg);
+  --chrome-bg-soft: var(--bg);
+  --glass-bg: var(--surface);
   --glass-border: rgba(255, 255, 255, 0.12);
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 
@@ -154,7 +160,7 @@
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
-  --shadow-glow: 0 0 25px rgba(91, 52, 230, 0.45);
+  --shadow-glow: 0 8px 24px rgba(0, 0, 0, 0.4);
 
   /* ─── Transitions & Motion ─────────────────────────────────────────────── */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -190,6 +196,9 @@
   /* Brend: oq fonda #360CA8 ham matn, ham to'ldirish uchun yetarli (12:1). */
   --brand-hover: #2C0A8A;
   --brand-active: #230870;
+  --danger-text: #B91C1C;
+  --danger-border: rgba(220, 38, 38, 0.30);
+  --overlay: rgba(15, 23, 42, 0.45);
 
   --primary: #360CA8;
   --primary-rgb: 54, 12, 168;
@@ -197,7 +206,7 @@
   --primary-active: #230870;
   --primary-subtle: rgba(54, 12, 168, 0.08);
   --primary-contrast: #FFFFFF;
-  --primary-shadow: 0 8px 20px rgba(54, 12, 168, 0.20);
+  --primary-shadow: 0 8px 20px rgba(15, 23, 42, 0.10);
 
   --btn-bg: #360CA8;
   --btn-bg-hover: #2C0A8A;
@@ -254,9 +263,9 @@
   --border-strong: rgba(54, 12, 168, 0.26);
 
   /* Translucent Chrome & Liquid Glassmorphism */
-  --chrome-bg: rgba(255, 255, 255, 0.78);
-  --chrome-bg-soft: rgba(255, 255, 255, 0.68);
-  --glass-bg: rgba(255, 255, 255, 0.74);
+  --chrome-bg: var(--surface);
+  --chrome-bg-soft: var(--surface);
+  --glass-bg: var(--surface);
   --glass-border: rgba(15, 23, 42, 0.08);
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 
@@ -270,10 +279,10 @@
   --grad-bronze: linear-gradient(135deg, #D97706 0%, #B45309 100%);
 
   /* Elevation & Shadows */
-  --shadow-sm: 0 2px 8px rgba(54, 12, 168, 0.06);
-  --shadow-md: 0 8px 24px rgba(54, 12, 168, 0.10);
-  --shadow-lg: 0 16px 36px rgba(54, 12, 168, 0.14);
-  --shadow-glow: 0 0 20px rgba(54, 12, 168, 0.18);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
+  --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14);
+  --shadow-glow: 0 8px 24px rgba(15, 23, 42, 0.10);
 }
 
 /* Reset & Base Styles */
@@ -306,23 +315,13 @@ body {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(circle at 15% 0%, rgba(var(--primary-rgb), 0.16) 0%, transparent 45%),
-    radial-gradient(circle at 90% 85%, rgba(0, 178, 254, 0.10) 0%, transparent 45%),
-    var(--bg);
+  background: var(--bg);
 }
 
 /* Ekranlar (h-full / flex:1) aloqa banneri chiqqanda qolgan joyga sig'ishi uchun:
    flex elementining standart min-height:auto si ularni kichrayishga qo'ymaydi. */
 #root > * {
   min-height: 0;
-}
-
-.light #root {
-  background:
-    radial-gradient(circle at 15% 0%, rgba(var(--primary-rgb), 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 90% 85%, rgba(2, 132, 199, 0.08) 0%, transparent 45%),
-    var(--bg);
 }
 
 button,
@@ -404,17 +403,14 @@ h3 {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
-  box-shadow: var(--shadow-sm);
   flex-shrink: 0;
   box-sizing: border-box;
   transition: transform var(--t), border-color var(--t), box-shadow var(--t);
 }
 
+/* Eski nom; endi oddiy karta bilan bir xil (shisha effekti olib tashlangan). */
 .card--glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border-strong);
+  border-color: var(--border-strong);
 }
 
 .card--inset {
@@ -427,9 +423,8 @@ h3 {
 }
 
 .card--interactive:active {
-  transform: scale(0.985);
-  border-color: var(--primary);
-  box-shadow: var(--shadow-md);
+  transform: scale(0.98);
+  background: var(--surface-3);
 }
 
 .eyebrow {
@@ -447,7 +442,7 @@ h3 {
   justify-content: center;
   gap: var(--space-2);
   width: 100%;
-  min-height: 50px;
+  min-height: 48px;
   padding: var(--space-3) var(--space-5);
   /* Logodagidek yaxlit brend rangi: ilgari brend→ko'k gradient edi va oq matn ko'k
      qismida o'qilishi qiyin edi. */
@@ -457,21 +452,28 @@ h3 {
   font-size: var(--text-base);
   font-weight: var(--weight-bold);
   letter-spacing: -0.01em;
-  box-shadow: 0 4px 14px rgba(53, 12, 168, 0.28);
-  transition: transform var(--t), opacity var(--t), box-shadow var(--t);
+  transition: transform var(--t), background var(--t);
   user-select: none;
 }
 
 .btn-primary:active {
-  transform: scale(0.975);
-  opacity: 0.94;
-  box-shadow: 0 2px 8px rgba(53, 12, 168, 0.15);
+  transform: scale(0.98);
+  background: var(--brand-active);
 }
 
 .btn-primary:disabled {
   opacity: 0.45;
   pointer-events: none;
-  box-shadow: none;
+}
+
+/* "Talk now": sherik allaqachon kutyapti — yashil, oq matn bilan o'qiladigan to'q tus. */
+.btn--success {
+  background: var(--success-strong);
+}
+
+.btn--success:active {
+  background: var(--success-strong);
+  filter: brightness(0.92);
 }
 
 .btn-secondary {
@@ -480,22 +482,20 @@ h3 {
   justify-content: center;
   gap: var(--space-2);
   width: 100%;
-  min-height: 50px;
+  min-height: 48px;
   padding: var(--space-3) var(--space-5);
-  background: var(--bg-secondary);
+  background: var(--surface-2);
   color: var(--text-primary);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
   font-size: var(--text-base);
-  font-weight: var(--weight-semi);
+  font-weight: var(--weight-bold);
   transition: transform var(--t), opacity var(--t), background var(--t), border-color var(--t);
 }
 
 .btn-secondary:active {
-  transform: scale(0.975);
-  background: var(--surface-2);
-  border-color: var(--border-strong);
+  transform: scale(0.98);
+  background: var(--surface-3);
 }
 
 .btn-secondary:disabled {
@@ -513,8 +513,8 @@ h3 {
   padding: var(--space-2) var(--space-4);
   color: var(--text-secondary);
   font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  border-radius: var(--radius-full);
+  font-weight: var(--weight-semi);
+  border-radius: var(--radius-md);
   transition: background var(--t), color var(--t);
 }
 
@@ -532,9 +532,9 @@ h3 {
   width: 100%;
   min-height: 48px;
   padding: var(--space-3) var(--space-5);
-  background: var(--error-bg);
-  color: var(--error);
-  border: 1px solid rgba(255, 69, 58, 0.3);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
   border-radius: var(--radius-md);
   font-size: var(--text-base);
   font-weight: var(--weight-bold);
@@ -542,9 +542,9 @@ h3 {
 }
 
 .btn-destructive:active {
-  transform: scale(0.975);
-  background: var(--error);
-  color: #fff;
+  transform: scale(0.98);
+  background: var(--danger);
+  color: var(--on-brand);
 }
 
 .btn-destructive:disabled {
@@ -597,7 +597,7 @@ h3 {
 .switch {
   width: 44px;
   height: 26px;
-  border-radius: 99px;
+  border-radius: var(--radius-full);
   background: var(--surface-3);
   position: relative;
   flex-shrink: 0;
@@ -633,6 +633,42 @@ h3 {
 
 .safe-pt {
   padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* ─── Chip: tanlov, filtr va segment tugmalari uchun yagona naqsh ──────────
+   Oddiy holat — ichki yuza; tanlangani — brend fon va oq matn. Home filtri, qidiruv
+   sozlamalari, sozlamalardagi variantlar va reyting tablari shu klassdan foydalanadi. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semi);
+  white-space: nowrap;
+  transition: background var(--t), color var(--t), border-color var(--t), transform var(--t);
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.chip--active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+
+.chip--block {
+  width: 100%;
+  border-radius: var(--radius-md);
+  min-height: 40px;
 }
 
 /* ─── Pills & Badges ─────────────────────────────────────────────────────── */
@@ -776,17 +812,7 @@ h3 {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 15% 0%, rgba(var(--primary-rgb), 0.16) 0%, transparent 45%),
-    radial-gradient(circle at 90% 85%, rgba(0, 178, 254, 0.10) 0%, transparent 45%),
-    var(--bg);
-}
-
-.light .tab-shell {
-  background:
-    radial-gradient(circle at 15% 0%, rgba(var(--primary-rgb), 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 90% 85%, rgba(2, 132, 199, 0.08) 0%, transparent 45%),
-    var(--bg);
+  background: var(--bg);
 }
 
 /* ─── Surface Polish Across Tab Pages ────────────────────────────────────── */
@@ -797,7 +823,6 @@ h3 {
 .profile__row,
 .hh__pill {
   border-color: var(--border);
-  box-shadow: var(--shadow-sm);
 }
 
 .tab-shell__content {
@@ -964,9 +989,7 @@ h3 {
 
 @media (hover: hover) {
   .btn-primary:hover {
-    opacity: 0.96;
-    transform: translateY(-1px);
-    box-shadow: 0 8px 22px rgba(var(--primary-rgb), 0.36);
+    background: var(--brand-hover);
   }
   .btn-secondary:hover {
     background: var(--surface-hover);
@@ -1022,14 +1045,135 @@ textarea:focus-visible {
 
 .empty-state {
   text-align: center;
-  padding: 24px 20px;
+  padding: var(--space-5) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--surface);
   border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
+}
+
+.empty-state__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--primary-subtle);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-state__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.empty-state__text {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  max-width: 300px;
+}
+
+/* ─── Modal: dialog va bottom sheet (components/Modal.tsx variantlari) ─────
+   Hamma sheet va dialog bir xil fon, radius, soya va kirish animatsiyasiga ega. */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  animation: fadeIn 0.2s ease both;
+}
+
+.modal-backdrop--sheet {
+  align-items: flex-end;
+  padding: 0;
+}
+
+.dialog-panel {
+  width: 100%;
+  max-width: 360px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-lg);
+  animation: scaleIn 0.22s var(--ease-out) both;
+}
+
+.sheet-panel {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-bottom: none;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--space-2) var(--space-5) calc(env(safe-area-inset-bottom, 0px) + var(--space-5));
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  animation: slideUp 0.26s var(--ease-out) both;
+}
+
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+  margin: var(--space-1) auto var(--space-1);
+}
+
+.sheet-title {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.sheet-desc {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Tanlov ro'yxatidagi qator (shikoyat sababi va h.k.). */
+.option {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semi);
+  transition: background var(--t), transform var(--t);
+}
+
+.option:active:not(:disabled) {
+  background: var(--surface-3);
+  transform: scale(0.99);
+}
+
+.option:disabled {
+  opacity: 0.45;
 }
 
 @media (prefers-reduced-motion: reduce) {

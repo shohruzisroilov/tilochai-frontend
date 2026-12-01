@@ -16,7 +16,7 @@ function Row({ row, index, me, valueText, isRated }: { row: any; index: number; 
 
   let rankBadge = null;
   if (rank === 1) {
-    rankBadge = <Crown size={20} className="text-[#F59E0B] fill-[#FFC857]" />;
+    rankBadge = <Crown size={20} className="text-vip fill-[var(--vip-text)]" />;
   } else if (rank === 2) {
     rankBadge = <span className="lb-rank-badge lb-rank-badge--2">2</span>;
   } else if (rank === 3) {
@@ -42,9 +42,9 @@ function Row({ row, index, me, valueText, isRated }: { row: any; index: number; 
       </div>
       <div className="lb-row__value-col">
         {isRated ? (
-          <Star size={14} fill="currentColor" className="text-[#F59E0B]" />
+          <Star size={14} fill="currentColor" className="text-vip" />
         ) : (
-          <Flame size={14} className="text-[#FF9F0A]" />
+          <Flame size={14} className="text-vip" />
         )}
         <span className="lb-row__value">{valueText}</span>
       </div>
@@ -150,7 +150,7 @@ export default function Leaderboard() {
           className={`lb-tab ${tab === 'active' ? 'on' : ''}`}
           onClick={() => { if (tab !== 'active') { selectionHaptic(); setTab('active'); } }}
         >
-          <Flame size={15} className="text-[#FF9F0A]" />
+          <Flame size={15} className="text-vip" />
           <span>{t('lb.mostActive')}</span>
         </button>
         <button
@@ -158,13 +158,13 @@ export default function Leaderboard() {
           className={`lb-tab ${tab === 'rated' ? 'on' : ''}`}
           onClick={() => { if (tab !== 'rated') { selectionHaptic(); setTab('rated'); } }}
         >
-          <Star size={15} className="text-[#F59E0B]" />
+          <Star size={15} className="text-vip" />
           <span>{t('lb.topRated')}</span>
         </button>
       </div>
 
       {/* SpeakPal-style motivational banner */}
-      <div className="mx-4 mt-2.5 mb-1 px-4 py-3 rounded-2xl bg-gradient-to-r from-[var(--brand)] to-[#4B1FD6] text-white flex items-center gap-3 shadow-sm">
+      <div className="mx-4 mt-2.5 mb-1 px-4 py-3 rounded-2xl bg-gradient-to-r from-[var(--brand)] to-[#4B1FD6] text-on-brand flex items-center gap-3 shadow-sm">
         <Trophy size={18} className="shrink-0 opacity-95" />
         <span className="text-xs font-bold leading-snug">
           {"One talk puts you on the list."}
@@ -211,15 +211,15 @@ export default function Leaderboard() {
           display: flex; align-items: center; gap: 12px;
         }
         .lb-head__icon {
-          width: 44px; height: 44px; border-radius: 14px;
+          width: 44px; height: 44px; border-radius: var(--radius-md);
           display: flex; align-items: center; justify-content: center;
           background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.08) 100%);
           border: 1px solid rgba(245, 158, 11, 0.35);
           box-shadow: 0 4px 16px rgba(245, 158, 11, 0.2);
           flex-shrink: 0;
         }
-        .lb-title { font-size: 22px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; }
-        .lb-sub { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+        .lb-title { font-size: var(--text-lg); font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; }
+        .lb-sub { font-size: var(--text-xs); color: var(--text-secondary); margin-top: 1px; }
 
         /* ── Scope Filter ── */
         .lb-scope {
@@ -229,7 +229,7 @@ export default function Leaderboard() {
         .lb-scope-btn {
           flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
           padding: 8px 12px;
-          font-size: 12px; font-weight: 700;
+          font-size: var(--text-xs); font-weight: 700;
           color: var(--text-secondary);
           background: var(--surface);
           border: 1px solid var(--border);
@@ -252,7 +252,7 @@ export default function Leaderboard() {
         .lb-tab {
           flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
           padding: 9px 14px;
-          font-size: 12px; font-weight: 700;
+          font-size: var(--text-xs); font-weight: 700;
           color: var(--text-secondary);
           background: var(--surface);
           border: 1px solid var(--border);
@@ -281,7 +281,7 @@ export default function Leaderboard() {
           padding: 12px 14px;
           background: var(--surface);
           border: 1px solid var(--border);
-          border-radius: 18px;
+          border-radius: var(--radius-lg);
           box-shadow: var(--shadow-sm);
           transition: transform 0.15s ease, border-color 0.15s ease;
         }
@@ -302,12 +302,12 @@ export default function Leaderboard() {
           flex-shrink: 0;
         }
         .lb-rank-num {
-          font-size: 13px; font-weight: 800; color: #64748B;
+          font-size: var(--text-sm); font-weight: 800; color: var(--text-tertiary);
         }
         .lb-rank-badge {
           display: flex; align-items: center; justify-content: center;
           width: 26px; height: 26px; border-radius: 50%;
-          font-size: 12px; font-weight: 800;
+          font-size: var(--text-xs); font-weight: 800;
         }
         .lb-rank-badge--2 {
           background: var(--surface-2);
@@ -316,7 +316,7 @@ export default function Leaderboard() {
         }
         .lb-rank-badge--3 {
           background: rgba(217, 119, 6, 0.15);
-          color: #D97706;
+          color: var(--vip-text);
           border: 1px solid rgba(217, 119, 6, 0.35);
         }
 
@@ -325,22 +325,22 @@ export default function Leaderboard() {
           display: flex; align-items: center; gap: 6px; min-width: 0;
         }
         .lb-row__nametext {
-          font-size: 14px; font-weight: 700; color: var(--text-primary);
+          font-size: var(--text-sm); font-weight: 700; color: var(--text-primary);
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
         }
         .lb-you {
-          font-size: 10px; font-weight: 700;
-          padding: 2px 7px; border-radius: 999px;
+          font-size: var(--text-2xs); font-weight: 700;
+          padding: 2px 7px; border-radius: var(--radius-full);
           background: var(--primary-subtle); color: var(--primary);
           border: 1px solid var(--border-strong);
           flex-shrink: 0;
         }
         .lb-row__level {
-          font-size: 10px; font-weight: 700;
+          font-size: var(--text-2xs); font-weight: 700;
           color: var(--primary);
           background: var(--primary-subtle);
           border: 1px solid var(--border-strong);
-          padding: 1px 7px; border-radius: 6px;
+          padding: 1px 7px; border-radius: var(--radius-xs);
           width: fit-content;
         }
 
@@ -349,15 +349,15 @@ export default function Leaderboard() {
           flex-shrink: 0; text-align: right;
         }
         .lb-row__value {
-          font-size: 13px; font-weight: 800;
+          font-size: var(--text-sm); font-weight: 800;
           color: var(--text-primary); white-space: nowrap;
         }
 
         .lb-empty {
-          font-size: 13px; color: var(--text-secondary);
+          font-size: var(--text-sm); color: var(--text-secondary);
           text-align: center; padding: 36px 20px;
           background: var(--surface); border: 1px solid var(--border);
-          border-radius: 18px;
+          border-radius: var(--radius-lg);
         }
         .lb-footer { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
       `}</style>

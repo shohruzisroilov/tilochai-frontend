@@ -153,7 +153,7 @@ export default function MicPermissionModal() {
           width: 100%;
           max-width: 380px;
           background: linear-gradient(150deg, #182232 0%, #0f1622 100%);
-          border-radius: 28px;
+          border-radius: var(--radius-xl);
           border: 1px solid rgba(255, 255, 255, 0.14);
           box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(239, 68, 68, 0.12);
           padding: 26px 22px;
@@ -203,14 +203,14 @@ export default function MicPermissionModal() {
         .mic-modal-badge--error {
           background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(220, 38, 38, 0.45));
           border: 1.5px solid rgba(239, 68, 68, 0.4);
-          color: #f87171;
+          color: var(--danger);
           box-shadow: 0 0 30px rgba(239, 68, 68, 0.35);
           animation: micPulseRed 2s ease-in-out infinite;
         }
         .mic-modal-badge--success {
           background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.45));
           border: 1.5px solid rgba(34, 197, 94, 0.4);
-          color: #4ade80;
+          color: var(--success);
           box-shadow: 0 0 30px rgba(34, 197, 94, 0.35);
         }
 
@@ -220,7 +220,7 @@ export default function MicPermissionModal() {
         }
 
         .mic-modal-title {
-          font-size: 20px;
+          font-size: var(--text-lg);
           font-weight: 700;
           margin-bottom: 8px;
           letter-spacing: -0.3px;
@@ -228,7 +228,7 @@ export default function MicPermissionModal() {
         }
 
         .mic-modal-desc {
-          font-size: 13.5px;
+          font-size: var(--text-sm);
           line-height: 1.5;
           color: rgba(255, 255, 255, 0.7);
           margin-bottom: 20px;
@@ -238,7 +238,7 @@ export default function MicPermissionModal() {
         .mic-modal-steps-card {
           width: 100%;
           background: rgba(255, 255, 255, 0.04);
-          border-radius: 18px;
+          border-radius: var(--radius-lg);
           border: 1px solid rgba(255, 255, 255, 0.08);
           padding: 14px 16px;
           margin-bottom: 22px;
@@ -252,7 +252,7 @@ export default function MicPermissionModal() {
           display: flex;
           align-items: center;
           gap: 7px;
-          font-size: 12px;
+          font-size: var(--text-xs);
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.05em;
@@ -264,7 +264,7 @@ export default function MicPermissionModal() {
           display: flex;
           align-items: flex-start;
           gap: 10px;
-          font-size: 13px;
+          font-size: var(--text-sm);
           color: rgba(255, 255, 255, 0.85);
           line-height: 1.45;
         }
@@ -275,7 +275,7 @@ export default function MicPermissionModal() {
           background: var(--primary-subtle);
           border: 1px solid rgba(0, 168, 255, 0.3);
           color: var(--primary);
-          font-size: 11px;
+          font-size: var(--text-2xs);
           font-weight: 700;
           display: flex; align-items: center; justify-content: center;
           flex-shrink: 0;
@@ -297,7 +297,7 @@ export default function MicPermissionModal() {
           width: 100%;
           padding: 13px 20px;
           border-radius: var(--radius-md, 14px);
-          font-size: 14.5px;
+          font-size: var(--text-base);
           font-weight: 600;
           cursor: pointer;
           display: flex;

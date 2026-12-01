@@ -122,21 +122,21 @@ export default function Matching() {
     const showPast = friends.length === 0 && pastPartners.length > 0;
     if (onlineFriends.length === 0 && !showPast) return null;
     return (
-      <div className="w-full p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-2 text-left">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+      <div className="w-full p-3.5 rounded-2xl bg-surface border border-border space-y-2 text-left">
+        <div className="text-2xs font-bold uppercase tracking-wider text-content-secondary">
           {onlineFriends.length > 0 ? 'Friends online' : 'Add your last partners'}
         </div>
         {onlineFriends.slice(0, 3).map((f: any) => (
           <div key={f.userId} className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full shrink-0 bg-emerald-500" />
-              <span className="text-xs font-bold text-[var(--text-primary)] truncate">{f.displayName}</span>
+              <span className="w-2 h-2 rounded-full shrink-0 bg-success" />
+              <span className="text-xs font-bold text-content truncate">{f.displayName}</span>
             </div>
             <button
               type="button"
               disabled={busyId === f.userId}
               onClick={() => handleInviteFriendToCall(f.userId)}
-              className="h-7 px-3 rounded-full bg-emerald-700 text-white text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0"
+              className="h-7 px-3 rounded-full bg-success-strong text-on-brand text-2xs font-extrabold inline-flex items-center gap-1 shrink-0"
             >
               <PhoneCall size={11} />
               <span>{"Call"}</span>
@@ -146,12 +146,12 @@ export default function Matching() {
         {showPast &&
           pastPartners.map((p) => (
             <div key={p.partnerId} className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[var(--text-primary)] truncate">{p.name}</span>
+              <span className="text-xs font-bold text-content truncate">{p.name}</span>
               <button
                 type="button"
                 disabled={busyId === p.partnerId || sentIds.has(p.partnerId)}
                 onClick={() => handleQuickAddPastPartner(p.partnerId, p.sessionId)}
-                className="h-7 px-2.5 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
+                className="h-7 px-2.5 rounded-full bg-primary-subtle text-primary text-2xs font-bold inline-flex items-center gap-1 shrink-0"
               >
                 <UserPlus size={11} />
                 <span>{sentIds.has(p.partnerId) ? 'Sent' : 'Add friend'}</span>
@@ -250,17 +250,17 @@ export default function Matching() {
         </div>
 
         <div className="mt-center scale-in">
-          <div className="w-16 h-16 rounded-2xl bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center">
+          <div className="w-16 h-16 rounded-2xl bg-primary-subtle text-primary flex items-center justify-center">
             <Users size={30} />
           </div>
 
           <div className="space-y-1.5 text-center">
-            <h2 className="text-lg font-extrabold text-[var(--text-primary)]">{t('match.noneTitle')}</h2>
-            <p className="text-xs text-[var(--text-secondary)] max-w-[260px] mx-auto leading-relaxed">
+            <h2 className="text-lg font-extrabold text-content">{t('match.noneTitle')}</h2>
+            <p className="text-xs text-content-secondary max-w-[260px] mx-auto leading-relaxed">
               {t('match.noneDesc')}
             </p>
             {typeof user?.primeTimeHour === 'number' && (
-              <p className="text-xs font-bold text-[var(--primary)] max-w-[260px] mx-auto leading-relaxed">
+              <p className="text-xs font-bold text-primary max-w-[260px] mx-auto leading-relaxed">
                 {`Most people are here around ${String(user.primeTimeHour).padStart(2, '0')}:00. Come back then.`}
               </p>
             )}
@@ -305,7 +305,7 @@ export default function Matching() {
 
       {/* Main Centered Search Body */}
       <div className="mt-center">
-        <h2 className="text-xl font-extrabold text-[var(--text-primary)] text-center leading-snug max-w-[240px]">
+        <h2 className="text-xl font-extrabold text-content text-center leading-snug max-w-[240px]">
           {isFriendRoom
             ? 'Calling your friend…'
             : isPrivateRoom
@@ -317,10 +317,10 @@ export default function Matching() {
         <div className="mt-ring-wrap">
           <div className="mt-ring-arc" aria-hidden="true" />
           <div className="mt-ring-inner">
-            <span className="text-3xl font-black tracking-tight text-[var(--text-primary)] num">
+            <span className="text-3xl font-black tracking-tight text-content num">
               {fmtElapsed(elapsed)}
             </span>
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)] text-center leading-tight mt-1">
+            <span className="text-2xs font-semibold text-content-secondary text-center leading-tight mt-1">
               {isFriendRoom
                 ? 'Ringing in Tiloch'
                 : waitingCount >= 2
@@ -330,7 +330,7 @@ export default function Matching() {
           </div>
         </div>
 
-        <p className="text-xs font-medium text-[var(--text-secondary)] text-center max-w-[250px] leading-relaxed">
+        <p className="text-xs font-medium text-content-secondary text-center max-w-[250px] leading-relaxed">
           {isFriendRoom
             ? 'The call starts when they tap Answer.'
             : isPrivateRoom
@@ -348,7 +348,7 @@ export default function Matching() {
               setDraftPref(partnerPref || 'any');
               setFilterOpen(true);
             }}
-            className="inline-flex items-center gap-2 text-xs font-extrabold text-[var(--primary)] px-4 py-2 rounded-full bg-[var(--primary-subtle)] active:scale-95 transition-transform"
+            className="inline-flex items-center gap-2 text-xs font-extrabold text-primary px-4 py-2 rounded-full bg-primary-subtle active:scale-95 transition-transform"
           >
             <SlidersHorizontal size={14} />
             <span>
@@ -370,15 +370,15 @@ export default function Matching() {
         isOpen={filterOpen}
         onClose={() => setFilterOpen(false)}
         label={'Search settings'}
-        backdropClassName="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end justify-center"
-        className="w-full max-w-md rounded-t-3xl bg-[var(--surface)] border-t border-[var(--border)] p-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-5"
+        backdropClassName="fixed inset-0 z-50 bg-overlay flex items-end justify-center"
+        className="w-full max-w-md rounded-t-3xl bg-surface border-t border-border p-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-5"
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-extrabold text-[var(--text-primary)]">{"Find a partner"}</h3>
+          <h3 className="text-base font-extrabold text-content">{"Find a partner"}</h3>
           <button
             type="button"
             onClick={() => setFilterOpen(false)}
-            className="w-8 h-8 rounded-full bg-[var(--surface-2)] text-[var(--text-secondary)] flex items-center justify-center"
+            className="w-8 h-8 rounded-full bg-surface-2 text-content-secondary flex items-center justify-center"
             aria-label={"Close"}
           >
             <X size={16} />
@@ -387,8 +387,8 @@ export default function Matching() {
 
         {user?.gender === 'female' && (
           <div className="space-y-2">
-            <div className="text-xs font-bold text-[var(--text-primary)]">{"Gender"}</div>
-            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
+            <div className="text-xs font-bold text-content">{"Gender"}</div>
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-surface-2 border border-border">
               {[
                 { key: 'any', label: 'Everyone' },
                 { key: 'female', label: t('match.pref.womenOnly') },
@@ -399,8 +399,8 @@ export default function Matching() {
                   onClick={() => setDraftPref(opt.key)}
                   className={`h-9 rounded-xl text-xs font-bold transition-colors ${
                     draftPref === opt.key
-                      ? 'bg-[var(--brand)] text-white shadow-sm'
-                      : 'text-[var(--text-secondary)]'
+                      ? 'bg-brand text-on-brand shadow-sm'
+                      : 'text-content-secondary'
                   }`}
                 >
                   {opt.label}
@@ -412,8 +412,8 @@ export default function Matching() {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[var(--text-primary)]">{"English level"}</span>
-            <span className="text-xs font-extrabold text-[var(--primary)]">
+            <span className="text-xs font-bold text-content">{"English level"}</span>
+            <span className="text-xs font-extrabold text-primary">
               {t(`level.${draftMinLvl}`)} – {t(`level.${draftMaxLvl}`)}
             </span>
           </div>
@@ -441,13 +441,13 @@ export default function Matching() {
                 >
                   <span
                     className={`w-full max-w-[26px] rounded-md transition-colors ${
-                      inRange ? 'bg-[var(--primary)]' : 'bg-[var(--surface-3)]'
+                      inRange ? 'bg-primary' : 'bg-surface-3'
                     }`}
                     style={{ height: `${LEVEL_BAR_HEIGHTS[idx]}px` }}
                   />
                   <span
-                    className={`text-[11px] font-extrabold ${
-                      inRange ? 'text-[var(--primary)]' : 'text-[var(--text-secondary)]'
+                    className={`text-2xs font-extrabold ${
+                      inRange ? 'text-primary' : 'text-content-secondary'
                     }`}
                   >
                     {t(`level.${lvl}`)}
@@ -456,7 +456,7 @@ export default function Matching() {
               );
             })}
           </div>
-          <p className="text-[11px] text-[var(--text-secondary)]">
+          <p className="text-2xs text-content-secondary">
             {"Tap levels to choose. Tap again to reset."}
           </p>
         </div>
@@ -507,7 +507,7 @@ const Styles = React.memo(function Styles() {
       .mt-back-btn {
         width: 36px;
         height: 36px;
-        border-radius: 9999px;
+        border-radius: var(--radius-full);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -515,7 +515,7 @@ const Styles = React.memo(function Styles() {
         background: var(--surface-2);
       }
       .mt-topbar-title {
-        font-size: 15px;
+        font-size: var(--text-base);
         font-weight: 800;
         color: var(--text-primary);
       }
@@ -563,11 +563,11 @@ const Styles = React.memo(function Styles() {
       .mt-cancel-pill {
         min-height: 44px;
         padding: 0 24px;
-        border-radius: 14px;
+        border-radius: var(--radius-md);
         background: var(--surface-2);
         border: 1px solid var(--border);
         color: var(--text-primary);
-        font-size: 13.5px;
+        font-size: var(--text-sm);
         font-weight: 700;
         transition: transform 0.12s;
       }

@@ -85,14 +85,14 @@ export default class ErrorBoundary extends Component<Props, State> {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#EF4444',
+                color: 'var(--danger)',
                 marginBottom: '4px',
               }}
             >
               <AlertTriangle size={32} />
             </div>
             <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>{"Something went wrong"}</h2>
-            <p style={{ color: 'var(--text-secondary, #94A3B8)', margin: 0, fontSize: '14px', maxWidth: '280px', lineHeight: 1.5 }}>
+            <p style={{ color: 'var(--text-secondary, var(--text-tertiary))', margin: 0, fontSize: '14px', maxWidth: '280px', lineHeight: 1.5 }}>
               {"It is not your fault. Please reload the app."}
             </p>
             <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
@@ -120,7 +120,7 @@ export default class ErrorBoundary extends Component<Props, State> {
                   padding: '10px 22px',
                   borderRadius: '12px',
                   border: 'none',
-                  background: 'var(--primary, #00A8FF)',
+                  background: 'var(--primary, var(--accent-cyan))',
                   color: '#fff',
                   fontSize: '14px',
                   fontWeight: 600,

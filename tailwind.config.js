@@ -45,8 +45,9 @@ export default {
           contrast: 'var(--primary-contrast)',
         },
         brand: {
-          DEFAULT: 'var(--btn-bg)',
-          hover: 'var(--btn-bg-hover)',
+          DEFAULT: 'var(--brand)',
+          hover: 'var(--brand-hover)',
+          active: 'var(--brand-active)',
           soft: 'var(--btn-bg-soft)',
           foreground: 'var(--btn-text)',
         },
@@ -58,6 +59,7 @@ export default {
         },
         success: {
           DEFAULT: 'var(--success)',
+          strong: 'var(--success-strong)',
           soft: 'var(--success-bg)',
         },
         warning: {
@@ -66,12 +68,21 @@ export default {
         },
         danger: {
           DEFAULT: 'var(--danger)',
+          text: 'var(--danger-text)',
+          border: 'var(--danger-border)',
           soft: 'var(--danger-bg)',
         },
         rating: {
           DEFAULT: 'var(--rating)',
           soft: 'var(--rating-bg)',
         },
+        vip: {
+          DEFAULT: 'var(--vip-text)',
+          soft: 'var(--vip-bg)',
+          border: 'var(--vip-border)',
+        },
+        'on-brand': 'var(--on-brand)',
+        overlay: 'var(--overlay)',
       },
 
       fontFamily: {
@@ -93,24 +104,35 @@ export default {
         '3xl': 'var(--text-3xl)',
       },
 
+      // Radius shkalasi docs/DESIGN_SYSTEM.md da. Ilgari rounded-xl = 24px, rounded-2xl = 16px
+      // (Tailwind standarti) edi — katta nom kichik radius berardi va bir xil element turli
+      // sahifalarda turlicha chiqardi. Endi har bir Tailwind nomi tizimdagi pog'onaga tushadi.
       borderRadius: {
-        sm: 'var(--radius-sm)',
-        md: 'var(--radius-md)',
-        lg: 'var(--radius-lg)',
-        xl: 'var(--radius-xl)',
+        sm: 'var(--radius-xs)',
+        DEFAULT: 'var(--radius-sm)',
+        md: 'var(--radius-sm)',
+        lg: 'var(--radius-md)',
+        xl: 'var(--radius-md)',
+        '2xl': 'var(--radius-lg)',
+        '3xl': 'var(--radius-xl)',
         full: 'var(--radius-full)',
       },
 
+      // Soya faqat suzuvchi qatlamlar uchun (sheet, modal, toast); kartalar tekis.
       boxShadow: {
+        DEFAULT: 'var(--shadow-sm)',
         sm: 'var(--shadow-sm)',
         md: 'var(--shadow-md)',
+        lg: 'var(--shadow-lg)',
+        xl: 'var(--shadow-lg)',
+        '2xl': 'var(--shadow-lg)',
         glow: 'var(--shadow-glow)',
       },
 
       backgroundImage: {
         'grad-primary': 'var(--grad-primary)',
         'grad-hero': 'var(--grad-hero)',
-        'grad-ai': 'var(--grad-ai)',
+        'grad-brand': 'var(--grad-brand)',
         'grad-streak': 'var(--grad-streak)',
       },
 

@@ -596,8 +596,8 @@ export default function Chat() {
             }}
             className={`h-9 px-3 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition-colors ${
               showTopics
-                ? 'bg-[var(--brand)] text-white border-[var(--primary)]'
-                : 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
+                ? 'bg-brand text-on-brand border-primary'
+                : 'bg-surface text-content border-border'
             }`}
           >
             <BookOpen size={14} />
@@ -624,8 +624,8 @@ export default function Chat() {
               }}
               className={`w-11 h-11 rounded-full flex items-center justify-center border transition-colors ${
                 friendSent
-                  ? 'bg-rose-500/15 border-rose-500/40 text-rose-500'
-                  : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-primary)]'
+                  ? 'bg-danger-soft border-rose-500/40 text-danger-text'
+                  : 'bg-surface border-border text-content'
               }`}
               aria-label={"Add Friend"}
             >
@@ -652,7 +652,7 @@ export default function Chat() {
               {/* Avatar + Status Bubble + Name */}
               <div className="flex flex-col items-center text-center gap-2.5">
                 {((session as any)?.partnerBio || partnerSpeaking) && (
-                  <div className="px-3.5 py-1.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] shadow-sm">
+                  <div className="px-3.5 py-1.5 rounded-2xl bg-surface border border-border text-xs font-semibold text-content shadow-sm">
                     {(session as any)?.partnerBio
                       ? (session as any).partnerBio
                       : 'Speaking now…'}
@@ -668,55 +668,55 @@ export default function Chat() {
                   />
                 </div>
 
-                <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
+                <h2 className="text-xl font-extrabold text-content">
                   {session?.partnerName || t('se.partner')}
                 </h2>
               </div>
 
               {/* 3-Column Stats: Feedback | Talks | Hours */}
-              <div className="grid grid-cols-3 gap-2 py-3 px-2 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
+              <div className="grid grid-cols-3 gap-2 py-3 px-2 rounded-2xl bg-surface border border-border">
                 <div className="flex flex-col items-center text-center gap-0.5">
-                  <div className="flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)]">
+                  <div className="flex items-center gap-1 text-2xs font-semibold text-content-secondary">
                     <MessageSquare size={12} />
                     <span>{"Feedback"}</span>
                   </div>
-                  <span className="text-base font-extrabold text-[var(--text-primary)] num">
+                  <span className="text-base font-extrabold text-content num">
                     {(session as any)?.partnerStats?.ratingCount || 0}
                   </span>
                 </div>
-                <div className="flex flex-col items-center text-center gap-0.5 border-x border-[var(--border)]">
-                  <div className="flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)]">
+                <div className="flex flex-col items-center text-center gap-0.5 border-x border-border">
+                  <div className="flex items-center gap-1 text-2xs font-semibold text-content-secondary">
                     <PhoneCall size={12} />
                     <span>{"Talks"}</span>
                   </div>
-                  <span className="text-base font-extrabold text-[var(--text-primary)] num">
+                  <span className="text-base font-extrabold text-content num">
                     {(session as any)?.partnerStats?.talks || 0}
                   </span>
                 </div>
                 <div className="flex flex-col items-center text-center gap-0.5">
-                  <div className="flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)]">
+                  <div className="flex items-center gap-1 text-2xs font-semibold text-content-secondary">
                     <Clock size={12} />
                     <span>{"Hours"}</span>
                   </div>
-                  <span className="text-base font-extrabold text-[var(--text-primary)] num">
+                  <span className="text-base font-extrabold text-content num">
                     {(session as any)?.partnerStats?.hours || 0}
                   </span>
                 </div>
               </div>
 
               {/* Information Card */}
-              <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 space-y-3.5">
-                <h3 className="text-sm font-extrabold text-[var(--text-primary)]">{"Information"}</h3>
+              <div className="rounded-2xl bg-surface border border-border p-4 space-y-3.5">
+                <h3 className="text-sm font-extrabold text-content">{"Information"}</h3>
 
                 <div className="flex items-center gap-3">
-                  <span className="w-9 h-9 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-full bg-primary-subtle text-primary flex items-center justify-center shrink-0">
                     <BarChart2 size={16} />
                   </span>
                   <div>
-                    <div className="text-[11px] font-medium text-[var(--text-secondary)]">
+                    <div className="text-2xs font-medium text-content-secondary">
                       {"English level"}
                     </div>
-                    <div className="text-sm font-bold text-[var(--text-primary)]">
+                    <div className="text-sm font-bold text-content">
                       {t(`level.${session?.partnerLevel || user?.level || 3}`)} ({t(`levelName.${session?.partnerLevel || user?.level || 3}`)})
                     </div>
                   </div>
@@ -724,14 +724,14 @@ export default function Chat() {
 
                 {(session as any)?.partnerGender && (
                   <div className="flex items-center gap-3">
-                    <span className="w-9 h-9 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center shrink-0">
+                    <span className="w-9 h-9 rounded-full bg-primary-subtle text-primary flex items-center justify-center shrink-0">
                       <User size={16} />
                     </span>
                     <div>
-                      <div className="text-[11px] font-medium text-[var(--text-secondary)]">
+                      <div className="text-2xs font-medium text-content-secondary">
                         {"Gender"}
                       </div>
-                      <div className="text-sm font-bold text-[var(--text-primary)]">
+                      <div className="text-sm font-bold text-content">
                         {(session as any).partnerGender === 'female' ? t('gender.female') : t('gender.male')}
                       </div>
                     </div>
@@ -746,17 +746,17 @@ export default function Chat() {
                   tapHaptic('light');
                   setShowTopics(true);
                 }}
-                className="w-full p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-left flex items-center justify-between gap-3 active:scale-[0.99] transition-transform"
+                className="w-full p-3.5 rounded-2xl bg-surface border border-border text-left flex items-center justify-between gap-3 active:scale-[0.99] transition-transform"
               >
                 <div className="min-w-0">
-                  <div className="text-[11px] font-bold text-[var(--primary)] uppercase tracking-wide">
+                  <div className="text-2xs font-bold text-primary uppercase tracking-wide">
                     {"Easy starter"}
                   </div>
-                  <div className="text-xs font-semibold text-[var(--text-primary)] truncate mt-0.5">
+                  <div className="text-xs font-semibold text-content truncate mt-0.5">
                     &ldquo;Hi! How is your day going?&rdquo; · {'More topics'}
                   </div>
                 </div>
-                <ChevronRight size={16} className="text-[var(--primary)] shrink-0" />
+                <ChevronRight size={16} className="text-primary shrink-0" />
               </button>
             </div>
           )}
@@ -840,7 +840,7 @@ export default function Chat() {
           pointer-events: none;
         }
         .call-presence--speaking::after {
-          border-color: #10B981;
+          border-color: var(--success);
           animation: speakPulse 1.3s ease-out infinite;
         }
         @keyframes speakPulse {
@@ -852,7 +852,7 @@ export default function Chat() {
           display: flex; flex-direction: column; gap: 3px;
         }
         .call-header__name {
-          font-size: 16px; font-weight: 700;
+          font-size: var(--text-base); font-weight: 700;
           color: #FFFFFF;
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
           line-height: 1.2;
@@ -866,9 +866,9 @@ export default function Chat() {
           display: inline-flex; align-items: center; gap: 5px;
           background: rgba(var(--primary-rgb), 0.18);
           border: 1px solid rgba(var(--primary-rgb), 0.35);
-          border-radius: 99px; padding: 2px 8px;
-          font-size: 11px; font-weight: 600;
-          color: #C084FC;
+          border-radius: var(--radius-full); padding: 2px 8px;
+          font-size: var(--text-2xs); font-weight: 600;
+          color: var(--primary);
           letter-spacing: 0.1px;
           width: fit-content;
         }
@@ -883,9 +883,9 @@ export default function Chat() {
         }
         .call-status--speaking-dot {
           width: 5px; height: 5px; border-radius: 50%;
-          background: #10B981;
+          background: var(--success);
           margin-left: 2px;
-          box-shadow: 0 0 4px #10B981;
+          box-shadow: 0 0 4px var(--success);
           animation: dotPulse 1.5s infinite;
         }
 
@@ -893,8 +893,8 @@ export default function Chat() {
           display: flex; align-items: center; gap: 7px;
           background: rgba(18, 15, 34, 0.75);
           border: 1px solid rgba(255, 255, 255, 0.12);
-          border-radius: 99px; padding: 6px 14px;
-          font-size: 13px; font-weight: 700;
+          border-radius: var(--radius-full); padding: 6px 14px;
+          font-size: var(--text-sm); font-weight: 700;
           color: #FFFFFF;
           font-variant-numeric: tabular-nums;
           white-space: nowrap;
@@ -935,7 +935,7 @@ export default function Chat() {
           padding: var(--space-2) var(--space-3);
           background: var(--warning-bg);
           border: 1px solid rgba(245, 158, 11, 0.3);
-          border-radius: 12px;
+          border-radius: var(--radius-sm);
           font-size: var(--text-sm); font-weight: var(--weight-semi);
           color: var(--warning);
         }
@@ -951,7 +951,7 @@ export default function Chat() {
           display: flex; align-items: center; gap: var(--space-1-5);
           background: rgba(0,0,0,0.45);
           backdrop-filter: blur(10px);
-          border-radius: 99px; padding: var(--space-1) var(--space-4);
+          border-radius: var(--radius-full); padding: var(--space-1) var(--space-4);
           font-size: var(--text-sm); font-weight: var(--weight-bold);
           color: rgba(255,255,255,0.9);
           font-variant-numeric: tabular-nums;
@@ -963,7 +963,7 @@ export default function Chat() {
           display: flex; align-items: center; justify-content: space-between;
           background: rgba(220,38,38,0.9);
           backdrop-filter: blur(8px);
-          border-radius: 12px; padding: var(--space-3) var(--space-4);
+          border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4);
           font-size: var(--text-sm); font-weight: var(--weight-semi); color: #fff;
           z-index: 30; gap: var(--space-3);
           box-shadow: 0 4px 20px rgba(220,38,38,0.4);
@@ -978,8 +978,8 @@ export default function Chat() {
           display: flex; align-items: center; justify-content: center; gap: 7px;
           background: rgba(245, 158, 11, 0.94);
           backdrop-filter: blur(10px);
-          border-radius: 14px; padding: 10px 16px;
-          font-size: 13px; font-weight: 700; color: #ffffff;
+          border-radius: var(--radius-md); padding: 10px 16px;
+          font-size: var(--text-sm); font-weight: 700; color: #ffffff;
           z-index: 28; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
           animation: bannerPulse 1.6s ease-in-out infinite;
         }
@@ -1018,7 +1018,7 @@ export default function Chat() {
         .video-pip {
           position: absolute; bottom: 130px; right: 14px;
           width: 112px; height: 162px;
-          border-radius: 18px; overflow: hidden;
+          border-radius: var(--radius-lg); overflow: hidden;
           background: #1a1a2e;
           border: 2px solid rgba(255,255,255,0.18);
           box-shadow: 0 6px 28px rgba(0,0,0,0.55);
@@ -1047,13 +1047,13 @@ export default function Chat() {
           background: radial-gradient(circle at 50% 38%, #2a2a45 0%, #14141f 75%);
         }
         .video-avatar span { font-size: 52px; font-weight: var(--weight-bold); color: rgba(255,255,255,0.6); }
-        .video-avatar--pip span { font-size: 28px; }
+        .video-avatar--pip span { font-size: var(--text-2xl); }
         .video-label {
           position: absolute; bottom: 10px; left: 12px;
           display: inline-flex; align-items: center; gap: var(--space-1-5);
           font-size: var(--text-sm); font-weight: var(--weight-semi);
           color: #fff; background: rgba(0,0,0,0.4);
-          padding: var(--space-1) var(--space-3); border-radius: 20px;
+          padding: var(--space-1) var(--space-3); border-radius: var(--radius-lg);
           backdrop-filter: blur(6px); z-index: 4; pointer-events: none;
         }
         .video-label__dot {

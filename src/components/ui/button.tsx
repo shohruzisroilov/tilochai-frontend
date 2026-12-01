@@ -1,6 +1,12 @@
 import * as React from 'react';
 import { cn } from '../../lib/utils';
 
+/**
+ * Yagona tugma (docs/DESIGN_SYSTEM.md). Global .btn-primary / .btn-secondary / .btn-ghost /
+ * .btn-destructive klasslari bilan bir xil o'lcham, radius va qalinlik.
+ *
+ * `default` — asosiy harakat (brend). Ekranda odatda bitta. `destructive` — tugatish/o'chirish.
+ */
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
   size?: 'default' | 'sm' | 'lg' | 'icon';
@@ -9,33 +15,28 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'default', size = 'default', ...props }, ref) => {
     const baseStyles =
-      'inline-flex items-center justify-center whitespace-nowrap rounded-[var(--radius-md)] text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98]';
+      'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-bold transition-[background-color,border-color,color,transform] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-45 active:scale-[0.98]';
 
     const variants = {
-      default: 'bg-[var(--brand)] text-[var(--primary-contrast)] shadow-md hover:bg-[var(--brand-hover)] active:bg-[var(--brand-active)]',
-      destructive: 'bg-[var(--error)] text-white shadow-sm hover:opacity-90 active:opacity-100',
-      outline: 'border border-[var(--border-strong)] bg-transparent hover:bg-[var(--surface-2)] text-[var(--text-primary)]',
-      secondary: 'bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--surface-2)]',
-      ghost: 'hover:bg-[var(--surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-      link: 'text-[var(--primary)] underline-offset-4 hover:underline',
+      default: 'bg-brand text-on-brand hover:bg-brand-hover active:bg-brand-active',
+      destructive: 'bg-danger-soft text-danger-text border border-danger-border active:bg-danger active:text-on-brand',
+      outline: 'border border-border-strong bg-transparent text-content hover:bg-surface-2',
+      secondary: 'bg-surface-2 text-content border border-border hover:bg-surface-3',
+      ghost: 'text-content-secondary hover:bg-surface-2 hover:text-content',
+      link: 'text-primary underline-offset-4 hover:underline',
     };
 
-    // 44px (h-11) is the minimum comfortable touch target. `sm` stays at 36px
-    // because it is only used inline inside larger tappable rows, never as a
-    // standalone control.
+    // lg 48px — asosiy CTA; default 44px — eng kichik qulay bosish maydoni; sm 36px — faqat katta
+    // bosiladigan qator ichida.
     const sizes = {
-      default: 'h-11 px-4 py-2',
-      sm: 'h-9 rounded-lg px-3 text-xs',
-      lg: 'h-12 rounded-xl px-8 text-base',
+      default: 'h-11 px-4 text-sm',
+      sm: 'h-9 px-3 text-sm',
+      lg: 'h-12 px-6 text-base',
       icon: 'h-11 w-11 p-0',
     };
 
     return (
-      <button
-        className={cn(baseStyles, variants[variant], sizes[size], className)}
-        ref={ref}
-        {...props}
-      />
+      <button className={cn(baseStyles, variants[variant], sizes[size], className)} ref={ref} {...props} />
     );
   }
 );

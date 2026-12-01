@@ -11,13 +11,17 @@ type CardProps = React.HTMLAttributes<HTMLElement> & {
   type?: 'button' | 'submit' | 'reset';
 };
 
+/**
+ * Karta: tekis yuza + 1px chegara, radius lg (docs/DESIGN_SYSTEM.md). Ilgari shisha effekti,
+ * qora soya va ichki yorug' chiziq bor edi — global .card dan farq qilardi.
+ */
 const Card = React.forwardRef<HTMLElement, CardProps>(
   ({ className, as: Component = 'div', ...props }, ref) => (
     <Component
       ref={ref as never}
       className={cn(
-        'rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-xl text-[var(--text-primary)] shadow-[0_8px_32px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200',
-        Component === 'button' && 'w-full text-left block flex-shrink-0 hover:bg-[var(--surface-hover)] active:scale-[0.99]',
+        'rounded-2xl border border-border bg-surface text-content transition-[background-color,border-color,transform] duration-200',
+        Component === 'button' && 'w-full text-left block flex-shrink-0 hover:bg-surface-3 active:scale-[0.99]',
         className
       )}
       {...props}

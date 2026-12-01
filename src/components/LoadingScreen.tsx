@@ -24,7 +24,7 @@ function TilochMark({ size = 40 }: { size?: number }) {
       <path
         className="tiloch-mark__bubble"
         d="M 35 5 H 46 Q 49 5 49 8 V 16 Q 49 19 46 19 H 38.5 L 33.2 24.2 Q 32 25.2 32 23.6 V 8 Q 32 5 35 5 Z"
-        fill="#00B2FE"
+        fill="var(--accent-cyan)"
       />
     </svg>
   );
@@ -57,7 +57,7 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
             animation: tilochFloat 1.5s ease-in-out infinite;
           }
           .loading-inline__text {
-            font-size: 12px;
+            font-size: var(--text-xs);
             font-weight: 600;
             color: var(--text-secondary);
           }
@@ -141,7 +141,7 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           color: currentColor;
         }
         .loading-sub {
-          font-size: 13px;
+          font-size: var(--text-sm);
           font-weight: 600;
           letter-spacing: 0.03em;
           color: var(--text-secondary);
@@ -150,7 +150,7 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
         .loading-track {
           width: 118px;
           height: 3.5px;
-          border-radius: 999px;
+          border-radius: var(--radius-full);
           background: var(--surface-3);
           overflow: hidden;
           position: relative;
@@ -159,8 +159,8 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           position: absolute;
           inset: 0;
           width: 45%;
-          border-radius: 999px;
-          background: linear-gradient(90deg, #360CA8 0%, #00B2FE 100%);
+          border-radius: var(--radius-full);
+          background: linear-gradient(90deg, #360CA8 0%, var(--accent-cyan) 100%);
           animation: loadingSlide 1.15s ease-in-out infinite;
         }
 

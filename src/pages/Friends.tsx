@@ -375,24 +375,24 @@ export default function Friends() {
 
   // ── FULL-SCREEN CHATS / FRIENDS PAGE ──
   return (
-    <div className="flex flex-col h-full bg-[var(--bg)]">
+    <div className="flex flex-col h-full bg-bg">
       {/* Header */}
-      <header className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3 bg-[var(--surface)] border-b border-[var(--border)] space-y-3 shrink-0">
+      <header className="px-4 pt-[calc(14px+env(safe-area-inset-top,0px))] pb-3 bg-surface border-b border-border space-y-3 shrink-0">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-lg font-extrabold text-[var(--text-primary)] leading-tight">
+          <h1 className="text-lg font-extrabold text-content leading-tight">
             {'Chats'}
           </h1>
 
           {onlineFriends.length > 0 && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-soft text-success text-2xs font-extrabold">
+              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
               <span>{onlineFriends.length} {'online'}</span>
             </div>
           )}
         </div>
 
         {/* Segmented Tabs */}
-        <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]">
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-surface-2 border border-border">
           {([
             ['friends', 'Friends', 0],
             ['requests', 'Requests', incoming.length],
@@ -403,15 +403,15 @@ export default function Friends() {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`h-10 rounded-xl text-[11px] font-bold transition-colors inline-flex items-center justify-center gap-1 ${
+              className={`h-10 rounded-xl text-2xs font-bold transition-colors inline-flex items-center justify-center gap-1 ${
                 tab === key
-                  ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-secondary)]'
+                  ? 'bg-surface text-content shadow-sm'
+                  : 'text-content-secondary'
               }`}
             >
               <span className="truncate">{label}</span>
               {badge > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-[var(--brand)] text-white text-[10px] leading-none">
+                <span className="px-1.5 py-0.5 rounded-full bg-brand text-on-brand text-2xs leading-none">
                   {badge}
                 </span>
               )}
@@ -430,15 +430,15 @@ export default function Friends() {
           </div>
         ) : tab === 'friends' ? (
           friends.length === 0 ? (
-            <div className="text-center py-12 px-6 rounded-3xl bg-[var(--surface)] border border-[var(--border)] space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center mx-auto">
+            <div className="text-center py-12 px-6 rounded-3xl bg-surface border border-border space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-primary-subtle text-primary flex items-center justify-center mx-auto">
                 <Users size={22} />
               </div>
               <div className="space-y-1">
-                <h2 className="text-sm font-extrabold text-[var(--text-primary)]">
+                <h2 className="text-sm font-extrabold text-content">
                   {"No friends yet"}
                 </h2>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                <p className="text-xs text-content-secondary leading-relaxed">
                   {"Liked a partner? Add them as a friend after the call. Then you can talk again anytime."}
                 </p>
               </div>
@@ -447,7 +447,7 @@ export default function Friends() {
                   <button
                     type="button"
                     onClick={() => setTab('calls')}
-                    className="h-10 px-4 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold"
+                    className="h-10 px-4 rounded-full bg-primary-subtle text-primary text-xs font-bold"
                   >
                     {"Recent calls"}
                   </button>
@@ -455,7 +455,7 @@ export default function Friends() {
                 <button
                   type="button"
                   onClick={() => navigate('matching')}
-                  className="h-10 px-4 rounded-full bg-[var(--brand)] text-white text-xs font-bold"
+                  className="h-10 px-4 rounded-full bg-brand text-on-brand text-xs font-bold"
                 >
                   {"Find a partner"}
                 </button>
@@ -465,13 +465,13 @@ export default function Friends() {
             <>
               {friends.length >= 5 && (
                 <div className="relative">
-                  <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none" />
+                  <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-content-tertiary pointer-events-none" />
                   <input
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder={"Search friends…"}
-                    className="w-full h-10 pl-9 pr-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
+                    className="w-full h-10 pl-9 pr-3.5 rounded-2xl bg-surface border border-border text-sm text-content outline-none focus:border-primary"
                   />
                 </div>
               )}
@@ -479,14 +479,14 @@ export default function Friends() {
               {/* Online Now Section */}
               {onlineFriends.length > 0 && (
                 <section className="space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-500">
+                  <div className="text-2xs font-bold uppercase tracking-wider text-success">
                     {"Online now"}
                   </div>
                   <div className="space-y-2">
                     {onlineFriends.map((f) => (
                       <div
                         key={f.userId}
-                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface)] border border-emerald-500/35 shadow-sm"
+                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-emerald-500/35 shadow-sm"
                       >
                         <button
                           type="button"
@@ -500,20 +500,20 @@ export default function Friends() {
                               size={44}
                               isPremium={f.isPremium}
                             />
-                            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-[var(--surface)]" />
+                            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success ring-2 ring-[var(--surface)]" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-sm font-extrabold text-[var(--text-primary)] truncate">
+                              <span className="text-sm font-extrabold text-content truncate">
                                 {f.displayName}
                               </span>
                               {(f.unreadCount || 0) > 0 && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-[var(--brand)] text-white text-[10px] font-extrabold leading-none">
+                                <span className="px-1.5 py-0.5 rounded-full bg-brand text-on-brand text-2xs font-extrabold leading-none">
                                   {f.unreadCount}
                                 </span>
                               )}
                             </div>
-                            <div className="text-xs text-[var(--text-secondary)] truncate">
+                            <div className="text-xs text-content-secondary truncate">
                               {f.lastMessage || `Online · ${LEVEL_CODE[f.level || 1] || 'English'}`}
                             </div>
                           </div>
@@ -524,7 +524,7 @@ export default function Friends() {
                             type="button"
                             disabled={busyId === `call:${f.userId}`}
                             onClick={() => handleCallFriend(f.userId)}
-                            className="h-9 px-3.5 rounded-full bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
+                            className="h-9 px-3.5 rounded-full bg-success-strong text-on-brand text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
                           >
                             <PhoneCall size={13} />
                             <span>{"Call"}</span>
@@ -532,7 +532,7 @@ export default function Friends() {
                           <button
                             type="button"
                             onClick={() => openChatPage(f.userId)}
-                            className="w-9 h-9 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-primary)] flex items-center justify-center"
+                            className="w-9 h-9 rounded-full bg-surface-2 border border-border text-content flex items-center justify-center"
                             aria-label={`Message ${f.displayName}`}
                           >
                             <MessageCircle size={15} />
@@ -547,14 +547,14 @@ export default function Friends() {
               {/* Offline Section — Message only */}
               {offlineFriends.length > 0 && (
                 <section className="space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <div className="text-2xs font-bold uppercase tracking-wider text-content-secondary">
                     Offline ({offlineFriends.length})
                   </div>
                   <div className="space-y-2">
                     {offlineFriends.map((f) => (
                       <div
                         key={f.userId}
-                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)]"
+                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border"
                       >
                         <button
                           type="button"
@@ -569,16 +569,16 @@ export default function Friends() {
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-sm font-bold text-[var(--text-primary)] truncate">
+                              <span className="text-sm font-bold text-content truncate">
                                 {f.displayName}
                               </span>
                               {(f.unreadCount || 0) > 0 && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-[var(--brand)] text-white text-[10px] font-extrabold leading-none">
+                                <span className="px-1.5 py-0.5 rounded-full bg-brand text-on-brand text-2xs font-extrabold leading-none">
                                   {f.unreadCount}
                                 </span>
                               )}
                             </div>
-                            <div className="text-xs text-[var(--text-secondary)] truncate">
+                            <div className="text-xs text-content-secondary truncate">
                               {f.lastMessage || `Offline · ${LEVEL_CODE[f.level || 1] || 'English'}`}
                             </div>
                           </div>
@@ -587,7 +587,7 @@ export default function Friends() {
                         <button
                           type="button"
                           onClick={() => openChatPage(f.userId)}
-                          className="h-9 px-3.5 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-primary)] text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+                          className="h-9 px-3.5 rounded-full bg-surface-2 border border-border text-content text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
                         >
                           <MessageCircle size={13} />
                           <span>{"Message"}</span>
@@ -602,20 +602,20 @@ export default function Friends() {
         ) : tab === 'requests' ? (
           <div className="space-y-4">
             {incoming.length === 0 && outgoing.length === 0 ? (
-              <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
+              <div className="text-center py-12 text-xs text-content-secondary">
                 {"No friend requests yet."}
               </div>
             ) : (
               <>
                 {incoming.length > 0 && (
                   <div className="space-y-2">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                    <div className="text-2xs font-bold uppercase tracking-wider text-content-secondary">
                       Incoming ({incoming.length})
                     </div>
                     {incoming.map((req) => (
                       <div
                         key={req.id}
-                        className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border-strong)]"
+                        className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-surface border border-border-strong"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <Avatar
@@ -625,10 +625,10 @@ export default function Friends() {
                             isPremium={req.isPremium}
                           />
                           <div className="min-w-0">
-                            <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+                            <div className="text-sm font-bold text-content truncate">
                               {req.displayName}
                             </div>
-                            <div className="text-xs text-[var(--text-secondary)]">
+                            <div className="text-xs text-content-secondary">
                               {req.level ? `${LEVEL_CODE[req.level] || ''}` : 'Partner'}
                             </div>
                           </div>
@@ -638,7 +638,7 @@ export default function Friends() {
                             type="button"
                             disabled={busyId === req.id}
                             onClick={() => handleRespond(req.id, 'accept')}
-                            className="h-9 px-3.5 rounded-full bg-[var(--brand)] text-white text-xs font-bold inline-flex items-center gap-1"
+                            className="h-9 px-3.5 rounded-full bg-brand text-on-brand text-xs font-bold inline-flex items-center gap-1"
                           >
                             <Check size={14} />
                             <span>{"Accept"}</span>
@@ -647,7 +647,7 @@ export default function Friends() {
                             type="button"
                             disabled={busyId === req.id}
                             onClick={() => handleRespond(req.id, 'decline')}
-                            className="w-9 h-9 rounded-full bg-[var(--surface-2)] text-[var(--text-secondary)] flex items-center justify-center"
+                            className="w-9 h-9 rounded-full bg-surface-2 text-content-secondary flex items-center justify-center"
                             aria-label={"Decline"}
                           >
                             <X size={15} />
@@ -660,21 +660,21 @@ export default function Friends() {
 
                 {outgoing.length > 0 && (
                   <div className="space-y-2">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                    <div className="text-2xs font-bold uppercase tracking-wider text-content-secondary">
                       Sent ({outgoing.length})
                     </div>
                     {outgoing.map((req) => (
                       <div
                         key={req.id}
-                        className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)]"
+                        className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-surface border border-border"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <Avatar name={req.displayName} avatarUrl={req.avatarUrl} size={38} />
-                          <span className="text-sm font-bold text-[var(--text-primary)] truncate">
+                          <span className="text-sm font-bold text-content truncate">
                             {req.displayName}
                           </span>
                         </div>
-                        <span className="text-xs font-semibold text-[var(--text-secondary)] px-2.5 py-1 rounded-full bg-[var(--surface-2)]">
+                        <span className="text-xs font-semibold text-content-secondary px-2.5 py-1 rounded-full bg-surface-2">
                           {"Pending"}
                         </span>
                       </div>
@@ -686,21 +686,21 @@ export default function Friends() {
           </div>
         ) : tab === 'calls' ? (
           callHistoryGroups.length === 0 ? (
-            <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
+            <div className="text-center py-12 text-xs text-content-secondary">
               {"No calls yet. Your first talk is one tap away."}
             </div>
           ) : (
             <div className="space-y-5">
               {callHistoryGroups.map((group) => (
                 <div key={group.monthLabel} className="space-y-2">
-                  <div className="text-[13px] font-extrabold text-[var(--text-primary)] px-1">
+                  <div className="text-sm font-extrabold text-content px-1">
                     {group.monthLabel}
                   </div>
                   <div className="space-y-2">
                     {group.items.map((c) => (
                       <div
                         key={c.sessionId}
-                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)]"
+                        className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <Avatar
@@ -710,30 +710,30 @@ export default function Friends() {
                             isPremium={c.isPremium}
                           />
                           <div className="min-w-0">
-                            <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+                            <div className="text-sm font-bold text-content truncate">
                               {c.name}
                             </div>
-                            <div className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                            <div className="text-2xs font-semibold text-content-secondary">
                               {c.dateLabel}
                             </div>
                           </div>
                         </div>
                         <div className="flex items-center gap-2.5 shrink-0">
                           <div className="text-right leading-tight">
-                            <div className="text-sm font-extrabold text-[var(--text-primary)]">{c.minutes}</div>
-                            <div className="text-[10px] font-semibold text-[var(--text-secondary)]">{"min"}</div>
+                            <div className="text-sm font-extrabold text-content">{c.minutes}</div>
+                            <div className="text-2xs font-semibold text-content-secondary">{"min"}</div>
                           </div>
                           {c.isFriend ? (
                             <button
                               type="button"
                               onClick={() => openChatPage(c.partnerId)}
-                              className="h-8 px-3 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-transform"
+                              className="h-8 px-3 rounded-full bg-primary-subtle text-primary text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-transform"
                             >
                               <MessageCircle size={13} />
                               <span>{"Chat"}</span>
                             </button>
                           ) : c.isPending ? (
-                            <span className="text-[11px] font-bold text-[var(--text-secondary)] px-2">
+                            <span className="text-2xs font-bold text-content-secondary px-2">
                               {"Pending"}
                             </span>
                           ) : (
@@ -741,7 +741,7 @@ export default function Friends() {
                               type="button"
                               disabled={busyId === c.partnerId}
                               onClick={() => handleQuickAdd(c.partnerId, c.sessionId)}
-                              className="h-8 px-3 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-transform"
+                              className="h-8 px-3 rounded-full bg-primary-subtle text-primary text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-transform"
                             >
                               <UserPlus size={13} />
                               <span>{"Add"}</span>
@@ -756,7 +756,7 @@ export default function Friends() {
             </div>
           )
         ) : blockedUsers.length === 0 ? (
-          <div className="text-center py-12 text-xs text-[var(--text-secondary)]">
+          <div className="text-center py-12 text-xs text-content-secondary">
             {"No blocked users."}
           </div>
         ) : (
@@ -764,7 +764,7 @@ export default function Friends() {
             {blockedUsers.map((b) => (
               <div
                 key={b.userId}
-                className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)]"
+                className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface border border-border"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Avatar
@@ -774,11 +774,11 @@ export default function Friends() {
                     isPremium={b.isPremium}
                   />
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+                    <div className="text-sm font-bold text-content truncate">
                       {b.displayName}
                     </div>
                     {b.level && (
-                      <div className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                      <div className="text-2xs font-semibold text-content-secondary">
                         {LEVEL_CODE[b.level] || 'B1'}
                       </div>
                     )}
@@ -788,7 +788,7 @@ export default function Friends() {
                   type="button"
                   disabled={busyId === `unblock:${b.userId}`}
                   onClick={() => handleUnblock(b.userId)}
-                  className="h-9 px-3.5 rounded-full bg-[var(--surface-2)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold inline-flex items-center gap-1.5 shrink-0 active:scale-95 transition-transform"
+                  className="h-9 px-3.5 rounded-full bg-surface-2 text-content border border-border text-xs font-bold inline-flex items-center gap-1.5 shrink-0 active:scale-95 transition-transform"
                 >
                   <ShieldOff size={14} />
                   <span>{"Unblock"}</span>

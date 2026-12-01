@@ -41,31 +41,31 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
       >
         <div className="flex flex-col items-center gap-1 shrink-0">
           <Avatar name={p.displayName} avatarUrl={p.avatarUrl ?? undefined} size={52} isPremium={p.isPremium} levelCode={levelCode} />
-          <span className="text-[11px] font-semibold text-[var(--success)] leading-none">
+          <span className="text-2xs font-semibold text-success leading-none">
             {ready ? 'searching' : 'online'}
           </span>
         </div>
 
         <div className="min-w-0 space-y-0.5">
           <div className="flex items-center gap-1.5 min-w-0">
-            {p.isPremium && <Crown size={14} className="shrink-0 text-[var(--vip-text)]" fill="currentColor" aria-hidden="true" />}
-            <span className="text-[15px] font-bold text-[var(--text-primary)] truncate">{p.displayName}</span>
+            {p.isPremium && <Crown size={14} className="shrink-0 text-vip" fill="currentColor" aria-hidden="true" />}
+            <span className="text-base font-bold text-content truncate">{p.displayName}</span>
             {p.isFriend && (
-              <span className="shrink-0 px-1.5 py-0.5 rounded-md bg-[var(--primary-subtle)] text-[var(--primary)] text-[11px] font-bold leading-none">
+              <span className="shrink-0 px-1.5 py-0.5 rounded-sm bg-primary-subtle text-primary text-2xs font-bold leading-none">
                 {'Friend'}
               </span>
             )}
           </div>
-          <div className="text-[13px] text-[var(--text-secondary)] truncate">
+          <div className="text-sm text-content-secondary truncate">
             {isNew ? (
-              <span className="font-semibold text-[var(--success)]">{'New here'}</span>
+              <span className="font-semibold text-success">{'New here'}</span>
             ) : p.positivePct != null ? (
               <span>👍 {p.positivePct}%</span>
             ) : null}
             {gender && <span>{isNew || p.positivePct != null ? ' · ' : ''}{gender}</span>}
           </div>
           {!isNew && (
-            <div className="text-[13px] text-[var(--text-tertiary)]">
+            <div className="text-sm text-content-tertiary">
               {`${p.talksCount} talks`}
             </div>
           )}
@@ -81,13 +81,13 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
         aria-label={ready ? `Talk now with ${p.displayName}` : `Call ${p.displayName}`}
       >
         <span
-          className={`w-12 h-12 rounded-full text-white flex items-center justify-center ${
-            ready ? 'bg-emerald-700' : 'bg-[var(--brand)]'
+          className={`w-12 h-12 rounded-full text-on-brand flex items-center justify-center ${
+            ready ? 'bg-success-strong' : 'bg-brand'
           }`}
         >
           {ready ? <PhoneIncoming size={20} aria-hidden="true" /> : <PhoneCall size={20} aria-hidden="true" />}
         </span>
-        <span className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wide">
+        <span className="text-2xs font-bold text-content-secondary uppercase tracking-wide">
           {ready ? 'Talk now' : 'Call'}
         </span>
       </button>

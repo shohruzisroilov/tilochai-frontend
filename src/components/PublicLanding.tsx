@@ -56,10 +56,10 @@ const COPY = {
 } as const;
 
 const FEATURE_ICONS = [
-  { Icon: Mic, cls: 'bg-[var(--primary-subtle)] text-[var(--primary)]' },
-  { Icon: Bot, cls: 'bg-[var(--soft-cyan)] text-[var(--accent-cyan)]' },
-  { Icon: GraduationCap, cls: 'bg-[var(--soft-green)] text-[var(--success)]' },
-  { Icon: ShieldCheck, cls: 'bg-[var(--primary-subtle)] text-[var(--primary)]' },
+  { Icon: Mic, cls: 'bg-primary-subtle text-primary' },
+  { Icon: Bot, cls: 'bg-[var(--soft-cyan)] text-accent-cyan' },
+  { Icon: GraduationCap, cls: 'bg-[var(--soft-green)] text-success' },
+  { Icon: ShieldCheck, cls: 'bg-primary-subtle text-primary' },
 ];
 
 /**
@@ -129,7 +129,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
   );
 
   return (
-    <div className="min-h-[100dvh] w-full overflow-y-auto bg-[var(--bg)] text-[var(--text-primary)] px-4 py-8 sm:py-12">
+    <div className="min-h-[100dvh] w-full overflow-y-auto bg-bg text-content px-4 py-8 sm:py-12">
       <div className="max-w-xl mx-auto space-y-8">
         <header className="flex items-center justify-between">
           <div className="inline-flex items-baseline select-none" aria-label="Tiloch">
@@ -140,24 +140,24 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
               />
               <path
                 d="M 35 5 H 46 Q 49 5 49 8 V 16 Q 49 19 46 19 H 38.5 L 33.2 24.2 Q 32 25.2 32 23.6 V 8 Q 32 5 35 5 Z"
-                fill="#00B2FE"
+                fill="var(--accent-cyan)"
               />
             </svg>
-            <span className="font-extrabold text-[26px] leading-none tracking-[-0.045em] -ml-0.5" aria-hidden="true">iloch.</span>
+            <span className="font-extrabold text-xl leading-none tracking-[-0.045em] -ml-0.5" aria-hidden="true">iloch.</span>
           </div>
 
         </header>
 
         <main className="space-y-8">
-          <section className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#360CA8] via-[#200B68] to-[#0B337A] border border-purple-500/35 text-white shadow-2xl space-y-5">
+          <section className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#360CA8] via-[#200B68] to-[#0B337A] border border-purple-500/35 text-on-brand shadow-2xl space-y-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/30 border border-white/15 text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
               <span>{c.badge}</span>
             </div>
 
             <div className="space-y-2.5">
-              <h1 className="text-[28px] sm:text-4xl font-extrabold tracking-tight leading-tight">{c.title}</h1>
-              <p className="text-[15px] text-white/85 leading-relaxed">{c.sub}</p>
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">{c.title}</h1>
+              <p className="text-base text-white/85 leading-relaxed">{c.sub}</p>
             </div>
 
             <div className="space-y-2.5 pt-1">
@@ -166,7 +166,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="min-h-[48px] px-4 rounded-full bg-white/15 border border-white/25 text-white font-bold text-sm inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform"
+                  className="min-h-[48px] px-4 rounded-full bg-white/15 border border-white/25 text-on-brand font-bold text-sm inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform"
                 >
                   {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
                   <span>{copied ? c.copied : c.copy}</span>
@@ -180,13 +180,13 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
             {c.features.map((f, i) => {
               const { Icon, cls } = FEATURE_ICONS[i];
               return (
-                <div key={f.title} className="flex items-start gap-3.5 p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
+                <div key={f.title} className="flex items-start gap-3.5 p-4 rounded-2xl bg-surface border border-border">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${cls}`}>
                     <Icon size={19} aria-hidden="true" />
                   </div>
                   <div className="space-y-1">
-                    <h2 className="text-[15px] font-bold text-[var(--text-primary)]">{f.title}</h2>
-                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{f.text}</p>
+                    <h2 className="text-base font-bold text-content">{f.title}</h2>
+                    <p className="text-sm text-content-secondary leading-relaxed">{f.text}</p>
                   </div>
                 </div>
               );
@@ -201,28 +201,28 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
               {statItems.length > 0 && (
                 <div className={`grid gap-2.5 ${GRID_COLS[statItems.length] ?? 'grid-cols-3'}`}>
                   {statItems.map((x) => (
-                    <div key={x.label} className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-center">
-                      <div className="text-xl font-extrabold tabular-nums text-[var(--primary)]">{fmtNum(x.n)}+</div>
-                      <div className="text-xs text-[var(--text-secondary)] font-semibold">{x.label}</div>
+                    <div key={x.label} className="p-3.5 rounded-2xl bg-surface border border-border text-center">
+                      <div className="text-xl font-extrabold tabular-nums text-primary">{fmtNum(x.n)}+</div>
+                      <div className="text-xs text-content-secondary font-semibold">{x.label}</div>
                     </div>
                   ))}
                 </div>
               )}
               {proof?.rating.avg && proof.rating.total >= 5 ? (
-                <p className="text-sm font-bold text-[var(--text-secondary)] inline-flex items-center gap-1.5">
-                  <Star size={15} className="text-amber-400 fill-amber-400" aria-hidden="true" />
+                <p className="text-sm font-bold text-content-secondary inline-flex items-center gap-1.5">
+                  <Star size={15} className="text-vip fill-amber-400" aria-hidden="true" />
                   {c.ratingOf(proof.rating.avg.toFixed(1), proof.rating.total)}
                 </p>
               ) : null}
               {reviews.map((r) => (
-                <figure key={r.name + r.comment.slice(0, 20)} className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-2">
+                <figure key={r.name + r.comment.slice(0, 20)} className="p-4 rounded-2xl bg-surface border border-border space-y-2">
                   <div className="flex gap-0.5" aria-label={`${r.rating} / 5`}>
                     {Array.from({ length: r.rating }).map((_, i) => (
-                      <Star key={i} size={14} className="text-amber-400 fill-amber-400" aria-hidden="true" />
+                      <Star key={i} size={14} className="text-vip fill-amber-400" aria-hidden="true" />
                     ))}
                   </div>
                   <blockquote className="text-sm leading-relaxed">“{r.comment}”</blockquote>
-                  <figcaption className="text-xs font-bold text-[var(--text-secondary)]">— {r.name}</figcaption>
+                  <figcaption className="text-xs font-bold text-content-secondary">— {r.name}</figcaption>
                 </figure>
               ))}
             </section>
@@ -232,33 +232,33 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
             <h2 id="how-title" className="text-lg font-extrabold tracking-tight">{c.howTitle}</h2>
             <ol className="space-y-2.5">
               {c.steps.map((s, i) => (
-                <li key={s.title} className="flex items-start gap-3.5 p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
-                  <span className="w-8 h-8 rounded-full bg-[var(--brand)] text-white text-sm font-extrabold flex items-center justify-center shrink-0" aria-hidden="true">
+                <li key={s.title} className="flex items-start gap-3.5 p-4 rounded-2xl bg-surface border border-border">
+                  <span className="w-8 h-8 rounded-full bg-brand text-on-brand text-sm font-extrabold flex items-center justify-center shrink-0" aria-hidden="true">
                     {i + 1}
                   </span>
                   <div>
-                    <h3 className="text-[15px] font-bold">{s.title}</h3>
-                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{s.text}</p>
+                    <h3 className="text-base font-bold">{s.title}</h3>
+                    <p className="text-sm text-content-secondary leading-relaxed">{s.text}</p>
                   </div>
                 </li>
               ))}
             </ol>
           </section>
 
-          <section aria-labelledby="faq-title" className="rounded-2xl p-5 bg-[var(--surface)] border border-[var(--border)] space-y-1">
+          <section aria-labelledby="faq-title" className="rounded-2xl p-5 bg-surface border border-border space-y-1">
             <h2 id="faq-title" className="text-lg font-extrabold tracking-tight pb-2">{c.faqTitle}</h2>
             {c.faq.map((item) => (
-              <details key={item.q} className="group border-t border-[var(--border)] first-of-type:border-t-0">
-                <summary className="list-none cursor-pointer min-h-[44px] py-3 flex items-center justify-between gap-3 text-[15px] font-bold">
+              <details key={item.q} className="group border-t border-border first-of-type:border-t-0">
+                <summary className="list-none cursor-pointer min-h-[44px] py-3 flex items-center justify-between gap-3 text-base font-bold">
                   <span>{item.q}</span>
-                  <span className="text-[var(--primary)] text-xl leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                  <span className="text-primary text-xl leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
                 </summary>
-                <p className="pb-3 text-sm text-[var(--text-secondary)] leading-relaxed">{item.a}</p>
+                <p className="pb-3 text-sm text-content-secondary leading-relaxed">{item.a}</p>
               </details>
             ))}
           </section>
 
-          <section className="rounded-3xl p-6 bg-gradient-to-br from-[#360CA8] to-[#0B337A] text-white text-center space-y-4">
+          <section className="rounded-3xl p-6 bg-gradient-to-br from-[#360CA8] to-[#0B337A] text-on-brand text-center space-y-4">
             <h2 className="text-xl font-extrabold tracking-tight">{c.finalTitle}</h2>
             <div className="flex">{primaryCta(c.finalCta)}</div>
           </section>

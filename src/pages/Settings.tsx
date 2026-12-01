@@ -217,19 +217,19 @@ export default function Settings() {
   const notifSummary = reminders ? t('settings.notifAllOn') : t('settings.notifNone');
 
   return (
-    <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)]">
+    <div className="flex flex-col h-full bg-bg text-content">
       {/* Topbar */}
-      <div className="flex items-center justify-between px-4 pb-3 pt-[calc(12px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
-        <Button variant="ghost" size="icon" aria-label={"Back"} className="w-11 h-11 rounded-full text-[var(--text-primary)] active:bg-[var(--surface-2)]" onClick={back}>
+      <div className="flex items-center justify-between px-4 pb-3 pt-[calc(12px+env(safe-area-inset-top,0px))] border-b border-border shrink-0 bg-chrome z-10">
+        <Button variant="ghost" size="icon" aria-label={"Back"} className="w-11 h-11 rounded-full text-content active:bg-surface-2" onClick={back}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
-        <h1 className="text-base font-bold text-[var(--text-primary)]">{t(TITLES[section])}</h1>
+        <h1 className="text-base font-bold text-content">{t(TITLES[section])}</h1>
         <div className="w-11" />
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-[calc(40px+env(safe-area-inset-bottom,0px))]">
         {saveError && (
-          <div className="p-3 rounded-xl bg-[var(--danger-bg)] border border-[var(--danger-border)] text-xs text-[var(--danger-text)] font-medium text-center">
+          <div className="p-3 rounded-xl bg-danger-soft border border-danger-border text-xs text-danger-text font-medium text-center">
             {saveError}
           </div>
         )}
@@ -241,25 +241,25 @@ export default function Settings() {
             <Card
               as="button"
               type="button"
-              className="w-full text-left p-4 cursor-pointer hover:bg-[var(--surface-2)] transition-all active:scale-[0.99] border-[var(--border)] bg-[var(--surface)] shadow-md rounded-2xl"
+              className="w-full text-left p-4 cursor-pointer hover:bg-surface-2 transition-all active:scale-[0.99] border-border bg-surface shadow-md rounded-2xl"
               onClick={() => { selectionHaptic(); setSection('notifications'); }}
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[rgba(16,185,129,0.22)] text-[#34D399] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[rgba(16,185,129,0.22)] text-success flex items-center justify-center shrink-0">
                   <Bell className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-bold text-[var(--text-primary)]">{t('settings.notifTitle')}</div>
-                  <div className="text-xs text-[var(--text-secondary)] truncate">{notifSummary}</div>
+                  <div className="text-sm font-bold text-content">{t('settings.notifTitle')}</div>
+                  <div className="text-xs text-content-secondary truncate">{notifSummary}</div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-[#64748B]" />
+                <ChevronRight className="h-4 w-4 text-content-tertiary" />
               </div>
             </Card>
 
             <Card
               as="button"
               type="button"
-              className="w-full text-left p-4 cursor-pointer hover:bg-[var(--surface-2)] transition-all active:scale-[0.99] border-[var(--border)] bg-[var(--surface)] shadow-md rounded-2xl"
+              className="w-full text-left p-4 cursor-pointer hover:bg-surface-2 transition-all active:scale-[0.99] border-border bg-surface shadow-md rounded-2xl"
               onClick={() => {
                 tapHaptic('light');
                 playTapSound();
@@ -267,27 +267,27 @@ export default function Settings() {
               }}
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[rgba(245,158,11,0.22)] text-[#FBBF24] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[rgba(245,158,11,0.22)] text-vip flex items-center justify-center shrink-0">
                   {soundOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5 text-slate-400" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-bold text-[var(--text-primary)]">
+                  <div className="text-sm font-bold text-content">
                     {t('settings.soundTitle')}
                   </div>
-                  <div className="text-xs text-[var(--text-secondary)] truncate">
+                  <div className="text-xs text-content-secondary truncate">
                     {soundOn
                       ? t('settings.soundEnabled')
                       : t('settings.soundDisabled')}
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-[#64748B]" />
+                <ChevronRight className="h-4 w-4 text-content-tertiary" />
               </div>
             </Card>
 
             <Card
               as="button"
               type="button"
-              className="w-full text-left p-4 cursor-pointer hover:bg-[var(--surface-2)] transition-all active:scale-[0.99] border-[var(--border)] bg-[var(--surface)] shadow-md rounded-2xl"
+              className="w-full text-left p-4 cursor-pointer hover:bg-surface-2 transition-all active:scale-[0.99] border-border bg-surface shadow-md rounded-2xl"
               onClick={() => {
                 tapHaptic('light');
                 setSection('mic');
@@ -296,10 +296,10 @@ export default function Settings() {
               <div className="flex items-center gap-3.5">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                   micStatus === 'ok'
-                    ? 'bg-emerald-500/20 text-emerald-400'
+                    ? 'bg-success-soft text-success'
                     : micStatus === 'fail'
-                    ? 'bg-rose-500/20 text-rose-400'
-                    : 'bg-[rgba(var(--primary-rgb),0.22)] text-[var(--primary)]'
+                    ? 'bg-danger-soft text-danger-text'
+                    : 'bg-[rgba(var(--primary-rgb),0.22)] text-primary'
                 }`}>
                   {micStatus === 'testing' ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
@@ -310,7 +310,7 @@ export default function Settings() {
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-bold text-[var(--text-primary)]">
+                  <div className="text-sm font-bold text-content">
                     {micStatus === 'ok'
                       ? 'Microphone is ready'
                       : micStatus === 'testing'
@@ -319,7 +319,7 @@ export default function Settings() {
                       ? 'Permission needed'
                       : 'Microphone test'}
                   </div>
-                  <div className="text-xs text-[var(--text-secondary)] truncate">
+                  <div className="text-xs text-content-secondary truncate">
                     {micStatus === 'ok'
                       ? 'Access is on and working'
                       : micStatus === 'fail'
@@ -327,7 +327,7 @@ export default function Settings() {
                       : 'Tap to check your microphone'}
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-[#64748B]" />
+                <ChevronRight className="h-4 w-4 text-content-tertiary" />
               </div>
             </Card>
           </div>
@@ -337,7 +337,7 @@ export default function Settings() {
         {/* Level Section */}
         {section === 'level' && (
           <div className="space-y-3">
-            <p className="text-xs text-[var(--text-secondary)] px-1">{t('settings.levelSub')}</p>
+            <p className="text-xs text-content-secondary px-1">{t('settings.levelSub')}</p>
             <div className="space-y-2.5" role="radiogroup" aria-label={t('settings.levelTitle')}>
               {LEVELS.map((lv) => {
                 const selected = level === lv.value;
@@ -351,23 +351,23 @@ export default function Settings() {
                     onClick={() => pickLevel(lv.value)}
                     className={`w-full text-left p-4 cursor-pointer transition-all active:scale-[0.98] border rounded-2xl ${
                       selected
-                        ? 'border-[var(--primary)] bg-[var(--primary-subtle)] shadow-md ring-1 ring-[var(--primary)]'
-                        : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)]'
+                        ? 'border-primary bg-primary-subtle shadow-md ring-1 ring-primary'
+                        : 'border-border bg-surface hover:bg-surface-2'
                     }`}
                   >
                     <div className="flex items-center gap-3.5">
-                      <span className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black text-[var(--primary)] bg-[var(--surface-2)] border border-[var(--border)] font-mono shrink-0">
+                      <span className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black text-primary bg-surface-2 border border-border font-mono shrink-0">
                         {t(`level.${lv.value}`)}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-bold text-[var(--text-primary)]">{t(`levelName.${lv.value}`)}</div>
-                        <div className="text-xs text-[var(--text-secondary)] truncate">{t(`ob.level${lv.value}.sub`)}</div>
+                        <div className="text-sm font-bold text-content">{t(`levelName.${lv.value}`)}</div>
+                        <div className="text-xs text-content-secondary truncate">{t(`ob.level${lv.value}.sub`)}</div>
                       </div>
                       <div
                         className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                           selected
-                            ? 'bg-[var(--brand)] border-[var(--brand)] text-[#FFFFFF]'
-                            : 'border-[var(--border-strong)]'
+                            ? 'bg-brand border-brand text-[#FFFFFF]'
+                            : 'border-border-strong'
                         }`}
                       >
                         {selected && <Check className="h-3 w-3" strokeWidth={3} />}
@@ -383,7 +383,7 @@ export default function Settings() {
         {/* Gender Section */}
         {section === 'gender' && (
           <div className="space-y-3">
-            <p className="text-xs text-[var(--text-secondary)] px-1">{t('settings.genderSub')}</p>
+            <p className="text-xs text-content-secondary px-1">{t('settings.genderSub')}</p>
             <div className="space-y-2.5" role="radiogroup" aria-label={t('settings.genderTitle')}>
               {GENDERS.map((g) => {
                 const selected = (g.v === 'skip' ? null : g.v) === gender;
@@ -397,19 +397,19 @@ export default function Settings() {
                     onClick={() => pickGender(g.v)}
                     className={`w-full text-left p-4 cursor-pointer transition-all active:scale-[0.98] border rounded-2xl ${
                       selected
-                        ? 'border-[var(--primary)] bg-[var(--primary-subtle)] shadow-md ring-1 ring-[var(--primary)]'
-                        : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)]'
+                        ? 'border-primary bg-primary-subtle shadow-md ring-1 ring-primary'
+                        : 'border-border bg-surface hover:bg-surface-2'
                     }`}
                   >
                     <div className="flex items-center gap-3.5">
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-bold text-[var(--text-primary)]">{t(g.key)}</div>
+                        <div className="text-sm font-bold text-content">{t(g.key)}</div>
                       </div>
                       <div
                         className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                           selected
-                            ? 'bg-[var(--brand)] border-[var(--brand)] text-[#FFFFFF]'
-                            : 'border-[var(--border-strong)]'
+                            ? 'bg-brand border-brand text-[#FFFFFF]'
+                            : 'border-border-strong'
                         }`}
                       >
                         {selected && <Check className="h-3 w-3" strokeWidth={3} />}
@@ -425,12 +425,12 @@ export default function Settings() {
         {/* Notifications Section */}
         {section === 'notifications' && (
           <div className="space-y-3">
-            <p className="text-xs text-[var(--text-secondary)] px-1">{t('settings.notifSub')}</p>
-            <Card className="p-4 border-[var(--border)] bg-[var(--surface)] rounded-2xl shadow-md">
+            <p className="text-xs text-content-secondary px-1">{t('settings.notifSub')}</p>
+            <Card className="p-4 border-border bg-surface rounded-2xl shadow-md">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <div className="text-sm font-bold text-[var(--text-primary)]">{t('settings.notifReminders')}</div>
-                  <div className="text-xs text-[var(--text-secondary)]">{t('settings.notifRemindersSub')}</div>
+                  <div className="text-sm font-bold text-content">{t('settings.notifReminders')}</div>
+                  <div className="text-xs text-content-secondary">{t('settings.notifRemindersSub')}</div>
                 </div>
                 <button
                   type="button"
@@ -439,7 +439,7 @@ export default function Settings() {
                   onClick={() => toggleNotif('remindersEnabled', !reminders)}
                   disabled={updateNotifMutation.isPending}
                   className={`w-12 h-7 rounded-full transition-colors relative p-0.5 ${
-                    reminders ? 'bg-[var(--brand)]' : 'bg-[var(--surface-3)]'
+                    reminders ? 'bg-brand' : 'bg-surface-3'
                   }`}
                 >
                   <span
@@ -456,17 +456,17 @@ export default function Settings() {
         {/* Microphone Test Section */}
         {section === 'mic' && (
           <div className="space-y-4">
-            <p className="text-xs text-[var(--text-secondary)] px-1">
+            <p className="text-xs text-content-secondary px-1">
               {"Check your microphone and sound before a call."}
             </p>
 
-            <Card className="p-6 border-[var(--border)] bg-[var(--surface)] rounded-2xl shadow-lg text-center flex flex-col items-center gap-4">
+            <Card className="p-6 border-border bg-surface rounded-2xl shadow-lg text-center flex flex-col items-center gap-4">
               <div className={`w-16 h-16 rounded-full flex items-center justify-center transition-colors ${
                 micStatus === 'ok'
-                  ? 'bg-emerald-500/20 text-emerald-400'
+                  ? 'bg-success-soft text-success'
                   : micStatus === 'fail'
-                  ? 'bg-rose-500/20 text-rose-400'
-                  : 'bg-[rgba(var(--primary-rgb),0.22)] text-[var(--primary)]'
+                  ? 'bg-danger-soft text-danger-text'
+                  : 'bg-[rgba(var(--primary-rgb),0.22)] text-primary'
               }`}>
                 {micStatus === 'testing' ? (
                   <Loader2 className="w-8 h-8 animate-spin" />
@@ -478,7 +478,7 @@ export default function Settings() {
               </div>
 
               <div>
-                <h3 className="font-bold text-base text-[var(--text-primary)]">
+                <h3 className="font-bold text-base text-content">
                   {micStatus === 'ok'
                     ? 'Your microphone works'
                     : micStatus === 'testing'
@@ -487,7 +487,7 @@ export default function Settings() {
                     ? 'No microphone access'
                     : 'Check your microphone'}
                 </h3>
-                <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-[260px]">
+                <p className="text-xs text-content-secondary mt-1 max-w-[260px]">
                   {micStatus === 'ok'
                     ? 'It is ready for voice calls.'
                     : micStatus === 'testing'
@@ -500,13 +500,13 @@ export default function Settings() {
 
               {micStatus === 'testing' && (
                 <div
-                  className="w-full max-w-[240px] h-12 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] flex items-end justify-center gap-1 py-2"
+                  className="w-full max-w-[240px] h-12 px-3 rounded-xl bg-surface-2 border border-border flex items-end justify-center gap-1 py-2"
                   aria-label={"Live microphone input level"}
                 >
                   {micBars.map((levelPct, idx) => (
                     <span
                       key={idx}
-                      className="flex-1 rounded-full bg-gradient-to-t from-[var(--brand)] to-[#00B2FE] transition-[height] duration-75"
+                      className="flex-1 rounded-full bg-gradient-to-t from-[var(--brand)] to-[var(--accent-cyan)] transition-[height] duration-75"
                       style={{ height: `${Math.max(14, levelPct)}%` }}
                     />
                   ))}
@@ -515,7 +515,7 @@ export default function Settings() {
 
               <Button
                 type="button"
-                className="w-full font-bold mt-1 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white hover:opacity-95"
+                className="w-full font-bold mt-1 bg-brand hover:bg-brand-hover text-on-brand hover:opacity-95"
                 onClick={testMic}
               >
                 {micStatus === 'testing' ? (
@@ -562,7 +562,7 @@ export default function Settings() {
                   key={item.key}
                   as="button"
                   type="button"
-                  className="w-full text-left p-4 cursor-pointer hover:bg-[var(--surface-2)] transition-all active:scale-[0.99] border-[var(--border)] bg-[var(--surface)] rounded-2xl"
+                  className="w-full text-left p-4 cursor-pointer hover:bg-surface-2 transition-all active:scale-[0.99] border-border bg-surface rounded-2xl"
                   onClick={() => {
                     selectionHaptic();
                     const next = updateSoundSettings({ [item.key]: !enabled });
@@ -572,12 +572,12 @@ export default function Settings() {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-[var(--text-primary)]">{item.title}</div>
-                      <div className="text-xs text-[var(--text-secondary)]">{item.desc}</div>
+                      <div className="text-sm font-bold text-content">{item.title}</div>
+                      <div className="text-xs text-content-secondary">{item.desc}</div>
                     </div>
                     <div
                       className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 shrink-0 ${
-                        enabled ? 'bg-[var(--brand)]' : 'bg-[var(--surface-3)]'
+                        enabled ? 'bg-brand' : 'bg-surface-3'
                       }`}
                     >
                       <div

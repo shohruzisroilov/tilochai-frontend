@@ -22,8 +22,8 @@ function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) 
         onClick={() => { selectionHaptic(); playStarSound(5); onChange(5); }}
         className={`h-14 rounded-2xl border font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-95 ${
           isUp
-            ? 'bg-emerald-500/15 border-emerald-500 text-emerald-500 shadow-sm'
-            : 'bg-[var(--surface-2)] border-[var(--border)] text-[var(--text-primary)]'
+            ? 'bg-success-soft border-emerald-500 text-success shadow-sm'
+            : 'bg-surface-2 border-border text-content'
         }`}
       >
         <span className="text-xl leading-none">👍</span>
@@ -36,8 +36,8 @@ function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) 
         onClick={() => { selectionHaptic(); playStarSound(2); onChange(1); }}
         className={`h-14 rounded-2xl border font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-95 ${
           isDown
-            ? 'bg-rose-500/15 border-rose-500 text-rose-500 shadow-sm'
-            : 'bg-[var(--surface-2)] border-[var(--border)] text-[var(--text-primary)]'
+            ? 'bg-danger-soft border-rose-500 text-danger-text shadow-sm'
+            : 'bg-surface-2 border-border text-content'
         }`}
       >
         <span className="text-xl leading-none">👎</span>
@@ -142,7 +142,7 @@ export default function SessionEnd() {
 
         <span className="end-ico">
           {reason === 'daily_limit' ? (
-            <Clock size={28} className="text-amber-400" />
+            <Clock size={28} className="text-vip" />
           ) : reason === 'partner_left' ? (
             <LogOut size={26} />
           ) : (
@@ -232,7 +232,7 @@ export default function SessionEnd() {
                     tapHaptic('light');
                     navigate('invite', { from: 'session_end' });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-xs font-bold active:scale-95 transition-transform"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-subtle text-primary text-xs font-bold active:scale-95 transition-transform"
                 >
                   <Gift size={13} />
                   <span>{"Enjoyed it? Invite a friend (+15 min)"}</span>
@@ -334,28 +334,28 @@ export default function SessionEnd() {
           box-shadow: 0 8px 24px rgba(var(--primary-rgb), 0.35);
         }
         .end-head h2 {
-          font-size: 22px; font-weight: 800; letter-spacing: -0.4px; color: var(--text-primary);
+          font-size: var(--text-lg); font-weight: 800; letter-spacing: -0.4px; color: var(--text-primary);
         }
-        .end-head p  { font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.4; }
+        .end-head p  { font-size: var(--text-sm); color: var(--text-secondary); margin-top: 4px; line-height: 1.4; }
 
         .end-card {
           width: 100%; background: var(--surface);
-          border: 1px solid var(--border); border-radius: 20px;
+          border: 1px solid var(--border); border-radius: var(--radius-lg);
           padding: 6px 0; display: flex; flex-direction: column;
           box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
         }
         .end-row {
           display: flex; justify-content: space-between; align-items: center;
           padding: 12px 18px;
-          font-size: 13px; color: var(--text-secondary);
+          font-size: var(--text-sm); color: var(--text-secondary);
           border-bottom: 1px solid var(--border);
         }
         .end-row:last-child { border-bottom: none; }
         .end-row-val { font-weight: 700; color: var(--text-primary); }
 
         .end-rate { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
-        .end-rate-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
-        .end-rate-label { font-size: 13px; color: var(--primary); min-height: 20px; font-weight: 600; }
+        .end-rate-title { font-size: var(--text-base); font-weight: 700; color: var(--text-primary); }
+        .end-rate-label { font-size: var(--text-sm); color: var(--primary); min-height: 20px; font-weight: 600; }
 
         .stars { display: flex; gap: 6px; }
         .star {
@@ -365,52 +365,52 @@ export default function SessionEnd() {
           transition: transform 0.15s, color 0.15s;
           background: transparent; border: none; cursor: pointer;
         }
-        .star.on     { color: #F59E0B; fill: #F59E0B; filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.5)); }
+        .star.on     { color: var(--vip-text); fill: var(--vip-text); filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.5)); }
         .star:active { transform: scale(0.88); }
 
         .end-skip {
-          font-size: 13px; color: var(--text-tertiary);
+          font-size: var(--text-sm); color: var(--text-tertiary);
           padding: 8px; font-weight: 600; transition: color 0.15s;
           background: transparent; border: none; cursor: pointer;
         }
         .end-skip:active { color: var(--text-secondary); }
 
-        .end-thanks { font-size: 15px; font-weight: 700; color: #34D399; }
+        .end-thanks { font-size: var(--text-base); font-weight: 700; color: var(--success); }
         .end-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 
         .end-actions .btn-primary {
           background: var(--brand);
-          color: #FFFFFF; border: none; font-weight: 700; border-radius: 14px;
+          color: #FFFFFF; border: none; font-weight: 700; border-radius: var(--radius-md);
           min-height: 48px; box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.35);
         }
         .end-actions .btn-secondary {
           background: var(--surface); color: var(--text-primary);
-          border: 1px solid var(--border); border-radius: 14px;
+          border: 1px solid var(--border); border-radius: var(--radius-md);
           min-height: 48px;
         }
 
         /* ── Post-Session Celebration Banner ── */
         .end-progress {
-          margin-top: 14px; padding: 14px 16px; border-radius: 18px;
+          margin-top: 14px; padding: 14px 16px; border-radius: var(--radius-lg);
           background: var(--surface); border: 1px solid var(--border);
         }
-        .end-progress__title { font-size: 13px; font-weight: 800; color: var(--text-secondary); margin-bottom: 10px; }
+        .end-progress__title { font-size: var(--text-sm); font-weight: 800; color: var(--text-secondary); margin-bottom: 10px; }
         .end-progress__row { display: flex; gap: 10px; }
         .end-progress__item { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
-        .end-progress__val { font-size: 22px; font-weight: 900; color: var(--text-primary); font-variant-numeric: tabular-nums; }
-        .end-progress__lbl { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
-        .end-progress__hint { margin-top: 10px; font-size: 13px; color: var(--text-secondary); text-align: center; }
+        .end-progress__val { font-size: var(--text-lg); font-weight: 900; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+        .end-progress__lbl { font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); }
+        .end-progress__hint { margin-top: 10px; font-size: var(--text-sm); color: var(--text-secondary); text-align: center; }
 
         .end-report {
           display: flex; align-items: center; justify-content: center; gap: 6px;
-          font-size: 12px; color: var(--text-tertiary);
+          font-size: var(--text-xs); color: var(--text-tertiary);
           padding: 8px; font-weight: 600; margin-top: 4px;
           background: transparent; border: none; cursor: pointer;
         }
         .end-report:active { color: var(--text-secondary); }
         .end-report-done {
           display: flex; align-items: center; justify-content: center; gap: 6px;
-          font-size: 12px; color: #34D399;
+          font-size: var(--text-xs); color: var(--success);
           padding: 8px; margin-top: 4px;
         }
       `}</style>

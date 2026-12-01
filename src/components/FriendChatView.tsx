@@ -56,8 +56,8 @@ export default function FriendChatView({
   onSend,
 }: FriendChatViewProps) {
   return (
-    <div className="fixed inset-0 w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-[var(--bg)]">
-      <header className="flex items-center justify-between gap-2.5 px-3.5 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] bg-[var(--surface)] border-b border-[var(--border)] shrink-0">
+    <div className="fixed inset-0 w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
+      <header className="flex items-center justify-between gap-2.5 px-3.5 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] bg-surface border-b border-border shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
@@ -65,7 +65,7 @@ export default function FriendChatView({
               tapHaptic('light');
               onClose();
             }}
-            className="w-11 h-11 rounded-full flex items-center justify-center bg-[var(--surface-2)] text-[var(--text-primary)] shrink-0"
+            className="w-11 h-11 rounded-full flex items-center justify-center bg-surface-2 text-content shrink-0"
             aria-label={"Back to chats"}
           >
             <ArrowLeft size={18} />
@@ -80,21 +80,21 @@ export default function FriendChatView({
             />
             <span
               className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-[var(--surface)] ${
-                activeFriend.online ? 'bg-emerald-500' : 'bg-slate-400'
+                activeFriend.online ? 'bg-success' : 'bg-slate-400'
               }`}
             />
           </div>
 
           <div className="min-w-0">
-            <div className="text-sm font-extrabold text-[var(--text-primary)] truncate">
+            <div className="text-sm font-extrabold text-content truncate">
               {activeFriend.displayName}
             </div>
-            <div className="text-[11px] font-medium flex items-center gap-1.5">
-              <span className={activeFriend.online ? 'text-emerald-500 font-bold' : 'text-[var(--text-secondary)]'}>
+            <div className="text-2xs font-medium flex items-center gap-1.5">
+              <span className={activeFriend.online ? 'text-success font-bold' : 'text-content-secondary'}>
                 {activeFriend.online ? 'Online now' : 'Offline'}
               </span>
               {activeFriend.level ? (
-                <span className="text-[var(--text-tertiary)]">· {LEVEL_CODES[activeFriend.level] || ''}</span>
+                <span className="text-content-tertiary">· {LEVEL_CODES[activeFriend.level] || ''}</span>
               ) : null}
             </div>
           </div>
@@ -106,7 +106,7 @@ export default function FriendChatView({
               type="button"
               disabled={busyId === `call:${activeFriend.userId}`}
               onClick={() => onCall(activeFriend.userId)}
-              className="h-9 px-3.5 rounded-full bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
+              className="h-9 px-3.5 rounded-full bg-success-strong text-on-brand text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform disabled:opacity-60"
             >
               <PhoneCall size={14} />
               <span>{"Call"}</span>
@@ -116,7 +116,7 @@ export default function FriendChatView({
             <button
               type="button"
               onClick={onUnfriend}
-              className="h-9 px-3 rounded-full bg-rose-500/15 text-rose-500 text-xs font-bold"
+              className="h-9 px-3 rounded-full bg-danger-soft text-danger-text text-xs font-bold"
             >
               {"Remove?"}
             </button>
@@ -124,7 +124,7 @@ export default function FriendChatView({
             <button
               type="button"
               onClick={() => setConfirmUnfriend(true)}
-              className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--surface-2)]"
+              className="w-11 h-11 rounded-full flex items-center justify-center text-content-secondary hover:bg-surface-2"
               aria-label={"Remove friend"}
             >
               <UserMinus size={16} />
@@ -136,13 +136,13 @@ export default function FriendChatView({
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-2.5">
         {chatLoading ? (
-          <div className="text-center text-xs text-[var(--text-secondary)] py-12">{"Loading chat…"}</div>
+          <div className="text-center text-xs text-content-secondary py-12">{"Loading chat…"}</div>
         ) : messages.length === 0 ? (
           <div className="text-center py-12 px-6 space-y-2">
-            <p className="text-sm font-bold text-[var(--text-primary)]">
+            <p className="text-sm font-bold text-content">
               Say hello to {activeFriend.displayName}
             </p>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-content-secondary">
               {activeFriend.online
                 ? 'Online now. Call or say hi!'
                 : 'Offline now. Leave a message. They will see it later.'}
@@ -154,16 +154,16 @@ export default function FriendChatView({
             return (
               <div key={m.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
                 <div
-                  className={`max-w-[78%] px-3.5 py-2 rounded-2xl text-[13.5px] leading-relaxed break-words ${
+                  className={`max-w-[78%] px-3.5 py-2 rounded-2xl text-sm leading-relaxed break-words ${
                     isMine
-                      ? 'bg-[var(--brand)] text-white rounded-br-sm'
-                      : 'bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)] rounded-bl-sm'
+                      ? 'bg-brand text-on-brand rounded-br-sm'
+                      : 'bg-surface text-content border border-border rounded-bl-sm'
                   }`}
                 >
                   <div>{m.body}</div>
                   <div
-                    className={`text-[10px] mt-0.5 text-right ${
-                      isMine ? 'text-white/70' : 'text-[var(--text-tertiary)]'
+                    className={`text-2xs mt-0.5 text-right ${
+                      isMine ? 'text-white/70' : 'text-content-tertiary'
                     }`}
                   >
                     {formatMsgTime(m.createdAt)}
@@ -176,7 +176,7 @@ export default function FriendChatView({
       </div>
 
       {/* Quick Starter Chips + Composer */}
-      <div className="px-3.5 pt-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))] border-t border-[var(--border)] bg-[var(--surface)] space-y-2 shrink-0">
+      <div className="px-3.5 pt-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))] border-t border-border bg-surface space-y-2 shrink-0">
         {!draft && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
             {QUICK_STARTERS.map((q) => (
@@ -184,7 +184,7 @@ export default function FriendChatView({
                 key={q}
                 type="button"
                 onClick={() => onSend(q)}
-                className="shrink-0 px-3 py-1.5 rounded-full bg-[var(--primary-subtle)] text-[var(--primary)] text-[11px] font-bold active:scale-95 transition-transform"
+                className="shrink-0 px-3 py-1.5 rounded-full bg-primary-subtle text-primary text-2xs font-bold active:scale-95 transition-transform"
               >
                 {q}
               </button>
@@ -204,12 +204,12 @@ export default function FriendChatView({
             onChange={(e) => setDraft(e.target.value)}
             maxLength={1000}
             placeholder={"Write a message…"}
-            className="flex-1 min-w-0 h-11 px-4 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
+            className="flex-1 min-w-0 h-11 px-4 rounded-full bg-surface-2 border border-border text-sm text-content outline-none focus:border-primary"
           />
           <button
             type="submit"
             disabled={sending || !draft.trim()}
-            className="w-11 h-11 rounded-full bg-[var(--brand)] text-white flex items-center justify-center shrink-0 disabled:opacity-40 active:scale-95 transition-transform"
+            className="w-11 h-11 rounded-full bg-brand text-on-brand flex items-center justify-center shrink-0 disabled:opacity-40 active:scale-95 transition-transform"
             aria-label={"Send message"}
           >
             <Send size={17} />

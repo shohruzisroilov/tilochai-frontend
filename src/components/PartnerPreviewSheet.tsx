@@ -38,51 +38,45 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
       isOpen
       onClose={onClose}
       labelledBy="partner-preview-name"
-      // Same layer as Modal's default: z-50 sat under the bottom nav (100) and the
-      // home CTA dock (90), which covered the call button.
-      backdropClassName="fixed inset-0 z-[9999] bg-black/50 backdrop-blur-sm flex items-end justify-center"
-      className="w-full max-w-md rounded-t-3xl bg-[var(--surface)] border-t border-[var(--border)] px-5 pt-4 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl"
+      variant="sheet"
     >
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={onClose}
-          className="w-9 h-9 rounded-full bg-[var(--surface-2)] text-[var(--text-secondary)] flex items-center justify-center"
-          aria-label={'Close'}
-        >
-          <X size={18} />
+      <div className="flex items-center justify-between">
+        <span className="w-11" aria-hidden="true" />
+        <div className="sheet-handle" aria-hidden="true" />
+        <button type="button" onClick={onClose} className="btn-icon" aria-label={'Close'}>
+          <X size={20} />
         </button>
       </div>
 
-      <div className="flex flex-col items-center text-center gap-2 -mt-2">
+      <div className="flex flex-col items-center text-center gap-2">
         <Avatar name={p.displayName} avatarUrl={p.avatarUrl ?? undefined} size={88} isPremium={p.isPremium} levelCode={levelCode} />
-        <h2 id="partner-preview-name" className="mt-1 text-xl font-extrabold text-[var(--text-primary)] flex items-center gap-1.5">
-          {p.isPremium && <Crown size={18} className="text-[var(--vip-text)]" fill="currentColor" aria-label="Premium" />}
+        <h2 id="partner-preview-name" className="text-lg font-bold text-content flex items-center gap-1.5">
+          {p.isPremium && <Crown size={18} className="text-vip" fill="currentColor" aria-label="Premium" />}
           {p.displayName}
         </h2>
-        <p className="text-sm text-[var(--text-secondary)]">
-          <span className="text-[var(--success)] font-semibold">● {ready ? 'Searching now' : 'Online'}</span>
+        <p className="text-sm text-content-secondary">
+          <span className="text-success font-semibold">● {ready ? 'Searching now' : 'Online'}</span>
           {gender && <> · {gender}</>}
           {p.isFriend && <> · {'Your friend'}</>}
         </p>
       </div>
 
-      <dl className="mt-5 grid grid-cols-3 rounded-2xl border border-[var(--border)] divide-x divide-[var(--border)]">
+      <dl className="grid grid-cols-3 rounded-2xl border border-border divide-x divide-border">
         {stats.map((s) => (
           <div key={s.label} className="py-3 text-center">
-            <dt className="text-xs text-[var(--text-tertiary)]">{s.label}</dt>
-            <dd className="mt-0.5 text-lg font-extrabold text-[var(--text-primary)]">{s.value}</dd>
+            <dt className="text-xs text-content-tertiary">{s.label}</dt>
+            <dd className="mt-0.5 text-md font-bold text-content">{s.value}</dd>
           </div>
         ))}
       </dl>
 
       {isNew ? (
-        <p className="mt-4 rounded-2xl bg-[var(--success-bg)] px-4 py-3 text-sm text-[var(--text-primary)]">
+        <p className="rounded-xl bg-success-soft px-4 py-3 text-sm text-content">
           {'They are new here. Be kind. Everyone starts somewhere.'}
         </p>
       ) : p.positivePct != null && p.positivePct >= 80 ? (
-        <p className="mt-4 rounded-2xl bg-[var(--primary-subtle)] px-4 py-3 text-sm text-[var(--text-primary)] flex items-center gap-2">
-          <ThumbsUp size={16} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
+        <p className="rounded-xl bg-primary-subtle px-4 py-3 text-sm text-content flex items-center gap-2">
+          <ThumbsUp size={16} className="shrink-0 text-primary" aria-hidden="true" />
           {'People like talking with them.'}
         </p>
       ) : null}
@@ -91,16 +85,14 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
         type="button"
         disabled={connecting}
         onClick={() => onCall(p)}
-        className={`mt-5 w-full min-h-[52px] rounded-2xl text-white text-base font-bold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform disabled:opacity-60 ${
-          ready ? 'bg-emerald-700' : 'bg-[var(--brand)]'
-        }`}
+        className={`btn-primary ${ready ? 'btn--success' : ''}`}
       >
         {ready ? <PhoneIncoming size={20} aria-hidden="true" /> : <PhoneCall size={20} aria-hidden="true" />}
         {ready ? 'Talk now' : 'Call'}
       </button>
       {!ready && (
-        <p className="mt-2 text-center text-xs text-[var(--text-tertiary)] flex items-center justify-center gap-1">
-          <MessageCircle size={13} aria-hidden="true" />
+        <p className="-mt-1 text-center text-xs text-content-tertiary flex items-center justify-center gap-1.5">
+          <MessageCircle size={14} aria-hidden="true" />
           {'They get your call and can say yes or no.'}
         </p>
       )}

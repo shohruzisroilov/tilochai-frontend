@@ -24,9 +24,9 @@ export default function ConnectionBanner() {
           flex-shrink: 0;
           z-index: 9999;
           padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 10px;
-          background: linear-gradient(135deg, #dc2626, #b91c1c);
+          background: linear-gradient(135deg, var(--danger), #b91c1c);
           color: #fff;
-          font-size: 12px;
+          font-size: var(--text-xs);
           font-weight: 700;
           text-align: center;
           display: flex; align-items: center; justify-content: center; gap: 6px;

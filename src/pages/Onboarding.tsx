@@ -39,9 +39,9 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)] overflow-hidden">
+    <div className="flex flex-col h-full bg-bg text-content overflow-hidden">
       {/* Top Bar with brand and Skip */}
-      <div className="px-4 pb-4 pt-[calc(16px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 flex items-center justify-between bg-[var(--chrome-bg)] backdrop-blur-md">
+      <div className="px-4 pb-4 pt-[calc(16px+env(safe-area-inset-top,0px))] border-b border-border shrink-0 flex items-center justify-between bg-chrome">
         <div className="inline-flex items-baseline select-none">
           <svg width="22" height="19" viewBox="0 2 52 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path
@@ -50,17 +50,17 @@ export default function Onboarding() {
             />
             <path
               d="M 35 5 H 46 Q 49 5 49 8 V 16 Q 49 19 46 19 H 38.5 L 33.2 24.2 Q 32 25.2 32 23.6 V 8 Q 32 5 35 5 Z"
-              fill="#00B2FE"
+              fill="var(--accent-cyan)"
             />
           </svg>
-          <span className="font-extrabold text-[22px] leading-none tracking-[-0.045em] -ml-0.5 text-[var(--text-primary)]">iloch.</span>
+          <span className="font-extrabold text-lg leading-none tracking-[-0.045em] -ml-0.5 text-content">iloch.</span>
         </div>
 
         <button
           type="button"
           onClick={() => handleFinish(3)}
           disabled={loading}
-          className="min-h-[44px] px-3 flex items-center text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--surface-2)] transition-colors active:scale-95"
+          className="min-h-[44px] px-3 flex items-center text-xs font-bold text-content-secondary hover:text-content rounded-lg hover:bg-surface-2 transition-colors active:scale-95"
         >
           {t('common.skip')}
         </button>
@@ -68,13 +68,13 @@ export default function Onboarding() {
 
       <div className="flex-1 overflow-y-auto p-5 space-y-5">
         <div className="space-y-1.5 animate-in fade-in duration-200">
-          <h1 id="ob-level-heading" className="text-2xl font-black tracking-tight leading-tight text-[var(--text-primary)]">
+          <h1 id="ob-level-heading" className="text-2xl font-black tracking-tight leading-tight text-content">
             {t('ob.chooseLevel')}
           </h1>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="text-xs text-content-secondary">
             {t('ob.welcome.sub')}
           </p>
-          <p className="text-xs font-semibold text-[var(--primary)]">
+          <p className="text-xs font-semibold text-primary">
             {"Voice only. Mistakes are OK. Everyone here is learning."}
           </p>
         </div>
@@ -92,23 +92,23 @@ export default function Onboarding() {
                 onClick={() => pickLevel(n)}
                 className={`w-full text-left p-4 cursor-pointer transition-all active:scale-[0.99] border rounded-2xl ${
                   active
-                    ? 'border-[rgba(var(--primary-rgb),0.6)] bg-[rgba(var(--primary-rgb),0.20)] shadow-md ring-1 ring-[var(--primary)]'
-                    : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)]'
+                    ? 'border-[rgba(var(--primary-rgb),0.6)] bg-[rgba(var(--primary-rgb),0.20)] shadow-md ring-1 ring-primary'
+                    : 'border-border bg-surface hover:bg-surface-2'
                 }`}
               >
                 <div className="flex items-center gap-3.5">
-                  <span className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black text-[var(--primary)] bg-[var(--surface-2)] border border-[var(--border)] font-mono shrink-0">
+                  <span className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black text-primary bg-surface-2 border border-border font-mono shrink-0">
                     {t(`level.${n}`)}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-bold truncate text-[var(--text-primary)]">{t(`levelName.${n}`)}</div>
-                    <div className="text-xs text-[var(--text-secondary)] truncate">{t(`ob.level${n}.sub`)}</div>
+                    <div className="text-sm font-bold truncate text-content">{t(`levelName.${n}`)}</div>
+                    <div className="text-xs text-content-secondary truncate">{t(`ob.level${n}.sub`)}</div>
                   </div>
                   <div
                     className={`h-5 w-5 rounded-full border flex items-center justify-center transition-colors ${
                       active
-                        ? 'bg-[var(--brand)] border-[var(--brand)] text-[#FFFFFF]'
-                        : 'border-[var(--border)]'
+                        ? 'bg-brand border-brand text-[#FFFFFF]'
+                        : 'border-border'
                     }`}
                   >
                     {active && <Check className="h-3 w-3" strokeWidth={3} />}
@@ -120,18 +120,18 @@ export default function Onboarding() {
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-400 text-center font-medium">
+          <div className="p-3.5 rounded-2xl bg-danger-soft border border-danger-border text-xs text-danger-text text-center font-medium">
             {error}
           </div>
         )}
       </div>
 
       {/* Action Footer */}
-      <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] border-t border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md">
+      <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] border-t border-border shrink-0 bg-chrome">
         <Button
           onClick={() => handleFinish(level)}
           disabled={loading}
-          className="w-full h-12 font-bold text-sm bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white rounded-xl shadow-lg shadow-purple-900/30"
+          className="w-full h-12 font-bold text-sm bg-brand hover:bg-brand-hover text-on-brand rounded-xl shadow-lg"
           size="lg"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}

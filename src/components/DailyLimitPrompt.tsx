@@ -85,7 +85,7 @@ export default function DailyLimitPrompt({
         .dlp__icon {
           width: 60px;
           height: 60px;
-          border-radius: 18px;
+          border-radius: var(--radius-lg);
           background: var(--grad-primary);
           color: #FFFFFF;
           display: flex;
@@ -99,13 +99,13 @@ export default function DailyLimitPrompt({
           gap: 6px;
         }
         .dlp__title {
-          font-size: 20px;
+          font-size: var(--text-lg);
           font-weight: 800;
           color: var(--text-primary);
           letter-spacing: -0.02em;
         }
         .dlp__desc {
-          font-size: 13px;
+          font-size: var(--text-sm);
           color: var(--text-secondary);
           line-height: 1.5;
           max-width: 300px;
@@ -129,9 +129,9 @@ export default function DailyLimitPrompt({
           min-height: 48px;
           padding: 12px 18px;
           border-radius: var(--radius-md);
-          background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+          background: linear-gradient(135deg, var(--vip-text) 0%, var(--vip-text) 100%);
           color: #111827;
-          font-size: 14px;
+          font-size: var(--text-sm);
           font-weight: 800;
           box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25);
           transition: transform var(--t), opacity var(--t);

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { playModalOpenSound, playModalCloseSound } from '../utils/audio';
+import { cn } from '../lib/utils';
 
 /**
  * Accessible shell for the app's overlays.
@@ -34,6 +35,12 @@ export interface ModalProps {
   describedBy?: string;
   /** Set false for flows the user must resolve (e.g. a required subscription gate). */
   dismissible?: boolean;
+  /**
+   * Ko'rinish (docs/DESIGN_SYSTEM.md): 'dialog' — markazdagi oyna, 'sheet' — pastdan chiqadigan
+   * panel. Ikkalasi global .dialog-panel / .sheet-panel dan foydalanadi, shunda hamma modal bir xil
+   * ko'rinadi. 'custom' — panel uslubini to'liq className beradi (faqat alohida holatlar uchun).
+   */
+  variant?: 'dialog' | 'sheet' | 'custom';
   className?: string;
   backdropClassName?: string;
   children: React.ReactNode;
@@ -46,6 +53,7 @@ export default function Modal({
   labelledBy,
   describedBy,
   dismissible = true,
+  variant = 'dialog',
   className,
   backdropClassName,
   children,
@@ -135,8 +143,12 @@ export default function Modal({
   if (!isOpen) return null;
 
   const resolvedBackdropClassName =
-    backdropClassName ??
-    'fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4';
+    backdropClassName ?? cn('modal-backdrop', variant === 'sheet' && 'modal-backdrop--sheet');
+  const panelClassName = cn(
+    variant === 'dialog' && 'dialog-panel',
+    variant === 'sheet' && 'sheet-panel',
+    className
+  );
 
   const content = (
     // Plain container: no role and not focusable, so assistive tech walks straight
@@ -146,7 +158,7 @@ export default function Modal({
     <div className={resolvedBackdropClassName} onClick={requestClose}>
       <div
         ref={panelRef}
-        className={className}
+        className={panelClassName}
         role="dialog"
         aria-modal="true"
         aria-label={labelledBy ? undefined : label}

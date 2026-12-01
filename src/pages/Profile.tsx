@@ -169,11 +169,11 @@ export default function Profile() {
 
   if (viewMode === 'review') {
     return (
-      <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)]">
-        <div className="flex items-center justify-between p-4 pt-[calc(14px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
+      <div className="flex flex-col h-full bg-bg text-content">
+        <div className="flex items-center justify-between p-4 pt-[calc(14px+env(safe-area-inset-top,0px))] border-b border-border shrink-0 bg-chrome z-10">
           <button
             type="button"
-            className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-primary)] active:bg-[var(--surface-2)] transition-colors"
+            className="w-11 h-11 rounded-full flex items-center justify-center text-content active:bg-surface-2 transition-colors"
             onClick={() => { tapHaptic('light'); setViewMode('profile'); }}
             aria-label={'Back to profile'}
           >
@@ -186,15 +186,15 @@ export default function Profile() {
         <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-[calc(110px+env(safe-area-inset-bottom,0px))]">
           {reviewSent ? (
             <div className="text-center py-16 space-y-2">
-              <Check size={40} className="mx-auto text-[var(--success)]" />
+              <Check size={40} className="mx-auto text-success" />
               <p className="font-bold text-base">{'Thank you!'}</p>
-              <p className="text-xs text-[var(--text-secondary)] max-w-xs mx-auto leading-relaxed">
+              <p className="text-xs text-content-secondary max-w-xs mx-auto leading-relaxed">
                 {'Your review will appear after a quick check.'}
               </p>
             </div>
           ) : (
             <>
-              <p className="text-sm text-[var(--text-secondary)] text-center">
+              <p className="text-sm text-content-secondary text-center">
                 {'How do you like Tiloch?'}
               </p>
               <div className="flex justify-center gap-2" role="radiogroup" aria-label={'Rating'}>
@@ -208,7 +208,7 @@ export default function Profile() {
                     onClick={() => { tapHaptic('light'); setReviewRating(n); }}
                     className="w-11 h-11 flex items-center justify-center"
                   >
-                    <Star size={30} className="text-amber-400" fill={n <= reviewRating ? 'currentColor' : 'none'} />
+                    <Star size={30} className="text-vip" fill={n <= reviewRating ? 'currentColor' : 'none'} />
                   </button>
                 ))}
               </div>
@@ -218,7 +218,7 @@ export default function Profile() {
                 maxLength={500}
                 rows={4}
                 placeholder={'What do you like? What can be better?'}
-                className="w-full rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)] resize-none"
+                className="w-full rounded-2xl bg-surface border border-border p-3 text-sm text-content outline-none focus:border-primary resize-none"
               />
               <button
                 type="button"
@@ -237,12 +237,12 @@ export default function Profile() {
 
   if (viewMode === 'ratings') {
     return (
-      <div className="flex flex-col h-full bg-[var(--bg)] text-[var(--text-primary)]">
+      <div className="flex flex-col h-full bg-bg text-content">
         {/* Top bar with back button */}
-        <div className="flex items-center justify-between p-4 pt-[calc(14px+env(safe-area-inset-top,0px))] border-b border-[var(--border)] shrink-0 bg-[var(--chrome-bg)] backdrop-blur-md z-10">
+        <div className="flex items-center justify-between p-4 pt-[calc(14px+env(safe-area-inset-top,0px))] border-b border-border shrink-0 bg-chrome z-10">
           <button
             type="button"
-            className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-primary)] active:bg-[var(--surface-2)] transition-colors"
+            className="w-11 h-11 rounded-full flex items-center justify-center text-content active:bg-surface-2 transition-colors"
             onClick={() => {
               tapHaptic('light');
               setViewMode('profile');
@@ -258,7 +258,7 @@ export default function Profile() {
         {/* Scrollable list */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3 pb-[calc(110px+env(safe-area-inset-bottom,0px))]">
           {loadingRatings ? (
-            <div className="text-center py-16 text-[var(--text-secondary)] text-sm">
+            <div className="text-center py-16 text-content-secondary text-sm">
               {'Loading ratings…'}
             </div>
           ) : ratingsList.length > 0 ? (
@@ -266,20 +266,20 @@ export default function Profile() {
               {ratingsList.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center gap-3.5 p-3.5 bg-[var(--bg-secondary)] border border-[var(--border)] rounded-2xl shadow-sm"
+                  className="flex items-center gap-3.5 p-3.5 bg-surface border border-border rounded-2xl shadow-sm"
                 >
                   <Avatar name={item.rater_name || undefined} avatarUrl={item.rater_avatar_url || undefined} size={42} />
                   <div className="flex-1 min-w-0">
-                    <div className="font-bold text-sm truncate text-[var(--text-primary)]">
+                    <div className="font-bold text-sm truncate text-content">
                       {item.rater_name || t('common.anonymous')}
                     </div>
-                    <div className="text-xs text-[var(--text-secondary)]">{formatDate(item.created_at)}</div>
+                    <div className="text-xs text-content-secondary">{formatDate(item.created_at)}</div>
                   </div>
                   <span
                     className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                       item.score >= 4
-                        ? 'bg-emerald-500/15 text-emerald-500'
-                        : 'bg-rose-500/15 text-rose-500'
+                        ? 'bg-success-soft text-success'
+                        : 'bg-danger-soft text-danger-text'
                     }`}
                   >
                     {item.score >= 4 ? '👍 Good' : '👎 Bad'}
@@ -288,9 +288,9 @@ export default function Profile() {
               ))}
             </div>
           ) : (
-            <div className="text-center py-20 text-[var(--text-secondary)] space-y-2">
-              <Star size={40} className="mx-auto opacity-35 text-amber-400" />
-              <p className="font-bold text-base text-[var(--text-primary)]">{t('profile.noRatingsYet')}</p>
+            <div className="text-center py-20 text-content-secondary space-y-2">
+              <Star size={40} className="mx-auto opacity-35 text-vip" />
+              <p className="font-bold text-base text-content">{t('profile.noRatingsYet')}</p>
               <p className="text-xs max-w-xs mx-auto leading-relaxed">
                 {"Ratings come after your talks."}
               </p>
@@ -309,7 +309,7 @@ export default function Profile() {
           {/* SpeakPal-style editable topic / status bubble */}
           <div className="mb-3 flex justify-center w-full">
             {editingBio ? (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--primary)] w-full max-w-[260px]">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-surface-2 border border-primary w-full max-w-[260px]">
                 <input
                   type="text"
                   maxLength={80}
@@ -317,14 +317,14 @@ export default function Profile() {
                   onChange={(e) => setBioDraft(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') saveBio(); }}
                   placeholder={'Favourite topics?'}
-                  className="flex-1 min-w-0 bg-transparent text-xs font-semibold text-[var(--text-primary)] outline-none"
+                  className="flex-1 min-w-0 bg-transparent text-xs font-semibold text-content outline-none"
                   autoFocus
                 />
                 <button
                   type="button"
                   disabled={savingBio}
                   onClick={saveBio}
-                  className="px-2 py-1 rounded-lg bg-[var(--brand)] text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
+                  className="px-2 py-1 rounded-lg bg-brand text-on-brand text-2xs font-bold inline-flex items-center gap-1 shrink-0"
                 >
                   <Check size={12} />
                   <span>{"Save"}</span>
@@ -338,10 +338,10 @@ export default function Profile() {
                   setBioDraft(user?.bio || '');
                   setEditingBio(true);
                 }}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] active:scale-95 transition-transform"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-surface-2 border border-border text-xs font-semibold text-content active:scale-95 transition-transform"
               >
                 <span className="truncate max-w-[190px]">{user?.bio || 'Favourite topics?'}</span>
-                <span className="text-[var(--primary)] font-bold inline-flex items-center gap-0.5 text-[11px]">
+                <span className="text-primary font-bold inline-flex items-center gap-0.5 text-2xs">
                   <Pencil size={11} />
                   <span>{"Edit"}</span>
                 </span>
@@ -383,7 +383,7 @@ export default function Profile() {
                   navigate('premium', { from: 'profile' });
                 }}
               >
-                <Crown size={12} className="text-amber-400" />
+                <Crown size={12} className="text-vip" />
                 <span>{isUnlimited ? t('home.getPremium') : `${t('home.getPremium')} • ${availableMinutes}${'m'}`}</span>
               </button>
             )}
@@ -423,7 +423,7 @@ export default function Profile() {
 
         {/* Information (SpeakPal-style profile info card) */}
         <div className="profile__section-header">
-          <UserIcon size={13} className="text-[var(--primary)]" />
+          <UserIcon size={13} className="text-primary" />
           <span>{"Information"}</span>
         </div>
         <div className="profile__card">
@@ -463,7 +463,7 @@ export default function Profile() {
 
         {/* Section 1: Activity & Progress */}
         <div className="profile__section-header">
-          <BarChart2 size={13} className="text-[var(--primary)]" />
+          <BarChart2 size={13} className="text-primary" />
           <span>{'Progress'}</span>
         </div>
         <div className="profile__card">
@@ -487,7 +487,7 @@ export default function Profile() {
 
         {/* Section 2: Community & Invites */}
         <div className="profile__section-header">
-          <Users size={13} className="text-[#38BDF8]" />
+          <Users size={13} className="text-accent-cyan" />
           <span>{'Premium and friends'}</span>
         </div>
         <div className="profile__card">
@@ -499,7 +499,7 @@ export default function Profile() {
               navigate('premium', { from: 'profile' });
             }}
           >
-            <span className="profile__row-icon-wrapper" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B' }}>
+            <span className="profile__row-icon-wrapper" style={{ background: 'rgba(245, 158, 11, 0.15)', color: 'var(--vip-text)' }}>
               <Crown size={18} />
             </span>
             <div className="profile__row-text">
@@ -530,7 +530,7 @@ export default function Profile() {
 
         {/* Section 3: Preferences & Support */}
         <div className="profile__section-header">
-          <SlidersHorizontal size={13} className="text-[#94A3B8]" />
+          <SlidersHorizontal size={13} className="text-content-tertiary" />
           <span>{'Settings and help'}</span>
         </div>
         <div className="profile__card">
@@ -618,14 +618,14 @@ export default function Profile() {
         }
 
         .profile__name {
-          font-size: 21px;
+          font-size: var(--text-lg);
           font-weight: 800;
           letter-spacing: -0.4px;
           text-align: center;
           color: var(--text-primary);
         }
         .profile__username {
-          font-size: 13px;
+          font-size: var(--text-sm);
           color: var(--text-secondary);
           margin-top: -4px;
           font-weight: 500;
@@ -636,21 +636,21 @@ export default function Profile() {
         }
         .profile__level-badge {
           display: inline-flex; align-items: center; gap: 6px;
-          padding: 5px 12px; border-radius: 9999px;
+          padding: 5px 12px; border-radius: var(--radius-full);
           background: var(--primary-subtle);
           border: 1px solid var(--border-strong);
-          color: var(--primary); font-size: 12px; font-weight: 600;
+          color: var(--primary); font-size: var(--text-xs); font-weight: 600;
           cursor: pointer; transition: transform 0.15s ease, background-color 0.15s ease;
         }
         .profile__level-badge:active { transform: scale(0.96); opacity: 0.85; }
         .profile__level-icon { color: var(--primary); }
 
         .profile__status-badge {
-          padding: 5px 12px; border-radius: 9999px;
+          padding: 5px 12px; border-radius: var(--radius-full);
           background: rgba(0, 178, 254, 0.1);
           border: 1px solid rgba(0, 178, 254, 0.35);
           color: var(--text-primary);
-          font-size: 12px; font-weight: 600;
+          font-size: var(--text-xs); font-weight: 600;
           display: inline-flex; align-items: center; gap: 6px;
           cursor: pointer;
           transition: transform 0.15s ease, opacity 0.15s ease;
@@ -662,7 +662,7 @@ export default function Profile() {
           color: var(--vip-text);
           cursor: pointer;
         }
-        .profile__crown-icon { color: #F59E0B; }
+        .profile__crown-icon { color: var(--vip-text); }
 
         .profile__stats-grid {
           display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px;
@@ -671,7 +671,7 @@ export default function Profile() {
         .profile__stat-box {
           background: var(--surface);
           border: 1px solid var(--border);
-          border-radius: 16px;
+          border-radius: var(--radius-md);
           padding: 12px 6px;
           display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
           gap: 4px;
@@ -686,7 +686,7 @@ export default function Profile() {
           background: var(--surface-2);
         }
         .profile__stat-icon {
-          width: 28px; height: 28px; border-radius: 8px;
+          width: 28px; height: 28px; border-radius: var(--radius-sm);
           display: flex; align-items: center; justify-content: center; margin-bottom: 2px;
         }
         .profile__stat-icon--time  { background: var(--primary-subtle); color: var(--primary); }
@@ -694,14 +694,14 @@ export default function Profile() {
         .profile__stat-icon--flame { background: rgba(239, 68, 68, 0.18); color: #F97316; }
 
         .profile__stat-value {
-          font-size: 15px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.3px; line-height: 1.1;
+          font-size: var(--text-base); font-weight: 800; color: var(--text-primary); letter-spacing: -0.3px; line-height: 1.1;
         }
         .profile__stat-label {
-          font-size: 9px; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.1;
+          font-size: var(--text-2xs); color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.1;
         }
 
         .profile__section-header {
-          font-size: 12px; font-weight: 700;
+          font-size: var(--text-xs); font-weight: 700;
           color: var(--primary); letter-spacing: 0.02em;
           padding: 6px 2px 0;
           display: flex; align-items: center; gap: 6px;
@@ -711,7 +711,7 @@ export default function Profile() {
         .profile__card {
           background: var(--surface);
           border: 1px solid var(--border);
-          border-radius: 18px;
+          border-radius: var(--radius-lg);
           box-shadow: var(--shadow-sm);
           display: flex; flex-direction: column;
           flex-shrink: 0;
@@ -741,23 +741,23 @@ export default function Profile() {
         }
 
         .profile__row-icon-wrapper {
-          width: 36px; height: 36px; border-radius: 10px;
+          width: 36px; height: 36px; border-radius: var(--radius-sm);
           display: flex; align-items: center; justify-content: center;
           flex-shrink: 0;
         }
         .profile__row-icon-wrapper--purple { background: var(--primary-subtle); color: var(--primary); }
-        .profile__row-icon-wrapper--amber  { background: rgba(245, 158, 11, 0.18); color: #F59E0B; }
+        .profile__row-icon-wrapper--amber  { background: rgba(245, 158, 11, 0.18); color: var(--vip-text); }
         .profile__row-icon-wrapper--cyan   { background: var(--soft-cyan); color: var(--accent-cyan); }
         .profile__row-icon-wrapper--green  { background: var(--soft-green); color: var(--success); }
-        .profile__row-icon-wrapper--violet { background: rgba(168, 85, 247, 0.18); color: #C084FC; }
+        .profile__row-icon-wrapper--violet { background: rgba(168, 85, 247, 0.18); color: var(--primary); }
         .profile__row-icon-wrapper--slate  { background: var(--surface-2); color: var(--text-secondary); }
-        .profile__row-icon-wrapper--rose   { background: rgba(244, 63, 94, 0.18); color: #FB7185; }
+        .profile__row-icon-wrapper--rose   { background: rgba(244, 63, 94, 0.18); color: var(--danger); }
 
         .profile__row-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-        .profile__row-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
-        .profile__row-sub { font-size: 12px; color: var(--text-secondary); line-height: 1.35; }
+        .profile__row-title { font-size: var(--text-sm); font-weight: 700; color: var(--text-primary); }
+        .profile__row-sub { font-size: var(--text-xs); color: var(--text-secondary); line-height: 1.35; }
         .profile__row-val {
-          font-size: 12px; font-weight: 700; color: var(--primary);
+          font-size: var(--text-xs); font-weight: 700; color: var(--primary);
           white-space: nowrap; flex-shrink: 0; margin-right: 4px;
         }
         .profile__chev { color: var(--text-tertiary); flex-shrink: 0; }

@@ -105,7 +105,7 @@ export default function Premium() {
           <div className="prem-hero__glow" />
           <div className={`prem-hero__badge ${isPremium ? 'prem-hero__badge--active' : ''}`}>
             {isPremium ? (
-              <Crown size={14} className="text-amber-400" />
+              <Crown size={14} className="text-vip" />
             ) : (
               <Sparkles size={14} className="prem-sparkle" />
             )}
@@ -143,7 +143,7 @@ export default function Premium() {
 
               <ul className="prem-features-list">
                 <li>
-                  <CheckCircle2 size={16} className="prem-feat-icon text-emerald-400" />
+                  <CheckCircle2 size={16} className="prem-feat-icon text-success" />
                   <span>
                     {isUnlimited ? (
                       <>{'Unlimited free speaking right now'}</>
@@ -153,7 +153,7 @@ export default function Premium() {
                   </span>
                 </li>
                 <li>
-                  <CheckCircle2 size={16} className="prem-feat-icon text-emerald-400" />
+                  <CheckCircle2 size={16} className="prem-feat-icon text-success" />
                   <span>{"Real people, not bots"}</span>
                 </li>
                 <li>
@@ -186,31 +186,31 @@ export default function Premium() {
             <div className="prem-tier-header">
               <div>
                 <span className="prem-tier-tag prem-tier-tag--gold">{"Unlimited"}</span>
-                <h3 className="prem-tier-name text-amber-300 flex items-center gap-1.5">
-                  <Crown size={18} className="text-amber-400" /> Premium
+                <h3 className="prem-tier-name text-vip flex items-center gap-1.5">
+                  <Crown size={18} className="text-vip" /> Premium
                 </h3>
               </div>
               <div className="prem-tier-price">
-                <span className="prem-tier-amount text-amber-300">26 000</span>
+                <span className="prem-tier-amount text-vip">26 000</span>
                 <span className="prem-tier-period">{"UZS / month"}</span>
               </div>
             </div>
 
             <ul className="prem-features-list">
               <li>
-                <Zap size={16} className="prem-feat-icon text-amber-400" />
+                <Zap size={16} className="prem-feat-icon text-vip" />
                 <span><strong>{'Unlimited speaking time'}</strong> {'(no daily limit)'}</span>
               </li>
               <li>
-                <Zap size={16} className="prem-feat-icon text-amber-400" />
+                <Zap size={16} className="prem-feat-icon text-vip" />
                 <span><strong>{'Priority matching'}</strong> {'— connect faster'}</span>
               </li>
               <li>
-                <Crown size={16} className="prem-feat-icon text-amber-400" />
+                <Crown size={16} className="prem-feat-icon text-vip" />
                 <span><strong>{'Crown badge'}</strong> {'on your profile'}</span>
               </li>
               <li>
-                <CheckCircle2 size={16} className="prem-feat-icon text-amber-400" />
+                <CheckCircle2 size={16} className="prem-feat-icon text-vip" />
                 <span>{"Your talk never stops in the middle"}</span>
               </li>
             </ul>
@@ -251,15 +251,15 @@ export default function Premium() {
                       }}
                       className={`min-h-[64px] rounded-2xl border px-2 py-2.5 text-center transition-colors ${
                         planIdx === i
-                          ? 'border-amber-400 bg-amber-400/10'
-                          : 'border-[var(--border)] bg-[var(--surface)]'
+                          ? 'border-vip-border bg-vip-soft'
+                          : 'border-border bg-surface'
                       }`}
                     >
-                      <div className="text-xs font-bold text-[var(--text-secondary)]">{p.label}</div>
-                      <div className="text-sm font-extrabold text-[var(--text-primary)] tabular-nums">
+                      <div className="text-xs font-bold text-content-secondary">{p.label}</div>
+                      <div className="text-sm font-extrabold text-content tabular-nums">
                         {p.amount.toLocaleString('en-US')}
                       </div>
-                      <div className="text-[11px] font-bold text-emerald-500 min-h-[14px]">{p.save}</div>
+                      <div className="text-2xs font-bold text-success min-h-[14px]">{p.save}</div>
                     </button>
                   ))}
                 </div>
@@ -351,7 +351,7 @@ export default function Premium() {
         }
         .prem-back:active { transform: scale(0.94); background: var(--surface-2); }
         .prem-topbar-title {
-          font-size: 16px; font-weight: 800; color: var(--text-primary);
+          font-size: var(--text-base); font-weight: 800; color: var(--text-primary);
         }
         .prem-scroll {
           flex: 1; overflow-y: auto;
@@ -363,7 +363,7 @@ export default function Premium() {
         .prem-hero {
           position: relative; overflow: hidden;
           text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-          padding: 24px 16px; border-radius: 24px;
+          padding: 24px 16px; border-radius: var(--radius-xl);
           background: var(--surface); border: 1px solid var(--border);
           flex-shrink: 0; width: 100%; box-sizing: border-box;
           min-height: fit-content;
@@ -377,25 +377,25 @@ export default function Premium() {
         }
         .prem-hero__badge {
           display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-          padding: 6px 14px; border-radius: 9999px;
+          padding: 6px 14px; border-radius: var(--radius-full);
           background: rgba(var(--primary-rgb), 0.15); color: var(--primary);
           border: 1px solid rgba(var(--primary-rgb), 0.35);
-          font-size: 12px; font-weight: 700; line-height: 1.3;
+          font-size: var(--text-xs); font-weight: 700; line-height: 1.3;
           margin-bottom: 12px; flex-shrink: 0;
           box-sizing: border-box;
         }
         .prem-hero__badge--active {
           background: rgba(245, 158, 11, 0.15);
           border-color: rgba(245, 158, 11, 0.45);
-          color: #FBBF24;
+          color: var(--vip-text);
         }
-        .prem-sparkle { color: #F59E0B; }
+        .prem-sparkle { color: var(--vip-text); }
         .prem-hero__title {
-          font-size: 21px; font-weight: 800; line-height: 1.3; margin: 0 0 8px;
+          font-size: var(--text-lg); font-weight: 800; line-height: 1.3; margin: 0 0 8px;
           color: var(--text-primary);
         }
         .prem-hero__sub {
-          font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0;
+          font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5; margin: 0;
           max-width: 320px;
         }
 
@@ -405,7 +405,7 @@ export default function Premium() {
         }
 
         .prem-tier-card {
-          position: relative; border-radius: 24px;
+          position: relative; border-radius: var(--radius-xl);
           padding: 20px; display: flex; flex-direction: column; gap: 16px;
           background: var(--surface); border: 1px solid var(--border);
           box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
@@ -420,9 +420,9 @@ export default function Premium() {
         .prem-premium-ribbon {
           position: absolute; top: -11px; right: 20px;
           display: flex; align-items: center; gap: 5px;
-          background: linear-gradient(135deg, #F59E0B, #D97706);
-          color: #000; font-size: 11px; font-weight: 800;
-          padding: 4px 12px; border-radius: 999px;
+          background: linear-gradient(135deg, var(--vip-text), var(--vip-text));
+          color: #000; font-size: var(--text-2xs); font-weight: 800;
+          padding: 4px 12px; border-radius: var(--radius-full);
           box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
         }
 
@@ -430,24 +430,24 @@ export default function Premium() {
           display: flex; align-items: flex-start; justify-content: space-between;
         }
         .prem-tier-tag {
-          font-size: 11px; font-weight: 700; text-transform: uppercase;
+          font-size: var(--text-2xs); font-weight: 700; text-transform: uppercase;
           letter-spacing: 0.5px; color: var(--text-secondary);
         }
         .prem-tier-tag--gold {
-          color: #F59E0B;
+          color: var(--vip-text);
         }
         .prem-tier-name {
-          font-size: 20px; font-weight: 800; margin: 2px 0 0; color: var(--text-primary);
+          font-size: var(--text-lg); font-weight: 800; margin: 2px 0 0; color: var(--text-primary);
         }
         .prem-tier-price {
           text-align: right; display: flex; flex-direction: column; align-items: flex-end;
         }
         .prem-tier-amount {
-          font-size: 26px; font-weight: 900; line-height: 1; font-family: monospace;
+          font-size: var(--text-xl); font-weight: 900; line-height: 1; font-family: monospace;
           color: var(--text-primary);
         }
         .prem-tier-period {
-          font-size: 11px; color: var(--text-secondary); font-weight: 600; margin-top: 2px;
+          font-size: var(--text-2xs); color: var(--text-secondary); font-weight: 600; margin-top: 2px;
         }
 
         .prem-features-list {
@@ -456,14 +456,14 @@ export default function Premium() {
         }
         .prem-features-list li {
           display: flex; align-items: center; gap: 10px;
-          font-size: 13px; color: var(--text-primary); line-height: 1.4;
+          font-size: var(--text-sm); color: var(--text-primary); line-height: 1.4;
         }
         .prem-feat-icon { flex-shrink: 0; }
 
         .prem-tier-btn {
-          width: 100%; height: 46px; border-radius: 14px;
+          width: 100%; height: 46px; border-radius: var(--radius-md);
           display: flex; align-items: center; justify-content: center; gap: 8px;
-          font-size: 14px; font-weight: 700; border: none; cursor: pointer;
+          font-size: var(--text-sm); font-weight: 700; border: none; cursor: pointer;
           transition: transform 0.15s, opacity 0.15s;
         }
         .prem-tier-btn:active { transform: scale(0.98); }
@@ -474,7 +474,7 @@ export default function Premium() {
 
         /* Bank card visual */
         .prem-bank-card {
-          border-radius: 20px; padding: 18px 20px;
+          border-radius: var(--radius-lg); padding: 18px 20px;
           background: linear-gradient(135deg, #181829 0%, #1c2638 50%, #1e1b4b 100%);
           border: 1px solid rgba(255, 255, 255, 0.16);
           color: #FFF; display: flex; flex-direction: column; gap: 14px;
@@ -489,12 +489,12 @@ export default function Premium() {
           display: flex; align-items: center; justify-content: space-between;
         }
         .prem-bank-card__chip {
-          font-size: 11px; font-weight: 800; letter-spacing: 0.5px;
-          color: #38BDF8; text-transform: uppercase;
+          font-size: var(--text-2xs); font-weight: 800; letter-spacing: 0.5px;
+          color: var(--accent-cyan); text-transform: uppercase;
         }
         .prem-bank-card__badge {
-          background: rgba(255, 255, 255, 0.14); padding: 3px 10px; border-radius: 8px;
-          font-size: 11px; font-weight: 700; color: #FFF;
+          background: rgba(255, 255, 255, 0.14); padding: 3px 10px; border-radius: var(--radius-sm);
+          font-size: var(--text-2xs); font-weight: 700; color: #FFF;
         }
         .prem-bank-card__num-row {
           width: 100%; display: flex; align-items: center;
@@ -512,26 +512,26 @@ export default function Premium() {
           flex-wrap: wrap;
         }
         .prem-bank-card__sublabel {
-          font-size: 10px; text-transform: uppercase; color: rgba(255, 255, 255, 0.5);
+          font-size: var(--text-2xs); text-transform: uppercase; color: rgba(255, 255, 255, 0.5);
           letter-spacing: 0.5px; display: block;
         }
         .prem-bank-card__holder {
-          font-size: 14px; font-weight: 700; color: #FFF; margin: 2px 0 0;
+          font-size: var(--text-sm); font-weight: 700; color: #FFF; margin: 2px 0 0;
         }
         .prem-copy-btn {
           display: inline-flex; align-items: center; justify-content: center; gap: 6px;
           background: var(--brand); color: #FFF; border: none; flex-shrink: 0;
-          padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 700;
+          padding: 8px 14px; border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 700;
           cursor: pointer; transition: all 0.15s; white-space: nowrap;
           box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.35);
         }
-        .prem-copy-btn.copied { background: #10B981; }
+        .prem-copy-btn.copied { background: var(--success); }
         .prem-copy-btn:active { transform: scale(0.94); }
 
         /* Instruction steps */
         .prem-steps {
           display: flex; flex-direction: column; gap: 8px;
-          background: var(--surface-2); padding: 12px 14px; border-radius: 14px;
+          background: var(--surface-2); padding: 12px 14px; border-radius: var(--radius-md);
           border: 1px solid var(--border);
         }
         .prem-step {
@@ -539,26 +539,26 @@ export default function Premium() {
         }
         .prem-step__num {
           width: 20px; height: 20px; border-radius: 50%;
-          background: rgba(245, 158, 11, 0.2); color: #F59E0B;
+          background: rgba(245, 158, 11, 0.2); color: var(--vip-text);
           display: flex; align-items: center; justify-content: center;
-          font-size: 11px; font-weight: 800; flex-shrink: 0;
+          font-size: var(--text-2xs); font-weight: 800; flex-shrink: 0;
         }
         .prem-step p {
-          font-size: 12px; color: var(--text-secondary); margin: 0; line-height: 1.4;
+          font-size: var(--text-xs); color: var(--text-secondary); margin: 0; line-height: 1.4;
         }
         .prem-step p strong { color: var(--text-primary); }
 
         .prem-cta-btn {
-          width: 100%; height: 50px; border-radius: 16px;
+          width: 100%; height: 50px; border-radius: var(--radius-md);
           display: flex; align-items: center; justify-content: center; gap: 8px;
-          font-size: 15px; font-weight: 800; border: none; cursor: pointer;
+          font-size: var(--text-base); font-weight: 800; border: none; cursor: pointer;
           background: var(--brand);
           color: #FFF; box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.4);
           transition: transform 0.15s, opacity 0.15s;
         }
         .prem-cta-btn:active { transform: scale(0.98); opacity: 0.95; }
         .prem-note {
-          font-size: 11px; color: var(--text-secondary); text-align: center;
+          font-size: var(--text-2xs); color: var(--text-secondary); text-align: center;
           margin: -6px 0 0; line-height: 1.4;
         }
       `}</style>

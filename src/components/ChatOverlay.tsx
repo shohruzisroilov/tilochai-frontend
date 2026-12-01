@@ -200,7 +200,7 @@ export default function ChatOverlay({
         .co-msg--own   { justify-content: flex-end; }
         .co-msg--other { justify-content: flex-start; }
         .co-bubble {
-          max-width: 72%; padding: var(--space-3) var(--space-3); border-radius: 18px;
+          max-width: 72%; padding: var(--space-3) var(--space-3); border-radius: var(--radius-lg);
           word-break: break-word;
           animation: fadeUp 0.15s ease forwards;
         }
@@ -237,7 +237,7 @@ export default function ChatOverlay({
         }
         .chat-overlay__input-wrap {
           flex: 1; background: var(--bg-secondary);
-          border: 1px solid var(--border); border-radius: 22px;
+          border: 1px solid var(--border); border-radius: var(--radius-xl);
           padding: var(--space-3) var(--space-4); min-height: 42px;
           display: flex; align-items: center;
           transition: border-color var(--t), box-shadow var(--t);

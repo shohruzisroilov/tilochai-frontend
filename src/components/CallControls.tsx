@@ -194,13 +194,13 @@ export default function CallControls({
             min-width: 0;
           }
           .cc-dock__title {
-            font-size: 14px;
+            font-size: var(--text-sm);
             font-weight: 800;
             color: #FFFFFF;
             line-height: 1.2;
           }
           .cc-dock__time {
-            font-size: 13px;
+            font-size: var(--text-sm);
             font-weight: 700;
             color: rgba(255, 255, 255, 0.8);
           }
@@ -214,7 +214,7 @@ export default function CallControls({
             position: relative;
             width: 44px;
             height: 44px;
-            border-radius: 9999px;
+            border-radius: var(--radius-full);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -230,7 +230,7 @@ export default function CallControls({
             color: #1E1B4B;
           }
           .cc-dock__btn--end {
-            background: #EF4444;
+            background: var(--danger);
             box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
           }
           .cc-badge {
@@ -240,10 +240,10 @@ export default function CallControls({
             min-width: 17px;
             height: 17px;
             padding: 0 4px;
-            border-radius: 9999px;
-            background: #EF4444;
+            border-radius: var(--radius-full);
+            background: var(--danger);
             color: #fff;
-            font-size: 10px;
+            font-size: var(--text-2xs);
             font-weight: 800;
             display: flex;
             align-items: center;
@@ -381,7 +381,7 @@ export default function CallControls({
         }
 
         .cc-col--speaking .cc-icon-box {
-          color: #10B981;
+          color: var(--success);
           animation: ccPulse 1.4s infinite;
         }
         @keyframes ccPulse {
@@ -411,7 +411,7 @@ export default function CallControls({
           width: 48px;
           height: 48px;
           border-radius: 50%;
-          background: #EF4444;
+          background: var(--danger);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -425,21 +425,21 @@ export default function CallControls({
         }
 
         .cc-label {
-          font-size: 11px;
+          font-size: var(--text-2xs);
           font-weight: 500;
           color: rgba(255, 255, 255, 0.7);
           letter-spacing: -0.1px;
           line-height: 1;
         }
         .light .cc-label {
-          color: #64748B;
+          color: var(--text-tertiary);
         }
         .cc-label--end {
           color: rgba(255, 255, 255, 0.85);
           font-weight: 600;
         }
         .light .cc-label--end {
-          color: #EF4444;
+          color: var(--danger);
         }
 
         .cc-badge {
@@ -448,11 +448,11 @@ export default function CallControls({
           right: 0;
           background: var(--brand);
           color: #fff;
-          font-size: 10px;
+          font-size: var(--text-2xs);
           font-weight: 700;
           min-width: 16px;
           height: 16px;
-          border-radius: 99px;
+          border-radius: var(--radius-full);
           padding: 0 4px;
           display: flex;
           align-items: center;

@@ -193,9 +193,9 @@ export default function Home() {
                 navigate('matching', { openSettings: true });
               }
             }}
-            className="shrink-0 h-9 px-3.5 rounded-full text-xs font-bold bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)] inline-flex items-center gap-1.5 active:scale-95 transition-transform"
+            className="chip shrink-0"
           >
-            <SlidersHorizontal size={14} className="text-[var(--primary)]" />
+            <SlidersHorizontal size={16} className="text-primary" />
             <span>{"Filter"}</span>
           </button>
           {isFemale && (
@@ -206,12 +206,9 @@ export default function Home() {
                 setPartnerPref(womenOnly ? 'any' : 'female');
               }}
               aria-pressed={womenOnly}
-              className={`shrink-0 h-9 px-3.5 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 transition-colors ${womenOnly
-                ? 'bg-[var(--brand)] text-white border-[var(--primary)]'
-                : 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
-                }`}
+              className={`chip shrink-0 ${womenOnly ? 'chip--active' : ''}`}
             >
-              <ShieldCheck size={14} />
+              <ShieldCheck size={16} />
               <span>{t('match.pref.womenOnly')}</span>
             </button>
           )}
@@ -223,45 +220,45 @@ export default function Home() {
             once); everyone else idle in the app follows with "Call" (rings them). */}
         <section className="space-y-3" aria-labelledby="lobby-online-title">
           <div className="flex items-center justify-between gap-2">
-            <h2 id="lobby-online-title" className="text-[17px] font-extrabold text-[var(--text-primary)] tracking-tight">
+            <h2 id="lobby-online-title" className="text-md font-bold text-content">
               {"Online now"}
               {lobbyPartners.length > 0 && (
-                <span className="ml-1.5 text-[var(--text-tertiary)] font-bold">{lobbyPartners.length}</span>
+                <span className="ml-1.5 text-content-tertiary font-bold">{lobbyPartners.length}</span>
               )}
             </h2>
             <button
               type="button"
               onClick={refreshLobby}
-              className="w-10 h-10 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] inline-flex items-center justify-center active:scale-95 transition-transform"
+              className="btn-icon border border-border bg-surface"
               aria-label={"Refresh list"}
             >
-              <RefreshCw size={17} className={lobbyRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+              <RefreshCw size={20} className={lobbyRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
             </button>
           </div>
 
           {lobbyPartners.length === 0 ? (
-            <div className="rounded-2xl p-5 bg-[var(--surface)] border border-[var(--border)] text-center space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center mx-auto">
-                <Users size={18} aria-hidden="true" />
+            <div className="empty-state">
+              <div className="empty-state__icon">
+                <Users size={20} aria-hidden="true" />
               </div>
-              <p className="text-sm font-bold text-[var(--text-primary)]">
+              <p className="empty-state__title">
                 {"No one is free right now"}
               </p>
-              <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+              <p className="empty-state__text">
                 {'Tap “Find a partner” and wait a little. We connect you when someone at your level joins. Evenings are the busiest.'}
               </p>
               {/* Yangi foydalanuvchi uchun: bo'sh ro'yxat "ilova ishlamayapti" deb o'qilmasin,
                   birinchi suhbat qanday o'tishini qisqa aytamiz (docs/dizayn/audit.md). */}
               {(stats?.total_sessions || 0) === 0 && (
-                <ol className="text-left text-[13px] text-[var(--text-secondary)] leading-relaxed space-y-1 pt-1 max-w-[280px] mx-auto">
-                  <li><b className="text-[var(--text-primary)]">1.</b> {"Voice only. No camera."}</li>
-                  <li><b className="text-[var(--text-primary)]">2.</b> {"Questions on the screen help you start."}</li>
-                  <li><b className="text-[var(--text-primary)]">3.</b> {"Mistakes are OK. Everyone here is learning."}</li>
+                <ol className="text-left text-sm text-content-secondary leading-relaxed space-y-1 pt-1 max-w-[300px]">
+                  <li><b className="text-content">1.</b> {"Voice only. No camera."}</li>
+                  <li><b className="text-content">2.</b> {"Questions on the screen help you start."}</li>
+                  <li><b className="text-content">3.</b> {"Mistakes are OK. Everyone here is learning."}</li>
                 </ol>
               )}
             </div>
           ) : (
-            <ul className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] divide-y divide-[var(--border)] overflow-hidden">
+            <ul className="rounded-2xl bg-surface border border-border divide-y divide-border overflow-hidden">
               {lobbyPartners.map(({ partner, ready }) => (
                 <LobbyPartnerRow
                   key={partner.id}
@@ -284,7 +281,7 @@ export default function Home() {
       <div className="lobby-cta-dock">
         <button
           type="button"
-          className="lobby-cta-btn"
+          className="btn-primary lobby-cta-btn"
           onClick={() => {
             tapHaptic('heavy');
             if (!isUnlimited && availableMins <= 0) {
@@ -294,7 +291,7 @@ export default function Home() {
             }
           }}
         >
-          <Sparkles size={17} />
+          <Sparkles size={20} />
           <span>{"Find a partner"}</span>
         </button>
       </div>
@@ -317,20 +314,20 @@ export default function Home() {
         isOpen={Boolean(connectingId)}
         dismissible={false}
         label={'Connecting'}
-        className="w-full max-w-xs mx-4 rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 text-center shadow-2xl space-y-2.5"
+        className="max-w-xs text-center space-y-2"
       >
-        <h3 className="text-lg font-extrabold text-[var(--text-primary)]">{"Connecting"}</h3>
-        <p className="text-xs font-medium text-[var(--text-secondary)]">
+        <h3 className="sheet-title">{"Connecting"}</h3>
+        <p className="sheet-desc">
           {'Tip: say “Hi!” first and smile.'}
         </p>
         <div className="flex items-center justify-center gap-1.5 pt-2">
-          <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-bounce" />
+          <span className="w-2 h-2 rounded-full bg-primary animate-bounce" />
           <span
-            className="w-2 h-2 rounded-full bg-[var(--primary)] animate-bounce"
+            className="w-2 h-2 rounded-full bg-primary animate-bounce"
             style={{ animationDelay: '0.15s' }}
           />
           <span
-            className="w-2 h-2 rounded-full bg-[var(--primary)] animate-bounce"
+            className="w-2 h-2 rounded-full bg-primary animate-bounce"
             style={{ animationDelay: '0.3s' }}
           />
         </div>
@@ -342,7 +339,7 @@ export default function Home() {
         onClose={() => setLimitModalOpen(false)}
         label={`Great practice! Today's ${dailyLimit} free minutes are done.`}
       >
-        <div className="w-full max-w-sm rounded-3xl bg-[var(--surface)] border border-[var(--border-strong)] p-6 shadow-[var(--shadow-lg)] animate-in zoom-in-95">
+        <div>
           <DailyLimitPrompt
             dailyLimit={dailyLimit}
             onPremium={() => {
@@ -370,10 +367,10 @@ export default function Home() {
         .lobby-scroll {
           flex: 1;
           overflow-y: auto;
-          padding: 14px 16px calc(154px + env(safe-area-inset-bottom, 0px));
+          padding: var(--space-4) var(--space-4) calc(154px + env(safe-area-inset-bottom, 0px));
           display: flex;
           flex-direction: column;
-          gap: 18px;
+          gap: var(--space-5);
         }
         .lobby-cta-dock {
           position: fixed;
@@ -381,29 +378,15 @@ export default function Home() {
           right: 0;
           bottom: calc(80px + env(safe-area-inset-bottom, 0px));
           z-index: 90;
-          padding: 0 16px;
+          padding: 0 var(--space-4);
           pointer-events: none;
         }
+        /* .btn-primary asosida; faqat joylashuv va suzuvchi qatlam soyasi qo'shiladi. */
         .lobby-cta-btn {
           pointer-events: auto;
-          width: 100%;
           max-width: 440px;
           margin: 0 auto;
-          height: 50px;
-          border-radius: 16px;
-          background: var(--brand);
-          color: #FFFFFF;
-          font-size: 15px;
-          font-weight: 800;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          box-shadow: 0 10px 26px rgba(var(--primary-rgb), 0.34);
-          transition: transform 0.14s var(--ease-out);
-        }
-        .lobby-cta-btn:active {
-          transform: scale(0.98);
+          box-shadow: var(--shadow-md);
         }
       `}</style>
     </div>
