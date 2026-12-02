@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Mic, Phone, Send, Star } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Headphones, Mic, Phone, Send, Star } from 'lucide-react';
 import { BASE_URL } from '../api/client';
 import { getLevelCode } from '../lib/utils';
 
@@ -62,6 +62,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
   }, []);
 
   const [proof, setProof] = useState<LandingProof | null>(null);
+  const sliderRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const ctrl = new AbortController();
     fetch(`${BASE_URL}/public/landing`, { signal: ctrl.signal })
@@ -70,8 +71,15 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
       .catch(() => {});
     return () => ctrl.abort();
   }, []);
-  const reviews = (proof?.reviews ?? []).slice(0, 3);
+  const reviews = (proof?.reviews ?? []).slice(0, 20);
   const rating = proof?.rating.avg && proof.rating.total >= 5 ? proof.rating : null;
+
+  function scrollReviews(dir: -1 | 1) {
+    const el = sliderRef.current;
+    if (!el) return;
+    const step = Math.max(260, Math.round(el.clientWidth * 0.85));
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  }
 
   // Reklama havolasidagi start parametri (masalan src_instagram) botga ham o'tadi, shunda
   // landing orqali kelgan foydalanuvchining manbasi ham saqlanadi.
@@ -147,10 +155,41 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
       </main>
 
       {reviews.length > 0 && (
-        <section aria-label="Learner reviews" className="max-w-5xl w-full mx-auto px-5 sm:px-8 pb-12 pt-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {reviews.map((r) => (
-              <article key={r.name + r.comment.slice(0, 20)} className="p-4 rounded-2xl bg-surface border border-border flex flex-col gap-2">
+        <section aria-label="Learner reviews" className="max-w-5xl w-full mx-auto px-4 sm:px-8 pb-10 pt-2 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-content-secondary">
+              {'Learner reviews'}
+            </h2>
+            {reviews.length > 1 && (
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => scrollReviews(-1)}
+                  aria-label="Previous reviews"
+                  className="w-10 h-10 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content active:scale-95 transition-transform"
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollReviews(1)}
+                  aria-label="Next reviews"
+                  className="w-10 h-10 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content active:scale-95 transition-transform"
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+          <div
+            ref={sliderRef}
+            className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {reviews.map((r, idx) => (
+              <article
+                key={`${idx}-${r.name}-${r.comment.slice(0, 16)}`}
+                className="w-[84%] sm:w-[calc((100%-12px)/2)] md:w-[calc((100%-24px)/3)] shrink-0 snap-start p-4 rounded-2xl bg-surface border border-border flex flex-col gap-2"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 min-w-0">
                     <span className="text-base font-semibold truncate">{r.name}</span>
@@ -163,20 +202,31 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
                     <Star size={12} className="fill-current" aria-hidden="true" />
                   </span>
                 </div>
-                <p className="text-sm text-content-secondary leading-relaxed">{r.comment}</p>
+                <p className="text-sm text-content-secondary leading-relaxed text-pretty">{r.comment}</p>
               </article>
             ))}
           </div>
         </section>
       )}
 
-      <footer className="max-w-5xl w-full mx-auto px-5 sm:px-8 py-5 border-t border-border flex flex-wrap items-center justify-between gap-3 text-sm text-content-secondary">
+      <footer className="max-w-5xl w-full mx-auto px-4 sm:px-8 py-4 border-t border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-content-secondary">
         <span>© {new Date().getFullYear()} Tiloch</span>
-        <div className="flex items-center gap-4">
-          <a href="https://t.me/Shohruz_Isroilov" target="_blank" rel="noopener noreferrer" className="text-content-secondary hover:text-content transition-colors">
-            @Shohruz_Isroilov
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a
+            href="https://t.me/Shohruz_Isroilov"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] inline-flex items-center gap-1.5 text-content-secondary hover:text-content transition-colors"
+          >
+            <Headphones size={16} className="text-accent-cyan shrink-0" aria-hidden="true" />
+            <span>Support: @Shohruz_Isroilov</span>
           </a>
-          <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary">
+          <a
+            href={telegramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] inline-flex items-center font-semibold text-primary"
+          >
             @{BOT_USERNAME}
           </a>
         </div>
