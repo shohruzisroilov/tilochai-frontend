@@ -335,7 +335,7 @@ export default function Profile() {
           </h1>
         </header>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 pt-2 pb-[calc(40px+var(--safe-bottom))] flex flex-col gap-2.5">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] touch-pan-y px-3 pt-2 pb-[calc(104px+var(--safe-bottom))] flex flex-col gap-2.5">
           {recentTalks.length === 0 ? (
             <div className="empty-state mt-4">
               <div className="empty-state__icon">
@@ -360,7 +360,7 @@ export default function Profile() {
               const ratedBad = myScore != null && myScore < 4;
               const friendStatus = s.friendship_status as string | null | undefined;
               return (
-                <article key={s.id} className="rounded-xl bg-surface border border-border p-3.5 flex flex-col gap-3">
+                <article key={s.id} className="shrink-0 rounded-xl bg-surface border border-border p-3.5 flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <Avatar
@@ -495,7 +495,7 @@ export default function Profile() {
           ) : null}
         </header>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 pt-3 pb-[calc(40px+var(--safe-bottom))] flex flex-col gap-3">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] touch-pan-y px-3 pt-3 pb-[calc(104px+var(--safe-bottom))] flex flex-col gap-3">
           {reviewLoading && (
             <div className="text-center py-4 text-content-secondary text-sm">
               {'Loading reviews…'}
