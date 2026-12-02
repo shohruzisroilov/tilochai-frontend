@@ -10,6 +10,12 @@ import { trackEvent } from '../api/endpoints';
 // hech kim ulgurmasdi va qidiruv "hamma band" bilan tugardi (docs/dizayn/audit.md).
 const MATCH_TIMEOUT_MS = 120_000;
 
+let micGrantedInSession = false;
+
+export function markMicPermissionGranted() {
+  micGrantedInSession = true;
+}
+
 function micErrorMessage(err: any) {
   switch (err?.name) {
     case 'NotAllowedError':
@@ -26,21 +32,58 @@ function micErrorMessage(err: any) {
   }
 }
 
+async function queryMicPermissionState(): Promise<PermissionState | null> {
+  try {
+    if (!navigator.permissions?.query) return null;
+    const status = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+    return status.state;
+  } catch {
+    return null;
+  }
+}
+
 export async function ensureMicPermission(): Promise<boolean> {
   warmAudio();
-  try {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      throw Object.assign(new Error('mediaDevices unavailable'), { name: 'UnsupportedError' });
-    }
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    stream.getTracks().forEach((track) => track.stop());
-    return true;
-  } catch (err: any) {
-    console.warn('Microphone error:', err?.name, err?.message);
-    const errMsg = micErrorMessage(err);
+  if (!navigator.mediaDevices?.getUserMedia) {
+    const errMsg = micErrorMessage({ name: 'UnsupportedError' });
     useAppStore.getState().setMicErrorModal({ isOpen: true, errorMsg: errMsg });
     return false;
   }
+
+  const permState = await queryMicPermissionState();
+  if (permState === 'granted') {
+    micGrantedInSession = true;
+    return true;
+  }
+  if (permState === 'denied') {
+    micGrantedInSession = false;
+    useAppStore.getState().setMicErrorModal({ isOpen: true, errorMsg: translate('mic.denied') });
+    return false;
+  }
+  if (micGrantedInSession) {
+    return true;
+  }
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+      micGrantedInSession = true;
+      return true;
+    } catch (err: any) {
+      const transient = err?.name === 'NotReadableError' || err?.name === 'AbortError';
+      if (transient && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 300));
+        continue;
+      }
+      micGrantedInSession = false;
+      console.warn('Microphone error:', err?.name, err?.message);
+      const errMsg = micErrorMessage(err);
+      useAppStore.getState().setMicErrorModal({ isOpen: true, errorMsg: errMsg });
+      return false;
+    }
+  }
+  return false;
 }
 
 export function useMatch() {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Modal from './Modal';
 import useAppStore from '../store/useAppStore';
+import { markMicPermissionGranted } from '../hooks/useMatch';
 import { useT } from '../i18n';
 import { Mic, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { selectionHaptic, tapHaptic, notifyHaptic } from '../utils/haptics';
@@ -29,6 +30,7 @@ export default function MicPermissionModal() {
       }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach((track) => track.stop());
+      markMicPermissionGranted();
 
       notifyHaptic('success');
       setPermissionGranted(true);

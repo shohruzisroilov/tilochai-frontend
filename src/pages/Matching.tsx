@@ -382,7 +382,12 @@ export default function Matching() {
     );
   }
 
+  const micModalOpen = useAppStore((s) => Boolean(s.micErrorModal?.isOpen));
+
   if (!isPrivateRoom && matchingStatus === 'idle') {
+    if (micModalOpen) {
+      return <div className="mt-page"><Styles /></div>;
+    }
     return (
       <div className="mt-page">
         <div className="app-bar app-bar--plain">
