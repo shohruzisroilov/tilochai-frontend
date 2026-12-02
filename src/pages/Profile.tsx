@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getMe, getMyRatings, getMyReview, submitReview, updateMe } from '../api/endpoints';
+import { getAppReviews, getMe, getMyRatings, getMyReview, submitReview, updateMe } from '../api/endpoints';
 import { BASE_URL } from '../api/client';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
@@ -88,6 +88,18 @@ export default function Profile() {
   const [editingBio, setEditingBio] = useState(false);
   const [bioDraft, setBioDraft] = useState('');
   const [savingBio, setSavingBio] = useState(false);
+  // Real app rating for the "4.9 ★ · Read & leave app review" pill (design-reference/8._profile).
+  const [appRating, setAppRating] = useState<{ avg: number; total: number } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getAppReviews(1)
+      .then((d) => {
+        const total = Number(d?.stats?.total || 0);
+        if (!cancelled && total > 0) setAppRating({ avg: Number(d.stats.avg_rating || 0), total });
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   async function saveBio() {
     if (savingBio) return;
@@ -179,7 +191,8 @@ export default function Profile() {
   const ratingsLabel = ratingCount > 0 ? `👍 ${goodCount} · 👎 ${badCount}` : null;
   const totalMinutes = stats.total_minutes || 0;
   const streakCount = stats?.streakCount || user?.streakCount || 0;
-const totalTalks = stats.total_sessions || 0;  const recentTalks = (recentSessions || []).filter((s: any) => s.kind !== 'ai' && s.partner_id).slice(0, 3);
+  const totalTalks = stats.total_sessions || 0;
+  const recentTalks = (recentSessions || []).filter((s: any) => s.kind !== 'ai' && s.partner_id).slice(0, 3);
 
   if (viewMode === 'review') {
     return (
@@ -521,7 +534,7 @@ const totalTalks = stats.total_sessions || 0;  const recentTalks = (recentSessio
           className="w-full min-h-[48px] rounded-full bg-surface-2 border border-border text-content text-base font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-transform shrink-0"
         >
           <Star size={18} className="text-vip fill-[var(--vip-text)]" />
-          <span>{'Read & leave app review'}</span>
+          <span>{appRating ? `${appRating.avg.toFixed(1)} ★ · Read & leave app review` : 'Read & leave app review'}</span>
         </button>
 
         {/* Recent sessions (from the /me payload; AI sessions are gone, skip any leftovers) */}
@@ -533,7 +546,9 @@ const totalTalks = stats.total_sessions || 0;  const recentTalks = (recentSessio
                 <div className="flex items-center gap-3 min-w-0">
                   <Avatar name={s.partner_name || 'Partner'} avatarUrl={s.partner_avatar_url || undefined} size={40} isPremium={Boolean(s.partner_is_premium)} />
                   <div className="flex flex-col min-w-0">
-                    <span className="text-base font-semibold text-content truncate">{s.partner_name || 'Partner'}</span>
+                    <span className="text-base font-semibold text-content truncate">
+                      {s.partner_name || 'Partner'}{s.partner_level ? ` (${t(`level.${s.partner_level}`)})` : ''}
+                    </span>
                     <span className="text-sm text-content-secondary">{sessionDayLabel(s.ended_at || s.started_at)}</span>
                   </div>
                 </div>

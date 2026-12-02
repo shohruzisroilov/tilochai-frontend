@@ -16,6 +16,8 @@ export const getMyRatings = () => api.get('/me/ratings').then((r) => r.data);
 
 // ─── Reviews (ilova haqida sharh) ─────────────────────────────────────────────
 export const getMyReview = () => api.get('/reviews/me').then((r) => r.data);
+// Approved app reviews + stats (avg_rating, total) — Profile and Premium show the real rating.
+export const getAppReviews = (limit = 5) => api.get('/reviews', { params: { limit } }).then((r) => r.data);
 
 export const submitReview = (rating: number, comment: string) =>
   api.post('/reviews', { rating, comment }).then((r) => r.data);

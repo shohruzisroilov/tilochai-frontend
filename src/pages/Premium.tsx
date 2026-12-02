@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import useAppStore from '../store/useAppStore';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 import { getDailyQuota } from '../lib/utils';
-import { trackEvent } from '../api/endpoints';
+import { getAppReviews, trackEvent } from '../api/endpoints';
+import Avatar from '../components/Avatar';
+import { LEVEL_CODES } from '../lib/utils';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import {
   ArrowLeft,
@@ -13,6 +15,7 @@ import {
   Send,
   Zap,
   Infinity as InfinityIcon,
+  Star,
 } from 'lucide-react';
 
 const CARD_NUMBER = '9860190110799466';
@@ -37,6 +40,21 @@ export default function Premium() {
   const AMOUNT_UZS = formatUzs(plan.amount);
   const { user, navigate, screenParams } = useAppStore();
   const [copied, setCopied] = useState(false);
+  // Real app rating + one real learner review (design-reference/10._premium_paywall).
+  // Only approved reviews with a comment and 4-5 stars are shown; nothing is invented.
+  const [reviews, setReviews] = useState<{ avg: number; total: number; top: any | null } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getAppReviews(10)
+      .then((d) => {
+        const total = Number(d?.stats?.total || 0);
+        if (cancelled || total === 0) return;
+        const top = (d?.reviews || []).find((r: any) => Number(r.rating) >= 4 && r.comment?.trim()) || null;
+        setReviews({ avg: Number(d.stats.avg_rating || 0), total, top });
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   const back = () => navigate(screenParams?.from || 'home');
   useTelegramBackButton(back);
@@ -92,6 +110,12 @@ export default function Premium() {
           <ArrowLeft size={20} />
         </button>
         <h1 className="prem-topbar-title flex-1">{'Tiloch VIP'}</h1>
+        {reviews && (
+          <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface border border-vip-border text-vip text-xs font-semibold tabular-nums shrink-0">
+            <Star size={14} className="fill-[var(--vip-text)]" aria-hidden="true" />
+            {`${reviews.avg.toFixed(1)} · ${reviews.total}`}
+          </span>
+        )}
       </div>
 
       <div className="prem-scroll">
@@ -180,6 +204,21 @@ export default function Premium() {
             </p>
           </div>
         </section>
+
+        {/* One real learner review */}
+        {reviews?.top && (
+          <article className="rounded-xl bg-surface border border-border p-4 flex flex-col gap-1.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <Avatar name={reviews.top.display_name || 'Learner'} avatarUrl={reviews.top.avatar_url || undefined} size={28} />
+              <span className="text-sm font-semibold text-content truncate">
+                {reviews.top.display_name || 'Learner'}
+                {reviews.top.level && LEVEL_CODES[reviews.top.level] ? ` · ${LEVEL_CODES[reviews.top.level]}` : ''}
+              </span>
+              <span className="text-xs font-semibold text-vip shrink-0">{`${Number(reviews.top.rating).toFixed(1)} ★`}</span>
+            </div>
+            <p className="text-sm text-content-secondary">{`“${reviews.top.comment.trim()}”`}</p>
+          </article>
+        )}
       </div>
 
       {/* Footer CTA */}
