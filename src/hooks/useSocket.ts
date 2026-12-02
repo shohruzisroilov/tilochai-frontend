@@ -93,7 +93,8 @@ function attachListeners(sock: Socket) {
   });
 
   sock.on('speaking_topic_changed', ({ topic_id, part, question_index }) => {
-    useAppStore.getState().setSpeakingState(topic_id, part, question_index);
+    useAppStore.getState().setSpeakingState(topic_id, part, question_index, true);
+    tapHaptic('light');
   });
 
   let partnerTypingTimer: ReturnType<typeof setTimeout> | null = null;

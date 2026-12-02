@@ -10,7 +10,9 @@ import ChatOverlay from '../components/ChatOverlay';
 import EndSessionSheet from '../components/EndSessionSheet';
 import ReportSheet from '../components/ReportSheet';
 import Avatar from '../components/Avatar';
+import Modal from '../components/Modal';
 import SpeakingQuestions from '../components/SpeakingQuestions';
+import { findTopic } from '../constants/speakingTopics';
 import { useT } from '../i18n';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 import { playCallEndSound, playPartnerJoinedSound, stopAllCallLoops } from '../utils/audio';
@@ -18,6 +20,8 @@ import { getDailyQuota } from '../lib/utils';
 import {
   AlertCircle,
   AlertTriangle,
+  Bell,
+  ChevronRight,
   X,
   Clock,
   Volume2,
@@ -419,6 +423,11 @@ export default function Chat() {
     clearSession, setMatchingStatus, setAppError,
     partnerConnected,
     user,
+    speakingTopicId,
+    speakingPart,
+    speakingQuestionIndex,
+    partnerSharedPending,
+    clearPartnerSharedPending,
   } = useAppStore(
     useShallow((s) => ({
       session: s.session,
@@ -435,6 +444,11 @@ export default function Chat() {
       setAppError: s.setAppError,
       partnerConnected: s.partnerConnected,
       user: s.user,
+      speakingTopicId: s.speakingTopicId,
+      speakingPart: s.speakingPart,
+      speakingQuestionIndex: s.speakingQuestionIndex,
+      partnerSharedPending: s.partnerSharedPending,
+      clearPartnerSharedPending: s.clearPartnerSharedPending,
     }))
   );
   const { joinSession, sendMessage, sendTyping } = useSocket();
@@ -450,6 +464,7 @@ export default function Chat() {
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
   const [speakingDetail, setSpeakingDetail] = useState(false);
   const [closeDetailTick, setCloseDetailTick] = useState(0);
+  const [sharedSheetOpen, setSharedSheetOpen] = useState(false);
   const [liveKitError, setLiveKitError] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [isReconnecting, setIsReconnecting] = useState(false);
@@ -658,6 +673,9 @@ export default function Chat() {
       : t('gender.male')
     : null;
 
+  const sharedVideoTopic =
+    speakingTopicId ? findTopic(speakingPart || 1, speakingTopicId) : null;
+
   return (
     <div className="call-screen">
 
@@ -800,6 +818,32 @@ export default function Chat() {
         </div>
       )}
 
+      {/* Video mode floating banner when partner shares a topic */}
+      {camOn && hasVideoTrack && partnerSharedPending && sharedVideoTopic && (
+        <div className="px-3 pb-2 z-20 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              tapHaptic('light');
+              clearPartnerSharedPending();
+              setSharedSheetOpen(true);
+            }}
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-surface/95 border border-primary text-primary text-sm font-bold flex items-center justify-between gap-2 shadow-lg"
+          >
+            <span className="inline-flex items-center gap-2 min-w-0">
+              <Bell size={16} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {`${session?.partnerName || 'Partner'} shared: ${sharedVideoTopic.title}`}
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-0.5 shrink-0 text-xs font-bold">
+              {'Open'}
+              <ChevronRight size={15} aria-hidden="true" />
+            </span>
+          </button>
+        </div>
+      )}
+
       {/* ── Middle: partner header + random question + IELTS part cards ── */}
       {(!camOn || !hasVideoTrack) && (
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 pb-[calc(116px+var(--safe-bottom))] z-10">
@@ -923,6 +967,64 @@ export default function Chat() {
           isEnding={ending}
         />
       )}
+
+      {/* Shared topic sheet for video mode */}
+      <Modal
+        isOpen={sharedSheetOpen && Boolean(sharedVideoTopic)}
+        onClose={() => setSharedSheetOpen(false)}
+        label={sharedVideoTopic?.title || 'Shared topic'}
+        variant="sheet"
+        className="gap-3"
+      >
+        {sharedVideoTopic && (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="text-xs font-semibold text-accent-cyan">
+                  {`Part ${speakingPart || 1} · Shared by ${session?.partnerName || 'Partner'}`}
+                </span>
+                <h3 className="text-lg font-bold text-content truncate">{sharedVideoTopic.title}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSharedSheetOpen(false)}
+                className="w-10 h-10 rounded-full bg-surface-2 border border-border flex items-center justify-center text-content-secondary shrink-0"
+                aria-label={'Close'}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            {speakingPart === 2 ? (
+              <div className="flex flex-col gap-2 rounded-xl bg-surface-2 border border-border p-3.5">
+                <p className="text-sm text-content leading-relaxed">{sharedVideoTopic.cue}</p>
+                {Array.isArray(sharedVideoTopic.bullets) && sharedVideoTopic.bullets.length > 0 && (
+                  <ul className="flex flex-col gap-1 text-sm text-content-secondary pt-1">
+                    {sharedVideoTopic.bullets.map((b: string, i: number) => (
+                      <li key={i}>{`• ${b}`}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                {(sharedVideoTopic.questions || []).map((qs: string, idx: number) => (
+                  <div
+                    key={idx}
+                    className={`px-3 py-2 rounded-lg text-sm leading-snug ${
+                      speakingQuestionIndex === idx
+                        ? 'bg-primary-subtle border border-primary/40 text-content font-semibold'
+                        : 'bg-surface-2 text-content-secondary'
+                    }`}
+                  >
+                    {`${idx + 1}. ${qs}`}
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </Modal>
 
       <style>{`
         .call-screen {

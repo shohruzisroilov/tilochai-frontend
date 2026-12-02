@@ -65,7 +65,10 @@ export default function SpeakingQuestions({
     speakingTopicId,
     speakingPart,
     speakingQuestionIndex,
+    speakingShareTick,
+    partnerSharedPending,
     setSpeakingState,
+    clearPartnerSharedPending,
     savedQuestions,
     toggleSavedQuestion,
   } = useAppStore();
@@ -76,8 +79,8 @@ export default function SpeakingQuestions({
   const [browsePart, setBrowsePart] = useState(speakingPart || 1);
   const [expandedId, setExpandedId] = useState<string>(() => PART1[0]?.id || 'accommodation');
   const [query, setQuery] = useState('');
-  const [pendingPartnerChange, setPendingPartnerChange] = useState(false);
   const [justSharedKey, setJustSharedKey] = useState<string | null>(null);
+  const [scrollTargetTick, setScrollTargetTick] = useState(0);
 
   // Today's featured question (aligned with PART1[0] so tapping opens the matching topic)
   const [featured, setFeatured] = useState(() => {
@@ -91,10 +94,6 @@ export default function SpeakingQuestions({
     };
   });
 
-  const viewRef = useRef(view);
-  viewRef.current = view;
-  const localActionRef = useRef(false);
-  const mountedRef = useRef(false);
   const shareBadgeTimerRef = useRef<number | null>(null);
 
   const [prepTimeLeft, setPrepTimeLeft] = useState(60);
@@ -102,21 +101,28 @@ export default function SpeakingQuestions({
   const timerRef = useRef<any>(null);
 
   useEffect(() => {
-    if (!mountedRef.current) {
-      mountedRef.current = true;
-      return;
-    }
-    if (localActionRef.current) {
-      localActionRef.current = false;
-      return;
-    }
-    if (!speakingTopicId) return;
-    if (viewRef.current === 'parts') {
+    if (!speakingShareTick || !speakingTopicId) return;
+    if (view === 'parts') {
       setBrowsePart(speakingPart || 1);
       setExpandedId(speakingTopicId);
     }
-    setPendingPartnerChange(true);
-  }, [speakingTopicId, speakingPart, speakingQuestionIndex]);
+  }, [speakingShareTick, speakingTopicId, speakingPart, view]);
+
+  useEffect(() => {
+    if (scrollTargetTick === 0 || view !== 'topics' || !expandedId) return;
+    const timer = window.setTimeout(() => {
+      const qSelector =
+        browsePart !== 2
+          ? `[data-sq-question="${browsePart}:${expandedId}:${speakingQuestionIndex}"]`
+          : null;
+      const tSelector = `[data-sq-topic="${browsePart}:${expandedId}"]`;
+      const target = (qSelector && document.querySelector(qSelector)) || document.querySelector(tSelector);
+      if (target && typeof (target as HTMLElement).scrollIntoView === 'function') {
+        (target as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [scrollTargetTick, view, browsePart, expandedId, speakingQuestionIndex]);
 
   useEffect(() => {
     if (prepTimeLeft === 0 && timerRunning) {
@@ -173,8 +179,7 @@ export default function SpeakingQuestions({
   if (!session) return null;
 
   const applySelection = (topicId: string, part: number, qIdx: number, flashKey?: string) => {
-    localActionRef.current = true;
-    setSpeakingState(topicId, part, qIdx);
+    setSpeakingState(topicId, part, qIdx, false);
     if (session?.id) {
       changeSpeakingTopic(session.id, topicId, part, qIdx);
     }
@@ -187,12 +192,13 @@ export default function SpeakingQuestions({
 
   const viewPartnerChange = () => {
     tapHaptic('light');
-    setPendingPartnerChange(false);
+    clearPartnerSharedPending();
     const p = speakingPart || 1;
     setBrowsePart(p);
     setExpandedId(speakingTopicId || topicsForPart(p)[0]?.id || '');
     setQuery('');
     setView('topics');
+    setScrollTargetTick((n) => n + 1);
   };
 
   const openPart = (part: number) => {
@@ -270,7 +276,7 @@ export default function SpeakingQuestions({
 
   const handleSelectFeatured = () => {
     selectionHaptic();
-    setPendingPartnerChange(false);
+    clearPartnerSharedPending();
     setBrowsePart(featured.part);
     setExpandedId(featured.topicId);
     applySelection(featured.topicId, featured.part, featured.index, `topic:${featured.part}:${featured.topicId}`);
@@ -279,12 +285,20 @@ export default function SpeakingQuestions({
 
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const syncedLabel = partnerName ? `Synced with ${partnerName}` : 'Synced with partner';
-  const sharedTopic = pendingPartnerChange && speakingTopicId ? findTopic(speakingPart || 1, speakingTopicId) : null;
+  const sharedTopic = partnerSharedPending && speakingTopicId ? findTopic(speakingPart || 1, speakingTopicId) : null;
 
-  const partnerBanner = pendingPartnerChange ? (
+  const partnerBanner = partnerSharedPending ? (
     <button type="button" className="sq-banner" onClick={viewPartnerChange}>
-      <Bell size={16} aria-hidden="true" />
-      <span>{sharedTopic?.title ? `${partnerName || 'Partner'} shared: ${sharedTopic.title}` : t('sq.partnerPicked')}</span>
+      <span className="inline-flex items-center gap-2 min-w-0">
+        <Bell size={16} className="shrink-0" aria-hidden="true" />
+        <span className="truncate">
+          {sharedTopic?.title ? `${partnerName || 'Partner'} shared: ${sharedTopic.title}` : t('sq.partnerPicked')}
+        </span>
+      </span>
+      <span className="inline-flex items-center gap-0.5 shrink-0 text-xs font-bold">
+        {'Open'}
+        <ChevronRight size={15} aria-hidden="true" />
+      </span>
     </button>
   ) : null;
 
@@ -590,6 +604,7 @@ export default function SpeakingQuestions({
               return (
                 <article
                   key={tp.id}
+                  data-sq-topic={`2:${tp.id}`}
                   className="rounded-xl bg-surface border border-primary p-4 flex flex-col gap-3"
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -669,6 +684,7 @@ export default function SpeakingQuestions({
             return (
               <article
                 key={tp.id}
+                data-sq-topic={`${browsePart}:${tp.id}`}
                 className="rounded-xl bg-surface border border-primary p-4 flex flex-col gap-3"
               >
                 <div className="flex items-center justify-between gap-2">
@@ -692,8 +708,9 @@ export default function SpeakingQuestions({
                     return (
                       <div
                         key={idx}
+                        data-sq-question={`${browsePart}:${tp.id}:${idx}`}
                         className={`flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg transition-colors ${
-                          activeQ ? 'bg-primary-subtle' : ''
+                          activeQ ? 'bg-primary-subtle border border-primary/40' : ''
                         }`}
                       >
                         <button
@@ -862,12 +879,18 @@ const css = `
   .sq-card__arrow { color: var(--text-secondary); flex-shrink: 0; }
 
   .sq-banner {
+    position: sticky;
+    top: 8px;
+    z-index: 20;
     width: 100%;
-    display: flex; align-items: center; justify-content: center; gap: var(--space-1-5);
-    min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-md);
-    background: var(--primary-subtle);
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+    min-height: 44px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--primary);
+    box-shadow: var(--shadow-md);
     color: var(--primary);
     font-size: var(--text-sm); font-weight: var(--weight-bold);
+    text-align: left;
     animation: fadeIn 0.2s ease both;
     transition: transform var(--t);
   }

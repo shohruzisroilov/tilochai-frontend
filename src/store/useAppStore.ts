@@ -134,6 +134,8 @@ export interface AppState {
   speakingTopicId: string;
   speakingPart: number;
   speakingQuestionIndex: number;
+  speakingShareTick: number;
+  partnerSharedPending: boolean;
   savedQuestions: any[];
   setSavedQuestions: (items: any[]) => void;
   toggleSavedQuestion: (item: any) => void;
@@ -145,7 +147,8 @@ export interface AppState {
   setPartnerConnected: (connected: boolean) => void;
   setCallActive: (active: boolean) => void;
   setLivekitCredentials: (token: string | null, url: string | null) => void;
-  setSpeakingState: (topicId: string, part: number, index: number) => void;
+  setSpeakingState: (topicId: string, part: number, index: number, fromPartner?: boolean) => void;
+  clearPartnerSharedPending: () => void;
   clearSession: () => void;
   resetSessionState: () => void;
 }
@@ -228,6 +231,8 @@ const useAppStore = create<AppState>((set) => ({
   speakingTopicId: '',
   speakingPart: 1,
   speakingQuestionIndex: 0,
+  speakingShareTick: 0,
+  partnerSharedPending: false,
 
   savedQuestions: loadSaved(),
   setSavedQuestions: (items) => {
@@ -253,12 +258,15 @@ const useAppStore = create<AppState>((set) => ({
   setPartnerConnected: (partnerConnected) => set({ partnerConnected }),
   setCallActive: (isCallActive) => set({ isCallActive }),
   setLivekitCredentials: (livekitToken, livekitUrl) => set({ livekitToken, livekitUrl }),
-  setSpeakingState: (topicId, part, index) =>
-    set({
+  setSpeakingState: (topicId, part, index, fromPartner = false) =>
+    set((state) => ({
       speakingTopicId: topicId,
       speakingPart: part,
       speakingQuestionIndex: index,
-    }),
+      speakingShareTick: fromPartner ? state.speakingShareTick + 1 : state.speakingShareTick,
+      partnerSharedPending: fromPartner ? true : false,
+    })),
+  clearPartnerSharedPending: () => set({ partnerSharedPending: false }),
 
   clearSession: () =>
     set({
@@ -272,6 +280,8 @@ const useAppStore = create<AppState>((set) => ({
       speakingTopicId: '',
       speakingPart: 1,
       speakingQuestionIndex: 0,
+      speakingShareTick: 0,
+      partnerSharedPending: false,
     }),
 
   resetSessionState: () => {
@@ -293,6 +303,8 @@ const useAppStore = create<AppState>((set) => ({
       speakingTopicId: '',
       speakingPart: 1,
       speakingQuestionIndex: 0,
+      speakingShareTick: 0,
+      partnerSharedPending: false,
       matchingStatus: 'idle',
       waitingCount: 0,
       partnerPref: 'any',
