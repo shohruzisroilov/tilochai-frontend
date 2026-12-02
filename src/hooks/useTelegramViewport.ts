@@ -46,22 +46,34 @@ export function useTelegramViewport() {
 
     const syncViewport = () => {
       const vv = window.visualViewport;
-      const visibleHeight = vv ? Math.round(vv.height) : window.innerHeight;
+      const vvHeight = vv ? Math.round(vv.height) : window.innerHeight;
       const offsetTop = vv ? Math.round(vv.offsetTop) : 0;
       const textFocused = isTextFieldFocused();
 
       // Orientatsiya yoki oyna kengligi o'zgarsa (portrait <-> landscape / desktop resize),
       // eski balandlikni qayta hisoblaymiz, aks holda landscape rejim klaviatura deb o'ylanadi.
-      if (window.innerWidth !== lastWidth || !textFocused || visibleHeight > baseHeight) {
+      if (window.innerWidth !== lastWidth || !textFocused || vvHeight > baseHeight) {
         lastWidth = window.innerWidth;
-        baseHeight = Math.max(window.innerHeight, visibleHeight);
+        baseHeight = Math.max(window.innerHeight, vvHeight);
       }
 
-      const vvDelta = vv ? Math.max(0, window.innerHeight - visibleHeight - offsetTop) : 0;
-      const baseDelta = Math.max(0, baseHeight - visibleHeight - offsetTop);
+      const vvDelta = vv ? Math.max(0, window.innerHeight - vvHeight - offsetTop) : 0;
+      const baseDelta = Math.max(0, baseHeight - vvHeight - offsetTop);
       const keyboardInset = vvDelta > 40 ? vvDelta : textFocused ? baseDelta : 0;
       const isKeyboardOpen =
         vvDelta >= KEYBOARD_THRESHOLD_PX || (textFocused && keyboardInset > 40);
+
+      // On iOS Telegram WebView, visualViewport.height can exceed window.innerHeight /
+      // tg.viewportStableHeight, making 100% containers taller than the visible area
+      // and preventing inner scroll containers from scrolling.
+      const tgStable = Number(tg?.viewportStableHeight || 0);
+      const visibleHeight = isKeyboardOpen
+        ? vvHeight
+        : Math.min(
+            window.innerHeight || vvHeight,
+            vvHeight,
+            tgStable > 100 ? Math.round(tgStable) : Infinity
+          );
 
       root.style.setProperty('--visual-vh', `${visibleHeight}px`);
       root.style.setProperty('--visual-top', `${offsetTop}px`);

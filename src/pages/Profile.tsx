@@ -995,8 +995,9 @@ export default function Profile() {
           min-height: 0;
           overflow-y: auto;
           -webkit-overflow-scrolling: touch;
+          touch-action: pan-y;
           overscroll-behavior-y: contain;
-          padding: calc(var(--space-3) + var(--safe-top)) var(--space-3) calc(96px + var(--safe-bottom));
+          padding: calc(var(--space-3) + var(--safe-top)) var(--space-3) calc(104px + var(--safe-bottom));
           display: flex; flex-direction: column; gap: var(--space-3);
         }
         /* Avatar halqasi: bitta brend chizig'i, nur va gradientsiz. */
