@@ -81,7 +81,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
     : `https://t.me/${BOT_USERNAME}`;
 
   return (
-    <div className="min-h-[100dvh] w-full overflow-y-auto bg-bg text-content flex flex-col justify-between">
+    <div className="public-landing min-h-[100dvh] w-full overflow-y-auto bg-bg text-content flex flex-col justify-between">
       <header className="max-w-5xl w-full mx-auto px-4 sm:px-8 py-5 sm:py-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 sm:gap-3 select-none">
           <TilochBadge />
@@ -91,15 +91,15 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
           href={telegramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 min-h-[44px] px-4 sm:px-5 rounded-full bg-brand text-on-brand font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 active:scale-[0.98] transition-transform"
+          className="shrink-0 min-h-[44px] px-4 sm:px-5 rounded-full bg-brand text-on-brand font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap active:scale-[0.98] transition-transform"
         >
           <Send size={18} aria-hidden="true" />
           <span>Open @{BOT_USERNAME}</span>
         </a>
       </header>
 
-      <main className="max-w-5xl w-full mx-auto px-5 sm:px-8 py-6 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-center">
-        <div className="flex flex-col gap-5">
+      <main className="max-w-5xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-10 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
+        <div className="flex flex-col gap-5 min-w-0">
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-balance">{c.title}</h1>
           <p className="text-base sm:text-lg text-content-secondary leading-relaxed text-pretty">{c.sub}</p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -107,7 +107,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
               href={telegramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[48px] px-6 rounded-full bg-success-strong text-on-brand font-semibold text-base inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+              className="min-h-[48px] px-6 rounded-full bg-success-strong text-on-brand font-semibold text-base inline-flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] transition-transform"
             >
               <Phone size={20} aria-hidden="true" />
               <span>{c.cta}</span>
@@ -126,18 +126,18 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
           )}
         </div>
 
-        <div className="rounded-2xl bg-gradient-to-br from-primary-subtle to-surface border border-border p-6 flex flex-col gap-5" aria-hidden="true">
-          <div className="flex items-center justify-between gap-2">
+        <div className="rounded-2xl bg-gradient-to-br from-primary-subtle to-surface border border-border p-5 sm:p-6 flex flex-col gap-5 min-w-0" aria-hidden="true">
+          <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <span className="w-12 h-12 rounded-full bg-surface-2 border border-border flex items-center justify-center text-primary shrink-0">
                 <Mic size={22} />
               </span>
               <div className="flex flex-col min-w-0">
-                <span className="text-base font-semibold truncate">{c.previewName}</span>
-                <span className="text-sm text-success">{c.previewStatus}</span>
+                <span className="text-sm sm:text-base font-semibold leading-snug">{c.previewName}</span>
+                <span className="text-sm text-success whitespace-nowrap">{c.previewStatus}</span>
               </div>
             </div>
-            <span className="shrink-0 px-3 py-1 rounded-full bg-success-soft text-success text-xs font-semibold tabular-nums">04:28</span>
+            <span className="shrink-0 px-3 py-1 rounded-full bg-success-soft text-success text-xs font-semibold tabular-nums whitespace-nowrap">04:28</span>
           </div>
           <div className="rounded-xl bg-surface border border-border p-4 flex flex-col gap-1">
             <span className="text-xs font-semibold uppercase tracking-wide text-accent-cyan">{c.previewLabel}</span>

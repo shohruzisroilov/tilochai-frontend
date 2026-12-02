@@ -332,8 +332,12 @@ body {
 
 /* Ekranlar (h-full / flex:1) aloqa banneri chiqqanda qolgan joyga sig'ishi uchun:
    flex elementining standart min-height:auto si ularni kichrayishga qo'ymaydi. */
-#root > * {
+#root > *:not(.public-landing) {
   min-height: 0;
+}
+#root > .public-landing {
+  min-height: 100dvh;
+  flex: 1 0 auto;
 }
 
 button,
@@ -897,11 +901,17 @@ h3 {
   #root {
     align-items: center;
   }
-  #root > * {
+  #root > *:not(.public-landing) {
     width: 100%;
     max-width: 540px;
     border-left: 1px solid var(--border);
     border-right: 1px solid var(--border);
+  }
+  #root > .public-landing {
+    width: 100%;
+    max-width: none;
+    border-left: none;
+    border-right: none;
   }
   #root > .toast-bar,
   #root > [role="alert"],
