@@ -212,7 +212,7 @@ export default function SessionEnd() {
               <p className="text-sm text-content-secondary leading-relaxed max-w-[320px]">
                 {reason === 'partner_left'
                   ? t('se.partnerLeftDesc', { name: partnerName })
-                  : `Great practice with ${partnerName}${session?.partnerLevel ? ` (${t(`level.${session.partnerLevel}`)})` : ''}`}
+                  : `Awesome talk with ${partnerName}${session?.partnerLevel ? ` (${t(`level.${session.partnerLevel}`)})` : ''}! Every call makes you better.`}
               </p>
             )}
           </div>
@@ -257,7 +257,7 @@ export default function SessionEnd() {
                 ? ratingError
                 : submitted
                 ? t('se.thanks')
-                : 'Your rating keeps matches fair for everyone'}
+                : 'Your feedback helps everyone find great partners'}
             </p>
           </div>
           {/* A tap rates at once (no separate Send step), as in the mockup. */}

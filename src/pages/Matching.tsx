@@ -391,7 +391,7 @@ export default function Matching() {
           <div className="space-y-1.5 text-center">
             <h2 className="text-lg font-bold text-content">{"Microphone required"}</h2>
             <p className="text-sm text-content-secondary max-w-[280px] mx-auto leading-relaxed">
-              {"Allow microphone access to start a 1-on-1 speaking call."}
+              {"Allow microphone access so your speaking partner can hear you."}
             </p>
           </div>
           <button type="button" className="btn-primary" onClick={() => startSearch()}>
@@ -445,10 +445,10 @@ export default function Matching() {
           </h1>
           <p className="text-sm text-content-secondary max-w-[280px] leading-relaxed">
             {isFriendRoom
-              ? 'The call starts when they tap Answer.'
+              ? 'The call starts as soon as they tap Answer.'
               : isPrivateRoom
               ? 'The call starts when your friend joins.'
-              : 'Keep your microphone ready.'}
+              : 'Mistakes are OK! Just say "Hi!" when they join.'}
           </p>
         </div>
 

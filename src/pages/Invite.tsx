@@ -133,16 +133,16 @@ export default function Invite() {
           <div className="w-12 h-12 rounded-full bg-primary-subtle text-primary flex items-center justify-center">
             <Gift size={24} />
           </div>
-          <p className="text-2xl font-bold text-content tracking-tight">{"Give +15m, get +15m"}</p>
+          <p className="text-2xl font-bold text-content tracking-tight">{"Get +15 free minutes each!"}</p>
           <p className="text-sm text-content-secondary max-w-[300px] leading-relaxed">{t('im.subtitle')}</p>
         </section>
 
         {/* How it works — 3 micro-steps */}
         <section className="grid grid-cols-3 gap-2" aria-label={"How it works"}>
           {([
-            ['1', 'Share link', 'In Telegram', 'bg-primary-subtle text-primary'],
-            ['2', 'Friend joins', 'Opens the bot', 'bg-surface-2 text-accent-cyan'],
-            ['3', 'Get +15m', 'For both of you', 'bg-success-soft text-success'],
+            ['1', 'Share link', 'Send to a friend', 'bg-primary-subtle text-primary'],
+            ['2', 'Friend joins', 'Opens Tiloch bot', 'bg-surface-2 text-accent-cyan'],
+            ['3', 'Get +15m', 'Added for both!', 'bg-success-soft text-success'],
           ] as const).map(([n, title, sub, tone]) => (
             <div key={n} className="rounded-lg bg-surface border border-border px-2 py-3 flex flex-col items-center text-center gap-1">
               <span className={`w-7 h-7 rounded-full text-sm font-semibold flex items-center justify-center ${tone}`}>{n}</span>

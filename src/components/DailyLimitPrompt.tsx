@@ -28,9 +28,9 @@ export default function DailyLimitPrompt({
       </div>
 
       <div className="dlp__copy">
-        <h2 className="dlp__title">{`Great practice! Today's ${dailyLimit} free minutes are done.`}</h2>
+        <h2 className="dlp__title">{`Awesome job! You finished today's ${dailyLimit} free minutes.`}</h2>
         <p className="dlp__desc">
-          {'Don’t stop now. Get Tiloch VIP for unlimited talks, or invite a friend and you both get +15 minutes.'}
+          {'Keep your streak alive! Go unlimited with Tiloch VIP, or invite a friend to get +15 free minutes each.'}
         </p>
       </div>
 

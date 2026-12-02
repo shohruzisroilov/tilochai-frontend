@@ -546,7 +546,7 @@ export default function Profile() {
                   }}
                   enterKeyHint="done"
                   aria-label={'My English speaking goal'}
-                  placeholder={'IELTS 6.5, daily practice…'}
+                  placeholder={'e.g. Practice daily, reach B2, pass IELTS 6.5…'}
                   className="input-base !min-h-[44px] !py-1.5 !px-3 !rounded-lg !border-primary"
                   autoFocus
                 />
@@ -643,7 +643,7 @@ export default function Profile() {
               <span className="text-sm text-content-secondary truncate">
                 {isPremium
                   ? premiumUntil ? `Active until ${premiumUntil}` : 'Active'
-                  : 'Unlimited calls · From 26,000 UZS/mo'}
+                  : 'Unlimited calls & filters · From 26,000 UZS/mo'}
               </span>
             </div>
           </div>
@@ -672,7 +672,7 @@ export default function Profile() {
           className="w-full min-h-[48px] rounded-full bg-surface-2 border border-border text-content text-base font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-transform shrink-0"
         >
           <Star size={18} className="text-vip fill-[var(--vip-text)]" aria-hidden="true" />
-          <span className="tabular-nums">{appRating ? `${appRating.avg.toFixed(1)} ★ · Read & leave app review` : 'Read & leave app review'}</span>
+          <span className="tabular-nums">{appRating ? `${appRating.avg.toFixed(1)} ★ · Read & write a review` : 'Read or write a review'}</span>
         </button>
 
         {/* Recent talks (from the /me payload; AI sessions are gone, skip any leftovers) */}

@@ -10,14 +10,14 @@ const ONBOARDING_DRAFT_KEY = 'tiloch.onboardingDraft';
 
 const LEVELS = [1, 2, 3, 4, 5, 6];
 
-// Mockup 1._onboarding: daraja tavsiflari.
+// Mockup 1._onboarding: daraja tavsiflari — beginner ham o'zini darrov topsin.
 const LEVEL_DESC: Record<number, string> = {
-  1: 'Simple greetings and basic daily phrases.',
-  2: 'Short conversations on familiar routines.',
-  3: 'Handle travel, work, and IELTS Band 5.5–6.0.',
-  4: 'Fluency on abstract topics · Band 6.5–7.0.',
-  5: 'Natural idioms and complex arguments · Band 7.5+.',
-  6: 'Near-native precision and effortless debate.',
+  1: 'Just starting out. Simple words, greetings, and slow practice.',
+  2: 'Short everyday talks about life, family, and hobbies.',
+  3: 'Talk about travel, work, and daily life · IELTS 5.5–6.0.',
+  4: 'Comfortable talks on most topics · IELTS 6.5–7.0.',
+  5: 'Fluent speaking with natural idioms · IELTS 7.5+.',
+  6: 'Effortless, near-native speaking and deep debates.',
 };
 
 type Gender = 'male' | 'female';
@@ -173,7 +173,7 @@ export default function Onboarding() {
                 {t('ob.chooseLevel')}
               </h1>
               <p className="text-base text-content-secondary text-pretty">
-                {'Pick your level so we match you with the right partners.'}
+                {'Mistakes are 100% OK — we match you with friendly learners at your level.'}
               </p>
             </div>
 
@@ -222,10 +222,10 @@ export default function Onboarding() {
             <StepHeader step={2} onBack={() => { tapHaptic('light'); setStep(1); }} />
             <div className="flex flex-col gap-2 animate-in fade-in duration-200">
               <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight leading-tight text-content text-balance">
-                {'Gender & match preference'}
+                {'Almost ready to talk!'}
               </h1>
               <p className="text-base text-content-secondary text-pretty">
-                {'Shown on your profile so you can filter speaking partners comfortably.'}
+                {'Choose your gender and who you feel most comfortable speaking with.'}
               </p>
             </div>
 
@@ -273,8 +273,8 @@ export default function Onboarding() {
                 <span className="text-xs font-semibold text-primary">{'Change anytime'}</span>
               </div>
               {([
-                { v: 'any' as const, Icon: Users, title: 'Any gender', sub: 'Fastest matching with all learners' },
-                { v: 'same' as const, Icon: ShieldCheck, title: 'Same gender only', sub: 'Match only with the same gender' },
+                { v: 'any' as const, Icon: Users, title: 'Any gender', sub: 'Fastest match with all learners at your level' },
+                { v: 'same' as const, Icon: ShieldCheck, title: 'Same gender only', sub: 'Talk only with people of the same gender' },
               ]).map(({ v, Icon, title, sub }) => {
                 const active = matchPref === v;
                 const locked = v === 'same' && !isPremium;

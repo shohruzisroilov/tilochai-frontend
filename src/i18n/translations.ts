@@ -41,12 +41,12 @@ export const TRANSLATIONS: Record<string, string> = {
     'ob.saving': 'Saving…',
     'ob.error': 'Could not save. Try again.',
     'ob.chooseLevel': 'What is your English level?',
-    'ob.level1.sub': 'I know some words',
-    'ob.level2.sub': 'I can say simple things',
-    'ob.level3.sub': 'I can talk about my day',
-    'ob.level4.sub': 'I can talk about most things',
-    'ob.level5.sub': 'I speak easily',
-    'ob.level6.sub': 'I speak like a native',
+    'ob.level1.sub': 'I know basic words (just starting)',
+    'ob.level2.sub': 'I can say short, simple sentences',
+    'ob.level3.sub': 'I can talk about my daily life',
+    'ob.level4.sub': 'I can share ideas on many topics',
+    'ob.level5.sub': 'I speak smoothly and clearly',
+    'ob.level6.sub': 'I speak almost like a native',
 
     // bottom navigation
     'nav.invite': 'Invite',
@@ -55,16 +55,16 @@ export const TRANSLATIONS: Record<string, string> = {
     // leaderboard
     'lb.mostActive': 'Most active',
     'lb.topRated': 'Top rated',
-    'lb.emptyActive': 'No one here yet. Be the first!',
-    'lb.emptyRated': 'Not enough ratings yet.',
+    'lb.emptyActive': 'No talks yet today. Start one call to take #1!',
+    'lb.emptyRated': 'No ratings yet — finish a call to appear here.',
     'lb.you': 'You',
 
     // settings
     'settings.title': 'Settings',
     'settings.levelTitle': 'English level',
-    'settings.levelSub': 'We find partners close to your level.',
+    'settings.levelSub': 'We connect you with partners near your level.',
     'settings.genderTitle': 'Gender',
-    'settings.genderSub': 'Girls can choose to talk only with girls.',
+    'settings.genderSub': 'Shown on your profile. VIP users can filter by gender.',
     'settings.genderNotSet': 'Not set',
     'gender.female': 'Female',
     'gender.male': 'Male',
@@ -72,24 +72,24 @@ export const TRANSLATIONS: Record<string, string> = {
     'settings.notifTitle': 'Notifications',
     'settings.notifSub': 'What can the bot send you?',
     'settings.notifReminders': 'Reminders',
-    'settings.notifRemindersSub': 'Your weekly progress and small reminders',
+    'settings.notifRemindersSub': 'Daily speaking tips and weekly progress',
     'settings.soundTitle': 'Sound effects',
     'settings.micTitle': 'Microphone test',
 
     // home
     'home.getPremium': 'Get Premium',
-    'home.heroEyebrow': 'Instant voice match',
-    'home.heroTitle': 'Speak English 1‑on‑1',
+    'home.heroEyebrow': 'Live 1-on-1 voice call',
+    'home.heroTitle': 'Speak English with a real person',
     'home.onlineCount': '{count} online',
-    'home.dailyQuota': 'Daily free quota',
+    'home.dailyQuota': 'Free time today',
     'home.minutesLeft': '{left}m / {total}m left',
 
     // header
     'hh.tapToChange': 'Tap to change',
 
     // matching
-    'match.noneTitle': 'Everyone is talking right now',
-    'match.noneDesc': 'Try again in a few minutes. Evenings are the busiest time.',
+    'match.noneTitle': 'Everyone is in a call right now',
+    'match.noneDesc': 'No free partners right this second. Try again soon — evenings are busiest!',
 
     // report / block
     'rep.link': 'Report or block',
@@ -99,27 +99,27 @@ export const TRANSLATIONS: Record<string, string> = {
 
     // profile
     'profile.ratingsModalTitle': 'Partner ratings',
-    'profile.noRatingsYet': 'No ratings yet. They come after your talks.',
+    'profile.noRatingsYet': 'No ratings yet — finish a call to see feedback here.',
 
     // match limits
-    'call.waiting': 'Waiting…',
+    'call.waiting': 'Waiting for partner…',
     'call.timeoutTitle': 'Could not connect',
-    'call.timeoutDesc': 'Your partner could not join. Let’s find someone else.',
+    'call.timeoutDesc': 'Your partner could not join. Let’s find someone else right away.',
     'call.reconnecting': 'Reconnecting audio…',
     'call.err.generic': 'The call did not connect. Please try again.',
-    'call.err.webrtc': 'This browser cannot make voice calls. Please use the Telegram app.',
-    'call.err.permission': 'Tiloch needs your microphone. Allow it in settings.',
+    'call.err.webrtc': 'This browser cannot make voice calls. Please open Tiloch inside Telegram.',
+    'call.err.permission': 'Tiloch needs your microphone to talk. Turn it on in settings.',
 
     'mic.modalTitle': 'Turn on your microphone',
-    'mic.grantedTitle': 'Microphone connected!',
-    'mic.grantedDesc': 'You are ready to speak.',
-    'mic.modalDesc': 'Your partner needs to hear you. Turn on the microphone in settings.',
-    'mic.denied': 'Your partner needs to hear you. Turn on the microphone in settings.',
+    'mic.grantedTitle': 'Microphone ready!',
+    'mic.grantedDesc': 'You are ready to start speaking.',
+    'mic.modalDesc': 'Your speaking partner needs to hear you. Allow microphone access in settings.',
+    'mic.denied': 'Your speaking partner needs to hear you. Allow microphone access in settings.',
     'mic.notFound': 'No microphone found. Connect one and try again.',
     'mic.busy': 'Another app is using your microphone. Close it and try again.',
-    'mic.unsupported': 'Voice calls work on mobile. Open Tiloch on your phone.',
+    'mic.unsupported': 'Voice calls work best on your phone inside the Telegram app.',
     'mic.checking': 'Checking…',
-    'call.err.network': 'Connection problem. Check your network and try again.',
+    'call.err.network': 'Connection problem. Check your internet and try again.',
 
     'cc.mute': 'Mute',
     'cc.unmute': 'Unmute',
@@ -128,20 +128,20 @@ export const TRANSLATIONS: Record<string, string> = {
     'cc.end': 'End',
     'cc.chat': 'Chat',
 
-    'sq.youShouldSay': 'You should say:',
+    'sq.youShouldSay': 'Ideas to talk about:',
     'sq.prepTime': 'Prep time',
     'sq.start': '▶ Start',
     'sq.resume': '▶ Resume',
     'sq.pause': '⏸ Pause',
     'sq.noResults': 'No topics found',
-    'sq.partnerPicked': 'Your partner picked a new question. Tap to see it.',
-    'sq.savedEmpty': 'No saved questions yet. Tap the bookmark icon to save one.',
+    'sq.partnerPicked': 'Your partner picked a question! Tap to see it.',
+    'sq.savedEmpty': 'No saved questions yet. Tap the bookmark icon on any question to save it.',
 
     'co.title': 'Chat',
-    'co.empty': 'No messages yet. Say hi!',
+    'co.empty': 'No messages yet. Say "Hi!" to break the ice!',
 
-    'es.title': 'End call?',
-    'es.desc': 'Every minute of speaking counts.',
+    'es.title': 'End this call?',
+    'es.desc': 'Every minute of speaking builds your confidence.',
     'es.end': 'End call',
     'es.ending': 'Ending…',
     'es.keep': 'Keep talking',
@@ -154,10 +154,10 @@ export const TRANSLATIONS: Record<string, string> = {
     'se.thanks': 'Thanks!',
 
     // invite
-    'im.subtitle': 'It is easier with a friend. You both get +15 minutes.',
+    'im.subtitle': 'Learning with a friend is way more fun. You both get +15 free minutes!',
     'im.copy': 'Copy',
     'im.copied': 'Copied',
-    'im.shareText': 'I practice speaking English with real people on Tiloch, right in Telegram. Join with my link and we both get +15 free minutes: ',
+    'im.shareText': 'Hey! I practice speaking English live 1-on-1 with real people right in Telegram. Join with my link and we both get +15 free minutes: ',
     'im.error': 'Could not load link. Try again.',
 
     'conn.disconnected': 'No connection. Reconnecting…',

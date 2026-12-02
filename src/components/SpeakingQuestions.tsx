@@ -25,21 +25,21 @@ const PART_CARDS = [
   {
     part: 1,
     title: 'Part 1',
-    desc: 'Everyday topics',
+    desc: 'Easy daily life',
     Icon: MessageSquare,
     colorKey: 'part1',
   },
   {
     part: 2,
     title: 'Part 2',
-    desc: 'Cue cards',
+    desc: '2-min story cards',
     Icon: Timer,
     colorKey: 'part2',
   },
   {
     part: 3,
     title: 'Part 3',
-    desc: 'Deep discussion',
+    desc: 'Deep questions',
     Icon: Lightbulb,
     colorKey: 'part3',
   },
@@ -390,7 +390,7 @@ export default function SpeakingQuestions({
             </div>
             <div className="sq-card__text">
               <span className="sq-card__title">{"Saved"}</span>
-              <span className="sq-card__desc">{"Favorite questions"}</span>
+              <span className="sq-card__desc">{"Your favorite picks"}</span>
             </div>
           </button>
         </div>

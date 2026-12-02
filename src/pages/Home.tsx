@@ -404,15 +404,15 @@ export default function Home() {
                 </h3>
                 <p className="text-sm text-content-secondary leading-relaxed">
                   {lobbyFilter === 'mine' || lobbyFilter === 'top'
-                    ? 'Start a quick match or switch to All levels. Here is how a talk works:'
-                    : 'Start a quick match and wait a little. Here is how a talk works:'}
+                    ? 'Tap "Find a partner" or switch to All levels. Here is how easy it is:'
+                    : 'Tap "Find a partner" to start! Here is how your first talk works:'}
                 </p>
               </div>
               <ol className="flex flex-col gap-3">
                 {[
-                  'Tap "Find a partner" to enter the live voice queue.',
-                  'Use built-in IELTS Speaking Part 1–3 prompts if you run out of ideas.',
-                  'Rate your talk and add great partners as friends.',
+                  'Tap "Find a partner" — we match you in seconds.',
+                  'Not sure what to say? Easy beginner questions sit right on screen.',
+                  'Mistakes are OK! Rate your talk and add great partners as friends.',
                 ].map((stepText, idx) => (
                   <li key={idx} className="flex items-center gap-3">
                     <span className="w-8 h-8 rounded-full bg-brand text-on-brand flex items-center justify-center text-sm font-semibold shrink-0 tabular-nums">
@@ -463,9 +463,9 @@ export default function Home() {
         label={'Connecting'}
         className="max-w-xs text-center space-y-2"
       >
-        <h3 className="sheet-title">{"Connecting"}</h3>
+        <h3 className="sheet-title">{"Connecting your call…"}</h3>
         <p className="sheet-desc">
-          {'Tip: say “Hi!” first and smile.'}
+          {'Tip: Smile, say "Hi! How are you?" — mistakes are totally fine!'}
         </p>
         <div className="flex items-center justify-center gap-1.5 pt-2">
           <span className="w-2 h-2 rounded-full bg-primary animate-bounce" />

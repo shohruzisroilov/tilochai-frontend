@@ -156,7 +156,7 @@ export default function Premium() {
             no daily limit, gender + top-rated filters, priority matching, crown badge. */}
         <section className="prem-hero">
           <h2 className="prem-hero__title">
-            {isPremium ? 'No limits for you' : 'Unlimited talks & full filters'}
+            {isPremium ? 'You have unlimited speaking!' : 'Speak as much as you want!'}
           </h2>
           {isPremium && expiryStr ? (
             <p className="prem-hero__sub">{`Your VIP is active until ${expiryStr}.`}</p>
@@ -164,17 +164,17 @@ export default function Premium() {
           <ul className="flex flex-col gap-1.5">
             <li className="prem-hero__item">
               <InfinityIcon size={17} className="text-accent-cyan shrink-0" />
-              <span>{isUnlimited && !isPremium ? 'No daily limit' : `No ${freeMins}m daily limit`}</span>
+              <span>{isUnlimited && !isPremium ? 'Unlimited speaking time every day' : `Unlimited calls (no ${freeMins}m daily limit)`}</span>
             </li>
             {/* Same-gender + Top-rated filters became Premium-only on 2026-12-02 (docs/qarorlar.md);
                 the server enforces it in start_matching. */}
             <li className="prem-hero__item">
               <SlidersHorizontal size={17} className="text-vip shrink-0" />
-              <span>{'Gender & Top-Rated filters'}</span>
+              <span>{'Choose Same Gender & Top-Rated partners'}</span>
             </li>
             <li className="prem-hero__item">
               <Zap size={17} className="text-success shrink-0" />
-              <span>{'Priority matching + VIP badge'}</span>
+              <span>{'Faster matching + gold VIP crown badge'}</span>
             </li>
           </ul>
         </section>
@@ -234,8 +234,8 @@ export default function Premium() {
               </button>
             </div>
             <p className="text-sm text-content-secondary pt-2 border-t border-border">
-              {'Send the receipt to'} <span className="text-accent-cyan font-semibold">@{ADMIN_USERNAME}</span>
-              {'. Premium turns on after the admin checks it (within 24 hours).'}
+              {'Send your payment screenshot to'} <span className="text-accent-cyan font-semibold">@{ADMIN_USERNAME}</span>
+              {'. Your VIP turns on right after quick confirmation!'}
             </p>
           </div>
         </section>

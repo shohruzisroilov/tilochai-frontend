@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useT } from '../i18n';
 import { Message } from '../types';
 
-const QUICK_PHRASES = ['Repeat please', 'Nice point!', 'Can you type it?'];
+const QUICK_PHRASES = ['Say it slower?', 'Nice point!', 'Can you type it?'];
 
 function msgTime(d: string) {
   return new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -123,7 +123,7 @@ export default function ChatOverlay({
 
       <div ref={messagesRef} className="chat-overlay__messages" role="log">
         <div className="self-center px-3 py-1 my-1 rounded-full bg-surface-2 border border-border text-xs font-medium text-content-secondary">
-          {'Call started · Messages clear after call'}
+          {'Call started · Messages clear when you hang up'}
         </div>
         {messages.length === 0 && <div className="chat-overlay__empty">{t('co.empty')}</div>}
         {messages.map((msg, i) => {
