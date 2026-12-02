@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2 } from 'lucide-react';
 import { updateMe, trackEvent } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -7,11 +7,84 @@ import { tapHaptic, selectionHaptic } from '../utils/haptics';
 
 const LEVELS = [1, 2, 3, 4, 5, 6];
 
+// Mockup 1._onboarding: daraja tavsiflari.
+const LEVEL_DESC: Record<number, string> = {
+  1: 'Simple greetings and basic daily phrases.',
+  2: 'Short conversations on familiar routines.',
+  3: 'Handle travel, work, and IELTS Band 5.5–6.0.',
+  4: 'Fluency on abstract topics · Band 6.5–7.0.',
+  5: 'Natural idioms and complex arguments · Band 7.5+.',
+  6: 'Near-native precision and effortless debate.',
+};
+
+type Gender = 'male' | 'female';
+
+// Mockup 1b'dagi erkak/ayol siluet belgilari (lucide'da mos ikonka yo'q).
+function PersonIcon({ female }: { female?: boolean }) {
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="12" cy="4.5" r="2.5" />
+      {female ? (
+        <path d="M9.5 8h5l2.5 8h-3v6h-4v-6H7l2.5-8z" />
+      ) : (
+        <path d="M9 8h6a2 2 0 0 1 2 2v6h-2v6h-6v-6H7v-6a2 2 0 0 1 2-2z" />
+      )}
+    </svg>
+  );
+}
+
+function StepHeader({ step, onBack }: { step: 1 | 2; onBack?: () => void }) {
+  return (
+    <header className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-3">
+        {step === 1 ? (
+          <div className="flex items-center gap-2 select-none">
+            <span className="w-8 h-8 rounded-full bg-brand border border-border flex items-center justify-center text-white" aria-hidden="true">
+              <svg width="16" height="14" viewBox="0 2 52 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M 6 5 H 26 Q 29 5 29 8 V 44 Q 29 48 25 48 H 20 Q 16 48 16 44 V 19.5 Q 16 17 13.5 17 H 6 Q 2 17 2 13 V 9 Q 2 5 6 5 Z"
+                  fill="currentColor"
+                />
+                <path
+                  d="M 35 5 H 46 Q 49 5 49 8 V 16 Q 49 19 46 19 H 38.5 L 33.2 24.2 Q 32 25.2 32 23.6 V 8 Q 32 5 35 5 Z"
+                  fill="var(--accent-cyan)"
+                />
+              </svg>
+            </span>
+            <span className="font-bold text-lg tracking-tight text-content">Tiloch</span>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back to English level"
+            className="w-10 h-10 rounded-full bg-surface border border-border flex items-center justify-center text-content active:scale-95 transition-transform"
+          >
+            <ArrowLeft size={20} />
+          </button>
+        )}
+        <span className="text-sm font-semibold text-content-secondary tabular-nums">Step {step} of 2</span>
+      </div>
+      <div className="w-full h-1.5 rounded-full bg-surface-2 overflow-hidden">
+        <div
+          className={`h-full rounded-full bg-gradient-to-r from-[var(--primary)] to-[var(--accent-cyan)] transition-[width] duration-300 ${
+            step === 1 ? 'w-1/2' : 'w-full'
+          }`}
+        />
+      </div>
+    </header>
+  );
+}
+
 export default function Onboarding() {
-  const { setUser, navigate } = useAppStore();
+  const { user, setUser, navigate } = useAppStore();
   const t = useT();
 
+  const [step, setStep] = useState<1 | 2>(1);
   const [level, setLevel] = useState(3);
+  const [gender, setGender] = useState<Gender | null>(
+    user?.gender === 'male' || user?.gender === 'female' ? user.gender : null
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -20,14 +93,19 @@ export default function Onboarding() {
     setLevel(n);
   }
 
-  async function handleFinish(chosenLevel = level) {
+  function pickGender(g: Gender) {
+    selectionHaptic();
+    setGender(g);
+  }
+
+  async function handleFinish() {
     tapHaptic('medium');
     setLoading(true);
     setError('');
     try {
-      const result = await updateMe({ level: chosenLevel });
+      const result = await updateMe(gender ? { level, gender } : { level });
       setUser(result.user);
-      trackEvent('onboarding_complete', { level: chosenLevel });
+      trackEvent('onboarding_complete', { level });
       navigate('home');
     } catch (e: any) {
       setError(e.response?.data?.error || t('ob.error'));
@@ -38,85 +116,108 @@ export default function Onboarding() {
 
   return (
     <div className="flex flex-col h-full bg-bg text-content overflow-hidden">
-      <header className="flex items-center justify-between gap-3 px-5 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-2 shrink-0">
-        <div className="flex items-center gap-2 select-none">
-          <span className="w-8 h-8 rounded-full bg-brand border border-border flex items-center justify-center text-white" aria-hidden="true">
-            <svg width="16" height="14" viewBox="0 2 52 46" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M 6 5 H 26 Q 29 5 29 8 V 44 Q 29 48 25 48 H 20 Q 16 48 16 44 V 19.5 Q 16 17 13.5 17 H 6 Q 2 17 2 13 V 9 Q 2 5 6 5 Z"
-                fill="currentColor"
-              />
-              <path
-                d="M 35 5 H 46 Q 49 5 49 8 V 16 Q 49 19 46 19 H 38.5 L 33.2 24.2 Q 32 25.2 32 23.6 V 8 Q 32 5 35 5 Z"
-                fill="var(--accent-cyan)"
-              />
-            </svg>
-          </span>
-          <span className="font-bold text-lg tracking-tight text-content">Tiloch</span>
-        </div>
+      <div className="flex-1 overflow-y-auto px-5 pt-[calc(24px+env(safe-area-inset-top,0px))] pb-6 flex flex-col gap-8">
+        {step === 1 ? (
+          <>
+            <StepHeader step={1} />
+            <div className="flex flex-col gap-2 animate-in fade-in duration-200">
+              <h1 id="ob-level-heading" className="text-[28px] font-bold tracking-tight leading-tight text-content text-balance">
+                {t('ob.chooseLevel')}
+              </h1>
+              <p className="text-base text-content-secondary text-pretty">
+                {'Pick your level so we match you with the right partners.'}
+              </p>
+            </div>
 
-        <button
-          type="button"
-          onClick={() => handleFinish(3)}
-          disabled={loading}
-          className="min-h-[36px] px-4 rounded-full text-sm font-semibold text-content-secondary active:scale-[0.98] transition-transform disabled:opacity-50"
-        >
-          {t('common.skip')}
-        </button>
-      </header>
+            <div className="flex flex-col gap-2" role="radiogroup" aria-labelledby="ob-level-heading">
+              {LEVELS.map((n) => {
+                const active = level === n;
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => pickLevel(n)}
+                    className={`w-full text-left rounded-2xl p-4 min-h-[64px] flex items-center gap-3 transition-colors ${
+                      active
+                        ? 'bg-surface-2 border-2 border-primary'
+                        : 'bg-surface border border-border active:bg-surface-2'
+                    }`}
+                  >
+                    <span
+                      className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-sm font-bold ${
+                        active ? 'bg-brand text-white' : 'bg-surface-2 text-content'
+                      }`}
+                    >
+                      {t(`level.${n}`)}
+                    </span>
+                    <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                      <span className="text-base font-semibold text-content">{t(`levelName.${n}`)}</span>
+                      <span className="text-sm text-content-secondary">{LEVEL_DESC[n]}</span>
+                    </div>
+                    <span
+                      className={`w-[22px] h-[22px] rounded-full flex items-center justify-center shrink-0 ${
+                        active ? 'bg-primary text-white' : 'border-2 border-border'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {active && <Check size={14} strokeWidth={3} />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <>
+            <StepHeader step={2} onBack={() => { tapHaptic('light'); setStep(1); }} />
+            <div className="flex flex-col gap-2 animate-in fade-in duration-200">
+              <h1 className="text-[28px] font-bold tracking-tight leading-tight text-content text-balance">
+                {'Your gender'}
+              </h1>
+              <p className="text-base text-content-secondary text-pretty">
+                {'Shown on your profile so you can filter speaking partners comfortably.'}
+              </p>
+            </div>
 
-      <div className="flex-1 overflow-y-auto px-5 pt-4 pb-6 flex flex-col gap-6">
-        <div className="flex flex-col gap-2 animate-in fade-in duration-200">
-          <h1 id="ob-level-heading" className="text-[28px] font-bold tracking-tight leading-tight text-content text-balance">
-            {t('ob.chooseLevel')}
-          </h1>
-          <p className="text-base text-content-secondary text-pretty">
-            {t('ob.welcome.sub')}
-          </p>
-          <p className="text-sm font-semibold text-primary">
-            {"Voice only. Mistakes are OK. Everyone here is learning."}
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-2" role="radiogroup" aria-labelledby="ob-level-heading">
-          {LEVELS.map((n) => {
-            const active = level === n;
-            return (
-              <button
-                key={n}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => pickLevel(n)}
-                className={`w-full text-left rounded-2xl p-4 min-h-[64px] flex items-center gap-3 transition-colors ${
-                  active
-                    ? 'bg-surface-2 border-2 border-primary'
-                    : 'bg-surface border border-border active:bg-surface-2'
-                }`}
-              >
-                <span
-                  className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-sm font-bold ${
-                    active ? 'bg-brand text-white' : 'bg-surface-2 text-content'
-                  }`}
-                >
-                  {t(`level.${n}`)}
-                </span>
-                <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-                  <span className="text-base font-semibold truncate text-content">{t(`levelName.${n}`)}</span>
-                  <span className="text-sm text-content-secondary truncate">{t(`ob.level${n}.sub`)}</span>
-                </div>
-                <span
-                  className={`w-[22px] h-[22px] rounded-full flex items-center justify-center shrink-0 ${
-                    active ? 'bg-primary text-white' : 'border-2 border-border'
-                  }`}
-                  aria-hidden="true"
-                >
-                  {active && <Check size={14} strokeWidth={3} />}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+            <section className="flex flex-col gap-2" role="radiogroup" aria-labelledby="ob-gender-label">
+              <div className="flex items-center justify-between gap-2">
+                <h2 id="ob-gender-label" className="text-sm font-semibold uppercase tracking-wide text-content-secondary">
+                  {'Your gender'}
+                </h2>
+                <span className="text-xs text-content-secondary">{'Visible on profile'}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {(['male', 'female'] as Gender[]).map((g) => {
+                  const active = gender === g;
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => pickGender(g)}
+                      className={`relative min-h-[88px] rounded-2xl p-4 flex flex-col items-center justify-center gap-1 transition-colors ${
+                        active
+                          ? 'bg-surface-2 border-2 border-primary text-content'
+                          : 'bg-surface border border-border text-content-secondary active:bg-surface-2'
+                      }`}
+                    >
+                      {active && (
+                        <CheckCircle2 size={18} className="absolute top-2.5 right-2.5 text-primary" aria-hidden="true" />
+                      )}
+                      <span className={active ? 'text-primary' : ''}>
+                        <PersonIcon female={g === 'female'} />
+                      </span>
+                      <span className="text-base font-semibold text-content">{t(`gender.${g}`)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </>
+        )}
 
         {error && (
           <div className="p-3 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text text-center">
@@ -125,16 +226,27 @@ export default function Onboarding() {
         )}
       </div>
 
-      <div className="px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shrink-0 bg-bg">
-        <button
-          type="button"
-          onClick={() => handleFinish(level)}
-          disabled={loading}
-          className="btn-primary w-full"
-        >
-          {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-          {loading ? t('ob.saving') : t('ob.start')}
-        </button>
+      <div className="px-5 pt-3 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shrink-0 bg-bg">
+        {step === 1 ? (
+          <button
+            type="button"
+            onClick={() => { tapHaptic('light'); setStep(2); }}
+            className="btn-primary w-full"
+          >
+            {'Continue'}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleFinish}
+            disabled={loading}
+            className="btn-primary w-full"
+          >
+            {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            <span>{loading ? t('ob.saving') : 'Start speaking'}</span>
+            {!loading && <ArrowRight size={20} aria-hidden="true" />}
+          </button>
+        )}
       </div>
     </div>
   );
