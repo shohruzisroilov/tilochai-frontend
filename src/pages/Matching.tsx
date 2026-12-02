@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import Modal from '../components/Modal';
+import Avatar from '../components/Avatar';
 import { getDailyQuota } from '../lib/utils';
 import { getFriends, sendFriendCallInvite, sendFriendRequest } from '../api/endpoints';
 import { startOutgoingRingback, stopOutgoingRingback } from '../utils/audio';
@@ -424,12 +425,16 @@ export default function Matching() {
 
       {/* Main Centered Search Body */}
       <div className="mt-center">
-        {/* Radar pulse: two rings breathing out of the brand disc — the "we are searching" signal. */}
+        {/* Radar pulse: user avatar in center + two expanding sonar rings (design_reference/3._matching). */}
         <div className="mt-radar" aria-hidden="true">
           <span className="mt-radar__ring" />
           <span className="mt-radar__ring mt-radar__ring--late" />
           <span className="mt-radar__core">
-            <Mic size={40} />
+            <Avatar
+              name={user?.displayName}
+              avatarUrl={user?.avatarUrl}
+              size={96}
+            />
           </span>
         </div>
 
@@ -706,43 +711,52 @@ const Styles = React.memo(function Styles() {
         padding: var(--space-3) var(--space-3) calc(var(--space-5) + var(--safe-bottom));
         flex-shrink: 0;
       }
-      /* Radar: brend diski va undan tarqaluvchi ikki halqa (design-reference/3._matching). */
+      /* Radar: foydalanuvchi avatari va atrofidan tarqaluvchi ikki qidiruv to'lqini (design_reference/3._matching). */
       .mt-radar {
         position: relative;
-        width: 224px;
-        height: 224px;
+        width: 232px;
+        height: 232px;
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
       }
       .mt-radar__ring {
         position: absolute;
-        inset: 16px;
+        width: 112px;
+        height: 112px;
         border-radius: 50%;
-        background: var(--primary-subtle);
-        border: 1px solid var(--border-strong);
-        animation: mtPulse 2.4s cubic-bezier(0.2, 0, 0, 1) infinite;
+        background: rgba(79, 70, 229, 0.34);
+        border: 1.5px solid rgba(129, 140, 248, 0.55);
+        pointer-events: none;
+        animation: mtPulse 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
       }
-      .mt-radar__ring--late { animation-delay: 1.2s; }
+      .mt-radar__ring--late { animation-delay: 1.1s; }
       .mt-radar__core {
         position: relative;
         z-index: 1;
         width: 112px;
         height: 112px;
+        padding: 6px;
         border-radius: 50%;
-        background: linear-gradient(135deg, var(--brand), var(--brand-active));
-        border: 2px solid var(--primary);
+        background: linear-gradient(135deg, #4F46E5 0%, #312E81 100%);
+        border: 2px solid #818CF8;
         color: var(--on-brand);
         display: flex;
         align-items: center;
         justify-content: center;
+        box-shadow: 0 0 28px rgba(79, 70, 229, 0.35);
+      }
+      .mt-radar__core > div {
+        width: 100% !important;
+        height: 100% !important;
       }
       @keyframes mtPulse {
-        0% { transform: scale(0.55); opacity: 0.9; }
-        100% { transform: scale(1); opacity: 0; }
+        0% { transform: scale(1); opacity: 0.78; }
+        100% { transform: scale(2.05); opacity: 0; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .mt-radar__ring { animation: none; opacity: 0.5; }
+        .mt-radar__ring { animation: none; transform: scale(1.38); opacity: 0.35; }
       }
       .mt-center {
         flex: 1;
@@ -757,7 +771,8 @@ const Styles = React.memo(function Styles() {
         gap: var(--space-5);
       }
       @media (max-height: 640px) {
-        .mt-radar { width: 168px; height: 168px; }
+        .mt-radar { width: 176px; height: 176px; }
+        .mt-radar__ring,
         .mt-radar__core { width: 88px; height: 88px; }
         .mt-center { gap: var(--space-3); }
       }
