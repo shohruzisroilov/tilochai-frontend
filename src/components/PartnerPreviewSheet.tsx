@@ -57,7 +57,12 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
         </button>
       </div>
 
-      {p.bio && <p className="text-sm text-content-secondary leading-relaxed">{p.bio}</p>}
+      {p.bio && (
+        <p className="text-sm text-content-secondary leading-relaxed">
+          <span className="font-semibold text-content-tertiary">{'Goal: '}</span>
+          {p.bio}
+        </p>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         <button

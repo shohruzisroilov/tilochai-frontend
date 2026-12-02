@@ -893,6 +893,7 @@ export default function Chat() {
                 </div>
                 {(session as any)?.partnerBio && (
                   <p className="text-xs text-content-secondary max-w-[300px] line-clamp-2 text-pretty">
+                    <span className="font-semibold text-content-tertiary">{'Goal: '}</span>
                     {(session as any).partnerBio}
                   </p>
                 )}
