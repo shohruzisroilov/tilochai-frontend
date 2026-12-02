@@ -290,7 +290,7 @@ export default function Home() {
           </div>
 
           {/* Filter chips (design-reference/2._home_lobby) */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label={'Filter partners'}>
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label={'Filter partners'}>
             {([
               { key: 'mine', label: 'My level' },
               { key: 'all', label: 'All levels' },

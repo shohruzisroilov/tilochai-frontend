@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
 import Modal from './Modal';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -44,7 +43,7 @@ export default function MicPermissionModal() {
     }
   };
 
-  const modalContent = (
+  return (
     <Modal
       isOpen
       onClose={handleClose}
@@ -131,6 +130,4 @@ export default function MicPermissionModal() {
       `}</style>
     </Modal>
   );
-
-  return createPortal(modalContent, document.body);
 }

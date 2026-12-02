@@ -481,6 +481,8 @@ export default function Chat() {
   showEndRef.current = showEnd;
   const speakingDetailRef = useRef(false);
   speakingDetailRef.current = speakingDetail;
+  const sharedSheetOpenRef = useRef(false);
+  sharedSheetOpenRef.current = sharedSheetOpen;
   const endingRef = useRef(false);
   endingRef.current = ending;
 
@@ -523,6 +525,8 @@ export default function Chat() {
     const onBack = () => {
       if (reportOpenRef.current) {
         setReportOpen(false);
+      } else if (sharedSheetOpenRef.current) {
+        setSharedSheetOpen(false);
       } else if (showEndRef.current) {
         setShowEnd(false);
       } else if (showChatRef.current) {

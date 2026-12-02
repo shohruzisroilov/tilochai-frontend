@@ -245,7 +245,7 @@ export default function ChatOverlay({
         .chat-overlay__close:active { background: var(--surface-2); color: var(--text-primary); }
 
         .chat-overlay__messages {
-          flex: 1; overflow-y: auto;
+          flex: 1; min-height: 0; overflow-y: auto;
           padding: var(--space-3) 0 var(--space-2);
           display: flex; flex-direction: column; gap: var(--space-0-5);
           overscroll-behavior: contain;

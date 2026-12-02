@@ -339,7 +339,7 @@ export default function Profile() {
           ) : null}
         </header>
 
-        <div className="profile__scroll !pt-3">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 pt-3 pb-[calc(40px+var(--safe-bottom))] flex flex-col gap-3">
           {reviewLoading && (
             <div className="text-center py-4 text-content-secondary text-sm">
               {'Loading reviews…'}
@@ -385,9 +385,14 @@ export default function Profile() {
                 </div>
               </div>
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="app-review-comment" className="text-xs font-medium text-content-secondary">
-                  {'Your review (optional · max 500 characters)'}
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="app-review-comment" className="text-xs font-medium text-content-secondary">
+                    {'Your review (optional)'}
+                  </label>
+                  <span className="text-xs text-content-tertiary tabular-nums">
+                    {`${reviewComment.length}/500`}
+                  </span>
+                </div>
                 <textarea
                   id="app-review-comment"
                   value={reviewComment}
@@ -399,6 +404,11 @@ export default function Profile() {
                   className="input-base resize-none bg-surface-2 rounded-lg"
                 />
               </div>
+              {reviewRating < 1 && (
+                <p className="text-xs text-content-secondary text-center">
+                  {'Tap a star above to rate Tiloch.'}
+                </p>
+              )}
               <button
                 type="button"
                 disabled={reviewRating < 1 || reviewSending}
@@ -546,11 +556,11 @@ export default function Profile() {
               }}
               disabled={uploadingAvatar}
               aria-label={'Edit avatar'}
-              className="relative profile__avatar-ring shrink-0 cursor-pointer disabled:opacity-60 active:scale-95 transition-transform"
+              className={`relative shrink-0 cursor-pointer disabled:opacity-60 active:scale-95 transition-transform ${isPremium ? '' : 'profile__avatar-ring'}`}
             >
               <Avatar name={user?.displayName || undefined} avatarUrl={user?.avatarUrl || undefined} size={64} isPremium={isPremium} />
               <span
-                className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-brand text-on-brand flex items-center justify-center border-2 border-surface"
+                className={`absolute ${isPremium ? '-top-0.5 -right-0.5' : '-bottom-0.5 -right-0.5'} z-10 w-6 h-6 rounded-full bg-brand text-on-brand flex items-center justify-center border-2 border-surface`}
                 aria-hidden="true"
               >
                 <Pencil size={11} />
@@ -934,7 +944,7 @@ export default function Profile() {
           overflow-y: auto;
           -webkit-overflow-scrolling: touch;
           overscroll-behavior-y: contain;
-          padding: calc(var(--space-3) + var(--safe-top)) var(--space-3) calc(115px + var(--safe-bottom));
+          padding: calc(var(--space-3) + var(--safe-top)) var(--space-3) calc(96px + var(--safe-bottom));
           display: flex; flex-direction: column; gap: var(--space-3);
         }
         /* Avatar halqasi: bitta brend chizig'i, nur va gradientsiz. */
@@ -981,7 +991,7 @@ export default function Profile() {
         }
 
         .profile__chev { color: var(--text-tertiary); flex-shrink: 0; }
-        .profile__footer { padding-bottom: calc(92px + var(--safe-bottom)); flex-shrink: 0; }
+        .profile__footer { padding-bottom: 0; flex-shrink: 0; }
         html.keyboard-open .profile__footer { padding-bottom: 0; }
         @media (max-width: 359px) {
           .profile__scroll { padding-left: var(--space-3); padding-right: var(--space-3); }

@@ -64,6 +64,7 @@ export function useTelegramViewport() {
         vvDelta >= KEYBOARD_THRESHOLD_PX || (textFocused && keyboardInset > 40);
 
       root.style.setProperty('--visual-vh', `${visibleHeight}px`);
+      root.style.setProperty('--visual-top', `${offsetTop}px`);
       root.style.setProperty('--keyboard-inset', `${keyboardInset}px`);
       root.classList.toggle('keyboard-open', Boolean(isKeyboardOpen));
     };
@@ -79,6 +80,7 @@ export function useTelegramViewport() {
           return;
         }
       }
+      syncViewport();
       window.setTimeout(() => {
         syncViewport();
         try {

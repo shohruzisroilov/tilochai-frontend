@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import useAppStore from '../store/useAppStore';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
-import { getDailyQuota, LEVEL_CODES } from '../lib/utils';
+import { getDailyQuota } from '../lib/utils';
 import { getAppReviews, trackEvent } from '../api/endpoints';
-import Avatar from '../components/Avatar';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import {
   ArrowLeft,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Copy,
   Check,
   Send,
@@ -74,28 +71,15 @@ export default function Premium() {
       if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
     };
   }, []);
-  // Real app rating + latest 20 approved learner reviews slider.
-  const [reviews, setReviews] = useState<{ avg: number; total: number; list: any[] } | null>(null);
-  const reviewSliderRef = useRef<HTMLDivElement | null>(null);
-
-  function scrollReviews(dir: -1 | 1) {
-    const el = reviewSliderRef.current;
-    if (!el) return;
-    tapHaptic('light');
-    const step = Math.max(240, Math.round(el.clientWidth * 0.85));
-    el.scrollBy({ left: dir * step, behavior: 'smooth' });
-  }
+  const [ratingSummary, setRatingSummary] = useState<{ avg: number; total: number } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    getAppReviews(30)
+    getAppReviews(1)
       .then((d) => {
         const total = Number(d?.stats?.total || 0);
         if (cancelled || total === 0) return;
-        const list = (d?.reviews || [])
-          .filter((r: any) => Boolean(r.comment?.trim()))
-          .slice(0, 20);
-        setReviews({ avg: Number(d.stats.avg_rating || 0), total, list });
+        setRatingSummary({ avg: Number(d.stats.avg_rating || 0), total });
       })
       .catch(() => {});
     return () => { cancelled = true; };
@@ -142,63 +126,58 @@ export default function Premium() {
     }
   }
 
-  const { isPremium, dailyLimit, isUnlimited } = getDailyQuota(user);
-  const freeMins = dailyLimit > 0 ? dailyLimit : 15;
+  const { isPremium } = getDailyQuota(user);
   const expiryStr = user?.premiumUntil
     ? new Date(user.premiumUntil).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
     : null;
 
   return (
     <div className="prem-page">
-      {/* Header — mockup 10._premium_paywall: round back button + "Tiloch VIP" */}
+      {/* Header — minimalist */}
       <div className="prem-topbar">
         <button type="button" className="prem-back" onClick={() => { tapHaptic('light'); back(); }} aria-label={"Back"}>
           <ArrowLeft size={20} />
         </button>
         <h1 className="prem-topbar-title flex-1">{'Tiloch VIP'}</h1>
-        {reviews && (
+        {ratingSummary && (
           <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface border border-vip-border text-vip text-xs font-semibold tabular-nums shrink-0">
             <Star size={14} className="fill-[var(--vip-text)]" aria-hidden="true" />
-            {`${reviews.avg.toFixed(1)} · ${reviews.total}`}
+            {`${ratingSummary.avg.toFixed(1)} · ${ratingSummary.total}`}
           </span>
         )}
       </div>
 
       <div className="prem-scroll">
-        {/* VIP hero. Only real Premium benefits are listed (docs/qarorlar.md):
-            no daily limit, gender + top-rated filters, priority matching, crown badge. */}
+        {/* VIP hero — concise benefits */}
         <section className="prem-hero">
           <h2 className="prem-hero__title">
-            {isPremium ? 'Your VIP is active' : 'Speak without daily limits'}
+            {isPremium ? 'Your VIP is active' : 'Speak without limits'}
           </h2>
           {isPremium && expiryStr ? (
-            <p className="prem-hero__sub">{`Active until ${expiryStr}. Pick a plan below anytime to extend.`}</p>
+            <p className="prem-hero__sub">{`Active until ${expiryStr}`}</p>
           ) : null}
           <ul className="flex flex-col gap-1.5">
             <li className="prem-hero__item">
               <InfinityIcon size={17} className="text-accent-cyan shrink-0" />
-              <span>{isUnlimited && !isPremium ? 'Unlimited 1-on-1 speaking every day' : `Unlimited calls (no ${freeMins}m daily limit)`}</span>
+              <span>{'Unlimited daily calls'}</span>
             </li>
-            {/* Same-gender + Top-rated filters became Premium-only on 2026-12-02 (docs/qarorlar.md);
-                the server enforces it in start_matching. */}
             <li className="prem-hero__item">
               <SlidersHorizontal size={17} className="text-vip shrink-0" />
-              <span>{'Same-gender & Top-rated partner filters'}</span>
+              <span>{'Gender & rating filters'}</span>
             </li>
             <li className="prem-hero__item">
               <Zap size={17} className="text-success shrink-0" />
-              <span>{'Priority matching + gold VIP badge'}</span>
+              <span>{'Priority matching & VIP badge'}</span>
             </li>
           </ul>
         </section>
 
-        {/* 1. Choose plan — the chosen plan sets the amount and the receipt message */}
+        {/* Choose plan */}
         <section className="flex flex-col gap-2">
-          <h2 className="eyebrow px-1">{isPremium ? '1. Extend plan' : '1. Choose plan'}</h2>
+          <h2 className="eyebrow px-1">{isPremium ? 'Extend plan' : 'Choose a plan'}</h2>
           <div role="radiogroup" aria-label={"Choose a plan"} className="grid grid-cols-2 gap-2">
             {PLANS.map((p, i) => {
               const on = planIdx === i;
-              const perMonth = Math.round(p.amount / p.months);
               return (
                 <button
                   key={p.months}
@@ -209,11 +188,11 @@ export default function Premium() {
                     tapHaptic('light');
                     setPlanIdx(i);
                   }}
-                  className={`relative rounded-xl p-3 sm:p-3.5 flex flex-col items-start gap-1 text-left transition-colors min-w-0 ${
+                  className={`relative rounded-xl p-3.5 flex flex-col items-start gap-1.5 text-left transition-colors min-w-0 ${
                     on ? 'border-2 border-vip-border bg-surface-2' : 'border border-border bg-surface'
                   }`}
                 >
-                  {on && <CheckCircle2 size={17} className="absolute top-2.5 right-2.5 text-vip" aria-hidden="true" />}
+                  {on && <CheckCircle2 size={17} className="absolute top-3 right-3 text-vip" aria-hidden="true" />}
                   <div className="flex items-center gap-1.5 flex-wrap pr-5">
                     <span className={`text-xs font-bold uppercase tracking-wide ${on ? 'text-vip' : 'text-content-secondary'}`}>
                       {p.label}
@@ -227,28 +206,19 @@ export default function Premium() {
                   <span className="text-base sm:text-lg font-bold text-content tabular-nums leading-tight">
                     {formatUzs(p.amount)}
                   </span>
-                  <span className="text-[11px] text-content-tertiary tabular-nums">
-                    {p.months === 1 ? 'Monthly plan' : `~${formatUzs(perMonth)} / mo`}
-                  </span>
                 </button>
               );
             })}
           </div>
         </section>
 
-        {/* 2. Pay & send receipt */}
+        {/* Card transfer */}
         <section className="flex flex-col gap-2">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="eyebrow">{'2. Pay & send receipt'}</h2>
-            <span className="text-sm font-bold text-vip tabular-nums">{AMOUNT_UZS}</span>
-          </div>
-          <div className="rounded-xl bg-surface border border-border p-3.5 sm:p-4 flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex flex-col min-w-0">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-content-tertiary">
-                  {'Humo card'}
-                </span>
-                <span className="text-sm sm:text-base font-bold text-content tabular-nums tracking-tight">
+          <h2 className="eyebrow px-1">{'Card transfer'}</h2>
+          <div className="rounded-xl bg-surface border border-border p-3.5 sm:p-4 flex flex-col gap-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <span className="text-[13px] sm:text-base font-bold text-content tabular-nums tracking-tight whitespace-nowrap">
                   {CARD_NUMBER.replace(/(\d{4})/g, '$1 ').trim()}
                 </span>
                 <span className="text-xs sm:text-sm text-content-secondary truncate">{CARD_HOLDER}</span>
@@ -262,82 +232,11 @@ export default function Premium() {
                 <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
-            <div className="flex flex-col gap-1 pt-2.5 border-t border-border text-xs sm:text-sm text-content-secondary leading-snug">
-              <span>{`1. Copy card & transfer ${AMOUNT_UZS}.`}</span>
-              <span>
-                {`2. Tap “Send receipt” below to attach screenshot to `}
-                <span className="text-accent-cyan font-semibold">@{ADMIN_USERNAME}</span>.
-              </span>
-            </div>
+            <p className="pt-2 border-t border-border text-xs sm:text-sm text-content-secondary leading-snug">
+              {'Transfer the plan amount, then tap “Send receipt” below.'}
+            </p>
           </div>
         </section>
-
-        {/* Latest 20 learner reviews slider */}
-        {reviews && reviews.list.length > 0 && (
-          <section className="flex flex-col gap-2">
-            <div className="flex items-center justify-between px-1">
-              <h2 className="eyebrow">{'Learner reviews'}</h2>
-              {reviews.list.length > 1 && (
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => scrollReviews(-1)}
-                    aria-label="Previous review"
-                    className="w-8 h-8 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content-secondary active:scale-95 transition-transform"
-                  >
-                    <ChevronLeft size={16} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollReviews(1)}
-                    aria-label="Next review"
-                    className="w-8 h-8 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content-secondary active:scale-95 transition-transform"
-                  >
-                    <ChevronRight size={16} aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <div
-              ref={reviewSliderRef}
-              className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {reviews.list.map((rev: any, idx: number) => {
-                const name = rev.display_name || 'Learner';
-                return (
-                  <article
-                    key={rev.id || `${idx}-${name}`}
-                    className="w-[86%] sm:w-[calc((100%-10px)/2)] shrink-0 snap-start rounded-xl bg-surface border border-border p-3.5 sm:p-4 flex flex-col gap-2"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Avatar
-                          name={name}
-                          avatarUrl={rev.avatar_url || undefined}
-                          size={28}
-                          isPremium={Boolean(rev.is_premium)}
-                        />
-                        <span className="text-sm font-semibold text-content truncate">{name}</span>
-                        {rev.level && LEVEL_CODES[rev.level] ? (
-                          <span className="shrink-0 px-1.5 py-0.5 rounded bg-surface-2 text-accent-cyan text-[11px] font-semibold">
-                            {LEVEL_CODES[rev.level]}
-                          </span>
-                        ) : null}
-                      </div>
-                      <span className="text-xs font-bold text-vip tabular-nums shrink-0">
-                        {`${Number(rev.rating).toFixed(1)} ★`}
-                      </span>
-                    </div>
-                    <p className="text-sm text-content-secondary leading-relaxed text-pretty">
-                      {`“${String(rev.comment).trim()}”`}
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        )}
       </div>
 
       {/* Footer CTA */}

@@ -52,12 +52,12 @@ export default function Toast() {
           z-index: 9999;
           display: inline-flex; align-items: center; gap: var(--space-2);
           min-height: 44px;
-          padding: 0 var(--space-4);
+          padding: 10px var(--space-4);
           border-radius: var(--radius-md);
           background: var(--surface-2);
           border: 1px solid var(--border-strong);
           box-shadow: var(--shadow-lg);
-          white-space: nowrap;
+          white-space: normal;
           cursor: pointer;
           max-width: calc(100vw - 32px);
         }
@@ -65,8 +65,8 @@ export default function Toast() {
           color: var(--text-primary);
           font-size: var(--text-sm);
           font-weight: var(--weight-medium);
-          overflow: hidden;
-          text-overflow: ellipsis;
+          line-height: 1.35;
+          word-break: break-word;
         }
       `}</style>
     </>

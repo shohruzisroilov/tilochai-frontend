@@ -36,11 +36,11 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
   const ready = variant === 'ready';
 
   return (
-    <li className="flex items-center gap-3 p-3 rounded-lg bg-surface border border-border transition-colors">
+    <li className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-lg bg-surface border border-border transition-colors">
       <button
         type="button"
         onClick={() => onOpen(p)}
-        className="flex items-center gap-3 min-w-0 flex-1 text-left rounded-lg active:opacity-70 transition-opacity"
+        className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left rounded-lg active:opacity-70 transition-opacity"
         aria-label={`${p.displayName}, level ${levelCode}. Open profile`}
       >
         <div className="relative shrink-0">
@@ -104,7 +104,7 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
         type="button"
         disabled={connecting}
         onClick={() => onCall(p)}
-        className={`shrink-0 inline-flex items-center justify-center min-h-[44px] px-4 rounded-full text-sm font-semibold text-on-brand active:scale-95 transition-transform disabled:opacity-55 ${
+        className={`shrink-0 inline-flex items-center justify-center min-h-[44px] px-3 sm:px-4 rounded-full text-sm font-semibold text-on-brand active:scale-95 transition-transform disabled:opacity-55 ${
           ready ? 'bg-success-strong' : 'bg-brand'
         }`}
         aria-label={ready ? `Talk now with ${p.displayName}` : `Call ${p.displayName}`}

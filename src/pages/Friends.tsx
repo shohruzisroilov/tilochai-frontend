@@ -298,7 +298,7 @@ export default function Friends() {
   // ── FULL-SCREEN FRIEND CHAT (including loading / error / not-found fallback) ──
   if (selectedFriendId && !activeFriend) {
     return (
-      <div className="fixed top-0 left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[680px] mx-auto flex flex-col overflow-hidden bg-bg">
+      <div className="fixed top-[var(--visual-top,0px)] left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[680px] mx-auto flex flex-col overflow-hidden bg-bg">
         <header className="app-bar gap-3 px-3 bg-bg">
           <button
             type="button"
@@ -353,7 +353,7 @@ export default function Friends() {
   if (activeFriend) {
     if (chatError && !chatLoading && messages.length === 0) {
       return (
-        <div className="fixed top-0 left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[680px] mx-auto flex flex-col overflow-hidden bg-bg">
+        <div className="fixed top-[var(--visual-top,0px)] left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[680px] mx-auto flex flex-col overflow-hidden bg-bg">
           <header className="app-bar gap-3 px-3 bg-bg">
             <button
               type="button"

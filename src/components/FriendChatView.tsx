@@ -68,7 +68,7 @@ export default function FriendChatView({
   onSend,
 }: FriendChatViewProps) {
   return (
-    <div className="fixed top-0 left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[680px] mx-auto flex flex-col overflow-hidden bg-bg">
+    <div className="fixed top-[var(--visual-top,0px)] left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[680px] mx-auto flex flex-col overflow-hidden bg-bg">
       <header className="app-bar gap-2 px-3 bg-bg">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           <button
@@ -201,13 +201,14 @@ export default function FriendChatView({
 
       {/* Quick Starter Chips + Composer */}
       <div className="px-3 pt-2.5 pb-[calc(12px+var(--safe-bottom))] border-t border-border bg-bg space-y-2 shrink-0">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {QUICK_STARTERS.map((q) => (
             <button
               key={q}
               type="button"
+              disabled={sending}
               onClick={() => onSend(q)}
-              className="shrink-0 min-h-[36px] px-3.5 rounded-full bg-surface border border-border text-xs font-semibold text-content-secondary active:scale-95 transition-transform"
+              className="shrink-0 min-h-[36px] px-3.5 rounded-full bg-surface border border-border text-xs font-semibold text-content-secondary active:scale-95 transition-transform disabled:opacity-45"
             >
               {q}
             </button>

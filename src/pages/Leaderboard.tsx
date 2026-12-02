@@ -283,7 +283,7 @@ export default function Leaderboard() {
         ) : activeList.length > 0 ? (
           <>
             {showPodium && (
-              <div className="grid grid-cols-3 gap-2 items-end">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2 items-end">
                 <PodiumCard row={activeList[1]} rank={2} me={user?.id} valueText={formatValue(activeList[1])} thumbs={thumbs} showMinutes={showMinutes} />
                 <PodiumCard row={activeList[0]} rank={1} me={user?.id} valueText={formatValue(activeList[0])} thumbs={thumbs} showMinutes={showMinutes} />
                 <PodiumCard row={activeList[2]} rank={3} me={user?.id} valueText={formatValue(activeList[2])} thumbs={thumbs} showMinutes={showMinutes} />
@@ -392,7 +392,7 @@ export default function Leaderboard() {
           flex: 1 1 0%; min-height: 0; overflow-y: auto;
           -webkit-overflow-scrolling: touch;
           overscroll-behavior-y: contain;
-          padding: 0 var(--space-3) calc(120px + var(--safe-bottom));
+          padding: 0 var(--space-3) calc(96px + var(--safe-bottom));
           display: flex; flex-direction: column; gap: var(--space-3);
         }
         .lb-list { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -443,7 +443,7 @@ export default function Leaderboard() {
           background: var(--surface); border: 1px solid var(--border);
           border-radius: var(--radius-lg);
         }
-        .lb-footer { padding-bottom: calc(92px + var(--safe-bottom)); }
+        .lb-footer { padding-bottom: 0; }
       `}</style>
     </div>
   );
