@@ -16,7 +16,7 @@ const BOT_USERNAME = 'tilochaibot';
  */
 const COPY = {
   title: 'Speak English Live 1-on-1 in Telegram',
-  sub: 'Shy to speak? Practice voice calls with real people at your exact level (A1–C2). Easy beginner topics & IELTS Speaking cards sit right on your screen. 15 free minutes every day!',
+  sub: 'Shy to speak? Practice voice calls with real people at your exact level (A1–C2). Easy beginner topics & IELTS Speaking cards sit right on your screen — start free or talk unlimited with VIP!',
   cta: 'Start speaking free',
   ratingOf: (avg: string, total: number) => `${avg} ★ · ${total} reviews`,
   previewName: 'Speaking partner · B1',
