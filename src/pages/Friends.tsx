@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Check,
-  MessageCircle,
   PhoneCall,
   Search,
-  ShieldOff,
-  UserPlus,
   Users,
   X,
 } from 'lucide-react';
@@ -18,15 +15,11 @@ import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { tapHaptic } from '../utils/haptics';
 import { LEVEL_CODES as LEVEL_CODE } from '../lib/utils';
 import {
-  getBlockedUsers,
   getFriendMessages,
   getFriends,
-  removeFriend,
   respondFriendRequest,
   sendFriendCallInvite,
   sendFriendMessage,
-  sendFriendRequest,
-  unblockUser,
 } from '../api/endpoints';
 
 interface FriendItem {
@@ -52,13 +45,11 @@ interface RequestItem {
 }
 
 export default function Friends() {
-  const uiLocale = 'en-US';
   const {
     screen,
     screenParams,
     friendsRefreshKey,
     bumpFriendsRefresh,
-    recentSessions,
     user,
     navigate,
     setAppError,
@@ -68,7 +59,6 @@ export default function Friends() {
       screenParams: s.screenParams,
       friendsRefreshKey: s.friendsRefreshKey,
       bumpFriendsRefresh: s.bumpFriendsRefresh,
-      recentSessions: s.recentSessions,
       user: s.user,
       navigate: s.navigate,
       setAppError: s.setAppError,
@@ -78,26 +68,12 @@ export default function Friends() {
   const selectedFriendId = screen === 'friend_chat' ? (screenParams?.friendId || null) : null;
   const openChatPage = (friendId: string) => navigate('friend_chat', { friendId });
   const closeChatPage = () => navigate('friends');
-  // Ilgari "Kontaktlar" alohida tab edi (qo'ng'iroqlar, bloklanganlar), lekin bu shu sahifaning
-  // boshqa ko'rinishi edi va pastki menyuda ikki joy egallardi. Endi hammasi bitta sahifada.
-  const [tab, setTab] = useState<'friends' | 'requests' | 'calls' | 'blocked'>('friends');
-
-  useEffect(() => {
-    setSearch('');
-    if (screen === 'friends') setTab('friends');
-  }, [screen]);
+  // Mockup 6._friends_chat: tablar yo'q — qidiruv, kelgan so'rovlar va do'stlar ro'yxati bitta sahifada.
+  // Bloklanganlar Sozlamalar ekraniga ko'chdi (mockup 9._settings).
+  useEffect(() => { setSearch(''); }, [screen]);
   const [loading, setLoading] = useState(true);
   const [friends, setFriends] = useState<FriendItem[]>([]);
   const [incoming, setIncoming] = useState<RequestItem[]>([]);
-  const [outgoing, setOutgoing] = useState<RequestItem[]>([]);
-  const [blockedUsers, setBlockedUsers] = useState<Array<{
-    userId: string;
-    displayName: string;
-    avatarUrl?: string | null;
-    level?: number;
-    isPremium?: boolean;
-    blockedAt: string;
-  }>>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
@@ -106,7 +82,6 @@ export default function Friends() {
   const [chatLoading, setChatLoading] = useState(false);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
-  const [confirmUnfriend, setConfirmUnfriend] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useTelegramBackButton(() => {
@@ -118,13 +93,11 @@ export default function Friends() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getFriends(), getBlockedUsers().catch(() => ({ blocked: [] }))])
-      .then(([data, blockedData]) => {
+    getFriends()
+      .then((data) => {
         if (cancelled) return;
         setFriends(data?.friends || []);
         setIncoming(data?.incomingRequests || []);
-        setOutgoing(data?.outgoingRequests || []);
-        setBlockedUsers(blockedData?.blocked || []);
       })
       .catch(() => {})
       .finally(() => {
@@ -153,7 +126,6 @@ export default function Friends() {
   useEffect(() => {
     if (!selectedFriendId) {
       setMessages([]);
-      setConfirmUnfriend(false);
       return;
     }
     let cancelled = false;
@@ -200,7 +172,6 @@ export default function Friends() {
       bumpFriendsRefresh();
       if (action === 'accept') {
         setAppError('Added to Friends!');
-        setTab('friends');
       }
     } catch (err: any) {
       setAppError(err?.response?.data?.error || 'Could not update request');
@@ -209,19 +180,6 @@ export default function Friends() {
     }
   }
 
-  async function handleQuickAdd(partnerId: string, sessionId?: string) {
-    tapHaptic('light');
-    setBusyId(partnerId);
-    try {
-      const res = await sendFriendRequest({ partnerId, sessionId });
-      bumpFriendsRefresh();
-      setAppError(res?.status === 'accepted' ? 'Friend added!' : 'Friend request sent!');
-    } catch (err: any) {
-      setAppError(err?.response?.data?.error || 'Could not send request');
-    } finally {
-      setBusyId(null);
-    }
-  }
 
   async function handleCallFriend(friendUserId: string) {
     tapHaptic('medium');
@@ -259,96 +217,14 @@ export default function Friends() {
     }
   }
 
-  async function handleUnfriend() {
-    if (!selectedFriendId) return;
-    setBusyId(`unfriend:${selectedFriendId}`);
-    try {
-      await removeFriend(selectedFriendId);
-      closeChatPage();
-      bumpFriendsRefresh();
-      setAppError('Removed from Friends');
-    } catch {
-      setAppError('Could not remove friend');
-    } finally {
-      setBusyId(null);
-      setConfirmUnfriend(false);
-    }
-  }
-
-  async function handleUnblock(blockedUserId: string) {
-    tapHaptic();
-    setBusyId(`unblock:${blockedUserId}`);
-    try {
-      await unblockUser(blockedUserId);
-      setBlockedUsers((prev) => prev.filter((b) => b.userId !== blockedUserId));
-      setAppError('User unblocked');
-    } catch {
-      setAppError('Could not unblock user');
-    } finally {
-      setBusyId(null);
-    }
-  }
 
   const q = search.trim().toLowerCase();
   const filteredFriends = q
     ? friends.filter((f) => f.displayName.toLowerCase().includes(q))
     : friends;
-  const onlineFriends = filteredFriends.filter((f) => f.online);
-  const offlineFriends = filteredFriends.filter((f) => !f.online);
-
-  const friendIds = new Set(friends.map((f) => f.userId));
-  const friendOrPendingIds = new Set<string>([
-    ...friends.map((f) => f.userId),
-    ...incoming.map((r) => r.userId),
-    ...outgoing.map((r) => r.userId),
-  ]);
-
-  const callHistoryGroups: Array<{
-    monthLabel: string;
-    items: Array<{
-      sessionId: string;
-      partnerId: string;
-      name: string;
-      avatarUrl?: string;
-      isPremium?: boolean;
-      dateLabel: string;
-      minutes: number;
-      isFriend: boolean;
-      isPending: boolean;
-    }>;
-  }> = [];
-  const monthGroupMap = new Map<string, typeof callHistoryGroups[0]['items']>();
-  for (const s of recentSessions || []) {
-    if (s.kind === 'ai' || !s.partner_id) continue;
-    const rawDate = s.ended_at || s.started_at || new Date().toISOString();
-    const dt = new Date(rawDate);
-    const monthLabel = Number.isNaN(dt.getTime())
-      ? 'Recent'
-      : dt.toLocaleDateString(uiLocale, { month: 'long', year: 'numeric' });
-    const dateLabel = Number.isNaN(dt.getTime())
-      ? 'Recently'
-      : dt.toLocaleDateString(uiLocale, { month: 'short', day: 'numeric' }) +
-        ', ' +
-        dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const minutes = Math.max(1, Math.round((s.duration_seconds || 0) / 60));
-    const list = monthGroupMap.get(monthLabel) || [];
-    list.push({
-      sessionId: s.id,
-      partnerId: s.partner_id,
-      name: s.partner_name || 'Partner',
-      avatarUrl: s.partner_avatar_url,
-      isPremium: Boolean(s.partner_is_premium),
-      dateLabel,
-      minutes,
-      isFriend: friendIds.has(s.partner_id),
-      isPending: !friendIds.has(s.partner_id) && friendOrPendingIds.has(s.partner_id),
-    });
-    monthGroupMap.set(monthLabel, list);
-  }
-  for (const [monthLabel, items] of monthGroupMap.entries()) {
-    callHistoryGroups.push({ monthLabel, items });
-  }
-  const totalCallsCount = callHistoryGroups.reduce((acc, g) => acc + g.items.length, 0);
+  // Online first (they can be called right now), then everyone else.
+  const sortedFriends = [...filteredFriends].sort((a, b) => Number(Boolean(b.online)) - Number(Boolean(a.online)));
+  const onlineCount = friends.filter((f) => f.online).length;
 
   // ── FULL-SCREEN FRIEND CHAT ──
   if (activeFriend) {
@@ -362,437 +238,164 @@ export default function Friends() {
         setDraft={setDraft}
         sending={sending}
         busyId={busyId}
-        confirmUnfriend={confirmUnfriend}
-        setConfirmUnfriend={setConfirmUnfriend}
         scrollRef={scrollRef}
         onClose={closeChatPage}
         onCall={handleCallFriend}
-        onUnfriend={handleUnfriend}
         onSend={handleSendText}
       />
     );
   }
 
-  // ── FULL-SCREEN CHATS / FRIENDS PAGE ──
+  // Name + level tag (premium friends get the gold VIP tag instead, as in the mockup).
+  const nameLine = (name: string, level?: number, isPremium?: boolean, unread?: number) => (
+    <div className="flex items-center gap-1.5 min-w-0">
+      <span className="text-base font-semibold text-content truncate">{name}</span>
+      {isPremium ? (
+        <span className="px-1.5 py-0.5 rounded-sm bg-vip-soft text-vip text-2xs font-bold leading-none shrink-0">VIP</span>
+      ) : level && LEVEL_CODE[level] ? (
+        <span className="px-1.5 py-0.5 rounded-sm bg-surface-2 text-accent-cyan text-2xs font-bold leading-none shrink-0">{LEVEL_CODE[level]}</span>
+      ) : null}
+      {(unread || 0) > 0 && (
+        <span className="px-1.5 py-0.5 rounded-full bg-brand text-on-brand text-2xs font-bold leading-none shrink-0">{unread}</span>
+      )}
+    </div>
+  );
+
+  // ── FRIENDS PAGE — mockup 6._friends_chat: title + online count, search,
+  //    "Friend requests (N)", "Your speaking partners". ──
   return (
     <div className="flex flex-col h-full bg-bg">
-      {/* Header */}
-      <header className="px-4 pt-[calc(20px+env(safe-area-inset-top,0px))] pb-3 bg-bg space-y-4 shrink-0">
+      <header className="px-4 pt-[calc(20px+env(safe-area-inset-top,0px))] pb-3 bg-bg shrink-0">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-2xl font-bold text-content leading-tight tracking-tight">
-            {'Chats'}
-          </h1>
-
-          {onlineFriends.length > 0 && (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-2 border border-border text-success text-xs font-semibold tabular-nums">
-              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-              <span>{onlineFriends.length} {'online'}</span>
-            </div>
+          <h1 className="text-2xl font-bold text-content leading-tight tracking-tight">{'Friends'}</h1>
+          {onlineCount > 0 && (
+            <span className="px-3 py-1 rounded-full bg-surface-2 border border-border text-success text-xs font-semibold tabular-nums">
+              {onlineCount} {'online'}
+            </span>
           )}
-        </div>
-
-        {/* Segmented Tabs */}
-        <div className="segmented">
-          {([
-            ['friends', 'Friends', 0],
-            ['requests', 'Requests', incoming.length],
-            ['calls', 'Calls', 0],
-            ['blocked', 'Blocked', 0],
-          ] as const).map(([key, label, badge]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className={`segmented__item ${tab === key ? 'segmented__item--active' : ''}`}
-            >
-              <span className="truncate">{label}</span>
-              {badge > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-brand text-on-brand text-2xs leading-none">
-                  {badge}
-                </span>
-              )}
-            </button>
-          ))}
         </div>
       </header>
 
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4 pb-[calc(96px+env(safe-area-inset-bottom,0px))] space-y-4">
+      <div className="flex-1 overflow-y-auto px-4 pt-1 pb-[calc(96px+env(safe-area-inset-bottom,0px))] flex flex-col gap-6">
+        <div className="relative">
+          <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-content-secondary pointer-events-none" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={"Search friends..."}
+            className="w-full min-h-[44px] pl-10 pr-4 rounded-full bg-surface border border-border text-base text-content placeholder:text-content-secondary outline-none focus:border-primary"
+          />
+        </div>
+
         {loading ? (
           <div className="space-y-2.5">
-            <SkeletonRow avatar={42} />
-            <SkeletonRow avatar={42} />
-            <SkeletonRow avatar={42} />
-          </div>
-        ) : tab === 'friends' ? (
-          friends.length === 0 ? (
-            <div className="empty-state py-8">
-              <div className="empty-state__icon">
-                <Users size={24} />
-              </div>
-              <div className="space-y-1">
-                <h2 className="empty-state__title">
-                  {"No friends yet"}
-                </h2>
-                <p className="empty-state__text">
-                  {"Liked a partner? Add them as a friend after the call. Then you can talk again anytime."}
-                </p>
-              </div>
-              <div className="flex items-center justify-center gap-2 pt-1">
-                {totalCallsCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setTab('calls')}
-                    className="chip"
-                  >
-                    {"Recent calls"}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => navigate('matching')}
-                  className="chip chip--active"
-                >
-                  {"Find a partner"}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              {friends.length >= 5 && (
-                <div className="relative">
-                  <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-content-tertiary pointer-events-none" />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder={"Search friends…"}
-                    className="input-base pl-10 !rounded-full bg-surface"
-                  />
-                </div>
-              )}
-
-              {/* Online Now Section */}
-              {onlineFriends.length > 0 && (
-                <section className="space-y-2">
-                  <div className="eyebrow">
-                    {"Online now"}
-                  </div>
-                  <div className="space-y-2">
-                    {onlineFriends.map((f) => (
-                      <div
-                        key={f.userId}
-                        className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => openChatPage(f.userId)}
-                          className="flex items-center gap-3 min-w-0 flex-1 text-left"
-                        >
-                          <div className="relative shrink-0">
-                            <Avatar
-                              name={f.displayName}
-                              avatarUrl={f.avatarUrl}
-                              size={44}
-                              isPremium={f.isPremium}
-                            />
-                            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success border-2 border-surface" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-base font-semibold text-content truncate">
-                                {f.displayName}
-                              </span>
-                              {(f.unreadCount || 0) > 0 && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-brand text-on-brand text-2xs font-bold leading-none">
-                                  {f.unreadCount}
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-sm text-content-secondary truncate">
-                              {f.lastMessage || `Online · ${LEVEL_CODE[f.level || 1] || 'English'}`}
-                            </div>
-                          </div>
-                        </button>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            disabled={busyId === `call:${f.userId}`}
-                            onClick={() => handleCallFriend(f.userId)}
-                            className="min-h-[40px] px-4 rounded-full bg-success-strong text-on-brand text-sm font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-transform disabled:opacity-45"
-                          >
-                            <PhoneCall size={16} />
-                            <span>{"Call"}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openChatPage(f.userId)}
-                            className="w-10 h-10 rounded-full border border-border bg-surface-2 inline-flex items-center justify-center text-content-secondary"
-                            aria-label={`Message ${f.displayName}`}
-                          >
-                            <MessageCircle size={16} />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {/* Offline Section — Message only */}
-              {offlineFriends.length > 0 && (
-                <section className="space-y-2">
-                  <div className="eyebrow">
-                    Offline ({offlineFriends.length})
-                  </div>
-                  <div className="space-y-2">
-                    {offlineFriends.map((f) => (
-                      <div
-                        key={f.userId}
-                        className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => openChatPage(f.userId)}
-                          className="flex items-center gap-3 min-w-0 flex-1 text-left"
-                        >
-                          <Avatar
-                            name={f.displayName}
-                            avatarUrl={f.avatarUrl}
-                            size={42}
-                            isPremium={f.isPremium}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-base font-semibold text-content truncate">
-                                {f.displayName}
-                              </span>
-                              {(f.unreadCount || 0) > 0 && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-brand text-on-brand text-2xs font-bold leading-none">
-                                  {f.unreadCount}
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-sm text-content-secondary truncate">
-                              {f.lastMessage || `Offline · ${LEVEL_CODE[f.level || 1] || 'English'}`}
-                            </div>
-                          </div>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => openChatPage(f.userId)}
-                          className="chip shrink-0"
-                        >
-                          <MessageCircle size={16} />
-                          <span>{"Message"}</span>
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-            </>
-          )
-        ) : tab === 'requests' ? (
-          <div className="space-y-4">
-            {incoming.length === 0 && outgoing.length === 0 ? (
-              <div className="empty-state empty-state__text">
-                {"No friend requests yet."}
-              </div>
-            ) : (
-              <>
-                {incoming.length > 0 && (
-                  <div className="space-y-2">
-                    <div className="eyebrow">
-                      Incoming ({incoming.length})
-                    </div>
-                    {incoming.map((req) => (
-                      <div
-                        key={req.id}
-                        className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <Avatar
-                            name={req.displayName}
-                            avatarUrl={req.avatarUrl}
-                            size={40}
-                            isPremium={req.isPremium}
-                          />
-                          <div className="min-w-0">
-                            <div className="text-base font-semibold text-content truncate">
-                              {req.displayName}
-                            </div>
-                            <div className="text-xs text-content-secondary">
-                              {req.level ? `${LEVEL_CODE[req.level] || ''}` : 'Partner'}
-                            </div>
-                          </div>
-                        </div>
-                        {/* Mockup (6._friends_chat): decline = neutral circle, accept = green circle */}
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            disabled={busyId === req.id}
-                            onClick={() => handleRespond(req.id, 'decline')}
-                            className="w-10 h-10 rounded-full bg-surface-2 border border-border inline-flex items-center justify-center text-content-secondary active:scale-95 transition-transform disabled:opacity-45"
-                            aria-label={"Decline"}
-                          >
-                            <X size={18} />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busyId === req.id}
-                            onClick={() => handleRespond(req.id, 'accept')}
-                            className="w-10 h-10 rounded-full bg-success-strong text-on-brand inline-flex items-center justify-center active:scale-95 transition-transform disabled:opacity-45"
-                            aria-label={"Accept"}
-                          >
-                            <Check size={18} />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {outgoing.length > 0 && (
-                  <div className="space-y-2">
-                    <div className="eyebrow">
-                      Sent ({outgoing.length})
-                    </div>
-                    {outgoing.map((req) => (
-                      <div
-                        key={req.id}
-                        className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <Avatar name={req.displayName} avatarUrl={req.avatarUrl} size={38} />
-                          <span className="text-base font-semibold text-content truncate">
-                            {req.displayName}
-                          </span>
-                        </div>
-                        <span className="pill">
-                          {"Pending"}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        ) : tab === 'calls' ? (
-          callHistoryGroups.length === 0 ? (
-            <div className="empty-state empty-state__text">
-              {"No calls yet. Your first talk is one tap away."}
-            </div>
-          ) : (
-            <div className="space-y-5">
-              {callHistoryGroups.map((group) => (
-                <div key={group.monthLabel} className="space-y-2">
-                  <div className="text-sm font-bold text-content px-1">
-                    {group.monthLabel}
-                  </div>
-                  <div className="space-y-2">
-                    {group.items.map((c) => (
-                      <div
-                        key={c.sessionId}
-                        className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <Avatar
-                            name={c.name}
-                            avatarUrl={c.avatarUrl}
-                            size={42}
-                            isPremium={c.isPremium}
-                          />
-                          <div className="min-w-0">
-                            <div className="text-base font-semibold text-content truncate">
-                              {c.name}
-                            </div>
-                            <div className="text-2xs font-semibold text-content-secondary">
-                              {c.dateLabel}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2.5 shrink-0">
-                          <div className="text-right leading-tight">
-                            <div className="text-sm font-bold text-content">{c.minutes}</div>
-                            <div className="text-2xs font-semibold text-content-secondary">{"min"}</div>
-                          </div>
-                          {c.isFriend ? (
-                            <button
-                              type="button"
-                              onClick={() => openChatPage(c.partnerId)}
-                              className="chip"
-                            >
-                              <MessageCircle size={16} />
-                              <span>{"Chat"}</span>
-                            </button>
-                          ) : c.isPending ? (
-                            <span className="text-2xs font-bold text-content-secondary px-2">
-                              {"Pending"}
-                            </span>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={busyId === c.partnerId}
-                              onClick={() => handleQuickAdd(c.partnerId, c.sessionId)}
-                              className="chip"
-                            >
-                              <UserPlus size={16} />
-                              <span>{"Add"}</span>
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )
-        ) : blockedUsers.length === 0 ? (
-          <div className="empty-state empty-state__text">
-            {"No blocked users."}
+            <SkeletonRow avatar={44} />
+            <SkeletonRow avatar={44} />
+            <SkeletonRow avatar={44} />
           </div>
         ) : (
-          <div className="space-y-2">
-            {blockedUsers.map((b) => (
-              <div
-                key={b.userId}
-                className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Avatar
-                    name={b.displayName}
-                    avatarUrl={b.avatarUrl || undefined}
-                    size={40}
-                    isPremium={b.isPremium}
-                  />
-                  <div className="min-w-0">
-                    <div className="text-base font-semibold text-content truncate">
-                      {b.displayName}
+          <>
+            {incoming.length > 0 && (
+              <section className="flex flex-col gap-2">
+                <h2 className="eyebrow">{`Friend requests (${incoming.length})`}</h2>
+                {incoming.map((req) => (
+                  <article
+                    key={req.id}
+                    className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Avatar name={req.displayName} avatarUrl={req.avatarUrl} size={44} isPremium={req.isPremium} />
+                      {nameLine(req.displayName, req.level, req.isPremium)}
                     </div>
-                    {b.level && (
-                      <div className="text-2xs font-semibold text-content-secondary">
-                        {LEVEL_CODE[b.level] || 'B1'}
-                      </div>
-                    )}
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        disabled={busyId === req.id}
+                        onClick={() => handleRespond(req.id, 'decline')}
+                        className="w-10 h-10 rounded-full bg-surface-2 border border-border inline-flex items-center justify-center text-content-secondary active:scale-95 transition-transform disabled:opacity-45"
+                        aria-label={`Decline ${req.displayName}`}
+                      >
+                        <X size={18} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === req.id}
+                        onClick={() => handleRespond(req.id, 'accept')}
+                        className="w-10 h-10 rounded-full bg-success-strong text-on-brand inline-flex items-center justify-center active:scale-95 transition-transform disabled:opacity-45"
+                        aria-label={`Accept ${req.displayName}`}
+                      >
+                        <Check size={18} />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </section>
+            )}
+
+            <section className="flex flex-col gap-2">
+              <h2 className="eyebrow">{'Your speaking partners'}</h2>
+              {friends.length === 0 ? (
+                <div className="empty-state py-8">
+                  <div className="empty-state__icon">
+                    <Users size={24} />
                   </div>
+                  <p className="empty-state__text">
+                    {"Liked a partner? Add them as a friend after the call. Then you can talk again anytime."}
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  disabled={busyId === `unblock:${b.userId}`}
-                  onClick={() => handleUnblock(b.userId)}
-                  className="h-9 px-3.5 rounded-full bg-surface-2 text-content border border-border text-xs font-bold inline-flex items-center gap-1.5 shrink-0 active:scale-95 transition-transform"
-                >
-                  <ShieldOff size={16} />
-                  <span>{"Unblock"}</span>
-                </button>
-              </div>
-            ))}
-          </div>
+              ) : sortedFriends.length === 0 ? (
+                <p className="text-sm text-content-secondary px-1 py-4 text-center">{'No friends found.'}</p>
+              ) : (
+                sortedFriends.map((f) => (
+                  <article
+                    key={f.userId}
+                    className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => openChatPage(f.userId)}
+                      className="flex items-center gap-3 min-w-0 flex-1 text-left"
+                    >
+                      <div className={`relative shrink-0 ${f.online ? '' : 'opacity-80'}`}>
+                        <Avatar name={f.displayName} avatarUrl={f.avatarUrl} size={48} isPremium={f.isPremium} />
+                        {f.online && (
+                          <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-success border-2 border-surface" />
+                        )}
+                      </div>
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        {nameLine(f.displayName, f.level, f.isPremium, f.unreadCount)}
+                        <span className="text-sm text-content-secondary truncate">
+                          {f.lastMessage || (f.online ? 'Online' : 'Offline')}
+                        </span>
+                      </div>
+                    </button>
+                    {f.online ? (
+                      <button
+                        type="button"
+                        disabled={busyId === `call:${f.userId}`}
+                        onClick={() => handleCallFriend(f.userId)}
+                        className="min-h-[40px] px-4 rounded-full bg-success-strong text-on-brand text-sm font-semibold inline-flex items-center gap-1 shrink-0 active:scale-[0.97] transition-transform disabled:opacity-45"
+                        aria-label={`Call ${f.displayName}`}
+                      >
+                        <PhoneCall size={16} />
+                        <span>{'Call'}</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openChatPage(f.userId)}
+                        className="min-h-[40px] px-4 rounded-full bg-surface-2 border border-border text-content text-sm font-semibold shrink-0 active:scale-[0.97] transition-transform"
+                        aria-label={`Message ${f.displayName}`}
+                      >
+                        {'Chat'}
+                      </button>
+                    )}
+                  </article>
+                ))
+              )}
+            </section>
+          </>
         )}
       </div>
     </div>
