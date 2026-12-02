@@ -113,10 +113,9 @@ export default function CallControls({
     onOpenChat();
   };
 
-  if (!camOn && elapsedText) {
-    // Voice call dock (design-reference/4._voice_call): a floating card of four equal
-    // tiles — Mute, Camera, Chat, End. The running timer now sits in the call's top
-    // bar, so here it is only announced to screen readers.
+  if (elapsedText) {
+    // Voice & video call dock (design-reference/4._voice_call & 4a._video_call):
+    // four equal tiles — Mute, Camera, Chat, End.
     return (
       <div className={`cc-dock${hidden ? ' cc-bar--hidden' : ''}`} aria-hidden={hidden}>
         <span className="sr-only" aria-live="polite">
@@ -136,9 +135,10 @@ export default function CallControls({
           {showCamera && (
             <button
               type="button"
-              className="cc-tile"
+              className={`cc-tile${camOn ? ' cc-tile--cam-on' : ''}`}
               onClick={handleCam}
-              aria-label={t('cc.camera')}
+              aria-label={camOn ? t('cc.stop') : t('cc.camera')}
+              aria-pressed={camOn}
             >
               <CamIcon off={!camOn} />
               <span className="cc-tile__label">{t('cc.camera')}</span>
@@ -165,8 +165,8 @@ export default function CallControls({
           </button>
         </div>
         <style>{`
-          /* Ovozli qo'ng'iroq paneli: pastda suzuvchi karta, ichida 4 ta teng plitka
-             (design-reference/4._voice_call). Yakunlash plitkasi yagona qizil element. */
+          /* Ovozli/video qo'ng'iroq paneli: pastda suzuvchi karta, ichida 4 ta teng plitka
+             (design-reference/4._voice_call & 4a._video_call). */
           .cc-dock {
             position: absolute;
             left: var(--space-4);
@@ -211,6 +211,10 @@ export default function CallControls({
             font-size: var(--text-2xs);
             font-weight: var(--weight-semi);
             line-height: 1;
+          }
+          .cc-tile--cam-on {
+            background: var(--brand);
+            color: var(--on-brand);
           }
           /* Mikrofon o'chiq: teskari rang — holat bir qarashda ko'rinsin. */
           .cc-tile--muted {

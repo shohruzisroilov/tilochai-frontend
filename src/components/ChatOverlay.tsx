@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useT } from '../i18n';
 import { Message } from '../types';
 
+const QUICK_PHRASES = ['Repeat please', 'Nice point!', 'Can you type it?'];
+
 function msgTime(d: string) {
   return new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
@@ -99,6 +101,9 @@ export default function ChatOverlay({
       </div>
 
       <div ref={messagesRef} className="chat-overlay__messages" role="log">
+        <div className="self-center px-3 py-1 my-1 rounded-full bg-surface-2 border border-border text-xs font-medium text-content-secondary">
+          {'Call started · Messages clear after call'}
+        </div>
         {messages.length === 0 && <div className="chat-overlay__empty">{t('co.empty')}</div>}
         {messages.map((msg, i) => {
           const isOwn = msg.is_own ?? msg.isOwn ?? false;
@@ -129,29 +134,46 @@ export default function ChatOverlay({
         )}
       </div>
 
-      <div className="chat-overlay__inputbar">
-        <div className="chat-overlay__input-wrap">
-          <textarea
-            ref={inputRef}
-            className="chat-overlay__input"
-            value={input}
-            onChange={handleInput}
-            onKeyDown={handleKey}
-            placeholder={t('co.placeholder')}
-            rows={1}
-            maxLength={2000}
-          />
+      <div className="px-3 pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] border-t border-border bg-bg-secondary flex flex-col gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {QUICK_PHRASES.map((phrase) => (
+            <button
+              key={phrase}
+              type="button"
+              onClick={() => {
+                if (!sessionId) return;
+                sendMessage(sessionId, phrase);
+              }}
+              className="min-h-[34px] px-3 rounded-full bg-surface border border-border text-xs font-medium text-content-secondary hover:text-content active:scale-95 transition-transform"
+            >
+              {phrase}
+            </button>
+          ))}
         </div>
-        <button
-          className={`chat-overlay__send${input.trim() ? ' active' : ''}`}
-          onClick={handleSend}
-          disabled={!input.trim()}
-          aria-label={"Send"}
-        >
-          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-          </svg>
-        </button>
+        <div className="flex items-end gap-2">
+          <div className="chat-overlay__input-wrap">
+            <textarea
+              ref={inputRef}
+              className="chat-overlay__input"
+              value={input}
+              onChange={handleInput}
+              onKeyDown={handleKey}
+              placeholder={'Send a quick word or note...'}
+              rows={1}
+              maxLength={2000}
+            />
+          </div>
+          <button
+            className={`chat-overlay__send${input.trim() ? ' active' : ''}`}
+            onClick={handleSend}
+            disabled={!input.trim()}
+            aria-label={"Send"}
+          >
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <style>{`

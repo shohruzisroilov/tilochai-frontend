@@ -1,20 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
 import useAppStore from '../store/useAppStore';
 import { useSocket } from '../hooks/useSocket';
+import { saveQuestion, deleteSavedQuestion } from '../api/endpoints';
 import { PART1, PART3, topicsForPart, findTopic } from '../constants/speakingTopics';
 import { useT } from '../i18n';
 import { selectionHaptic, tapHaptic, notifyHaptic } from '../utils/haptics';
 import { playNewQuestionSound, playStarSound, playTimerDoneSound, playTapSound } from '../utils/audio';
 import {
+  ArrowLeft,
   Bell,
-  Star,
-  ChevronLeft,
-  MessageSquare,
-  Timer,
-  Lightbulb,
-  RotateCcw,
   Bookmark,
+  ChevronDown,
   ChevronRight,
+  Lightbulb,
+  MessageSquare,
+  RotateCcw,
+  Search,
+  Timer,
 } from 'lucide-react';
 import { SavedQuestion } from '../types';
 
@@ -24,7 +26,6 @@ const PART_CARDS = [
     title: 'Part 1',
     desc: 'Everyday topics',
     Icon: MessageSquare,
-    badge: '1',
     colorKey: 'part1',
   },
   {
@@ -32,7 +33,6 @@ const PART_CARDS = [
     title: 'Part 2',
     desc: 'Cue cards',
     Icon: Timer,
-    badge: '2',
     colorKey: 'part2',
   },
   {
@@ -40,17 +40,23 @@ const PART_CARDS = [
     title: 'Part 3',
     desc: 'Deep discussion',
     Icon: Lightbulb,
-    badge: '3',
     colorKey: 'part3',
   },
 ];
 
-
 interface SpeakingQuestionsProps {
   onDetailChange?: (inDetail: boolean) => void;
+  partnerName?: string;
+  elapsedText?: string;
+  partnerConnected?: boolean;
 }
 
-export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsProps) {
+export default function SpeakingQuestions({
+  onDetailChange,
+  partnerName,
+  elapsedText,
+  partnerConnected = false,
+}: SpeakingQuestionsProps) {
   const {
     session,
     speakingTopicId,
@@ -63,10 +69,12 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
   const { changeSpeakingTopic } = useSocket();
   const t = useT();
 
-  const [view, setView] = useState<'parts' | 'topics' | 'questions' | 'saved'>('parts');
+  const [view, setView] = useState<'parts' | 'topics' | 'saved'>('parts');
   const [browsePart, setBrowsePart] = useState(speakingPart || 1);
+  const [expandedId, setExpandedId] = useState<string>(() => PART1[0]?.id || 'accommodation');
   const [query, setQuery] = useState('');
   const [pendingPartnerChange, setPendingPartnerChange] = useState(false);
+  const [justSharedKey, setJustSharedKey] = useState<string | null>(null);
 
   // Today's featured question (aligned with PART1[0] so tapping opens the matching topic)
   const [featured, setFeatured] = useState(() => {
@@ -76,7 +84,6 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
       topicId: firstTopic?.id || 'accommodation',
       topicTitle: firstTopic?.title || 'Accommodation',
       question: firstTopic?.questions?.[0] || 'Tell me about the kind of accommodation you live in.',
-      hint: 'Try to speak for 1–2 minutes.',
       index: 0,
     };
   });
@@ -84,6 +91,8 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
   const viewRef = useRef(view);
   viewRef.current = view;
   const localActionRef = useRef(false);
+  const mountedRef = useRef(false);
+  const shareBadgeTimerRef = useRef<number | null>(null);
 
   const [prepTimeLeft, setPrepTimeLeft] = useState(60);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -98,19 +107,26 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
       localActionRef.current = false;
       return;
     }
-    if (viewRef.current !== 'questions') {
+    if (speakingTopicId) {
+      setBrowsePart(speakingPart || 1);
+      setExpandedId(speakingTopicId);
+    }
+    if (viewRef.current === 'parts') {
       setPendingPartnerChange(true);
     }
   }, [speakingTopicId, speakingPart, speakingQuestionIndex]);
 
-  const mountedRef = useRef(false);
-
   useEffect(() => {
     stopTimer();
     setPrepTimeLeft(60);
-  }, [speakingTopicId, speakingPart]);
+  }, [expandedId, browsePart]);
 
-  useEffect(() => () => stopTimer(), []);
+  useEffect(() => {
+    return () => {
+      stopTimer();
+      if (shareBadgeTimerRef.current) clearTimeout(shareBadgeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     onDetailChange?.(view !== 'parts');
@@ -150,20 +166,27 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
 
   if (!session) return null;
 
-  const topic = findTopic(speakingPart, speakingTopicId);
-
-  const applySelection = (topicId: string, part: number, qIdx: number) => {
+  const applySelection = (topicId: string, part: number, qIdx: number, flashKey?: string) => {
     localActionRef.current = true;
     setSpeakingState(topicId, part, qIdx);
     if (session?.id) {
       changeSpeakingTopic(session.id, topicId, part, qIdx);
+    }
+    if (flashKey) {
+      setJustSharedKey(flashKey);
+      if (shareBadgeTimerRef.current) clearTimeout(shareBadgeTimerRef.current);
+      shareBadgeTimerRef.current = window.setTimeout(() => setJustSharedKey(null), 1600);
     }
   };
 
   const viewPartnerChange = () => {
     tapHaptic('light');
     setPendingPartnerChange(false);
-    setView('questions');
+    const p = speakingPart || 1;
+    setBrowsePart(p);
+    setExpandedId(speakingTopicId || topicsForPart(p)[0]?.id || '');
+    setQuery('');
+    setView('topics');
   };
 
   const openPart = (part: number) => {
@@ -171,19 +194,9 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
     playTapSound();
     setBrowsePart(part);
     setQuery('');
+    const list = topicsForPart(part);
+    setExpandedId(speakingPart === part && speakingTopicId ? speakingTopicId : list[0]?.id || '');
     setView('topics');
-  };
-
-  const openTopic = (topicId: string) => {
-    selectionHaptic();
-    setPendingPartnerChange(false);
-    applySelection(topicId, browsePart, 0);
-    setView('questions');
-  };
-
-  const pickQuestion = (i: number) => {
-    selectionHaptic();
-    applySelection(speakingTopicId, speakingPart, i);
   };
 
   const isSaved = (part: number, topicId: string, index = 0) =>
@@ -192,26 +205,28 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
     );
 
   const toggleSave = (item: SavedQuestion) => {
+    const alreadySaved = isSaved(item.part, item.topicId || '', item.index ?? 0);
     selectionHaptic();
     playStarSound(3);
     toggleSavedQuestion(item);
-  };
-
-  const openSaved = (s: SavedQuestion) => {
-    selectionHaptic();
-    setPendingPartnerChange(false);
-    if (s.topicId) applySelection(s.topicId, s.part, s.index ?? 0);
-    setView('questions');
+    if (useAppStore.getState().token && item.topicId) {
+      if (alreadySaved) {
+        deleteSavedQuestion(item.part, item.topicId, item.index ?? 0).catch(() => {});
+      } else {
+        saveQuestion({
+          part: item.part,
+          topicId: item.topicId,
+          index: item.index ?? 0,
+          topicTitle: item.topicTitle || `Part ${item.part}`,
+          text: item.text || item.question || '',
+        }).catch(() => {});
+      }
+    }
   };
 
   const backToParts = () => {
     tapHaptic('light');
     setView('parts');
-  };
-  const backToTopics = () => {
-    tapHaptic('light');
-    setBrowsePart(speakingPart);
-    setView('topics');
   };
 
   const pickNewQuestion = (e: React.MouseEvent) => {
@@ -227,7 +242,6 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
       topicId: randTopic.id,
       topicTitle: randTopic.title,
       question: qList[qIdx] || 'What do you like most about your city?',
-      hint: 'Try to speak for 1–2 minutes.',
       index: qIdx,
     });
   };
@@ -251,17 +265,54 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
   const handleSelectFeatured = () => {
     selectionHaptic();
     setPendingPartnerChange(false);
-    applySelection(featured.topicId, featured.part, featured.index);
-    setView('questions');
+    setBrowsePart(featured.part);
+    setExpandedId(featured.topicId);
+    applySelection(featured.topicId, featured.part, featured.index, `topic:${featured.part}:${featured.topicId}`);
+    setView('topics');
   };
 
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const syncedLabel = partnerName ? `Synced with ${partnerName}` : 'Synced with partner';
+  const sharedTopic = pendingPartnerChange && speakingTopicId ? findTopic(speakingPart || 1, speakingTopicId) : null;
 
   const partnerBanner = pendingPartnerChange ? (
-    <button className="sq-banner" onClick={viewPartnerChange}>
-      <Bell size={16} /> {t('sq.partnerPicked')}
+    <button type="button" className="sq-banner" onClick={viewPartnerChange}>
+      <Bell size={16} />
+      <span>{sharedTopic?.title ? `${partnerName || 'Partner'} shared: ${sharedTopic.title}` : t('sq.partnerPicked')}</span>
     </button>
   ) : null;
+
+  const renderContextualHeader = (title: string) => (
+    <header className="flex items-center justify-between gap-2 pt-[calc(10px+env(safe-area-inset-top,0px))]">
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={backToParts}
+          aria-label="Back to call"
+          className="w-11 h-11 rounded-full bg-surface border border-border flex items-center justify-center text-content shrink-0 active:scale-95 transition-transform"
+        >
+          <ArrowLeft size={20} aria-hidden="true" />
+        </button>
+        <div className="flex flex-col min-w-0">
+          <h2 className="text-lg font-bold text-content truncate leading-tight">{title}</h2>
+          <span className="text-xs font-medium text-success truncate">{syncedLabel}</span>
+        </div>
+      </div>
+
+      {elapsedText && (
+        <div
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border shrink-0 tabular-nums ${
+            partnerConnected
+              ? 'bg-success-soft border-success/40 text-success'
+              : 'bg-surface-2 border-border text-content-secondary'
+          }`}
+        >
+          <span className={`w-2 h-2 rounded-full ${partnerConnected ? 'bg-success' : 'bg-warning'}`} aria-hidden="true" />
+          <span className="text-xs font-semibold">{elapsedText}</span>
+        </div>
+      )}
+    </header>
+  );
 
   if (view === 'parts') {
     return (
@@ -299,6 +350,7 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
           {PART_CARDS.map((card) => (
             <button
               key={card.part}
+              type="button"
               className={`sq-card sq-card--${card.colorKey}`}
               onClick={() => openPart(card.part)}
             >
@@ -316,9 +368,11 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
           ))}
 
           <button
+            type="button"
             className="sq-card sq-card--saved"
             onClick={() => {
               selectionHaptic();
+              setQuery('');
               setView('saved');
             }}
           >
@@ -341,39 +395,82 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
   }
 
   if (view === 'saved') {
+    const q = query.trim().toLowerCase();
+    const filteredSaved = savedQuestions.filter((s) => {
+      if (!q) return true;
+      return (
+        String(s.text || s.question || '').toLowerCase().includes(q) ||
+        String(s.topicTitle || '').toLowerCase().includes(q)
+      );
+    });
+
     return (
-      <div className="sq">
-        {partnerBanner}
-        <div className="sq-nav">
-          <button className="sq-back" onClick={backToParts}>
-            <ChevronLeft size={20} />
-            <span className="sr-only">{t('sq.parts')}</span>
-          </button>
-          <span className="sq-nav__title">
-            <Star size={16} /> {t('sq.saved')}
-          </span>
+      <div className="sq sq--detail">
+        {renderContextualHeader('Saved Questions')}
+
+        <div className="relative flex items-center">
+          <Search size={18} className="text-content-secondary absolute left-3.5 pointer-events-none" aria-hidden="true" />
+          <input
+            className="w-full min-h-[44px] pl-10 pr-4 rounded-full bg-surface border border-border text-sm text-content placeholder:text-content-tertiary outline-none focus:border-primary"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search saved questions..."
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+          />
         </div>
-        {savedQuestions.length === 0 ? (
-          <p className="sq-empty">{t('sq.savedEmpty')}</p>
+
+        {filteredSaved.length === 0 ? (
+          <div className="rounded-xl bg-surface border border-border p-6 text-center flex flex-col items-center gap-2">
+            <Bookmark size={24} className="text-vip opacity-70" aria-hidden="true" />
+            <p className="text-sm text-content-secondary">
+              {savedQuestions.length === 0 ? t('sq.savedEmpty') : t('sq.noResults')}
+            </p>
+          </div>
         ) : (
-          <div className="sq-qlist">
-            {savedQuestions.map((s) => (
-              <div key={`${s.part}:${s.topicId}:${s.index ?? 0}`} className="sq-qrow">
-                <button className="sq-qrow__pick" onClick={() => openSaved(s)}>
-                  <span className="sq-qrow__tag">
-                    {t('sq.part', { n: s.part })} · {s.topicTitle}
-                  </span>
-                  <span className="sq-qrow__text">{s.text}</span>
-                </button>
-                <button
-                  className="sq-star sq-star--on"
-                  onClick={() => toggleSave(s)}
-                  aria-label={"Unsave"}
-                >
-                  <Star size={16} fill="currentColor" strokeWidth={0} />
-                </button>
-              </div>
-            ))}
+          <div className="flex flex-col gap-3">
+            {filteredSaved.map((s) => {
+              const key = `${s.part}:${s.topicId}:${s.index ?? 0}`;
+              const shared = justSharedKey === `saved:${key}`;
+              const badgeCls =
+                s.part === 2
+                  ? 'bg-accent-soft text-accent-cyan'
+                  : s.part === 3
+                  ? 'bg-success-soft text-success'
+                  : 'bg-primary-subtle text-primary';
+              return (
+                <article key={key} className="rounded-xl bg-surface border border-border p-4 flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${badgeCls}`}>
+                      {s.part === 2 ? 'Part 2 · Cue Card' : `Part ${s.part} · ${s.topicTitle || 'Topic'}`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleSave(s)}
+                      aria-label="Remove saved question"
+                      className="w-9 h-9 rounded-full flex items-center justify-center text-vip shrink-0 active:scale-90 transition-transform"
+                    >
+                      <Bookmark size={18} fill="currentColor" aria-hidden="true" />
+                    </button>
+                  </div>
+                  <p className="text-sm font-semibold text-content leading-snug">{s.text || s.question}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      selectionHaptic();
+                      if (s.topicId) {
+                        applySelection(s.topicId, s.part, s.index ?? 0, `saved:${key}`);
+                      }
+                    }}
+                    className="self-start min-h-[36px] px-4 rounded-full bg-success-strong text-on-brand text-xs font-semibold active:scale-95 transition-transform"
+                  >
+                    {shared ? 'Shared to call ✓' : 'Share to call'}
+                  </button>
+                </article>
+              );
+            })}
           </div>
         )}
         <style>{css}</style>
@@ -381,164 +478,232 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
     );
   }
 
-  if (view === 'topics') {
-    return (
-      <div className="sq">
-        {partnerBanner}
-        <div className="sq-nav">
-          <button className="sq-back" onClick={backToParts}>
-            <ChevronLeft size={20} />
-            <span className="sr-only">{t('sq.parts')}</span>
-          </button>
-          <span className="sq-nav__title">{t('sq.part', { n: browsePart })} · {browsePart === 2 ? 'Cue Cards' : browsePart === 3 ? 'Discussion' : 'Topics'}</span>
-        </div>
+  // Accordion Topics / Cue Cards / Discussion view (design-reference/4b, 4c, 4d)
+  const q = query.trim().toLowerCase();
+  const list = topicsForPart(browsePart).filter((tp: any) => {
+    if (!q) return true;
+    if (String(tp.title || '').toLowerCase().includes(q)) return true;
+    if (browsePart === 2) {
+      return (
+        String(tp.cue || '').toLowerCase().includes(q) ||
+        (tp.bullets || []).some((b: string) => b.toLowerCase().includes(q))
+      );
+    }
+    return (tp.questions || []).some((qs: string) => qs.toLowerCase().includes(q));
+  });
+
+  const headerTitle =
+    browsePart === 2
+      ? 'Part 2 · Cue Cards'
+      : browsePart === 3
+      ? 'Part 3 · Discussion'
+      : 'Part 1 · Topics';
+
+  const searchPlaceholder =
+    browsePart === 2
+      ? 'Search cue card (e.g. Skill, Journey)...'
+      : browsePart === 3
+      ? 'Search topic (e.g. Technology, Work)...'
+      : 'Search topic (e.g. Accommodation, Travel)...';
+
+  return (
+    <div className="sq sq--detail">
+      {renderContextualHeader(headerTitle)}
+
+      <div className="relative flex items-center">
+        <Search size={18} className="text-content-secondary absolute left-3.5 pointer-events-none" aria-hidden="true" />
         <input
-          className="sq-search"
-          type="text"
+          className="w-full min-h-[44px] pl-10 pr-4 rounded-full bg-surface border border-border text-sm text-content placeholder:text-content-tertiary outline-none focus:border-primary"
+          type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('sq.search')}
+          placeholder={searchPlaceholder}
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
         />
-        <div className="sq-topics">
-          {(() => {
-            const q = query.trim().toLowerCase();
-            const list = topicsForPart(browsePart).filter(
-              (tp) => !q || tp.title.toLowerCase().includes(q)
-            );
-            if (!list.length) {
-              return <p className="sq-empty">{t('sq.noResults')}</p>;
-            }
-            return list.map((tp) => {
-              const active = browsePart === speakingPart && tp.id === speakingTopicId;
+      </div>
+
+      <div className="flex flex-col gap-2">
+        {!list.length ? (
+          <p className="sq-empty">{t('sq.noResults')}</p>
+        ) : (
+          list.map((tp: any) => {
+            const isExpanded = expandedId === tp.id;
+            const shareKey = `topic:${browsePart}:${tp.id}`;
+            const isSyncedActive = speakingPart === browsePart && speakingTopicId === tp.id;
+            const sharedFlash = justSharedKey === shareKey;
+
+            if (!isExpanded) {
               return (
                 <button
                   key={tp.id}
-                  className={`sq-topic-row${active ? ' sq-topic-row--on' : ''}`}
-                  onClick={() => openTopic(tp.id)}
+                  type="button"
+                  onClick={() => {
+                    selectionHaptic();
+                    setExpandedId(tp.id);
+                  }}
+                  className={`w-full rounded-xl bg-surface border px-4 py-3.5 flex items-center justify-between gap-3 text-left min-h-[56px] active:bg-surface-2 transition-colors ${
+                    isSyncedActive ? 'border-primary' : 'border-border'
+                  }`}
                 >
-                  <span className="sq-topic-row__title">{tp.title}</span>
-                  <span className="sq-topic-row__count">
-                    {browsePart === 2
-                      ? t('sq.cueCardLabel')
-                      : t('sq.questionCount', { n: tp.questions?.length ?? 0 })}
-                  </span>
+                  <span className="text-base font-semibold text-content truncate">{tp.title}</span>
+                  <ChevronDown size={20} className="text-content-secondary shrink-0" aria-hidden="true" />
                 </button>
               );
-            });
-          })()}
-        </div>
-        <style>{css}</style>
-      </div>
-    );
-  }
+            }
 
-  const questions = speakingPart === 2 ? [] : topic.questions || [];
-
-  return (
-    <div className="sq">
-      <div className="sq-nav">
-        <button className="sq-back" onClick={backToTopics}>
-          <ChevronLeft size={20} />
-          <span className="sr-only">{t('sq.topics')}</span>
-        </button>
-        <span className="sq-nav__title">
-          {t('sq.part', { n: speakingPart })} · {topic.title}
-        </span>
-      </div>
-
-      {speakingPart === 2 ? (
-        <div className="sq-cue">
-          <div className="sq-cue__head">
-            <p className="sq-cue__prompt">"{topic.cue}"</p>
-            <button
-              className={`sq-star${isSaved(2, topic.id, 0) ? ' sq-star--on' : ''}`}
-              onClick={() =>
-                toggleSave({
-                  id: `2:${topic.id}:0`,
-                  part: 2,
-                  topicId: topic.id,
-                  index: 0,
-                  text: topic.cue || '',
-                  question: topic.cue || '',
-                  topicTitle: topic.title,
-                  savedAt: new Date().toISOString(),
-                })
-              }
-              aria-label={"Save"}
-            >
-              <Star size={16} fill={isSaved(2, topic.id, 0) ? 'currentColor' : 'none'} />
-            </button>
-          </div>
-          <div className="sq-bullets">
-            <span className="sq-bullets__label">{t('sq.youShouldSay')}</span>
-            <ul>
-              {topic.bullets?.map((b: string, i: number) => (
-                <li key={i}>{b}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="sq-timer">
-            <div
-              className={`sq-timer__left${timerRunning ? ' running' : ''}${
-                prepTimeLeft === 0 ? ' done' : ''
-              }`}
-            >
-              <span className="sq-timer__label">{t('sq.prepTime')}</span>
-              <span className="sq-timer__time">{fmtTime(prepTimeLeft)}</span>
-            </div>
-            <div className="sq-timer__btns">
-              {!timerRunning ? (
-                <button className="sq-tbtn sq-tbtn--start" onClick={startTimer}>
-                  {prepTimeLeft === 60 ? t('sq.start') : t('sq.resume')}
-                </button>
-              ) : (
-                <button className="sq-tbtn sq-tbtn--pause" onClick={stopTimer}>
-                  {t('sq.pause')}
-                </button>
-              )}
-              <button className="sq-tbtn sq-tbtn--reset" onClick={resetTimer} aria-label={"Reset"}>
-                ↺
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="sq-qlist">
-          {questions.map((q: string, i: number) => {
-            const active = i === speakingQuestionIndex;
-            const saved = isSaved(speakingPart, topic.id, i);
-            return (
-              <div key={i} className={`sq-qrow${active ? ' sq-qrow--on' : ''}`}>
-                <button className="sq-qrow__pick" onClick={() => pickQuestion(i)}>
-                  <span className="sq-qrow__num">{i + 1}</span>
-                  <span className="sq-qrow__text">{q}</span>
-                </button>
-                <button
-                  className={`sq-star${saved ? ' sq-star--on' : ''}`}
-                  onClick={() =>
-                    toggleSave({
-                      id: `${speakingPart}:${topic.id}:${i}`,
-                      part: speakingPart,
-                      topicId: topic.id,
-                      index: i,
-                      text: q,
-                      question: q,
-                      topicTitle: topic.title,
-                      savedAt: new Date().toISOString(),
-                    })
-                  }
-                  aria-label={"Save"}
+            if (browsePart === 2) {
+              const saved = isSaved(2, tp.id, 0);
+              return (
+                <article
+                  key={tp.id}
+                  className="rounded-xl bg-surface border border-primary p-4 flex flex-col gap-3"
                 >
-                  <Star size={16} fill={saved ? 'currentColor' : 'none'} />
-                </button>
-              </div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-base font-semibold text-content">{tp.title}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        toggleSave({
+                          id: `2:${tp.id}:0`,
+                          part: 2,
+                          topicId: tp.id,
+                          index: 0,
+                          text: tp.cue || '',
+                          question: tp.cue || '',
+                          topicTitle: tp.title,
+                          savedAt: new Date().toISOString(),
+                        })
+                      }
+                      aria-label="Save cue card"
+                      className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform ${
+                        saved ? 'text-vip' : 'text-content-secondary'
+                      }`}
+                    >
+                      <Bookmark size={20} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col gap-2 pt-2.5 border-t border-border">
+                    <p className="text-sm text-content leading-relaxed">{tp.cue}</p>
+                    <p className="text-xs font-semibold text-accent-cyan pt-1">{t('sq.youShouldSay')}</p>
+                    <ul className="flex flex-col gap-1 text-sm text-content-secondary">
+                      {(tp.bullets || []).map((b: string, i: number) => (
+                        <li key={i}>{`• ${b}`}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="sq-timer">
+                    <div
+                      className={`sq-timer__left${timerRunning ? ' running' : ''}${
+                        prepTimeLeft === 0 ? ' done' : ''
+                      }`}
+                    >
+                      <span className="sq-timer__label">{t('sq.prepTime')}</span>
+                      <span className="sq-timer__time">{fmtTime(prepTimeLeft)}</span>
+                    </div>
+                    <div className="sq-timer__btns">
+                      {!timerRunning ? (
+                        <button type="button" className="sq-tbtn sq-tbtn--start" onClick={startTimer}>
+                          {prepTimeLeft === 60 ? t('sq.start') : t('sq.resume')}
+                        </button>
+                      ) : (
+                        <button type="button" className="sq-tbtn sq-tbtn--pause" onClick={stopTimer}>
+                          {t('sq.pause')}
+                        </button>
+                      )}
+                      <button type="button" className="sq-tbtn sq-tbtn--reset" onClick={resetTimer} aria-label="Reset">
+                        ↺
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      selectionHaptic();
+                      applySelection(tp.id, 2, 0, shareKey);
+                    }}
+                    className="w-full min-h-[40px] px-4 rounded-full bg-success-strong text-on-brand text-xs font-semibold active:scale-[0.98] transition-transform"
+                  >
+                    {sharedFlash ? 'Shared to call ✓' : isSyncedActive ? 'Shared · Share again' : 'Share to call'}
+                  </button>
+                </article>
+              );
+            }
+
+            return (
+              <article
+                key={tp.id}
+                className="rounded-xl bg-surface border border-primary p-4 flex flex-col gap-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-base font-semibold text-content truncate">{tp.title}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      selectionHaptic();
+                      applySelection(tp.id, browsePart, 0, shareKey);
+                    }}
+                    className="min-h-[38px] px-3.5 rounded-full bg-success-strong text-on-brand text-xs font-semibold shrink-0 active:scale-95 transition-transform"
+                  >
+                    {sharedFlash ? 'Shared ✓' : 'Share to call'}
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-1 pt-2 border-t border-border">
+                  {(tp.questions || []).map((qs: string, idx: number) => {
+                    const saved = isSaved(browsePart, tp.id, idx);
+                    const activeQ = isSyncedActive && speakingQuestionIndex === idx;
+                    return (
+                      <div
+                        key={idx}
+                        className={`flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg transition-colors ${
+                          activeQ ? 'bg-primary-subtle' : ''
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            selectionHaptic();
+                            applySelection(tp.id, browsePart, idx, shareKey);
+                          }}
+                          className="flex-1 min-w-0 text-left text-sm text-content leading-snug"
+                        >
+                          {`${idx + 1}. ${qs}`}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            toggleSave({
+                              id: `${browsePart}:${tp.id}:${idx}`,
+                              part: browsePart,
+                              topicId: tp.id,
+                              index: idx,
+                              text: qs,
+                              question: qs,
+                              topicTitle: tp.title,
+                              savedAt: new Date().toISOString(),
+                            })
+                          }
+                          aria-label={`Save question ${idx + 1}`}
+                          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform ${
+                            saved ? 'text-vip' : 'text-content-secondary'
+                          }`}
+                        >
+                          <Bookmark size={18} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </article>
             );
-          })}
-        </div>
-      )}
+          })
+        )}
+      </div>
 
       <style>{css}</style>
     </div>
@@ -559,8 +724,10 @@ const css = `
     flex-direction: column;
     justify-content: flex-start;
   }
+  .sq--detail {
+    padding-bottom: var(--space-5);
+  }
 
-  /* ── Bugungi savol: oddiy karta, ajratilgan chegara bilan ── */
   .sq-featured {
     width: 100%;
     border-radius: var(--radius-lg);
@@ -589,6 +756,7 @@ const css = `
   .sq-featured__icon-btn:active { transform: scale(0.94); }
   .sq-featured__icon-btn--saved { color: var(--vip-text); }
   .sq-featured__icon-btn--new { color: var(--primary); }
+
   .sq-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -642,27 +810,6 @@ const css = `
     background: var(--vip-bg);
     color: var(--vip-text);
   }
-  .sq-card__badge {
-    min-width: 22px;
-    height: 22px;
-    padding: 0 var(--space-1-5);
-    border-radius: var(--radius-full);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--text-2xs);
-    font-weight: var(--weight-bold);
-    background: var(--surface-2);
-    color: var(--text-secondary);
-  }
-  .sq-card__bottom {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-2);
-    width: 100%;
-    margin-top: var(--space-3);
-  }
   .sq-card__text {
     display: flex;
     flex-direction: column;
@@ -682,7 +829,6 @@ const css = `
   }
   .sq-card__arrow { color: var(--text-secondary); flex-shrink: 0; }
 
-  /* ── Ichki ko'rinishlar (navigatsiya, qidiruv, ro'yxat, cue card) ── */
   .sq-banner {
     width: 100%;
     display: flex; align-items: center; justify-content: center; gap: var(--space-1-5);
@@ -694,169 +840,26 @@ const css = `
     transition: transform var(--t);
   }
   .sq-banner:active { transform: scale(0.98); }
-  .sq-nav {
-    display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3);
-    min-height: 44px;
-  }
-  .sq-back {
-    display: inline-flex; align-items: center; gap: var(--space-1-5);
-    width: 44px; height: 44px; justify-content: center; padding: 0; border-radius: var(--radius-full); flex-shrink: 0;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-primary);
-    font-size: var(--text-sm); font-weight: var(--weight-semi);
-    transition: transform var(--t), background var(--t);
-  }
-  .sq-back:active {
-    transform: scale(0.97);
-    background: var(--surface-3);
-  }
-  .sq-nav__title {
-    flex: 1; min-width: 0;
-    font-size: var(--text-xl); font-weight: var(--weight-bold);
-    color: var(--text-primary);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    text-align: left;
-  }
-  .sq-search {
-    width: 100%;
-    min-height: 44px;
-    padding: 0 var(--space-5);
-    border-radius: var(--radius-full);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-primary);
-    font-size: var(--text-base);
-    outline: none;
-    transition: border-color var(--t), box-shadow var(--t);
-  }
-  .sq-search::placeholder { color: var(--text-tertiary); }
-  .sq-search:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px var(--primary-subtle);
-  }
+
   .sq-empty {
     text-align: center;
     font-size: var(--text-sm);
     color: var(--text-secondary);
     padding: var(--space-5) 0;
   }
-  .sq-topics,
-  .sq-qlist {
-    display: flex; flex-direction: column; gap: var(--space-2);
-  }
-  .sq-topic-row {
-    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-    width: 100%; min-height: 56px; padding: var(--space-3) var(--space-4);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    text-align: left;
-    transition: background var(--t), transform var(--t), border-color var(--t);
-  }
-  .sq-topic-row:active { transform: scale(0.99); background: var(--surface-2); }
-  .sq-topic-row--on,
-  .sq-qrow--on {
-    border-color: var(--primary);
-    background: var(--primary-subtle);
-  }
-  .sq-topic-row__title { font-size: var(--text-base); font-weight: var(--weight-semi); color: var(--text-primary); }
-  .sq-topic-row__count {
-    flex-shrink: 0; font-size: var(--text-2xs); font-weight: var(--weight-bold);
-    padding: 2px var(--space-2); border-radius: var(--radius-full);
-    color: var(--primary);
-    background: var(--primary-subtle);
-  }
-  .sq-qrow {
-    display: flex; align-items: stretch; gap: var(--space-1);
-    width: 100%;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    transition: background var(--t), border-color var(--t);
-  }
-  .sq-qrow__pick {
-    flex: 1; min-width: 0;
-    display: flex; align-items: flex-start; gap: var(--space-3);
-    padding: var(--space-3) var(--space-1-5) var(--space-3) var(--space-4);
-    text-align: left;
-  }
-  .sq-qrow__num {
-    flex-shrink: 0;
-    width: 22px; height: 22px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--surface-2);
-    color: var(--text-secondary);
-    font-size: var(--text-2xs); font-weight: var(--weight-bold);
-  }
-  .sq-qrow--on .sq-qrow__num {
-    background: var(--brand);
-    color: var(--on-brand);
-  }
-  .sq-qrow__text {
-    font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: 1.45;
-    color: var(--text-primary);
-  }
-  .sq-qrow__tag {
-    display: block; font-size: var(--text-2xs); font-weight: var(--weight-bold);
-    color: var(--primary); margin-bottom: 2px;
-    text-transform: uppercase; letter-spacing: 0.04em;
-  }
-  .sq-star {
-    flex-shrink: 0;
-    width: 44px;
-    display: flex; align-items: center; justify-content: center;
-    color: var(--text-tertiary);
-    transition: transform var(--t), color var(--t);
-  }
-  .sq-star:active { transform: scale(0.9); }
-  .sq-star--on { color: var(--vip-text); }
-  .sq-cue { display: flex; flex-direction: column; gap: var(--space-3); }
-  .sq-cue__head {
-    display: flex; align-items: flex-start; gap: var(--space-2);
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    padding: var(--space-4);
-  }
-  .sq-cue__prompt {
-    flex: 1; min-width: 0;
-    font-size: var(--text-base); font-weight: var(--weight-bold);
-    line-height: 1.5; color: var(--text-primary);
-    text-align: left;
-  }
-  .sq-bullets,
+
   .sq-timer {
-    background: var(--surface);
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-2-5, 10px) var(--space-3);
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   }
-  .sq-bullets__label,
   .sq-timer__label {
     display: block;
     font-size: var(--text-2xs); font-weight: var(--weight-bold);
     color: var(--text-secondary);
     text-transform: uppercase; letter-spacing: 0.08em;
-  }
-  .sq-bullets__label { margin-bottom: var(--space-2); }
-  .sq-bullets ul {
-    list-style: none; padding: 0; margin: 0;
-    display: flex; flex-direction: column; gap: var(--space-1-5);
-  }
-  .sq-bullets li {
-    font-size: var(--text-sm);
-    color: var(--text-primary);
-    padding-left: var(--space-4); position: relative;
-    line-height: 1.4;
-  }
-  .sq-bullets li::before {
-    content: "•"; position: absolute; left: 2px;
-    color: var(--primary); font-size: var(--text-sm); line-height: 1.3;
-  }
-  .sq-timer {
-    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   }
   .sq-timer__left { display: flex; flex-direction: column; gap: 2px; }
   .sq-timer__time {
@@ -868,21 +871,22 @@ const css = `
   .sq-timer__btns { display: flex; gap: var(--space-1-5); align-items: center; }
   .sq-tbtn {
     border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: var(--weight-bold);
-    min-height: 40px; padding: 0 var(--space-4);
+    min-height: 36px; padding: 0 var(--space-3);
     display: flex; align-items: center; justify-content: center; gap: var(--space-1);
     transition: transform var(--t), background var(--t);
   }
   .sq-tbtn:active { transform: scale(0.96); }
   .sq-tbtn--start {
-    background: var(--brand); color: var(--on-brand); min-width: 90px;
+    background: var(--brand); color: var(--on-brand); min-width: 84px;
   }
   .sq-tbtn--pause {
     background: var(--vip-bg); color: var(--vip-text);
-    border: 1px solid var(--vip-border); min-width: 90px;
+    border: 1px solid var(--vip-border); min-width: 84px;
   }
   .sq-tbtn--reset {
-    background: var(--surface-2); color: var(--text-secondary);
-    min-width: 40px; padding: 0;
+    background: var(--surface); color: var(--text-secondary);
+    border: 1px solid var(--border);
+    min-width: 36px; padding: 0;
   }
   @media (max-width: 375px) {
     .sq { gap: var(--space-2); padding: 0 var(--space-3); }

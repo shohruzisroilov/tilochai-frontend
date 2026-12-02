@@ -5,7 +5,7 @@ import { getBlockedUsers, unblockUser, updateMe, updateNotifications } from '../
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { selectionHaptic, tapHaptic } from '../utils/haptics';
-import { ArrowLeft, Ban, ChevronRight, Crown, Check, Loader2, Mic, Square } from 'lucide-react';
+import { ArrowLeft, Ban, ChevronRight, Crown, Check, Loader2, LogOut, Mic, Square } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { notifyHaptic } from '../utils/haptics';
@@ -38,7 +38,7 @@ const TITLES: Record<string, string> = {
 };
 
 export default function Settings() {
-  const { user, setUser, navigate, screenParams, setMicErrorModal, partnerPref, setPartnerPref, setAppError } = useAppStore();
+  const { user, setUser, setToken, clearSession, setMatchingStatus, navigate, screenParams, setMicErrorModal, partnerPref, setPartnerPref, setAppError } = useAppStore();
   const t = useT();
 
   useTelegramBackButton(() => back());
@@ -389,6 +389,26 @@ export default function Settings() {
                 </span>
               </button>
             </section>
+
+            {/* Log out (design-reference/9._settings) */}
+            <button
+              type="button"
+              onClick={() => {
+                tapHaptic('medium');
+                try {
+                  localStorage.removeItem('tiloch.partnerPref');
+                } catch {}
+                clearSession();
+                setMatchingStatus('idle');
+                setToken(null);
+                setUser(null);
+                setAppError('You have been logged out.', 'reopen');
+              }}
+              className="w-full min-h-[48px] rounded-full bg-surface border border-danger-border text-danger-text font-semibold text-base flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
+            >
+              <LogOut className="h-5 w-5" aria-hidden="true" />
+              <span>{'Log out'}</span>
+            </button>
           </div>
         )}
 

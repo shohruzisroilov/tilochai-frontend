@@ -1,11 +1,16 @@
 import { useState } from 'react';
-import { ChevronRight, X } from 'lucide-react';
+import { CheckCircle2, Circle, X } from 'lucide-react';
 import Modal from './Modal';
-import { reportSession, blockSession } from '../api/endpoints';
+import { reportSession } from '../api/endpoints';
 import { useT } from '../i18n';
-import { tapHaptic, notifyHaptic } from '../utils/haptics';
+import { tapHaptic, selectionHaptic, notifyHaptic } from '../utils/haptics';
 
-const REASONS = ['inappropriate', 'harassment', 'spam', 'fake', 'other'];
+const REPORT_OPTIONS = [
+  { key: 'inappropriate', label: 'Inappropriate behavior or language' },
+  { key: 'spam', label: 'Not speaking English / spam' },
+  { key: 'harassment', label: 'Harassment or disrespect' },
+  { key: 'other', label: 'Audio issue / silent partner' },
+] as const;
 
 interface ReportSheetProps {
   sessionId?: string | number;
@@ -16,31 +21,20 @@ interface ReportSheetProps {
 
 export default function ReportSheet({ sessionId, partnerName, onClose, onDone }: ReportSheetProps) {
   const t = useT();
+  const [selectedReason, setSelectedReason] = useState<string>('inappropriate');
+  const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function handleReport(reason: string) {
+  async function handleSubmit() {
     if (busy || !sessionId) return;
     setBusy(true);
     tapHaptic('medium');
     try {
-      await reportSession(sessionId, reason);
+      await reportSession(sessionId, selectedReason, note.trim() || undefined);
       notifyHaptic('success');
       onDone?.(t('rep.doneReport'));
     } catch {
       onDone?.(t('rep.doneReport'));
-    }
-  }
-
-  async function handleBlockOnly() {
-    if (busy || !sessionId) return;
-    setBusy(true);
-    tapHaptic('medium');
-    try {
-      await blockSession(sessionId);
-      notifyHaptic('success');
-      onDone?.(t('rep.doneBlock'));
-    } catch {
-      onDone?.(t('rep.doneBlock'));
     }
   }
 
@@ -55,41 +49,78 @@ export default function ReportSheet({ sessionId, partnerName, onClose, onDone }:
       <div className="sheet-handle" aria-hidden="true" />
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1 min-w-0">
-          <h3 className="text-xl font-bold text-content" id="rs-title">{t('rep.title', { name: partnerName })}</h3>
-          <p className="sheet-desc" id="rs-desc">{t('rep.desc')}</p>
+          <h3 className="text-xl font-bold text-content" id="rs-title">
+            {`Report or block ${partnerName || 'partner'}`}
+          </h3>
+          <p className="sheet-desc" id="rs-desc">
+            {"We'll end this call and prevent future matches."}
+          </p>
         </div>
         <button
           type="button"
           onClick={onClose}
           disabled={busy}
           className="btn-icon shrink-0 bg-surface-2"
-          aria-label={t('rep.cancel')}
+          aria-label={'Close report sheet'}
         >
           <X size={20} aria-hidden="true" />
         </button>
       </div>
 
-      <div className="flex flex-col gap-2">
-        {REASONS.map((r) => (
-          <button
-            key={r}
-            type="button"
-            className="w-full min-h-[48px] px-4 py-2 rounded-lg bg-surface-2 border border-border flex items-center justify-between gap-3 text-left text-base text-content active:scale-[0.99] transition-transform disabled:opacity-55"
-            onClick={() => handleReport(r)}
-            disabled={busy}
-          >
-            <span>{t(`rep.reason.${r}`)}</span>
-            <ChevronRight size={18} className="shrink-0 text-content-tertiary" aria-hidden="true" />
-          </button>
-        ))}
+      <div className="flex flex-col gap-2" role="radiogroup" aria-label={'Report reason'}>
+        {REPORT_OPTIONS.map((opt) => {
+          const active = selectedReason === opt.key;
+          return (
+            <button
+              key={opt.key}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={busy}
+              onClick={() => {
+                selectionHaptic();
+                setSelectedReason(opt.key);
+              }}
+              className={`w-full min-h-[48px] px-4 py-2 rounded-lg border flex items-center justify-between gap-3 text-left text-sm transition-colors disabled:opacity-55 ${
+                active
+                  ? 'bg-primary-subtle border-primary text-content font-semibold'
+                  : 'bg-surface-2 border-border text-content'
+              }`}
+            >
+              <span>{opt.label}</span>
+              {active ? (
+                <CheckCircle2 size={20} className="shrink-0 text-primary" aria-hidden="true" />
+              ) : (
+                <Circle size={20} className="shrink-0 text-content-tertiary" aria-hidden="true" />
+              )}
+            </button>
+          );
+        })}
       </div>
 
-      <button type="button" className="btn-destructive mt-1 !bg-danger !text-on-brand !border-danger" onClick={handleBlockOnly} disabled={busy}>
-        {t('rep.blockOnly')}
-      </button>
-      <button type="button" className="btn-secondary w-full" onClick={onClose} disabled={busy}>
-        {t('rep.cancel')}
-      </button>
+      <input
+        type="text"
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        maxLength={300}
+        disabled={busy}
+        placeholder={'Add a short note (optional)...'}
+        className="w-full min-h-[44px] rounded-lg bg-surface-2 border border-border px-4 text-sm text-content placeholder:text-content-tertiary outline-none focus:border-primary"
+      />
+
+      <div className="flex flex-col gap-2 pt-1">
+        <button
+          type="button"
+          className="btn-destructive !bg-danger !text-on-brand !border-danger"
+          onClick={handleSubmit}
+          disabled={busy}
+        >
+          {'Block user & end call'}
+        </button>
+        <button type="button" className="btn-secondary w-full" onClick={onClose} disabled={busy}>
+          {t('rep.cancel')}
+        </button>
+      </div>
     </Modal>
   );
 }

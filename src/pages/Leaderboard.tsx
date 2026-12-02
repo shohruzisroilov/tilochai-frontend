@@ -7,13 +7,22 @@ import { LEVEL_CODES as LEVEL_CODE } from '../lib/utils';
 import SkeletonRow from '../components/SkeletonRow';
 import { Crown, ThumbsDown, ThumbsUp } from 'lucide-react';
 
-// 👍/👎 line under the name in the Spoken-time list (backend sends all-time counts).
-function Thumbs({ row, center = false }: { row: any; center?: boolean }) {
-  if (row?.good_count == null) return null;
+// 👍/👎 line (plus spoken minutes in Top-rated mode) under the name (design-reference/7._leaderboard).
+function Thumbs({ row, center = false, showMinutes = false }: { row: any; center?: boolean; showMinutes?: boolean }) {
+  const hasThumbs = row?.good_count != null;
+  const mins = row?.total_minutes != null ? Number(row.total_minutes) : null;
+  if (!hasThumbs && mins == null) return null;
   return (
     <span className={`flex items-center gap-2 text-xs tabular-nums ${center ? 'justify-center' : ''}`}>
-      <span className="inline-flex items-center gap-0.5 text-success"><ThumbsUp size={12} aria-hidden="true" />{Number(row.good_count)}</span>
-      <span className="inline-flex items-center gap-0.5 text-content-secondary"><ThumbsDown size={11} aria-hidden="true" />{Number(row.bad_count || 0)}</span>
+      {hasThumbs && (
+        <>
+          <span className="inline-flex items-center gap-0.5 text-success"><ThumbsUp size={12} aria-hidden="true" />{Number(row.good_count)}</span>
+          <span className="inline-flex items-center gap-0.5 text-content-secondary"><ThumbsDown size={11} aria-hidden="true" />{Number(row.bad_count || 0)}</span>
+        </>
+      )}
+      {showMinutes && mins != null && (
+        <span className="text-accent-cyan font-semibold">{`${mins}m`}</span>
+      )}
     </span>
   );
 }
@@ -21,7 +30,7 @@ function Thumbs({ row, center = false }: { row: any; center?: boolean }) {
 // Ranked row (#4 and below, or everyone when there are fewer than 3 people).
 // Mockup 7._leaderboard: no avatar — rank number, name + level tag, value on the right.
 // The current user's row is highlighted (indigo fill, "(You)", solid level tag).
-function Row({ row, index, me, valueText, thumbs = false, pinned = false }: { row: any; index: number; me: any; valueText: React.ReactNode; thumbs?: boolean; pinned?: boolean }) {
+function Row({ row, index, me, valueText, thumbs = false, showMinutes = false, pinned = false }: { row: any; index: number; me: any; valueText: React.ReactNode; thumbs?: boolean; showMinutes?: boolean; pinned?: boolean }) {
   const t = useT();
   const isMe = pinned || (me && row.id === me);
   const name = row.display_name || row.username || t('common.anonymous');
@@ -37,7 +46,7 @@ function Row({ row, index, me, valueText, thumbs = false, pinned = false }: { ro
             <span className="lb-row__level">{LEVEL_CODE[row.level]}</span>
           )}
         </div>
-        {thumbs && <Thumbs row={row} />}
+        {(thumbs || showMinutes) && <Thumbs row={row} showMinutes={showMinutes} />}
       </div>
       <span className="lb-row__value">{valueText}</span>
     </div>
@@ -46,7 +55,7 @@ function Row({ row, index, me, valueText, thumbs = false, pinned = false }: { ro
 
 // Top-3 podium card (no avatar, as in the mockup). #1 sits in the middle with a
 // gold border and crown (vip tokens); #2 and #3 get a small rank pill.
-function PodiumCard({ row, rank, me, valueText, thumbs = false }: { row: any; rank: 1 | 2 | 3; me: any; valueText: React.ReactNode; thumbs?: boolean }) {
+function PodiumCard({ row, rank, me, valueText, thumbs = false, showMinutes = false }: { row: any; rank: 1 | 2 | 3; me: any; valueText: React.ReactNode; thumbs?: boolean; showMinutes?: boolean }) {
   const t = useT();
   const name = row.display_name || row.username || t('common.anonymous');
   const isMe = me && row.id === me;
@@ -68,7 +77,7 @@ function PodiumCard({ row, rank, me, valueText, thumbs = false }: { row: any; ra
       <span className={`text-sm font-semibold tabular-nums ${first ? 'text-vip' : 'text-accent-cyan'}`}>
         {valueText}
       </span>
-      {thumbs && <Thumbs row={row} center />}
+      {(thumbs || showMinutes) && <Thumbs row={row} center showMinutes={showMinutes} />}
     </div>
   );
 }
@@ -129,7 +138,11 @@ export default function Leaderboard() {
       const timeStr = h === 0 ? `${m}m` : `${h}h ${m}m`;
       return <>{timeStr}</>;
     } else {
-      return <>👍 {Number(row.good_count || 0)} · 👎 {Number(row.bad_count || 0)}</>;
+      const good = Number(row.good_count || 0);
+      const bad = Number(row.bad_count || 0);
+      const total = good + bad;
+      const pct = total > 0 ? Math.round((good / total) * 100) : Math.round((Number(row.avg_rating || 0) / 5) * 100);
+      return <>{`${pct}% 👍`}</>;
     }
   }
 
@@ -137,10 +150,11 @@ export default function Leaderboard() {
   const showPodium = activeList.length >= 3;
   const restList = showPodium ? activeList.slice(3) : activeList;
   const myIndex = user?.id ? activeList.findIndex((r: any) => r.id === user.id) : -1;
-  // Backend "me" = the caller's place in the Spoken-time list even outside the top N.
-  const meRank: { rank: number; total_minutes: number } | null = tab === 'active' ? leaderboard?.me ?? null : null;
+  // Backend "me" / "meRated" = caller's place even outside the top N.
+  const meRank: any = tab === 'active' ? leaderboard?.me ?? null : leaderboard?.meRated ?? null;
   const myRank = myIndex >= 0 ? myIndex + 1 : meRank?.rank ?? null;
-  const thumbs = tab === 'active';
+  const thumbs = true;
+  const showMinutes = tab === 'rated';
 
   return (
     <div className="lb">
@@ -198,9 +212,9 @@ export default function Leaderboard() {
           <>
             {showPodium && (
               <div className="grid grid-cols-3 gap-2 items-end">
-                <PodiumCard row={activeList[1]} rank={2} me={user?.id} valueText={formatValue(activeList[1])} thumbs={thumbs} />
-                <PodiumCard row={activeList[0]} rank={1} me={user?.id} valueText={formatValue(activeList[0])} thumbs={thumbs} />
-                <PodiumCard row={activeList[2]} rank={3} me={user?.id} valueText={formatValue(activeList[2])} thumbs={thumbs} />
+                <PodiumCard row={activeList[1]} rank={2} me={user?.id} valueText={formatValue(activeList[1])} thumbs={thumbs} showMinutes={showMinutes} />
+                <PodiumCard row={activeList[0]} rank={1} me={user?.id} valueText={formatValue(activeList[0])} thumbs={thumbs} showMinutes={showMinutes} />
+                <PodiumCard row={activeList[2]} rank={3} me={user?.id} valueText={formatValue(activeList[2])} thumbs={thumbs} showMinutes={showMinutes} />
               </div>
             )}
             {restList.length > 0 && (
@@ -213,6 +227,7 @@ export default function Leaderboard() {
                     me={user?.id}
                     valueText={formatValue(row)}
                     thumbs={thumbs}
+                    showMinutes={showMinutes}
                   />
                 ))}
               </div>
@@ -221,11 +236,21 @@ export default function Leaderboard() {
             {myIndex < 0 && meRank && user && (
               <div className="mt-2">
                 <Row
-                  row={{ id: user.id, display_name: user.displayName, username: user.username, level: user.level }}
+                  row={{
+                    id: user.id,
+                    display_name: user.displayName,
+                    username: user.username,
+                    level: user.level,
+                    good_count: meRank.good_count,
+                    bad_count: meRank.bad_count,
+                    total_minutes: meRank.total_minutes,
+                  }}
                   index={meRank.rank - 1}
                   me={user.id}
                   pinned
-                  valueText={formatValue({ total_minutes: meRank.total_minutes })}
+                  thumbs={showMinutes && meRank.good_count != null}
+                  showMinutes={showMinutes}
+                  valueText={formatValue(meRank)}
                 />
               </div>
             )}

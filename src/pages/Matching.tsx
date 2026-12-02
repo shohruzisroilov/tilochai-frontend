@@ -12,6 +12,8 @@ import {
   SlidersHorizontal,
   Timer,
   Mic,
+  Lock,
+  Crown,
   X,
 } from 'lucide-react';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
@@ -55,10 +57,11 @@ export default function Matching() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [sentIds, setSentIds] = useState<Set<string>>(new Set());
   const [filterOpen, setFilterOpen] = useState(() => Boolean(screenParams?.openSettings));
+  const isPremium = Boolean(user?.isPremium);
   const [draftMinLvl, setDraftMinLvl] = useState(minLevel || 1);
   const [draftMaxLvl, setDraftMaxLvl] = useState(maxLevel || 6);
-  const [draftPref, setDraftPref] = useState(partnerPref || 'any');
-  const [draftTopRated, setDraftTopRated] = useState(Boolean(topRated));
+  const [draftPref, setDraftPref] = useState(isPremium ? (partnerPref || 'any') : 'any');
+  const [draftTopRated, setDraftTopRated] = useState(isPremium ? Boolean(topRated) : false);
 
   useEffect(() => {
     const rc = screenParams?.roomCode;
@@ -98,7 +101,7 @@ export default function Matching() {
       const res = await sendFriendRequest({ partnerId, sessionId });
       setSentIds((prev) => new Set(prev).add(partnerId));
       bumpFriendsRefresh();
-      setAppError(res?.status === 'accepted' ? 'friend added!' : 'Friend request sent!');
+      setAppError(res?.status === 'accepted' ? 'Friend added!' : 'Friend request sent!');
     } catch (err: any) {
       setAppError(err?.response?.data?.error || 'Could not send request');
     } finally {
@@ -344,8 +347,8 @@ export default function Matching() {
             onClick={() => {
               setDraftMinLvl(minLevel || 1);
               setDraftMaxLvl(maxLevel || 6);
-              setDraftPref(partnerPref || 'any');
-              setDraftTopRated(Boolean(topRated));
+              setDraftPref(isPremium ? (partnerPref || 'any') : 'any');
+              setDraftTopRated(isPremium ? Boolean(topRated) : false);
               setFilterOpen(true);
             }}
             className="inline-flex items-center gap-2 min-h-[36px] pl-3.5 pr-2 rounded-full bg-surface-2 border border-border text-sm font-semibold text-content active:scale-[0.98] transition-transform"
@@ -353,8 +356,8 @@ export default function Matching() {
           >
             <span>
               {minLevel === maxLevel ? `Level ${t(`level.${minLevel}`)}` : `Level ${t(`level.${minLevel}`)}–${t(`level.${maxLevel}`)}`}
-              {partnerPref && partnerPref !== 'any' ? ' · Same gender' : ' · Any gender'}
-              {topRated ? ' · Top rated' : ''}
+              {isPremium && partnerPref && partnerPref !== 'any' ? ' · Same gender' : ' · Any gender'}
+              {isPremium && topRated ? ' · Top rated' : ''}
             </span>
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-full text-content-secondary">
               <SlidersHorizontal size={16} aria-hidden="true" />
@@ -422,51 +425,121 @@ export default function Matching() {
           </div>
         </div>
 
-        {/* Partner gender — "same gender only"; the server allows it for both genders. */}
-        {(user?.gender === 'female' || user?.gender === 'male') && (
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner gender"}</span>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { key: 'any', label: 'Any gender' },
-                { key: user.gender, label: 'Same gender' },
-              ].map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  aria-pressed={draftPref === opt.key}
-                  onClick={() => setDraftPref(opt.key)}
-                  className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
-                    draftPref === opt.key ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Partner rating (design-reference/3b) */}
+        {/* Partner gender — VIP-gated (design-reference/3b._match_filter_sheet & qarorlar.md) */}
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner rating"}</span>
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { on: false, label: 'Any rating' },
-              { on: true, label: 'Top rated (90%+)' },
-            ].map((opt) => (
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner gender"}</span>
+            {!isPremium && (
               <button
-                key={opt.label}
                 type="button"
-                aria-pressed={draftTopRated === opt.on}
-                onClick={() => setDraftTopRated(opt.on)}
-                className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
-                  draftTopRated === opt.on ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
-                }`}
+                onClick={() => {
+                  setFilterOpen(false);
+                  cancelMatching();
+                  navigate('premium', { from: 'matching' });
+                }}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-vip-soft text-vip text-[11px] font-semibold"
               >
-                {opt.label}
+                <Crown size={12} aria-hidden="true" />
+                {'VIP'}
               </button>
-            ))}
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              aria-pressed={draftPref === 'any'}
+              onClick={() => setDraftPref('any')}
+              className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
+                draftPref === 'any' ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
+              }`}
+            >
+              {'Any gender'}
+            </button>
+            <button
+              type="button"
+              aria-pressed={isPremium && draftPref !== 'any'}
+              onClick={() => {
+                if (!isPremium) {
+                  setFilterOpen(false);
+                  cancelMatching();
+                  navigate('premium', { from: 'matching' });
+                  return;
+                }
+                if (user?.gender !== 'male' && user?.gender !== 'female') {
+                  setFilterOpen(false);
+                  cancelMatching();
+                  navigate('settings', { from: 'matching', section: 'gender' });
+                  return;
+                }
+                setDraftPref(user.gender);
+              }}
+              className={`min-h-[44px] px-3 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                isPremium && draftPref !== 'any'
+                  ? 'bg-brand text-on-brand'
+                  : !isPremium
+                  ? 'bg-surface border border-vip-border text-content-secondary'
+                  : 'bg-surface-2 border border-border text-content-secondary'
+              }`}
+            >
+              {!isPremium && <Lock size={14} className="text-vip shrink-0" aria-hidden="true" />}
+              <span>{'Same gender'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Partner rating — VIP-gated (design-reference/3b._match_filter_sheet & qarorlar.md) */}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner rating"}</span>
+            {!isPremium && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterOpen(false);
+                  cancelMatching();
+                  navigate('premium', { from: 'matching' });
+                }}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-vip-soft text-vip text-[11px] font-semibold"
+              >
+                <Crown size={12} aria-hidden="true" />
+                {'VIP'}
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              aria-pressed={!draftTopRated}
+              onClick={() => setDraftTopRated(false)}
+              className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
+                !draftTopRated ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
+              }`}
+            >
+              {'Any rating'}
+            </button>
+            <button
+              type="button"
+              aria-pressed={isPremium && draftTopRated}
+              onClick={() => {
+                if (!isPremium) {
+                  setFilterOpen(false);
+                  cancelMatching();
+                  navigate('premium', { from: 'matching' });
+                  return;
+                }
+                setDraftTopRated(true);
+              }}
+              className={`min-h-[44px] px-3 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                isPremium && draftTopRated
+                  ? 'bg-brand text-on-brand'
+                  : !isPremium
+                  ? 'bg-surface border border-vip-border text-content-secondary'
+                  : 'bg-surface-2 border border-border text-content-secondary'
+              }`}
+            >
+              {!isPremium && <Lock size={14} className="text-vip shrink-0" aria-hidden="true" />}
+              <span>{'Top rated (90%+)'}</span>
+            </button>
           </div>
         </div>
 
@@ -474,9 +547,9 @@ export default function Matching() {
           type="button"
           className="btn-primary w-full"
           onClick={() => {
-            setPartnerPref(draftPref);
+            setPartnerPref(isPremium ? draftPref : 'any');
             setLevelRange(draftMinLvl, draftMaxLvl);
-            setTopRated(draftTopRated);
+            setTopRated(isPremium ? draftTopRated : false);
             setFilterOpen(false);
             // Server qidiruv davom etayotganda kelgan start_matching'ni e'tiborsiz qoldiradi
             // (socket.isWaiting), shuning uchun yangi filtr ilgari umuman qo'llanmasdi.

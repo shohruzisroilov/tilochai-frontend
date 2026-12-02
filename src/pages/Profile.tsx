@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { getAppReviews, getMe, getMyRatings, getMyReview, submitReview, updateMe } from '../api/endpoints';
 import { BASE_URL } from '../api/client';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
@@ -17,6 +17,7 @@ import {
   Crown,
   ThumbsUp,
   ThumbsDown,
+  Pencil,
 } from 'lucide-react';
 
 function formatDate(dateStr?: string | null): string | null {
@@ -88,6 +89,8 @@ export default function Profile() {
   const [editingBio, setEditingBio] = useState(false);
   const [bioDraft, setBioDraft] = useState('');
   const [savingBio, setSavingBio] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
   // Real app rating for the "4.9 ★ · Read & leave app review" pill (design-reference/8._profile).
   const [appRating, setAppRating] = useState<{ avg: number; total: number } | null>(null);
   useEffect(() => {
@@ -100,6 +103,49 @@ export default function Profile() {
       .catch(() => {});
     return () => { cancelled = true; };
   }, []);
+
+  async function handleAvatarChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || uploadingAvatar) return;
+    if (!file.type.startsWith('image/')) {
+      setAppError('Please choose an image file.');
+      return;
+    }
+    setUploadingAvatar(true);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('read failed'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('decode failed'));
+          img.onload = () => {
+            const size = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return reject(new Error('no canvas'));
+            const minSide = Math.min(img.width, img.height);
+            const sx = Math.floor((img.width - minSide) / 2);
+            const sy = Math.floor((img.height - minSide) / 2);
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+      const res = await updateMe({ avatarUrl: dataUrl });
+      if (res?.user) setUser(res.user);
+      tapHaptic('light');
+    } catch {
+      setAppError('Could not update avatar. Please try a smaller photo.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  }
 
   async function saveBio() {
     if (savingBio) return;
@@ -378,9 +424,32 @@ export default function Profile() {
         {/* User card — mockup 8._profile: avatar, name + plan pill, level + gender pills, "My goal" row */}
         <section className="rounded-2xl bg-surface border border-border p-5 flex flex-col gap-4 shrink-0">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="profile__avatar-ring shrink-0">
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="sr-only"
+              onChange={handleAvatarChange}
+              aria-label={'Upload avatar photo'}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                tapHaptic('light');
+                avatarInputRef.current?.click();
+              }}
+              disabled={uploadingAvatar}
+              aria-label={'Edit avatar'}
+              className="relative profile__avatar-ring shrink-0 cursor-pointer disabled:opacity-60 active:scale-95 transition-transform"
+            >
               <Avatar name={user?.displayName || undefined} avatarUrl={user?.avatarUrl || undefined} size={64} isPremium={isPremium} />
-            </div>
+              <span
+                className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-brand text-on-brand flex items-center justify-center border-2 border-surface"
+                aria-hidden="true"
+              >
+                <Pencil size={11} />
+              </span>
+            </button>
             <div className="flex flex-col gap-1.5 min-w-0">
               <div className="flex items-center gap-2 min-w-0 flex-wrap">
                 <h2 className="text-xl font-bold text-content truncate">{user?.displayName || t('common.anonymous')}</h2>

@@ -23,6 +23,7 @@ import {
   Volume2,
   Flag,
   Flame,
+  SwitchCamera,
   ThumbsUp,
   ThumbsDown,
 } from 'lucide-react';
@@ -31,10 +32,11 @@ function fmt(s: number): string {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
-function MediaController({ micOn, camOn }: { micOn: boolean; camOn: boolean }) {
+function MediaController({ micOn, camOn, facingMode }: { micOn: boolean; camOn: boolean; facingMode: 'user' | 'environment' }) {
   const room = useRoomContext();
   const initialMicRef = useRef(true);
   const initialCamRef = useRef(true);
+  const initialFacingRef = useRef(facingMode);
 
   useEffect(() => {
     // LiveKitRoom audio={true} already handles the initial mic enablement.
@@ -54,9 +56,25 @@ function MediaController({ micOn, camOn }: { micOn: boolean; camOn: boolean }) {
       return;
     }
     if (room?.state === 'connected' && room.localParticipant) {
-      room.localParticipant.setCameraEnabled(camOn).catch(() => {});
+      room.localParticipant.setCameraEnabled(camOn, camOn ? { facingMode } : undefined).catch(() => {});
     }
   }, [camOn, room]);
+
+  useEffect(() => {
+    if (initialFacingRef.current === facingMode) return;
+    initialFacingRef.current = facingMode;
+    if (!camOn || room?.state !== 'connected' || !room.localParticipant) return;
+    const pub = room.localParticipant.getTrackPublication(Track.Source.Camera);
+    const track = pub?.track as any;
+    if (track?.restartTrack) {
+      track.restartTrack({ facingMode }).catch(() => {});
+    } else {
+      room.localParticipant
+        .setCameraEnabled(false)
+        .then(() => room.localParticipant.setCameraEnabled(true, { facingMode }))
+        .catch(() => {});
+    }
+  }, [facingMode, camOn, room]);
 
   return null;
 }
@@ -154,7 +172,7 @@ function useDrag(initialPos: { x: number; y: number }, onClick?: () => void) {
   return { pos, onPointerDown, onPointerMove, onPointerUp };
 }
 
-function VideoGrid({ session }: { session: any }) {
+function VideoGrid({ session, partnerLevelCode, partnerGenderLabel }: { session: any; partnerLevelCode: string; partnerGenderLabel: string | null }) {
   const tracks = useTracks(
     [{ source: Track.Source.Camera, withPlaceholder: true }],
     { onlySubscribed: false }
@@ -188,6 +206,9 @@ function VideoGrid({ session }: { session: any }) {
   const mainSpeaking = mainTrack?.participant ? speakingIds.has(mainTrack.participant.identity) : false;
   const pipSpeaking  = pipTrack?.participant  ? speakingIds.has(pipTrack.participant.identity)  : false;
 
+  const goodCount = Number(session?.partnerStats?.goodCount || 0);
+  const badCount = Number(session?.partnerStats?.badCount || 0);
+
   return (
     <div className="video-grid">
       <div className={`video-main${mainSpeaking ? ' video-main--speaking' : ''}`}>
@@ -196,10 +217,35 @@ function VideoGrid({ session }: { session: any }) {
           : <div className="video-avatar"><span>{mainLetter}</span></div>
         }
         <div className="video-scrim" />
-        <span className="video-label">
-          {mainSpeaking && <span className="video-label__dot" />}
-          {mainName}
-        </span>
+        {/* Bottom Partner Identity + Ratings Scrim (design-reference/4a._video_call) */}
+        <div className="video-bottom-bar">
+          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+            {mainSpeaking && <span className="video-label__dot" />}
+            <span className="text-lg font-bold text-white truncate">{mainName}</span>
+            {!swapped && partnerLevelCode && (
+              <span className="px-2 py-0.5 rounded-full bg-accent-soft text-accent-cyan text-xs font-semibold">
+                {partnerLevelCode}
+              </span>
+            )}
+            {!swapped && partnerGenderLabel && (
+              <span className="px-2 py-0.5 rounded-full bg-surface-2/85 text-content-secondary text-xs font-semibold">
+                {partnerGenderLabel}
+              </span>
+            )}
+          </div>
+          {!swapped && (
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface/90 border border-border text-xs font-semibold tabular-nums shrink-0">
+              <span className="inline-flex items-center gap-1 text-success">
+                <ThumbsUp size={13} aria-hidden="true" />
+                {goodCount}
+              </span>
+              <span className="inline-flex items-center gap-1 text-content-secondary">
+                <ThumbsDown size={12} aria-hidden="true" />
+                {badCount}
+              </span>
+            </div>
+          )}
+        </div>
       </div>
 
       <div
@@ -320,6 +366,7 @@ export default function Chat() {
   const [ending, setEnding]         = useState(false);
   const [micOn, setMicOn]           = useState(true);
   const [camOn, setCamOn]           = useState(false);
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
   const [speakingDetail, setSpeakingDetail] = useState(false);
   const [liveKitError, setLiveKitError] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
@@ -488,6 +535,12 @@ export default function Chat() {
   }
 
   const partnerLevel = session?.partnerLevel || user?.level || 3;
+  const partnerLevelCode = t(`level.${partnerLevel}`);
+  const partnerGenderLabel = (session as any)?.partnerGender
+    ? (session as any).partnerGender === 'female'
+      ? t('gender.female')
+      : t('gender.male')
+    : null;
 
   return (
     <div className="call-screen">
@@ -535,10 +588,16 @@ export default function Chat() {
         >
           <RoomAudioRenderer />
           <AudioUnlocker />
-          <MediaController micOn={micOn} camOn={camOn} />
+          <MediaController micOn={micOn} camOn={camOn} facingMode={facingMode} />
           <ConnectionWatcher onPartnerLeft={handlePartnerLeft} />
           <SpeakingWatcher onChange={handleSpeaking} />
-          {camOn && <VideoGrid session={session} />}
+          {camOn && (
+            <VideoGrid
+              session={session}
+              partnerLevelCode={partnerLevelCode}
+              partnerGenderLabel={partnerGenderLabel}
+            />
+          )}
         </LiveKitRoom>
       )}
 
@@ -567,22 +626,8 @@ export default function Chat() {
         </div>
       )}
 
-      {/* Camera timer overlay */}
-      {camOn && (
-        <div className="call-cam-timer">
-          <span
-            className="call-dot"
-            style={{
-              background: partnerConnected ? 'var(--success)' : 'var(--warning)',
-              boxShadow: partnerConnected ? '0 0 6px var(--success)' : '0 0 6px var(--warning)',
-            }}
-          />
-          <span>{partnerConnected ? fmt(elapsed) : t('call.waiting')}</span>
-        </div>
-      )}
-
-      {/* ── Top bar (design-reference/4._voice_call): call timer pill + report flag ── */}
-      {!camOn && (
+      {/* ── Top bar (design-reference/4._voice_call & 4a._video_call): timer pill + (camera switch) + report flag ── */}
+      {(camOn || !speakingDetail) && (
         <div className="flex items-center justify-between gap-2 px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-2 z-10 shrink-0">
           <span
             className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold tabular-nums ${
@@ -593,22 +638,37 @@ export default function Chat() {
               className={`w-2.5 h-2.5 rounded-full ${partnerConnected ? 'bg-success' : 'bg-warning'}`}
               aria-hidden="true"
             />
-            <span className="num">{fmt(elapsed)}</span>
+            <span className="num">{partnerConnected ? fmt(elapsed) : t('call.waiting')}</span>
           </span>
 
-          {session?.id && (
-            <button
-              type="button"
-              onClick={() => {
-                tapHaptic('light');
-                setReportOpen(true);
-              }}
-              className="btn-icon bg-surface border border-border text-content-secondary"
-              aria-label={"Report or block partner"}
-            >
-              <Flag size={20} aria-hidden="true" />
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {camOn && (
+              <button
+                type="button"
+                onClick={() => {
+                  tapHaptic('light');
+                  setFacingMode((m) => (m === 'user' ? 'environment' : 'user'));
+                }}
+                className="btn-icon bg-surface border border-border text-content-secondary"
+                aria-label={'Switch camera'}
+              >
+                <SwitchCamera size={20} aria-hidden="true" />
+              </button>
+            )}
+            {session?.id && (
+              <button
+                type="button"
+                onClick={() => {
+                  tapHaptic('light');
+                  setReportOpen(true);
+                }}
+                className="btn-icon bg-surface border border-border text-content-secondary"
+                aria-label={"Report or block partner"}
+              >
+                <Flag size={20} aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -680,7 +740,12 @@ export default function Chat() {
             </div>
           )}
 
-          <SpeakingQuestions onDetailChange={setSpeakingDetail} />
+          <SpeakingQuestions
+            onDetailChange={setSpeakingDetail}
+            partnerName={session?.partnerName || undefined}
+            elapsedText={fmt(elapsed)}
+            partnerConnected={partnerConnected}
+          />
         </div>
       )}
 
@@ -959,6 +1024,13 @@ export default function Chat() {
           color: #fff; background: rgba(0,0,0,0.4);
           padding: var(--space-1) var(--space-3); border-radius: var(--radius-lg);
           backdrop-filter: blur(6px); z-index: 4; pointer-events: none;
+        }
+        .video-bottom-bar {
+          position: absolute; left: 0; right: 0;
+          bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+          padding: 0 var(--space-4);
+          display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2);
+          z-index: 4; pointer-events: none;
         }
         .video-label__dot {
           width: 7px; height: 7px; border-radius: 50%;

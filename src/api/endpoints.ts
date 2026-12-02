@@ -14,6 +14,19 @@ export const updateNotifications = (prefs: Record<string, any>) =>
 
 export const getMyRatings = () => api.get('/me/ratings').then((r) => r.data);
 
+export const getSavedQuestions = () => api.get('/saved-questions').then((r) => r.data);
+
+export const saveQuestion = (payload: {
+  part: number;
+  topicId: string;
+  index?: number;
+  topicTitle: string;
+  text: string;
+}) => api.post('/saved-questions', payload).then((r) => r.data);
+
+export const deleteSavedQuestion = (part: number, topicId: string, index = 0) =>
+  api.delete('/saved-questions', { params: { part, topicId, index } }).then((r) => r.data);
+
 // ─── Reviews (ilova haqida sharh) ─────────────────────────────────────────────
 export const getMyReview = () => api.get('/reviews/me').then((r) => r.data);
 // Approved app reviews + stats (avg_rating, total) — Profile and Premium show the real rating.
@@ -37,8 +50,8 @@ export const endSession = (id: string | number) => api.post(`/session/${id}/end`
 export const rateSession = (id: string | number, score: number) =>
   api.post(`/session/${id}/rate`, { score }).then((r) => r.data);
 
-export const reportSession = (id: string | number, reason: string) =>
-  api.post(`/session/${id}/report`, { reason }).then((r) => r.data);
+export const reportSession = (id: string | number, reason: string, note?: string) =>
+  api.post(`/session/${id}/report`, note ? { reason, note } : { reason }).then((r) => r.data);
 
 export const blockSession = (id: string | number) =>
   api.post(`/session/${id}/block`).then((r) => r.data);

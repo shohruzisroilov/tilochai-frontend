@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { authTelegram, getMe } from '../api/endpoints';
+import { authTelegram, getMe, getSavedQuestions, saveQuestion } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { translate } from '../i18n';
 
@@ -140,8 +140,10 @@ export function useAuth() {
                 first_name: `TestUser_${testId}`,
                 username: `testuser${testId}`,
                 level: 3,
-                is_premium: true,
-                daily_minutes_left: 60,
+                isPremium: true,
+                dailyLimit: 60,
+                dailyMinutes: 0,
+                availableMinutes: 60,
                 hasOnboarded: true,
               },
             };
@@ -162,6 +164,32 @@ export function useAuth() {
         } catch (meErr) {
           console.warn('[Auth] getMe call failed or timed out — continuing login:', meErr);
         }
+
+        // Sync saved IELTS speaking questions from server in background
+        getSavedQuestions()
+          .then((res) => {
+            const remote = Array.isArray(res?.questions) ? res.questions : [];
+            const store = useAppStore.getState();
+            const local = store.savedQuestions || [];
+            const keyOf = (q: any) => `${q.part}:${q.topicId}:${q.index ?? 0}`;
+            const remoteKeys = new Set(remote.map(keyOf));
+            const localOnly = local.filter((q: any) => q.topicId && !remoteKeys.has(keyOf(q)));
+            if (localOnly.length > 0) {
+              localOnly.forEach((q: any) => {
+                saveQuestion({
+                  part: q.part,
+                  topicId: q.topicId,
+                  index: q.index ?? 0,
+                  topicTitle: q.topicTitle || `Part ${q.part}`,
+                  text: q.text || q.question || '',
+                }).catch(() => {});
+              });
+            }
+            if (remote.length > 0 || localOnly.length > 0) {
+              store.setSavedQuestions([...remote, ...localOnly]);
+            }
+          })
+          .catch(() => {});
 
         const u = authResult.user;
         const needsOnboarding = !u.hasOnboarded;

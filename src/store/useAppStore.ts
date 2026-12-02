@@ -120,6 +120,7 @@ export interface AppState {
   speakingPart: number;
   speakingQuestionIndex: number;
   savedQuestions: any[];
+  setSavedQuestions: (items: any[]) => void;
   toggleSavedQuestion: (item: any) => void;
 
   setSession: (session: Session | null) => void;
@@ -211,13 +212,18 @@ const useAppStore = create<AppState>((set) => ({
   speakingQuestionIndex: 0,
 
   savedQuestions: loadSaved(),
+  setSavedQuestions: (items) => {
+    const list = Array.isArray(items) ? items : [];
+    persistSaved(list);
+    set({ savedQuestions: list });
+  },
   toggleSavedQuestion: (item) =>
     set((state) => {
       const key = savedKey(item);
       const exists = state.savedQuestions.some((s) => savedKey(s) === key);
       const next = exists
         ? state.savedQuestions.filter((s) => savedKey(s) !== key)
-        : [...state.savedQuestions, item];
+        : [item, ...state.savedQuestions];
       persistSaved(next);
       return { savedQuestions: next };
     }),

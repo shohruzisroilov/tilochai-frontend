@@ -107,6 +107,10 @@ export default function Onboarding() {
 
   function pickMatchPref(p: 'any' | 'same') {
     selectionHaptic();
+    if (p === 'same' && !isPremium) {
+      navigate('premium', { from: 'onboarding' });
+      return;
+    }
     setMatchPref(p);
   }
 
@@ -243,7 +247,7 @@ export default function Onboarding() {
               ]).map(({ v, Icon, title, sub }) => {
                 const active = matchPref === v;
                 const locked = v === 'same' && !isPremium;
-                const disabled = v === 'same' && (!gender || locked);
+                const disabled = v === 'same' && !gender && isPremium;
                 return (
                   <button
                     key={v}

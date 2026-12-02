@@ -12,8 +12,8 @@ import { tapHaptic, selectionHaptic } from '../utils/haptics';
 import { getDailyQuota, getLevelCode } from '../lib/utils';
 import { ensureMicPermission } from '../hooks/useMatch';
 import {
+  Lock,
   Phone,
-  Users,
 } from 'lucide-react';
 
 import HomeHeader from '../components/HomeHeader';
@@ -63,8 +63,9 @@ export default function Home() {
   const t = useT();
 
   // "Same gender" works for both genders (server: start_matching partnerPref = own gender).
+  const isPremium = Boolean(user?.isPremium);
   const myGender = user?.gender === 'female' || user?.gender === 'male' ? user.gender : null;
-  const sameGender = Boolean(myGender) && partnerPref === myGender;
+  const sameGender = isPremium && Boolean(myGender) && partnerPref === myGender;
   const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [lobby, setLobby] = useState<{ readyNow: LobbyPartner[]; onlinePartners: LobbyPartner[] }>({
     readyNow: [],
@@ -273,7 +274,6 @@ export default function Home() {
             {([
               { key: 'mine', label: `My level (${getLevelCode(myLevel)})` },
               { key: 'all', label: 'All levels' },
-              { key: 'top', label: 'Top rated' },
             ] as const).map((chip) => (
               <button
                 key={chip.key}
@@ -290,35 +290,96 @@ export default function Home() {
                 {chip.label}
               </button>
             ))}
-            {/* "Same gender" — saved as the match preference, used by the next search. */}
-            {myGender && (
-              <button
-                type="button"
-                onClick={() => {
-                  selectionHaptic();
-                  setPartnerPref(sameGender ? 'any' : myGender);
-                }}
-                aria-pressed={sameGender}
-                className={`shrink-0 inline-flex items-center min-h-[36px] px-4 rounded-full text-sm font-semibold transition-colors ${
-                  sameGender ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
-                }`}
-              >
-                {'Same gender'}
-              </button>
-            )}
+            {/* "Same gender" — VIP-only filter (design-reference/2._home_lobby) */}
+            <button
+              type="button"
+              onClick={() => {
+                selectionHaptic();
+                if (!isPremium) {
+                  navigate('premium', { from: 'home' });
+                  return;
+                }
+                if (!myGender) {
+                  navigate('settings', { from: 'home', section: 'gender' });
+                  return;
+                }
+                setPartnerPref(sameGender ? 'any' : myGender);
+              }}
+              aria-pressed={sameGender}
+              className={`shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full text-sm font-semibold transition-colors ${
+                sameGender
+                  ? 'bg-brand text-on-brand'
+                  : !isPremium
+                  ? 'bg-surface border border-vip-border text-content-secondary'
+                  : 'bg-surface-2 border border-border text-content-secondary'
+              }`}
+            >
+              {!isPremium && <Lock size={13} className="text-vip shrink-0" aria-hidden="true" />}
+              <span>{'Same gender'}</span>
+              {!isPremium && (
+                <span className="px-1.5 py-0.5 rounded bg-vip-soft text-vip text-[11px] font-semibold leading-none">
+                  {'VIP'}
+                </span>
+              )}
+            </button>
+            {/* "Top rated" — VIP-only filter (design-reference/2._home_lobby) */}
+            <button
+              type="button"
+              onClick={() => {
+                selectionHaptic();
+                if (!isPremium) {
+                  navigate('premium', { from: 'home' });
+                  return;
+                }
+                setLobbyFilter(lobbyFilter === 'top' ? 'all' : 'top');
+              }}
+              aria-pressed={isPremium && lobbyFilter === 'top'}
+              className={`shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full text-sm font-semibold transition-colors ${
+                isPremium && lobbyFilter === 'top'
+                  ? 'bg-brand text-on-brand'
+                  : !isPremium
+                  ? 'bg-surface border border-vip-border text-content-secondary'
+                  : 'bg-surface-2 border border-border text-content-secondary'
+              }`}
+            >
+              {!isPremium && <Lock size={13} className="text-vip shrink-0" aria-hidden="true" />}
+              <span>{'Top rated'}</span>
+              {!isPremium && (
+                <span className="px-1.5 py-0.5 rounded bg-vip-soft text-vip text-[11px] font-semibold leading-none">
+                  {'VIP'}
+                </span>
+              )}
+            </button>
           </div>
 
           {shownPartners.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state__icon">
-                <Users size={20} aria-hidden="true" />
+            <div className="rounded-2xl bg-surface border border-border p-6 flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <h3 className="text-base font-semibold text-content">
+                  {lobbyFilter === 'mine'
+                    ? `No partners at ${getLevelCode(myLevel)} right now`
+                    : 'No partners online right now'}
+                </h3>
+                <p className="text-sm text-content-secondary leading-relaxed">
+                  {lobbyFilter === 'mine'
+                    ? 'Start a quick match or switch to All levels. Here is how a session works:'
+                    : 'Start a quick match and wait a little. Here is how a session works:'}
+                </p>
               </div>
-              <p className="empty-state__title">
-                {"No one is free right now"}
-              </p>
-              <p className="empty-state__text">
-                {'Tap “Find a partner” and wait a little. We connect you when someone at your level joins. Evenings are the busiest.'}
-              </p>
+              <ol className="flex flex-col gap-3">
+                {[
+                  'Tap "Find a partner" to enter the live voice queue.',
+                  'Use built-in IELTS Speaking Part 1–3 prompts if you run out of ideas.',
+                  'Rate your talk and add great partners as friends.',
+                ].map((stepText, idx) => (
+                  <li key={idx} className="flex items-center gap-3">
+                    <span className="w-8 h-8 rounded-full bg-brand text-on-brand flex items-center justify-center text-sm font-semibold shrink-0 tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <span className="text-sm text-content leading-snug">{stepText}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
           ) : (
             <ul className="flex flex-col gap-2">

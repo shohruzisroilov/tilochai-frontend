@@ -172,9 +172,14 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
 
       <footer className="max-w-5xl w-full mx-auto px-5 sm:px-8 py-5 border-t border-border flex flex-wrap items-center justify-between gap-3 text-sm text-content-secondary">
         <span>© {new Date().getFullYear()} Tiloch</span>
-        <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary">
-          @{BOT_USERNAME}
-        </a>
+        <div className="flex items-center gap-4">
+          <a href="https://t.me/Shohruz_Isroilov" target="_blank" rel="noopener noreferrer" className="text-content-secondary hover:text-content transition-colors">
+            @Shohruz_Isroilov
+          </a>
+          <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary">
+            @{BOT_USERNAME}
+          </a>
+        </div>
       </footer>
     </div>
   );
