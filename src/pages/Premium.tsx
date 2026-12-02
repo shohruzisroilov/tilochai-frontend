@@ -50,10 +50,10 @@ const CARD_HOLDER = 'Shohruz Isroilov';
  * Uzoq muddat arzonroq: 3 oy ~17%, 6 oy ~26%, 1 yil ~36% tejaydi.
  */
 const PLANS = [
-  { months: 1, amount: 26000, label: '1 month', save: '' },
-  { months: 3, amount: 65000, label: '3 months', save: 'Save 17%' },
-  { months: 6, amount: 115000, label: '6 months', save: 'Save 26%' },
-  { months: 12, amount: 199000, label: '1 year', save: 'Save 36%' },
+  { months: 1, amount: 26000, label: '1 month', discount: '' },
+  { months: 3, amount: 65000, label: '3 months', discount: '-17%' },
+  { months: 6, amount: 115000, label: '6 months', discount: '-26%', popular: true },
+  { months: 12, amount: 199000, label: '1 year', discount: '-36%' },
 ] as const;
 
 const formatUzs = (n: number) => `${n.toLocaleString('en-US')} UZS`;
@@ -156,35 +156,36 @@ export default function Premium() {
             no daily limit, gender + top-rated filters, priority matching, crown badge. */}
         <section className="prem-hero">
           <h2 className="prem-hero__title">
-            {isPremium ? 'You have unlimited speaking!' : 'Speak as much as you want!'}
+            {isPremium ? 'Your VIP is active' : 'Speak without daily limits'}
           </h2>
           {isPremium && expiryStr ? (
-            <p className="prem-hero__sub">{`Your VIP is active until ${expiryStr}.`}</p>
+            <p className="prem-hero__sub">{`Active until ${expiryStr}. Pick a plan below anytime to extend.`}</p>
           ) : null}
           <ul className="flex flex-col gap-1.5">
             <li className="prem-hero__item">
               <InfinityIcon size={17} className="text-accent-cyan shrink-0" />
-              <span>{isUnlimited && !isPremium ? 'Unlimited speaking time every day' : `Unlimited calls (no ${freeMins}m daily limit)`}</span>
+              <span>{isUnlimited && !isPremium ? 'Unlimited 1-on-1 speaking every day' : `Unlimited calls (no ${freeMins}m daily limit)`}</span>
             </li>
             {/* Same-gender + Top-rated filters became Premium-only on 2026-12-02 (docs/qarorlar.md);
                 the server enforces it in start_matching. */}
             <li className="prem-hero__item">
               <SlidersHorizontal size={17} className="text-vip shrink-0" />
-              <span>{'Choose Same Gender & Top-Rated partners'}</span>
+              <span>{'Same-gender & Top-rated partner filters'}</span>
             </li>
             <li className="prem-hero__item">
               <Zap size={17} className="text-success shrink-0" />
-              <span>{'Faster matching + gold VIP crown badge'}</span>
+              <span>{'Priority matching + gold VIP badge'}</span>
             </li>
           </ul>
         </section>
 
         {/* 1. Choose plan — the chosen plan sets the amount and the receipt message */}
         <section className="flex flex-col gap-2">
-          <h2 className="eyebrow px-1">{'1. Choose plan'}</h2>
+          <h2 className="eyebrow px-1">{isPremium ? '1. Extend plan' : '1. Choose plan'}</h2>
           <div role="radiogroup" aria-label={"Choose a plan"} className="grid grid-cols-2 gap-2">
             {PLANS.map((p, i) => {
               const on = planIdx === i;
+              const perMonth = Math.round(p.amount / p.months);
               return (
                 <button
                   key={p.months}
@@ -195,15 +196,27 @@ export default function Premium() {
                     tapHaptic('light');
                     setPlanIdx(i);
                   }}
-                  className={`relative rounded-xl p-3.5 sm:p-4 flex flex-col items-start gap-0.5 text-left transition-colors min-w-0 ${
+                  className={`relative rounded-xl p-3 sm:p-3.5 flex flex-col items-start gap-1 text-left transition-colors min-w-0 ${
                     on ? 'border-2 border-vip-border bg-surface-2' : 'border border-border bg-surface'
                   }`}
                 >
-                  {on && <CheckCircle2 size={18} className="absolute top-2.5 right-2.5 text-vip" aria-hidden="true" />}
-                  <span className={`text-[11px] sm:text-xs font-bold uppercase tracking-wide leading-tight pr-5 ${on || !p.save ? 'text-vip' : 'text-accent-cyan'}`}>
-                    {p.save ? `${p.label} · ${p.save}` : p.label}
+                  {on && <CheckCircle2 size={17} className="absolute top-2.5 right-2.5 text-vip" aria-hidden="true" />}
+                  <div className="flex items-center gap-1.5 flex-wrap pr-5">
+                    <span className={`text-xs font-bold uppercase tracking-wide ${on ? 'text-vip' : 'text-content-secondary'}`}>
+                      {p.label}
+                    </span>
+                    {p.discount && (
+                      <span className="px-1.5 py-0.5 rounded bg-success-soft text-success text-[10px] font-bold leading-none">
+                        {p.discount}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-base sm:text-lg font-bold text-content tabular-nums leading-tight">
+                    {formatUzs(p.amount)}
                   </span>
-                  <span className="text-base sm:text-lg font-bold text-content tabular-nums">{formatUzs(p.amount)}</span>
+                  <span className="text-[11px] text-content-tertiary tabular-nums">
+                    {p.months === 1 ? 'Monthly plan' : `~${formatUzs(perMonth)} / mo`}
+                  </span>
                 </button>
               );
             })}
@@ -214,53 +227,61 @@ export default function Premium() {
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between px-1">
             <h2 className="eyebrow">{'2. Pay & send receipt'}</h2>
-            <span className="text-sm font-semibold text-vip tabular-nums">{AMOUNT_UZS}</span>
+            <span className="text-sm font-bold text-vip tabular-nums">{AMOUNT_UZS}</span>
           </div>
-          <div className="rounded-xl bg-surface border border-border p-4 flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="rounded-xl bg-surface border border-border p-3.5 sm:p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex flex-col min-w-0">
-                <span className="text-base sm:text-lg font-semibold text-content tabular-nums whitespace-nowrap">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-content-tertiary">
+                  {'Humo card'}
+                </span>
+                <span className="text-sm sm:text-base font-bold text-content tabular-nums tracking-tight">
                   {CARD_NUMBER.replace(/(\d{4})/g, '$1 ').trim()}
                 </span>
-                <span className="text-sm text-content-secondary">{CARD_HOLDER}</span>
+                <span className="text-xs sm:text-sm text-content-secondary truncate">{CARD_HOLDER}</span>
               </div>
               <button
                 type="button"
                 onClick={handleCopyCard}
                 className={`prem-copy-btn ${copied ? 'copied' : ''}`}
               >
-                {copied ? <Check size={16} /> : <Copy size={16} />}
-                <span>{copied ? 'Copied!' : 'Copy'}</span>
+                {copied ? <Check size={15} /> : <Copy size={15} />}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
-            <p className="text-sm text-content-secondary pt-2 border-t border-border">
-              {'Send your payment screenshot to'} <span className="text-accent-cyan font-semibold">@{ADMIN_USERNAME}</span>
-              {'. Your VIP turns on right after quick confirmation!'}
-            </p>
+            <div className="flex flex-col gap-1 pt-2.5 border-t border-border text-xs sm:text-sm text-content-secondary leading-snug">
+              <span>{`1. Copy card & transfer ${AMOUNT_UZS}.`}</span>
+              <span>
+                {`2. Tap “Send receipt” below to attach screenshot to `}
+                <span className="text-accent-cyan font-semibold">@{ADMIN_USERNAME}</span>.
+              </span>
+            </div>
           </div>
         </section>
 
         {/* One real learner review */}
         {reviews?.top && (
-          <article className="rounded-xl bg-surface border border-border p-4 flex flex-col gap-1.5">
-            <div className="flex items-center gap-2 min-w-0">
-              <Avatar name={reviews.top.display_name || 'Learner'} avatarUrl={reviews.top.avatar_url || undefined} size={28} />
-              <span className="text-sm font-semibold text-content truncate">
-                {reviews.top.display_name || 'Learner'}
-                {reviews.top.level && LEVEL_CODES[reviews.top.level] ? ` · ${LEVEL_CODES[reviews.top.level]}` : ''}
-              </span>
-              <span className="text-xs font-semibold text-vip tabular-nums shrink-0">{`${Number(reviews.top.rating).toFixed(1)} ★`}</span>
+          <article className="rounded-xl bg-surface border border-border p-3.5 sm:p-4 flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Avatar name={reviews.top.display_name || 'Learner'} avatarUrl={reviews.top.avatar_url || undefined} size={28} />
+                <span className="text-sm font-semibold text-content truncate">
+                  {reviews.top.display_name || 'Learner'}
+                  {reviews.top.level && LEVEL_CODES[reviews.top.level] ? ` · ${LEVEL_CODES[reviews.top.level]}` : ''}
+                </span>
+              </div>
+              <span className="text-xs font-bold text-vip tabular-nums shrink-0">{`${Number(reviews.top.rating).toFixed(1)} ★`}</span>
             </div>
-            <p className="text-sm text-content-secondary">{`“${reviews.top.comment.trim()}”`}</p>
+            <p className="text-sm text-content-secondary leading-relaxed">{`“${reviews.top.comment.trim()}”`}</p>
           </article>
         )}
       </div>
 
       {/* Footer CTA */}
-      <div className="px-3 pt-2 pb-[calc(14px+var(--safe-bottom))] bg-bg shrink-0 max-w-[680px] w-full mx-auto">
+      <div className="px-3 pt-2.5 pb-[calc(14px+var(--safe-bottom))] bg-bg border-t border-border shrink-0 max-w-[680px] w-full mx-auto">
         <button type="button" className="prem-cta-btn" onClick={handleSendReceipt}>
-          <Send size={20} />
-          <span>{`Send receipt · ${AMOUNT_UZS}`}</span>
+          <Send size={19} />
+          <span>{`${isPremium ? 'Extend VIP' : 'Send receipt'} · ${AMOUNT_UZS}`}</span>
         </button>
       </div>
 
