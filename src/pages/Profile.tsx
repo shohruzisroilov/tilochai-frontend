@@ -335,7 +335,7 @@ export default function Profile() {
           </h1>
         </header>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] touch-pan-y px-3 pt-2 pb-[calc(104px+var(--safe-bottom))] flex flex-col gap-2.5">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] touch-pan-y px-3 pt-2 pb-4 flex flex-col gap-2.5">
           {recentTalks.length === 0 ? (
             <div className="empty-state mt-4">
               <div className="empty-state__icon">
@@ -495,7 +495,7 @@ export default function Profile() {
           ) : null}
         </header>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] touch-pan-y px-3 pt-3 pb-[calc(104px+var(--safe-bottom))] flex flex-col gap-3">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] touch-pan-y px-3 pt-3 pb-4 flex flex-col gap-3">
           {reviewLoading && (
             <div className="text-center py-4 text-content-secondary text-sm">
               {'Loading reviews…'}
@@ -997,7 +997,7 @@ export default function Profile() {
           -webkit-overflow-scrolling: touch;
           touch-action: pan-y;
           overscroll-behavior-y: contain;
-          padding: calc(var(--space-3) + var(--safe-top)) var(--space-3) calc(104px + var(--safe-bottom));
+          padding: calc(var(--space-3) + var(--safe-top)) var(--space-3) var(--space-4);
           display: flex; flex-direction: column; gap: var(--space-3);
         }
         /* Avatar halqasi: bitta brend chizig'i, nur va gradientsiz. */
@@ -1044,7 +1044,7 @@ export default function Profile() {
         }
 
         .profile__chev { color: var(--text-tertiary); flex-shrink: 0; }
-        .profile__footer { padding-bottom: 0; flex-shrink: 0; }
+        .profile__footer { height: 12px; flex-shrink: 0; }
         html.keyboard-open .profile__footer { padding-bottom: 0; }
         @media (max-width: 359px) {
           .profile__scroll { padding-left: var(--space-3); padding-right: var(--space-3); }

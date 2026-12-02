@@ -91,10 +91,9 @@ export default function BottomNav({ active }: BottomNavProps) {
         /* Pastga yopishgan navigatsiya paneli (design-reference/2._home_lobby): tekis yuza,
            yuqorida 1px chegara, 4 ta teng ustun. Faol tab faqat rang bilan ajraladi. */
         .bottom-nav {
-          position: fixed;
-          left: 0;
-          right: 0;
-          bottom: 0;
+          position: relative;
+          flex-shrink: 0;
+          width: 100%;
           z-index: 100;
           background: var(--bg-secondary);
           border-top: 1px solid var(--border);
