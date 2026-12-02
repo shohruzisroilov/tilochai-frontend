@@ -161,7 +161,7 @@ export default function Profile() {
       setEditingBio(false);
       tapHaptic('light');
     } catch {
-      setAppError('Could not save topic. Please try again.');
+      setAppError('Could not save goal. Please try again.');
     } finally {
       setSavingBio(false);
     }
@@ -531,63 +531,121 @@ export default function Profile() {
           </div>
 
           {/* Personal goal (the user's bio field) */}
-          <div className="pt-3 border-t border-border flex items-center justify-between gap-2.5 sm:gap-3">
-            <div className="flex flex-col gap-1 min-w-0 flex-1">
-              <span className="text-xs text-content-secondary">{'My goal'}</span>
-              {editingBio ? (
-                <input
-                  type="text"
-                  maxLength={80}
-                  value={bioDraft}
-                  onChange={(e) => setBioDraft(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') saveBio();
-                    else if (e.key === 'Escape') setEditingBio(false);
-                  }}
-                  enterKeyHint="done"
-                  aria-label={'My English speaking goal'}
-                  placeholder={'e.g. Practice daily, reach B2, pass IELTS 6.5…'}
-                  className="input-base !min-h-[44px] !py-1.5 !px-3 !rounded-lg !border-primary"
-                  autoFocus
-                />
-              ) : (
-                <p className={`text-base truncate ${user?.bio ? 'text-content' : 'text-content-tertiary'}`}>
-                  {user?.bio || 'Add your goal'}
-                </p>
-              )}
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {editingBio && (
+          <div className="pt-3 border-t border-border">
+            {editingBio ? (
+              <div className="flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="profile-goal-input" className="text-xs font-medium text-content-secondary">
+                    {'My goal'}
+                  </label>
+                  <span className="text-xs text-content-tertiary tabular-nums">
+                    {`${bioDraft.length}/80`}
+                  </span>
+                </div>
+
+                <div className="relative flex items-center">
+                  <input
+                    id="profile-goal-input"
+                    type="text"
+                    maxLength={80}
+                    value={bioDraft}
+                    onChange={(e) => setBioDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') saveBio();
+                      else if (e.key === 'Escape') setEditingBio(false);
+                    }}
+                    enterKeyHint="done"
+                    aria-label={'My English speaking goal'}
+                    placeholder={'e.g. Speak fluently, reach B2, IELTS 7.0'}
+                    className="input-base w-full !min-h-[44px] !py-2 !pl-3.5 !pr-10 !rounded-xl !border-primary !outline-none focus-visible:!outline-none"
+                    autoFocus
+                  />
+                  {bioDraft && (
+                    <button
+                      type="button"
+                      onClick={() => setBioDraft('')}
+                      aria-label={'Clear goal'}
+                      className="absolute right-1 w-9 h-9 rounded-full inline-flex items-center justify-center text-content-secondary hover:text-content"
+                    >
+                      <X size={15} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {['Speak fluently', 'IELTS 7.0', 'Daily practice', 'Job interview'].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        tapHaptic('light');
+                        setBioDraft(preset);
+                      }}
+                      className={`shrink-0 min-h-[34px] px-3 rounded-full text-xs font-semibold border transition-colors ${
+                        bioDraft.trim() === preset
+                          ? 'bg-primary-subtle border-primary text-primary'
+                          : 'bg-surface-2 border-border text-content-secondary'
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    disabled={savingBio}
+                    onClick={() => {
+                      tapHaptic('light');
+                      setEditingBio(false);
+                    }}
+                    className="min-h-[40px] px-4 rounded-full bg-surface-2 border border-border text-content-secondary text-sm font-semibold disabled:opacity-45"
+                  >
+                    {'Cancel'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingBio}
+                    onClick={() => {
+                      tapHaptic('light');
+                      saveBio();
+                    }}
+                    className="min-h-[40px] px-5 rounded-full bg-brand text-on-brand text-sm font-semibold disabled:opacity-45"
+                  >
+                    {savingBio ? 'Saving…' : 'Save'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-2.5 sm:gap-3">
                 <button
                   type="button"
-                  disabled={savingBio}
                   onClick={() => {
                     tapHaptic('light');
-                    setEditingBio(false);
-                  }}
-                  aria-label={'Cancel editing goal'}
-                  className="w-11 h-11 rounded-full bg-surface-2 border border-border text-content-secondary inline-flex items-center justify-center disabled:opacity-45"
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={savingBio}
-                onClick={() => {
-                  tapHaptic('light');
-                  if (editingBio) {
-                    saveBio();
-                  } else {
                     setBioDraft(user?.bio || '');
                     setEditingBio(true);
-                  }
-                }}
-                className="min-h-[44px] px-4 rounded-full bg-surface-2 border border-border text-primary text-sm font-semibold shrink-0 disabled:opacity-45"
-              >
-                {editingBio ? 'Save' : 'Edit'}
-              </button>
-            </div>
+                  }}
+                  className="flex flex-col gap-0.5 min-w-0 flex-1 text-left"
+                >
+                  <span className="text-xs text-content-secondary">{'My goal'}</span>
+                  <p className={`text-sm sm:text-base leading-snug line-clamp-2 ${user?.bio ? 'text-content' : 'text-content-tertiary'}`}>
+                    {user?.bio || 'Add your speaking goal…'}
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    tapHaptic('light');
+                    setBioDraft(user?.bio || '');
+                    setEditingBio(true);
+                  }}
+                  className="min-h-[40px] px-4 rounded-full bg-surface-2 border border-border text-primary text-sm font-semibold shrink-0"
+                >
+                  {user?.bio ? 'Edit' : 'Add'}
+                </button>
+              </div>
+            )}
           </div>
         </section>
 
