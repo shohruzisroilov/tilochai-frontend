@@ -172,15 +172,11 @@ export default function CallControls({
            (design-reference/4._voice_call & 4a._video_call). */
         .cc-dock {
           position: absolute;
-          left: var(--space-4);
-          right: var(--space-4);
+          left: var(--space-3);
+          right: var(--space-3);
           bottom: calc(var(--space-3) + var(--safe-bottom));
           z-index: 25;
           transition: transform 0.24s var(--ease-out), opacity 0.24s ease;
-        }
-        @media (max-width: 359px) {
-          .cc-dock { left: var(--space-3); right: var(--space-3); }
-          .cc-dock__inner { gap: var(--space-1-5); padding: var(--space-2); }
         }
         .cc-bar--hidden {
           transform: translateY(140%);
@@ -188,13 +184,13 @@ export default function CallControls({
           pointer-events: none;
         }
         .cc-dock__inner {
-          max-width: 440px;
+          max-width: 640px;
           margin: 0 auto;
           display: grid;
           grid-auto-flow: column;
           grid-auto-columns: minmax(0, 1fr);
           gap: var(--space-2);
-          padding: var(--space-3);
+          padding: var(--space-2);
           border-radius: var(--radius-xl);
           background: var(--bg-secondary);
           border: 1px solid var(--border);

@@ -263,7 +263,7 @@ export default function Profile() {
     return (
       <div className="flex flex-col h-full bg-bg text-content">
         {/* Header — mockup 14._app_reviews: round back button + large left-aligned title */}
-        <header className="flex items-center gap-3 px-4 pt-[calc(16px+var(--safe-top))] pb-2 shrink-0">
+        <header className="flex items-center gap-3 px-3 pt-[calc(14px+var(--safe-top))] pb-2 shrink-0">
           <button
             type="button"
             className="w-11 h-11 rounded-full bg-surface border border-border text-content flex items-center justify-center shrink-0 active:scale-95 transition-transform"
@@ -400,7 +400,7 @@ export default function Profile() {
         </div>
 
         {/* Scrollable list */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3 pb-[calc(110px+var(--safe-bottom))]">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2.5 pb-[calc(110px+var(--safe-bottom))]">
           {loadingRatings ? (
             <div className="text-center py-16 text-content-secondary text-sm">
               {'Loading ratings…'}
@@ -470,7 +470,7 @@ export default function Profile() {
         </header>
 
         {/* User card — mockup 8._profile: avatar, name + plan pill, level + gender pills, "My goal" row */}
-        <section className="rounded-2xl bg-surface border border-border p-5 flex flex-col gap-4 shrink-0">
+        <section className="rounded-2xl bg-surface border border-border p-4 flex flex-col gap-3.5 shrink-0">
           <div className="flex items-center gap-4 min-w-0">
             <input
               ref={avatarInputRef}
@@ -631,10 +631,10 @@ export default function Profile() {
         {/* Tiloch VIP entry — gold hairline card */}
         <button
           type="button"
-          className="rounded-2xl bg-surface border border-vip-border px-5 py-4 flex items-center justify-between gap-4 text-left active:bg-surface-2 transition-colors shrink-0"
+          className="rounded-2xl bg-surface border border-vip-border px-3.5 py-3.5 flex items-center justify-between gap-3 text-left active:bg-surface-2 transition-colors shrink-0"
           onClick={() => { tapHaptic('light'); navigate('premium', { from: 'profile' }); }}
         >
-          <div className="flex items-center gap-4 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <span className="w-10 h-10 rounded-lg bg-vip-soft text-vip inline-flex items-center justify-center shrink-0">
               <Crown size={20} />
             </span>
@@ -651,7 +651,7 @@ export default function Profile() {
         </button>
 
         {/* Invite banner */}
-        <section className="rounded-2xl bg-surface border border-border p-5 flex items-center justify-between gap-4 shrink-0">
+        <section className="rounded-2xl bg-surface border border-border p-3.5 sm:p-4 flex items-center justify-between gap-3 shrink-0">
           <div className="flex flex-col gap-0.5 min-w-0">
             <span className="text-base font-semibold text-content">{'Invite a friend'}</span>
             <span className="text-sm text-content-secondary">{'Get +15 free minutes each'}</span>
@@ -709,8 +709,8 @@ export default function Profile() {
           min-height: 0;
           overflow-y: auto;
           -webkit-overflow-scrolling: touch;
-          padding: calc(var(--space-3) + var(--safe-top)) var(--space-4) calc(115px + var(--safe-bottom));
-          display: flex; flex-direction: column; gap: var(--space-4);
+          padding: calc(var(--space-3) + var(--safe-top)) var(--space-3) calc(115px + var(--safe-bottom));
+          display: flex; flex-direction: column; gap: var(--space-3);
         }
         /* Avatar halqasi: bitta brend chizig'i, nur va gradientsiz. */
         .profile__avatar-ring {

@@ -207,7 +207,7 @@ export default function ChatOverlay({
           position: fixed; left: 0; right: 0; bottom: 0;
           height: min(75dvh, 620px);
           max-height: calc(var(--visual-vh, 100dvh) - var(--safe-top) - 12px);
-          max-width: 540px; margin: 0 auto;
+          max-width: 680px; margin: 0 auto;
           border-top-left-radius: var(--radius-xl); border-top-right-radius: var(--radius-xl);
           border-top: 1px solid var(--border-strong);
           box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
@@ -260,7 +260,7 @@ export default function ChatOverlay({
           color: var(--text-secondary); padding: var(--space-1-5) 0;
         }
 
-        .co-msg { display: flex; padding: var(--space-0-5) var(--space-4); }
+        .co-msg { display: flex; padding: var(--space-0-5) var(--space-3); }
         .co-msg--own   { justify-content: flex-end; }
         .co-msg--other { justify-content: flex-start; }
         .co-bubble {

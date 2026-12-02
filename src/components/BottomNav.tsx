@@ -56,7 +56,7 @@ export default function BottomNav({ active }: BottomNavProps) {
   }, [token, friendsRefreshKey]);
 
   return (
-    <nav className="bottom-nav max-w-[540px] mx-auto" aria-label="Primary navigation">
+    <nav className="bottom-nav max-w-[680px] mx-auto" aria-label="Primary navigation">
       <div className="bottom-nav__inner">
         {TABS.map((tab) => {
           const isActive = active === tab.key;
@@ -106,7 +106,7 @@ export default function BottomNav({ active }: BottomNavProps) {
           display: grid;
           grid-template-columns: repeat(4, minmax(0, 1fr));
           align-items: center;
-          max-width: 440px;
+          max-width: 640px;
           margin: 0 auto;
         }
         .bottom-nav__item {

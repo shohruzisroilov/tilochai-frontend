@@ -211,7 +211,7 @@ export default function Home() {
 
       <div className="lobby-scroll">
         {/* ── HERO: quick-match card (design-reference/2._home_lobby) ── */}
-        <section className="rounded-2xl bg-surface border border-border p-5 flex flex-col gap-4">
+        <section className="rounded-2xl bg-surface border border-border p-4 flex flex-col gap-3.5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-col gap-1 min-w-0">
               <span className="text-sm font-semibold text-primary">{t('home.heroEyebrow')}</span>
@@ -393,7 +393,7 @@ export default function Home() {
               </button>
             </div>
           ) : shownPartners.length === 0 ? (
-            <div className="rounded-2xl bg-surface border border-border p-6 flex flex-col gap-4">
+            <div className="rounded-2xl bg-surface border border-border p-4 flex flex-col gap-3.5">
               <div className="flex flex-col gap-1">
                 <h3 className="text-base font-semibold text-content">
                   {lobbyFilter === 'mine'
@@ -514,17 +514,10 @@ export default function Home() {
         .lobby-scroll {
           flex: 1;
           overflow-y: auto;
-          padding: var(--space-4) var(--space-4) calc(96px + var(--safe-bottom));
+          padding: var(--space-3) var(--space-3) calc(96px + var(--safe-bottom));
           display: flex;
           flex-direction: column;
-          gap: var(--space-5);
-        }
-        @media (max-width: 359px) {
-          .lobby-scroll {
-            padding-left: var(--space-3);
-            padding-right: var(--space-3);
-            gap: var(--space-4);
-          }
+          gap: var(--space-4);
         }
       `}</style>
     </div>

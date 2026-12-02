@@ -257,7 +257,7 @@ export default function Premium() {
       </div>
 
       {/* Footer CTA */}
-      <div className="px-4 pt-2 pb-[calc(16px+var(--safe-bottom))] bg-bg shrink-0 max-w-[480px] w-full mx-auto">
+      <div className="px-3 pt-2 pb-[calc(14px+var(--safe-bottom))] bg-bg shrink-0 max-w-[680px] w-full mx-auto">
         <button type="button" className="prem-cta-btn" onClick={handleSendReceipt}>
           <Send size={20} />
           <span>{`Send receipt · ${AMOUNT_UZS}`}</span>
@@ -272,7 +272,7 @@ export default function Premium() {
         /* Yuqori panel — mockup 10._premium_paywall: dumaloq orqaga tugmasi + katta sarlavha, chegarasiz. */
         .prem-topbar {
           display: flex; align-items: center; gap: var(--space-3);
-          padding: calc(var(--space-4) + var(--safe-top)) var(--space-4) var(--space-2);
+          padding: calc(var(--space-3) + var(--safe-top)) var(--space-3) var(--space-2);
           background: var(--bg);
           flex-shrink: 0; z-index: 10;
         }
@@ -290,16 +290,16 @@ export default function Premium() {
         }
         .prem-scroll {
           flex: 1; overflow-y: auto;
-          padding: var(--space-3) var(--space-4) calc(var(--space-7) + var(--safe-bottom));
-          display: flex; flex-direction: column; gap: var(--space-4);
-          max-width: 480px; margin: 0 auto; width: 100%;
+          padding: var(--space-2) var(--space-3) calc(var(--space-6) + var(--safe-bottom));
+          display: flex; flex-direction: column; gap: var(--space-3-5, 14px);
+          max-width: 680px; margin: 0 auto; width: 100%;
         }
         /* VIP hero: indigo gradient + oltin chiziq. Ikkala uchi ham to'q indigo, shuning uchun
            oq matn yorug' temada ham o'qiladi. */
         .prem-hero {
           position: relative; overflow: hidden;
           text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
-          padding: var(--space-5); border-radius: var(--radius-xl, 20px);
+          padding: var(--space-4); border-radius: var(--radius-xl, 20px);
           background: linear-gradient(135deg, var(--brand), var(--brand-active));
           border: 1px solid var(--vip-border);
           color: var(--on-brand);

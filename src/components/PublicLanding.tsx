@@ -90,7 +90,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
 
   return (
     <div className="public-landing min-h-[100dvh] w-full overflow-y-auto bg-bg text-content flex flex-col justify-between">
-      <header className="max-w-5xl w-full mx-auto px-4 sm:px-8 py-5 sm:py-6 flex flex-wrap items-center justify-between gap-3">
+      <header className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 sm:gap-3 select-none">
           <TilochBadge />
           <span className="font-bold text-xl sm:text-2xl tracking-tight">Tiloch</span>
@@ -106,7 +106,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
         </a>
       </header>
 
-      <main className="max-w-5xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-10 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
+      <main className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
         <div className="flex flex-col gap-5 min-w-0">
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-balance">{c.title}</h1>
           <p className="text-base sm:text-lg text-content-secondary leading-relaxed text-pretty">{c.sub}</p>
@@ -155,7 +155,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
       </main>
 
       {reviews.length > 0 && (
-        <section aria-label="Learner reviews" className="max-w-5xl w-full mx-auto px-4 sm:px-8 pb-10 pt-2 flex flex-col gap-3">
+        <section aria-label="Learner reviews" className="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-10 pt-2 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-content-secondary">
               {'Learner reviews'}
@@ -209,7 +209,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
         </section>
       )}
 
-      <footer className="max-w-5xl w-full mx-auto px-4 sm:px-8 py-4 border-t border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-content-secondary">
+      <footer className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 border-t border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-content-secondary">
         <span>© {new Date().getFullYear()} Tiloch</span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <a

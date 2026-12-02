@@ -164,7 +164,7 @@ export default function Onboarding() {
 
   return (
     <div className="flex flex-col h-full bg-bg text-content overflow-hidden">
-      <div className="flex-1 overflow-y-auto px-4 sm:px-5 pt-[calc(20px+var(--safe-top))] pb-6 flex flex-col gap-6 sm:gap-8">
+      <div className="flex-1 overflow-y-auto px-3 sm:px-4 pt-[calc(16px+var(--safe-top))] pb-5 flex flex-col gap-5 sm:gap-6">
         {step === 1 ? (
           <>
             <StepHeader step={1} />
@@ -335,7 +335,7 @@ export default function Onboarding() {
         )}
       </div>
 
-      <div className="px-4 sm:px-5 pt-3 pb-[calc(20px+var(--safe-bottom))] shrink-0 bg-bg">
+      <div className="px-3 sm:px-4 pt-3 pb-[calc(18px+var(--safe-bottom))] shrink-0 bg-bg">
         {step === 1 ? (
           <button
             type="button"

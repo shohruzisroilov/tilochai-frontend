@@ -114,7 +114,7 @@ export default function Invite() {
   return (
     <div className="flex flex-col h-full bg-bg text-content overflow-hidden">
       {/* Header — mockup 11._invite: round back button + large left-aligned title */}
-      <header className="flex items-center gap-3 px-4 pt-[calc(16px+var(--safe-top))] pb-2 shrink-0">
+      <header className="flex items-center gap-3 px-3 pt-[calc(14px+var(--safe-top))] pb-2 shrink-0">
         <Button
           variant="ghost"
           size="icon"
@@ -127,9 +127,9 @@ export default function Invite() {
         <h1 className="text-2xl font-bold tracking-tight text-content truncate">{'Invite friends'}</h1>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-4 pt-3 pb-4 flex flex-col gap-5">
+      <div className="flex-1 overflow-y-auto px-3 pt-2.5 pb-4 flex flex-col gap-4">
         {/* Referral hero card */}
-        <section className="rounded-2xl bg-surface border border-border p-5 flex flex-col items-center text-center gap-3">
+        <section className="rounded-2xl bg-surface border border-border p-4 flex flex-col items-center text-center gap-2.5">
           <div className="w-12 h-12 rounded-full bg-primary-subtle text-primary flex items-center justify-center">
             <Gift size={24} />
           </div>
@@ -242,7 +242,7 @@ export default function Invite() {
       </div>
 
       {/* CTA */}
-      <div className="px-4 pt-2 pb-[calc(16px+var(--safe-bottom))] bg-bg shrink-0">
+      <div className="px-3 pt-2 pb-[calc(14px+var(--safe-bottom))] bg-bg shrink-0">
         <Button onClick={handleShare} disabled={!loaded || !link} className="w-full rounded-full" size="lg">
           <Send size={20} />
           <span>{'Share on Telegram'}</span>

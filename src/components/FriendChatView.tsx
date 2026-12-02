@@ -68,8 +68,8 @@ export default function FriendChatView({
   onSend,
 }: FriendChatViewProps) {
   return (
-    <div className="fixed top-0 left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
-      <header className="app-bar gap-2 sm:gap-3 px-3 sm:px-4 bg-bg">
+    <div className="fixed top-0 left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[680px] mx-auto flex flex-col overflow-hidden bg-bg">
+      <header className="app-bar gap-2 px-3 bg-bg">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           <button
             type="button"
@@ -148,7 +148,7 @@ export default function FriendChatView({
       </header>
 
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-3 space-y-3">
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 py-3 space-y-3">
         {chatLoading ? (
           <div className="text-center text-sm text-content-secondary py-12">{"Loading chat…"}</div>
         ) : messages.length === 0 ? (
@@ -200,7 +200,7 @@ export default function FriendChatView({
       </div>
 
       {/* Quick Starter Chips + Composer */}
-      <div className="px-3 sm:px-4 pt-2.5 pb-[calc(12px+var(--safe-bottom))] border-t border-border bg-bg space-y-2 shrink-0">
+      <div className="px-3 pt-2.5 pb-[calc(12px+var(--safe-bottom))] border-t border-border bg-bg space-y-2 shrink-0">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           {QUICK_STARTERS.map((q) => (
             <button

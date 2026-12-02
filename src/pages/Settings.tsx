@@ -199,14 +199,14 @@ export default function Settings() {
     <div className="flex flex-col h-full bg-bg text-content">
       {/* Topbar */}
       {/* Header — mockup 9._settings: round back button + large left-aligned title */}
-      <header className="flex items-center gap-3 px-4 pt-[calc(16px+var(--safe-top))] pb-2 shrink-0">
+      <header className="flex items-center gap-3 px-3 pt-[calc(14px+var(--safe-top))] pb-2 shrink-0">
         <Button variant="ghost" size="icon" aria-label={"Back"} className="w-11 h-11 rounded-full bg-surface border border-border text-content shrink-0" onClick={back}>
           <ArrowLeft size={20} />
         </Button>
         <h1 className="text-2xl font-bold text-content tracking-tight truncate">{t(TITLES[section])}</h1>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-[calc(40px+var(--safe-bottom))]">
+      <div className="flex-1 overflow-y-auto p-3 space-y-4 pb-[calc(40px+var(--safe-bottom))]">
         {saveError && (
           <div className="p-3 rounded-xl bg-danger-soft border border-danger-border text-xs text-danger-text font-medium text-center">
             {saveError}
@@ -220,7 +220,7 @@ export default function Settings() {
               <div className="rounded-2xl bg-surface border border-border overflow-hidden">
                 <button
                   type="button"
-                  className="w-full min-h-[56px] px-5 py-4 flex items-center gap-3 text-left active:bg-surface-2 transition-colors [&:not(:first-child)]:border-t border-border"
+                  className="w-full min-h-[54px] px-3.5 py-3.5 flex items-center gap-3 text-left active:bg-surface-2 transition-colors [&:not(:first-child)]:border-t border-border"
                   onClick={() => { selectionHaptic(); setSection('level'); }}
                 >
                   <GraduationCap size={20} className="text-accent-cyan shrink-0" aria-hidden="true" />
@@ -230,7 +230,7 @@ export default function Settings() {
                 </button>
                 <button
                   type="button"
-                  className="w-full min-h-[56px] px-5 py-4 flex items-center gap-3 text-left active:bg-surface-2 transition-colors [&:not(:first-child)]:border-t border-border"
+                  className="w-full min-h-[54px] px-3.5 py-3.5 flex items-center gap-3 text-left active:bg-surface-2 transition-colors [&:not(:first-child)]:border-t border-border"
                   onClick={() => { selectionHaptic(); setSection('gender'); }}
                 >
                   <User size={20} className="text-content-secondary shrink-0" aria-hidden="true" />
@@ -246,7 +246,7 @@ export default function Settings() {
                 {gender && (
                   <button
                     type="button"
-                    className="w-full min-h-[56px] px-5 py-4 flex items-center gap-3 text-left active:bg-surface-2 transition-colors [&:not(:first-child)]:border-t border-border"
+                    className="w-full min-h-[54px] px-3.5 py-3.5 flex items-center gap-3 text-left active:bg-surface-2 transition-colors [&:not(:first-child)]:border-t border-border"
                     onClick={() => {
                       selectionHaptic();
                       if (!user?.isPremium) {
@@ -274,7 +274,7 @@ export default function Settings() {
 
             <section className="flex flex-col gap-2">
               <h2 className="eyebrow px-1">{'Alerts'}</h2>
-              <div className="rounded-2xl bg-surface border border-border px-5 py-4 min-h-[60px] flex items-center justify-between gap-3">
+              <div className="rounded-2xl bg-surface border border-border px-3.5 py-3.5 min-h-[60px] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <Bell size={20} className="text-content-secondary shrink-0" aria-hidden="true" />
                   <div className="flex flex-col min-w-0">
@@ -350,7 +350,7 @@ export default function Settings() {
               <h2 className="eyebrow px-1">{'Support'}</h2>
               <button
                 type="button"
-                className="rounded-2xl bg-surface border border-border min-h-[56px] px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-2 sm:gap-3 text-left active:bg-surface-2"
+                className="rounded-2xl bg-surface border border-border min-h-[54px] px-3.5 py-3.5 flex items-center justify-between gap-2 sm:gap-3 text-left active:bg-surface-2"
                 onClick={() => {
                   tapHaptic('light');
                   const wa = window.Telegram?.WebApp;

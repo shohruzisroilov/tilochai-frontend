@@ -295,14 +295,14 @@ export default function Leaderboard() {
         }
         .lb-head {
           display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3);
-          padding: calc(var(--space-5) + var(--safe-top)) var(--space-4) var(--space-4);
+          padding: calc(var(--space-4) + var(--safe-top)) var(--space-3) var(--space-3);
         }
         .lb-title { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--text-primary); letter-spacing: -0.01em; }
 
         /* Category: pill segmented (active = indigo). */
         .lb-cat {
           display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1);
-          margin: 0 var(--space-4) var(--space-3);
+          margin: 0 var(--space-3) var(--space-2-5, 10px);
           padding: var(--space-1);
           background: var(--surface); border: 1px solid var(--border);
           border-radius: var(--radius-full);
@@ -318,7 +318,7 @@ export default function Leaderboard() {
         /* Time period: quieter outline pills (active = raised surface + indigo hairline). */
         .lb-scope {
           display: flex; gap: var(--space-2);
-          margin: 0 var(--space-4) var(--space-4);
+          margin: 0 var(--space-3) var(--space-3);
         }
         .lb-scope-btn {
           flex: 1; min-height: 44px; padding: 0 var(--space-3);
@@ -332,7 +332,6 @@ export default function Leaderboard() {
         }
         @media (max-width: 359px) {
           .lb-scope-btn { padding: 0 var(--space-2); font-size: var(--text-xs); }
-          .lb-scroll { padding-left: var(--space-3); padding-right: var(--space-3); }
         }
         .lb-scope-btn:active { transform: scale(0.97); }
         .lb-scope-btn.on {
@@ -343,14 +342,14 @@ export default function Leaderboard() {
 
         .lb-scroll {
           flex: 1; overflow-y: auto;
-          padding: 0 var(--space-4) calc(120px + var(--safe-bottom));
-          display: flex; flex-direction: column; gap: var(--space-4);
+          padding: 0 var(--space-3) calc(120px + var(--safe-bottom));
+          display: flex; flex-direction: column; gap: var(--space-3);
         }
         .lb-list { display: flex; flex-direction: column; gap: var(--space-2); }
 
         .lb-row {
-          display: flex; align-items: center; gap: var(--space-3);
-          padding: var(--space-3) var(--space-4);
+          display: flex; align-items: center; gap: 10px;
+          padding: 10px var(--space-3);
           background: var(--surface);
           border: 1px solid var(--border);
           border-radius: var(--radius-lg);

@@ -756,7 +756,7 @@ export default function Chat() {
 
       {/* ── Top bar (design-reference/4._voice_call & 4a._video_call): timer pill + (camera switch) + report flag ── */}
       {((camOn && hasVideoTrack) || !speakingDetail) && (
-        <div className="flex items-center justify-between gap-2 px-4 pt-[calc(12px+var(--safe-top))] pb-2 z-10 shrink-0">
+        <div className="flex items-center justify-between gap-2 px-3 pt-[calc(10px+var(--safe-top))] pb-2 z-10 shrink-0">
           <span
             className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold tabular-nums ${
               partnerConnected ? 'bg-success-soft text-success' : 'bg-surface-2 text-content-secondary'
@@ -802,7 +802,7 @@ export default function Chat() {
 
       {/* ── Middle: partner header + random question + IELTS part cards ── */}
       {(!camOn || !hasVideoTrack) && (
-        <div className="flex-1 overflow-y-auto px-4 pb-[calc(116px+var(--safe-bottom))] z-10">
+        <div className="flex-1 overflow-y-auto px-3 pb-[calc(116px+var(--safe-bottom))] z-10">
           {!partnerConnected && (
             <div className="call-waiting-note mb-3">
               <span className="call-waiting-spinner" />

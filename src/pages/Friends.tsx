@@ -298,8 +298,8 @@ export default function Friends() {
   // ── FULL-SCREEN FRIEND CHAT (including loading / error / not-found fallback) ──
   if (selectedFriendId && !activeFriend) {
     return (
-      <div className="fixed top-0 left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
-        <header className="app-bar gap-3 px-4 bg-bg">
+      <div className="fixed top-0 left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[680px] mx-auto flex flex-col overflow-hidden bg-bg">
+        <header className="app-bar gap-3 px-3 bg-bg">
           <button
             type="button"
             onClick={() => {
@@ -353,8 +353,8 @@ export default function Friends() {
   if (activeFriend) {
     if (chatError && !chatLoading && messages.length === 0) {
       return (
-        <div className="fixed top-0 left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
-          <header className="app-bar gap-3 px-4 bg-bg">
+        <div className="fixed top-0 left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[680px] mx-auto flex flex-col overflow-hidden bg-bg">
+          <header className="app-bar gap-3 px-3 bg-bg">
             <button
               type="button"
               onClick={() => {
@@ -408,7 +408,7 @@ export default function Friends() {
           onSend={handleSendText}
         />
         {chatError && (
-          <div className="fixed top-[calc(72px+var(--safe-top))] left-4 right-4 z-50 max-w-[508px] mx-auto p-3 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text flex items-center justify-between gap-3">
+          <div className="fixed top-[calc(72px+var(--safe-top))] left-3 right-3 z-50 max-w-[656px] mx-auto p-3 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text flex items-center justify-between gap-3">
             <span className="truncate">{chatError}</span>
             <button
               type="button"
@@ -446,7 +446,7 @@ export default function Friends() {
   //    "Friend requests (N)", "Your speaking partners". ──
   return (
     <div className="flex flex-col h-full bg-bg">
-      <header className="px-4 pt-[calc(20px+var(--safe-top))] pb-3 bg-bg shrink-0">
+      <header className="px-3 sm:px-4 pt-[calc(16px+var(--safe-top))] pb-2.5 bg-bg shrink-0">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-2xl font-bold text-content leading-tight tracking-tight">{'Friends'}</h1>
           {onlineCount > 0 && (
@@ -457,7 +457,7 @@ export default function Friends() {
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-3 sm:px-4 pt-1 pb-[calc(96px+var(--safe-bottom))] flex flex-col gap-5 sm:gap-6">
+      <div className="flex-1 overflow-y-auto px-3 pt-1 pb-[calc(96px+var(--safe-bottom))] flex flex-col gap-5">
         <div className="relative">
           <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-content-secondary pointer-events-none" aria-hidden="true" />
           <input
@@ -515,7 +515,7 @@ export default function Friends() {
                 {incoming.map((req) => (
                   <article
                     key={req.id}
-                    className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
+                    className="flex items-center justify-between gap-2.5 p-3 rounded-lg bg-surface border border-border"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <Avatar name={req.displayName} avatarUrl={req.avatarUrl} size={44} isPremium={req.isPremium} />
@@ -568,7 +568,7 @@ export default function Friends() {
                 sortedFriends.map((f) => (
                   <article
                     key={f.userId}
-                    className="flex items-center justify-between gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-lg bg-surface border border-border"
+                    className="flex items-center justify-between gap-2.5 p-3 rounded-lg bg-surface border border-border"
                   >
                     <button
                       type="button"

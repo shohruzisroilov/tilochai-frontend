@@ -693,14 +693,14 @@ const Styles = React.memo(function Styles() {
         align-items: center;
         justify-content: space-between;
         gap: var(--space-3);
-        padding: calc(var(--space-5) + var(--safe-top)) var(--space-4) var(--space-2);
+        padding: calc(var(--space-4) + var(--safe-top)) var(--space-3) var(--space-2);
         flex-shrink: 0;
       }
       .mt-footer {
         width: 100%;
-        max-width: 440px;
+        max-width: 680px;
         margin: 0 auto;
-        padding: var(--space-3) var(--space-4) calc(var(--space-6) + var(--safe-bottom));
+        padding: var(--space-3) var(--space-3) calc(var(--space-5) + var(--safe-bottom));
         flex-shrink: 0;
       }
       /* Radar: brend diski va undan tarqaluvchi ikki halqa (design-reference/3._matching). */
@@ -744,9 +744,9 @@ const Styles = React.memo(function Styles() {
       .mt-center {
         flex: 1;
         width: 100%;
-        max-width: 360px;
+        max-width: 480px;
         margin: auto;
-        padding: var(--space-3) var(--space-4) calc(var(--space-6) + var(--safe-bottom));
+        padding: var(--space-3) var(--space-3) calc(var(--space-5) + var(--safe-bottom));
         display: flex;
         flex-direction: column;
         align-items: center;
