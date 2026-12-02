@@ -62,8 +62,9 @@ export default function Home() {
   );
   const t = useT();
 
-  const isFemale = user?.gender === 'female';
-  const womenOnly = isFemale && partnerPref === 'female';
+  // "Same gender" works for both genders (server: start_matching partnerPref = own gender).
+  const myGender = user?.gender === 'female' || user?.gender === 'male' ? user.gender : null;
+  const sameGender = Boolean(myGender) && partnerPref === myGender;
   const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [lobby, setLobby] = useState<{ readyNow: LobbyPartner[]; onlinePartners: LobbyPartner[] }>({
     readyNow: [],
@@ -289,17 +290,17 @@ export default function Home() {
                 {chip.label}
               </button>
             ))}
-            {/* "Same gender" — the existing girls-only preference, so it shows for women only. */}
-            {isFemale && (
+            {/* "Same gender" — saved as the match preference, used by the next search. */}
+            {myGender && (
               <button
                 type="button"
                 onClick={() => {
                   selectionHaptic();
-                  setPartnerPref(womenOnly ? 'any' : 'female');
+                  setPartnerPref(sameGender ? 'any' : myGender);
                 }}
-                aria-pressed={womenOnly}
+                aria-pressed={sameGender}
                 className={`shrink-0 inline-flex items-center min-h-[36px] px-4 rounded-full text-sm font-semibold transition-colors ${
-                  womenOnly ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
+                  sameGender ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
                 }`}
               >
                 {'Same gender'}

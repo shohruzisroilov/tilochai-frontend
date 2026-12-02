@@ -398,8 +398,8 @@ export function useSocket() {
     socketRef.current?.emit('start_call', { session_id: sessionId });
   }, []);
 
-  const startMatching = useCallback((partnerPref = 'any', minLevel = 1, maxLevel = 6) => {
-    socketRef.current?.emit('start_matching', { partnerPref, minLevel, maxLevel });
+  const startMatching = useCallback((partnerPref = 'any', minLevel = 1, maxLevel = 6, topRated = false) => {
+    socketRef.current?.emit('start_matching', { partnerPref, minLevel, maxLevel, topRated });
   }, []);
 
   const cancelMatching = useCallback(() => {

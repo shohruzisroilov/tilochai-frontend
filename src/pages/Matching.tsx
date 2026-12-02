@@ -43,6 +43,8 @@ export default function Matching() {
     minLevel,
     maxLevel,
     setLevelRange,
+    topRated,
+    setTopRated,
   } = useAppStore();
   const { matchingStatus, startSearch, cancel } = useMatch();
   const { joinPrivateRoom, leavePrivateRoom, cancelMatching } = useSocket();
@@ -56,6 +58,7 @@ export default function Matching() {
   const [draftMinLvl, setDraftMinLvl] = useState(minLevel || 1);
   const [draftMaxLvl, setDraftMaxLvl] = useState(maxLevel || 6);
   const [draftPref, setDraftPref] = useState(partnerPref || 'any');
+  const [draftTopRated, setDraftTopRated] = useState(Boolean(topRated));
 
   useEffect(() => {
     const rc = screenParams?.roomCode;
@@ -342,6 +345,7 @@ export default function Matching() {
               setDraftMinLvl(minLevel || 1);
               setDraftMaxLvl(maxLevel || 6);
               setDraftPref(partnerPref || 'any');
+              setDraftTopRated(Boolean(topRated));
               setFilterOpen(true);
             }}
             className="inline-flex items-center gap-2 min-h-[36px] pl-3.5 pr-2 rounded-full bg-surface-2 border border-border text-sm font-semibold text-content active:scale-[0.98] transition-transform"
@@ -349,7 +353,8 @@ export default function Matching() {
           >
             <span>
               {minLevel === maxLevel ? `Level ${t(`level.${minLevel}`)}` : `Level ${t(`level.${minLevel}`)}–${t(`level.${maxLevel}`)}`}
-              {partnerPref === 'female' ? ' · Same gender' : ' · Any gender'}
+              {partnerPref && partnerPref !== 'any' ? ' · Same gender' : ' · Any gender'}
+              {topRated ? ' · Top rated' : ''}
             </span>
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-full text-content-secondary">
               <SlidersHorizontal size={16} aria-hidden="true" />
@@ -417,14 +422,14 @@ export default function Matching() {
           </div>
         </div>
 
-        {/* Partner gender — the existing girls-only preference, offered to women only. */}
-        {user?.gender === 'female' && (
+        {/* Partner gender — "same gender only"; the server allows it for both genders. */}
+        {(user?.gender === 'female' || user?.gender === 'male') && (
           <div className="flex flex-col gap-2">
             <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner gender"}</span>
             <div className="grid grid-cols-2 gap-2">
               {[
                 { key: 'any', label: 'Any gender' },
-                { key: 'female', label: 'Same gender' },
+                { key: user.gender, label: 'Same gender' },
               ].map((opt) => (
                 <button
                   key={opt.key}
@@ -442,12 +447,36 @@ export default function Matching() {
           </div>
         )}
 
+        {/* Partner rating (design-reference/3b) */}
+        <div className="flex flex-col gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner rating"}</span>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { on: false, label: 'Any rating' },
+              { on: true, label: 'Top rated (90%+)' },
+            ].map((opt) => (
+              <button
+                key={opt.label}
+                type="button"
+                aria-pressed={draftTopRated === opt.on}
+                onClick={() => setDraftTopRated(opt.on)}
+                className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
+                  draftTopRated === opt.on ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <button
           type="button"
           className="btn-primary w-full"
           onClick={() => {
             setPartnerPref(draftPref);
             setLevelRange(draftMinLvl, draftMaxLvl);
+            setTopRated(draftTopRated);
             setFilterOpen(false);
             // Server qidiruv davom etayotganda kelgan start_matching'ni e'tiborsiz qoldiradi
             // (socket.isWaiting), shuning uchun yangi filtr ilgari umuman qo'llanmasdi.

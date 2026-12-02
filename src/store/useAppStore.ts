@@ -101,6 +101,9 @@ export interface AppState {
   minLevel: number;
   maxLevel: number;
   setLevelRange: (minLevel: number, maxLevel: number) => void;
+  /** "Top rated" match filter (design-reference/3b): only partners with 90%+ 👍. */
+  topRated: boolean;
+  setTopRated: (topRated: boolean) => void;
   noPartnerYet: boolean;
   setNoPartnerYet: (val: boolean) => void;
 
@@ -189,6 +192,8 @@ const useAppStore = create<AppState>((set) => ({
   minLevel: 1,
   maxLevel: 6,
   setLevelRange: (minLevel, maxLevel) => set({ minLevel, maxLevel }),
+  topRated: false,
+  setTopRated: (topRated) => set({ topRated }),
   noPartnerYet: false,
   setNoPartnerYet: (noPartnerYet) => set({ noPartnerYet }),
 

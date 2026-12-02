@@ -56,11 +56,11 @@ export function useMatch() {
       if (!(await ensureMicPermission())) return;
       if (useAppStore.getState().matchingStatus === 'searching') return;
 
-      const { partnerPref, minLevel, maxLevel } = useAppStore.getState();
+      const { partnerPref, minLevel, maxLevel, topRated } = useAppStore.getState();
       useAppStore.getState().setNoPartnerYet(false);
       useAppStore.getState().setMatchingStatus('searching');
       trackEvent('match_start', { minLevel: minLevel || 1, maxLevel: maxLevel || 6 });
-      startMatching(partnerPref || 'any', minLevel || 1, maxLevel || 6);
+      startMatching(partnerPref || 'any', minLevel || 1, maxLevel || 6, Boolean(topRated));
 
       clearTimeout(timeoutRef.current);
       timeoutRef.current = setTimeout(() => {
