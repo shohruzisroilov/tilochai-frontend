@@ -47,11 +47,12 @@ const CARD_HOLDER = 'Shohruz Isroilov';
 /**
  * Premium paketlari (egasi qarori, docs/qarorlar.md 2026-11-30). To'lov kartaga qo'lda bo'lgani uchun
  * paket faqat to'lov xabarida ko'rsatiladi: admin uni o'qib, admin panelda shuncha oy beradi.
- * Uzoq muddat arzonroq: 3 oy ~17%, 1 yil ~36% tejaydi.
+ * Uzoq muddat arzonroq: 3 oy ~17%, 6 oy ~26%, 1 yil ~36% tejaydi.
  */
 const PLANS = [
   { months: 1, amount: 26000, label: '1 month', save: '' },
   { months: 3, amount: 65000, label: '3 months', save: 'Save 17%' },
+  { months: 6, amount: 115000, label: '6 months', save: 'Save 26%' },
   { months: 12, amount: 199000, label: '1 year', save: 'Save 36%' },
 ] as const;
 
@@ -195,13 +196,11 @@ export default function Premium() {
                     setPlanIdx(i);
                   }}
                   className={`relative rounded-xl p-3.5 sm:p-4 flex flex-col items-start gap-0.5 text-left transition-colors min-w-0 ${
-                    i === 2 ? 'col-span-2' : ''
-                  } ${
                     on ? 'border-2 border-vip-border bg-surface-2' : 'border border-border bg-surface'
                   }`}
                 >
                   {on && <CheckCircle2 size={18} className="absolute top-2.5 right-2.5 text-vip" aria-hidden="true" />}
-                  <span className={`text-xs font-bold uppercase tracking-wide pr-5 ${on || !p.save ? 'text-vip' : 'text-accent-cyan'}`}>
+                  <span className={`text-[11px] sm:text-xs font-bold uppercase tracking-wide leading-tight pr-5 ${on || !p.save ? 'text-vip' : 'text-accent-cyan'}`}>
                     {p.save ? `${p.label} · ${p.save}` : p.label}
                   </span>
                   <span className="text-base sm:text-lg font-bold text-content tabular-nums">{formatUzs(p.amount)}</span>
