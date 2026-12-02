@@ -20,21 +20,22 @@ export default function Toast() {
     lower.includes('sent') ||
     lower.includes('now your friend') ||
     lower.includes('unblocked') ||
+    lower.includes('removed') ||
     lower.includes('saved') ||
     lower.includes('copied');
   const isInfo = !isSuccess && lower.includes(': ');
   const tone = isSuccess
-    ? { color: 'var(--success)', Icon: CheckCircle2 }
+    ? { color: 'var(--success)', borderColor: 'var(--border-strong)', Icon: CheckCircle2 }
     : isInfo
-    ? { color: 'var(--accent-cyan)', Icon: Info }
-    : { color: 'var(--danger-text)', Icon: AlertCircle };
+    ? { color: 'var(--accent-cyan)', borderColor: 'var(--vip-border)', Icon: Info }
+    : { color: 'var(--danger-text)', borderColor: 'var(--danger-border)', Icon: AlertCircle };
   const ToneIcon = tone.Icon;
 
   return (
     <>
       <div
         className="toast-bar fade-up"
-        style={{ borderColor: `color-mix(in srgb, ${tone.color} 35%, transparent)` }}
+        style={{ borderColor: tone.borderColor }}
         onClick={() => setAppError(null)}
         role="alert"
         aria-live="assertive"

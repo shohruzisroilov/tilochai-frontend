@@ -83,7 +83,7 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],
           'vendor-icons': ['lucide-react'],
-          'vendor-utils': ['axios', 'zustand', '@tanstack/react-query'],
+          'vendor-utils': ['axios', 'zustand'],
           // LiveKit is ~450kB of the Chat route. Splitting it out means the call SDK
           // is cached independently of our own Chat code, so a change to one does
           // not force a re-download of the other.

@@ -24,13 +24,13 @@ export default function DailyLimitPrompt({
   return (
     <div className="dlp">
       <div className="dlp__icon">
-        <Gift size={28} />
+        <Gift size={28} aria-hidden="true" />
       </div>
 
       <div className="dlp__copy">
         <h2 className="dlp__title">{`Great practice! Today's ${dailyLimit} free minutes are done.`}</h2>
         <p className="dlp__desc">
-          {'Don’t stop now. Get Premium and talk as much as you want. Or invite a friend and you both get +15 minutes.'}
+          {'Don’t stop now. Get Tiloch VIP for unlimited talks, or invite a friend and you both get +15 minutes.'}
         </p>
       </div>
 
@@ -43,8 +43,8 @@ export default function DailyLimitPrompt({
             onPremium();
           }}
         >
-          <Crown size={20} />
-          <span>{"Keep talking with Premium"}</span>
+          <Crown size={20} aria-hidden="true" />
+          <span>{"Keep talking with Tiloch VIP"}</span>
         </button>
 
         <button
@@ -55,7 +55,7 @@ export default function DailyLimitPrompt({
             onInvite();
           }}
         >
-          <Gift size={20} />
+          <Gift size={20} aria-hidden="true" />
           <span>{"Invite a friend (+15 min)"}</span>
         </button>
 

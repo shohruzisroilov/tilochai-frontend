@@ -32,11 +32,44 @@ function fmt(s: number): string {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
-function MediaController({ micOn, camOn, facingMode }: { micOn: boolean; camOn: boolean; facingMode: 'user' | 'environment' }) {
+function MediaController({
+  micOn,
+  camOn,
+  facingMode,
+  onCamError,
+  onFacingFallback,
+}: {
+  micOn: boolean;
+  camOn: boolean;
+  facingMode: 'user' | 'environment';
+  onCamError: () => void;
+  onFacingFallback: (prev: 'user' | 'environment') => void;
+}) {
   const room = useRoomContext();
   const initialMicRef = useRef(true);
   const initialCamRef = useRef(true);
-  const initialFacingRef = useRef(facingMode);
+  const prevFacingRef = useRef(facingMode);
+  const latestRef = useRef({ micOn, camOn, facingMode });
+  latestRef.current = { micOn, camOn, facingMode };
+
+  useEffect(() => {
+    if (!room) return;
+    const handleConnected = () => {
+      const { micOn: m, camOn: c, facingMode: f } = latestRef.current;
+      if (!m) {
+        room.localParticipant.setMicrophoneEnabled(false).catch(() => {});
+      }
+      if (c) {
+        room.localParticipant.setCameraEnabled(true, { facingMode: f }).catch(() => {
+          onCamError();
+        });
+      }
+    };
+    room.on(RoomEvent.Connected, handleConnected);
+    return () => {
+      room.off(RoomEvent.Connected, handleConnected);
+    };
+  }, [room, onCamError]);
 
   useEffect(() => {
     // LiveKitRoom audio={true} already handles the initial mic enablement.
@@ -53,28 +86,38 @@ function MediaController({ micOn, camOn, facingMode }: { micOn: boolean; camOn: 
   useEffect(() => {
     if (initialCamRef.current) {
       initialCamRef.current = false;
-      return;
+      if (!camOn) return;
     }
     if (room?.state === 'connected' && room.localParticipant) {
-      room.localParticipant.setCameraEnabled(camOn, camOn ? { facingMode } : undefined).catch(() => {});
+      room.localParticipant
+        .setCameraEnabled(camOn, camOn ? { facingMode } : undefined)
+        .catch(() => {
+          if (camOn) onCamError();
+        });
     }
-  }, [camOn, room]);
+  }, [camOn, room, onCamError]);
 
   useEffect(() => {
-    if (initialFacingRef.current === facingMode) return;
-    initialFacingRef.current = facingMode;
+    const prevFacing = prevFacingRef.current;
+    if (prevFacing === facingMode) return;
+    prevFacingRef.current = facingMode;
     if (!camOn || room?.state !== 'connected' || !room.localParticipant) return;
     const pub = room.localParticipant.getTrackPublication(Track.Source.Camera);
     const track = pub?.track as any;
     if (track?.restartTrack) {
-      track.restartTrack({ facingMode }).catch(() => {});
+      track.restartTrack({ facingMode }).catch(() => {
+        room.localParticipant
+          .setCameraEnabled(false)
+          .then(() => room.localParticipant.setCameraEnabled(true, { facingMode }))
+          .catch(() => onFacingFallback(prevFacing));
+      });
     } else {
       room.localParticipant
         .setCameraEnabled(false)
         .then(() => room.localParticipant.setCameraEnabled(true, { facingMode }))
-        .catch(() => {});
+        .catch(() => onFacingFallback(prevFacing));
     }
-  }, [facingMode, camOn, room]);
+  }, [facingMode, camOn, room, onFacingFallback]);
 
   return null;
 }
@@ -115,10 +158,11 @@ function AudioUnlocker() {
 
   return (
     <button
+      type="button"
       onClick={() => room?.startAudio().then(() => setCanPlay(true)).catch(() => {})}
-      className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-gradient-to-r from-amber-500 to-amber-600 text-black px-4 py-2 rounded-full font-bold text-xs shadow-2xl animate-bounce flex items-center gap-1.5 border border-amber-300/40"
+      className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-surface text-vip border border-vip-border px-4 py-2 rounded-full font-bold text-xs shadow-lg flex items-center gap-1.5"
     >
-      <Volume2 size={16} />
+      <Volume2 size={16} aria-hidden="true" />
       <span>{"Tap to enable audio"}</span>
     </button>
   );
@@ -169,10 +213,26 @@ function useDrag(initialPos: { x: number; y: number }, onClick?: () => void) {
     }
   }
 
-  return { pos, onPointerDown, onPointerMove, onPointerUp };
+  function onPointerCancel() {
+    dragging.current = false;
+  }
+
+  return { pos, onPointerDown, onPointerMove, onPointerUp, onPointerCancel };
 }
 
-function VideoGrid({ session, partnerLevelCode, partnerGenderLabel }: { session: any; partnerLevelCode: string; partnerGenderLabel: string | null }) {
+function VideoGrid({
+  session,
+  partnerLevelCode,
+  partnerGenderLabel,
+  facingMode,
+  onHasVideoChange,
+}: {
+  session: any;
+  partnerLevelCode: string;
+  partnerGenderLabel: string | null;
+  facingMode: 'user' | 'environment';
+  onHasVideoChange: (hasVideo: boolean) => void;
+}) {
   const tracks = useTracks(
     [{ source: Track.Source.Camera, withPlaceholder: true }],
     { onlySubscribed: false }
@@ -188,6 +248,10 @@ function VideoGrid({ session, partnerLevelCode, partnerGenderLabel }: { session:
 
   const pip = useDrag({ x: -14, y: -130 }, () => setSwapped(v => !v));
 
+  useEffect(() => {
+    onHasVideoChange(hasLocal || hasRemote);
+  }, [hasLocal, hasRemote, onHasVideoChange]);
+
   if (!hasLocal && !hasRemote) return null;
 
   const mainTrack   = swapped ? localTrack  : remoteTrack;
@@ -200,8 +264,9 @@ function VideoGrid({ session, partnerLevelCode, partnerGenderLabel }: { session:
   const pipHas      = swapped ? hasRemote    : hasLocal;
   const pipLetter   = swapped ? (session?.partnerName?.[0]?.toUpperCase() || '?') : 'You';
 
-  const mainMirror = swapped;
-  const pipMirror  = !swapped;
+  const mirrorLocal = facingMode === 'user';
+  const mainMirror = swapped && mirrorLocal;
+  const pipMirror  = !swapped && mirrorLocal;
 
   const mainSpeaking = mainTrack?.participant ? speakingIds.has(mainTrack.participant.identity) : false;
   const pipSpeaking  = pipTrack?.participant  ? speakingIds.has(pipTrack.participant.identity)  : false;
@@ -250,6 +315,9 @@ function VideoGrid({ session, partnerLevelCode, partnerGenderLabel }: { session:
 
       <div
         className={`video-pip${pipSpeaking ? ' video-pip--speaking' : ''}`}
+        role="button"
+        tabIndex={0}
+        aria-label="Swap camera views"
         style={{
           right: Math.max(12, -pip.pos.x),
           bottom: Math.max(12, -pip.pos.y),
@@ -258,6 +326,13 @@ function VideoGrid({ session, partnerLevelCode, partnerGenderLabel }: { session:
         onPointerDown={pip.onPointerDown}
         onPointerMove={pip.onPointerMove}
         onPointerUp={pip.onPointerUp}
+        onPointerCancel={pip.onPointerCancel}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setSwapped((v) => !v);
+          }
+        }}
       >
         {pipHas && pipTrack
           ? <VideoTrack trackRef={pipTrack as any} style={pipMirror ? { transform: 'scaleX(-1)' } : {}} />
@@ -288,35 +363,38 @@ function friendlyError(msg: string | null, t: any): string {
 }
 
 function ConnectionWatcher({ onPartnerLeft }: { onPartnerLeft: () => void }) {
-  const room = useRoomContext();
   const participants = useRemoteParticipants();
   const setPartnerConnected = useAppStore((s) => s.setPartnerConnected);
   const wasConnectedRef = useRef(false);
+  const graceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasRemote = participants.length > 0;
 
   useEffect(() => {
     if (hasRemote) {
+      if (graceTimerRef.current !== null) {
+        clearTimeout(graceTimerRef.current);
+        graceTimerRef.current = null;
+      }
       wasConnectedRef.current = true;
       setPartnerConnected(true);
-    } else if (wasConnectedRef.current) {
-      setPartnerConnected(false);
-      onPartnerLeft();
+    } else if (wasConnectedRef.current && graceTimerRef.current === null) {
+      // Allow a brief network/ICE reconnect grace window before ending the call.
+      graceTimerRef.current = setTimeout(() => {
+        graceTimerRef.current = null;
+        setPartnerConnected(false);
+        onPartnerLeft();
+      }, 5500);
     }
   }, [hasRemote, setPartnerConnected, onPartnerLeft]);
 
   useEffect(() => {
-    if (!room) return;
-    const handleDisconnected = () => {
-      if (wasConnectedRef.current) {
-        setPartnerConnected(false);
-        onPartnerLeft();
+    return () => {
+      if (graceTimerRef.current !== null) {
+        clearTimeout(graceTimerRef.current);
+        graceTimerRef.current = null;
       }
     };
-    room.on('participantDisconnected', handleDisconnected);
-    return () => {
-      room.off('participantDisconnected', handleDisconnected);
-    };
-  }, [room, onPartnerLeft, setPartnerConnected]);
+  }, []);
 
   return null;
 }
@@ -337,8 +415,8 @@ export default function Chat() {
   const {
     session, messages, isPartnerTyping,
     isCallActive, navigate, setCallActive,
-    livekitToken, livekitUrl,
-    clearSession, setMatchingStatus,
+    livekitToken, livekitUrl, setLivekitCredentials,
+    clearSession, setMatchingStatus, setAppError,
     partnerConnected,
     user,
   } = useAppStore(
@@ -351,8 +429,10 @@ export default function Chat() {
       setCallActive: s.setCallActive,
       livekitToken: s.livekitToken,
       livekitUrl: s.livekitUrl,
+      setLivekitCredentials: s.setLivekitCredentials,
       clearSession: s.clearSession,
       setMatchingStatus: s.setMatchingStatus,
+      setAppError: s.setAppError,
       partnerConnected: s.partnerConnected,
       user: s.user,
     }))
@@ -366,8 +446,10 @@ export default function Chat() {
   const [ending, setEnding]         = useState(false);
   const [micOn, setMicOn]           = useState(true);
   const [camOn, setCamOn]           = useState(false);
+  const [hasVideoTrack, setHasVideoTrack] = useState(false);
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
   const [speakingDetail, setSpeakingDetail] = useState(false);
+  const [closeDetailTick, setCloseDetailTick] = useState(0);
   const [liveKitError, setLiveKitError] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [isReconnecting, setIsReconnecting] = useState(false);
@@ -378,6 +460,28 @@ export default function Chat() {
 
   const showChatRef = useRef(false);
   showChatRef.current = showChat;
+  const reportOpenRef = useRef(false);
+  reportOpenRef.current = reportOpen;
+  const showEndRef = useRef(false);
+  showEndRef.current = showEnd;
+  const speakingDetailRef = useRef(false);
+  speakingDetailRef.current = speakingDetail;
+  const endingRef = useRef(false);
+  endingRef.current = ending;
+
+  useEffect(() => {
+    if (!camOn) setHasVideoTrack(false);
+  }, [camOn]);
+
+  const handleCamError = useCallback(() => {
+    setCamOn(false);
+    setHasVideoTrack(false);
+    setAppError(t('call.err.permission'));
+  }, [setAppError, t]);
+
+  const handleFacingFallback = useCallback((prev: 'user' | 'environment') => {
+    setFacingMode(prev);
+  }, []);
 
   const handleSpeaking = useCallback((you: boolean, partner: boolean) => {
     setYouSpeaking(you);
@@ -402,8 +506,14 @@ export default function Chat() {
     if (session?.id) joinSession(session.id);
     const backBtn = window.Telegram?.WebApp?.BackButton;
     const onBack = () => {
-      if (showChatRef.current) {
+      if (reportOpenRef.current) {
+        setReportOpen(false);
+      } else if (showEndRef.current) {
+        setShowEnd(false);
+      } else if (showChatRef.current) {
         setShowChat(false);
+      } else if (speakingDetailRef.current) {
+        setCloseDetailTick((k) => k + 1);
       } else {
         setShowEnd(true);
       }
@@ -450,6 +560,8 @@ export default function Chat() {
     if (ending) return;
     setEnding(true);
     stopAllCallLoops();
+    setCallActive(false);
+    setLivekitCredentials(null, null);
 
     if (session?.id) {
       try { await endSession(session.id); } catch {}
@@ -464,6 +576,8 @@ export default function Chat() {
   const handleLimitReached = useCallback(() => {
     if (ending) return;
     setEnding(true);
+    setCallActive(false);
+    setLivekitCredentials(null, null);
     playCallEndSound();
     notifyHaptic('warning');
     // await'siz chaqiruv: try/catch rad etishni ushlamaydi, shuning uchun .catch.
@@ -473,7 +587,7 @@ export default function Chat() {
       elapsed: maxAllowedSeconds,
       reason: 'daily_limit',
     });
-  }, [ending, session?.id, maxAllowedSeconds, navigate]);
+  }, [ending, setCallActive, setLivekitCredentials, session?.id, maxAllowedSeconds, navigate]);
 
   const handleLimitReachedRef = useRef(handleLimitReached);
   handleLimitReachedRef.current = handleLimitReached;
@@ -496,12 +610,14 @@ export default function Chat() {
     if (ending) return;
     setEnding(true);
     stopAllCallLoops();
+    setCallActive(false);
+    setLivekitCredentials(null, null);
     playCallEndSound();
     notifyHaptic('warning');
     // Sherik ketganda sessiya ko'pincha serverda allaqachon yopilgan (404) — bu normal.
     if (session?.id) endSession(session.id).catch(() => {});
     navigate('session_end', { sessionId: session?.id, elapsed: elapsedRef.current, reason: 'partner_left' });
-  }, [ending, session?.id, navigate]);
+  }, [ending, setCallActive, setLivekitCredentials, session?.id, navigate]);
 
   const remainingSeconds = !isUnlimited && maxAllowedSeconds < Infinity ? Math.max(0, maxAllowedSeconds - elapsed) : Infinity;
 
@@ -553,7 +669,7 @@ export default function Chat() {
             serverUrl: livekitUrl,
             connect: true,
             audio: true,
-            video: camOn,
+            video: false,
             options: {
               adaptiveStream: true,
               dynacast: true,
@@ -568,27 +684,37 @@ export default function Chat() {
                 noiseSuppression: true,
               },
             },
-            onConnected: (r: any) => {
+            onConnected: () => {
               setLiveKitError(null);
               setIsReconnecting(false);
-              r?.startAudio?.().catch?.(() => {});
             },
-            onDisconnected: () => setCallActive(false),
-            onReconnecting: () => setIsReconnecting(true),
-            onReconnected: (r: any) => {
+            onDisconnected: () => {
               setIsReconnecting(false);
-              r?.startAudio?.().catch?.(() => {});
+              setCallActive(false);
+              if (!endingRef.current) {
+                setLiveKitError(t('call.err.network'));
+              }
+            },
+            onReconnecting: () => setIsReconnecting(true),
+            onReconnected: () => {
+              setIsReconnecting(false);
             },
             onError: (err: Error) => {
               console.error('LiveKit error:', err);
-              setLiveKitError(t('call.err.generic'));
+              setLiveKitError(err?.message || t('call.err.generic'));
             },
             style: { position: 'absolute', inset: 0, zIndex: 0 }
           } as any)}
         >
           <RoomAudioRenderer />
           <AudioUnlocker />
-          <MediaController micOn={micOn} camOn={camOn} facingMode={facingMode} />
+          <MediaController
+            micOn={micOn}
+            camOn={camOn}
+            facingMode={facingMode}
+            onCamError={handleCamError}
+            onFacingFallback={handleFacingFallback}
+          />
           <ConnectionWatcher onPartnerLeft={handlePartnerLeft} />
           <SpeakingWatcher onChange={handleSpeaking} />
           {camOn && (
@@ -596,6 +722,8 @@ export default function Chat() {
               session={session}
               partnerLevelCode={partnerLevelCode}
               partnerGenderLabel={partnerGenderLabel}
+              facingMode={facingMode}
+              onHasVideoChange={setHasVideoTrack}
             />
           )}
         </LiveKitRoom>
@@ -614,7 +742,7 @@ export default function Chat() {
       {liveKitError && (
         <div className="call-error-banner">
           <span><AlertTriangle size={16} /> {friendlyError(liveKitError, t)}</span>
-          <button onClick={() => setLiveKitError(null)} aria-label={"Close"}><X size={16} /></button>
+          <button type="button" className="btn-icon" onClick={() => setLiveKitError(null)} aria-label={"Close"}><X size={16} /></button>
         </div>
       )}
 
@@ -627,7 +755,7 @@ export default function Chat() {
       )}
 
       {/* ── Top bar (design-reference/4._voice_call & 4a._video_call): timer pill + (camera switch) + report flag ── */}
-      {(camOn || !speakingDetail) && (
+      {((camOn && hasVideoTrack) || !speakingDetail) && (
         <div className="flex items-center justify-between gap-2 px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-2 z-10 shrink-0">
           <span
             className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold tabular-nums ${
@@ -673,7 +801,7 @@ export default function Chat() {
       )}
 
       {/* ── Middle: partner header + random question + IELTS part cards ── */}
-      {!camOn && (
+      {(!camOn || !hasVideoTrack) && (
         <div className="flex-1 overflow-y-auto px-4 pb-[calc(116px+env(safe-area-inset-bottom,0px))] z-10">
           {!partnerConnected && (
             <div className="call-waiting-note mb-3">
@@ -742,6 +870,7 @@ export default function Chat() {
 
           <SpeakingQuestions
             onDetailChange={setSpeakingDetail}
+            closeDetailTick={closeDetailTick}
             partnerName={session?.partnerName || undefined}
             elapsedText={fmt(elapsed)}
             partnerConnected={partnerConnected}
@@ -758,7 +887,7 @@ export default function Chat() {
         onEnd={() => setShowEnd(true)}
         onOpenChat={() => setShowChat(true)}
         unread={unread}
-        hidden={!camOn && speakingDetail}
+        hidden={(!camOn || !hasVideoTrack) && speakingDetail}
         elapsedText={fmt(elapsed)}
         partnerConnected={partnerConnected}
       />
@@ -806,17 +935,6 @@ export default function Chat() {
           flex-direction: column;
         }
 
-        .call-header {
-          position: relative; z-index: 10;
-          display: flex; align-items: center; justify-content: space-between;
-          padding: calc(var(--space-3) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-2);
-          animation: fadeIn 0.2s ease both;
-          flex-shrink: 0;
-          background: transparent;
-        }
-        .call-header__left {
-          display: flex; align-items: center; gap: 12px;
-        }
         /* Avatar halqasi (design-reference/4._voice_call): yashildan indigoga gradient
            chegara, gapirayotganda ustidan yashil puls. */
         .call-presence {
@@ -843,67 +961,6 @@ export default function Chat() {
           100% { box-shadow: 0 0 0 9px transparent; }
         }
 
-        .call-header__info {
-          display: flex; flex-direction: column; gap: 3px;
-        }
-        .call-header__name {
-          font-size: var(--text-base); font-weight: var(--weight-bold);
-          color: var(--text-primary);
-          white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-          line-height: 1.2;
-        }
-
-        .call-header__level-pill {
-          display: inline-flex; align-items: center; gap: 5px;
-          background: var(--primary-subtle);
-          border-radius: var(--radius-full); padding: 2px var(--space-2);
-          font-size: var(--text-2xs); font-weight: var(--weight-bold);
-          color: var(--primary);
-          width: fit-content;
-        }
-        .call-level-bars {
-          color: currentColor;
-          flex-shrink: 0;
-        }
-        .call-status--speaking-dot {
-          width: 5px; height: 5px; border-radius: 50%;
-          background: var(--success);
-          margin-left: 2px;
-          animation: dotPulse 1.5s infinite;
-        }
-
-        .call-header__timer-pill {
-          display: flex; align-items: center; gap: 7px;
-          background: var(--surface-2);
-          border: 1px solid var(--border);
-          border-radius: var(--radius-full); padding: var(--space-1-5) var(--space-3);
-          font-size: var(--text-sm); font-weight: var(--weight-bold);
-          color: var(--text-primary);
-          font-variant-numeric: tabular-nums;
-          white-space: nowrap;
-          flex-shrink: 0;
-        }
-        .call-timer-dot {
-          width: 7px; height: 7px; border-radius: 50%;
-          flex-shrink: 0;
-          animation: dotPulse 2s ease-in-out infinite;
-        }
-        .call-header__elapsed { letter-spacing: 0.3px; }
-
-        .call-body {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          min-height: 0;
-          overflow-y: auto;
-          -webkit-overflow-scrolling: touch;
-          position: relative; z-index: 5;
-          padding-top: var(--space-3);
-          padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
-        }
-        .call-body > * { width: 100%; }
-
         .call-waiting-note {
           display: flex; align-items: center; justify-content: center; gap: var(--space-2);
           margin: var(--space-0-5) var(--space-4) var(--space-1-5);
@@ -919,18 +976,6 @@ export default function Chat() {
           border: 2px solid var(--vip-border);
           border-top-color: var(--vip-text);
           animation: spin 0.8s linear infinite;
-        }
-
-        .call-cam-timer {
-          position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
-          display: flex; align-items: center; gap: var(--space-1-5);
-          background: rgba(0,0,0,0.45);
-          backdrop-filter: blur(10px);
-          border-radius: var(--radius-full); padding: var(--space-1) var(--space-4);
-          font-size: var(--text-sm); font-weight: var(--weight-bold);
-          color: rgba(255,255,255,0.9);
-          font-variant-numeric: tabular-nums;
-          z-index: 15; pointer-events: none;
         }
 
         .call-error-banner {
@@ -954,17 +999,18 @@ export default function Chat() {
           border: 1px solid var(--vip-border);
           border-radius: var(--radius-md); padding: var(--space-2) var(--space-4);
           font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--vip-text);
+          font-variant-numeric: tabular-nums;
           z-index: 28; box-shadow: var(--shadow-md);
         }
 
         .video-grid {
           position: absolute; inset: 0;
-          background: #000; z-index: 1;
+          background: var(--bg); z-index: 1;
         }
         .video-main {
           position: absolute; inset: 0;
           display: flex; align-items: center; justify-content: center;
-          background: #111;
+          background: var(--surface);
         }
         .video-main video { width: 100%; height: 100%; object-fit: cover; }
         .video-scrim {
@@ -976,7 +1022,7 @@ export default function Chat() {
           content: '';
           position: absolute; inset: 0;
           border: 3px solid var(--success);
-          box-shadow: inset 0 0 24px rgba(52,199,89,0.35);
+          box-shadow: inset 0 0 24px var(--success-bg);
           z-index: 3; pointer-events: none;
           animation: videoSpeak 1.4s ease-in-out infinite;
         }
@@ -988,9 +1034,9 @@ export default function Chat() {
           position: absolute; bottom: 130px; right: 14px;
           width: 112px; height: 162px;
           border-radius: var(--radius-lg); overflow: hidden;
-          background: #1a1a2e;
-          border: 2px solid rgba(255,255,255,0.18);
-          box-shadow: 0 6px 28px rgba(0,0,0,0.55);
+          background: var(--surface-2);
+          border: 2px solid var(--border-strong);
+          box-shadow: var(--shadow-lg);
           cursor: pointer; z-index: 15;
           display: flex; align-items: center; justify-content: center;
           transition: transform 0.15s, border-color 0.18s, box-shadow 0.18s;
@@ -998,32 +1044,32 @@ export default function Chat() {
         .video-pip:active { transform: scale(0.95); }
         .video-pip--speaking {
           border-color: var(--success);
-          box-shadow: 0 6px 28px rgba(0,0,0,0.55), 0 0 0 2px rgba(52,199,89,0.45);
+          box-shadow: var(--shadow-lg), 0 0 0 2px var(--success-bg);
         }
         .video-pip video { width: 100%; height: 100%; object-fit: cover; }
         .video-pip__swap {
           position: absolute; top: 7px; right: 7px;
           width: 24px; height: 24px;
           display: flex; align-items: center; justify-content: center;
-          background: rgba(0,0,0,0.5); color: #fff;
-          border-radius: 50%; backdrop-filter: blur(6px);
-          border: 1px solid rgba(255,255,255,0.18);
+          background: var(--overlay); color: var(--on-brand);
+          border-radius: 50%;
+          border: 1px solid var(--border-strong);
           pointer-events: none;
         }
         .video-avatar {
           width: 100%; height: 100%;
           display: flex; align-items: center; justify-content: center;
-          background: radial-gradient(circle at 50% 38%, #2a2a45 0%, #14141f 75%);
+          background: radial-gradient(circle at 50% 38%, var(--surface-3) 0%, var(--surface) 75%);
         }
-        .video-avatar span { font-size: 52px; font-weight: var(--weight-bold); color: rgba(255,255,255,0.6); }
+        .video-avatar span { font-size: 52px; font-weight: var(--weight-bold); color: var(--text-secondary); }
         .video-avatar--pip span { font-size: var(--text-2xl); }
         .video-label {
           position: absolute; bottom: 10px; left: 12px;
           display: inline-flex; align-items: center; gap: var(--space-1-5);
           font-size: var(--text-sm); font-weight: var(--weight-semi);
-          color: #fff; background: rgba(0,0,0,0.4);
+          color: var(--on-brand); background: var(--overlay);
           padding: var(--space-1) var(--space-3); border-radius: var(--radius-lg);
-          backdrop-filter: blur(6px); z-index: 4; pointer-events: none;
+          z-index: 4; pointer-events: none;
         }
         .video-bottom-bar {
           position: absolute; left: 0; right: 0;
@@ -1053,14 +1099,6 @@ export default function Chat() {
         .timeout-actions {
           display: flex; flex-direction: column; gap: var(--space-2); width: 100%; max-width: 260px;
         }
-
-        @keyframes dotPulse {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50% { opacity: 0.7; transform: scale(1.15); }
-        }
-
-      
-
       `}</style>
     </div>
   );

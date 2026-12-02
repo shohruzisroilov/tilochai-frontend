@@ -74,15 +74,15 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false, 
     }
     return (
       <div
-        aria-label={name}
+        role="img"
+        aria-label={name || 'Avatar'}
         style={{
           ...innerStyle,
           background: GRADIENTS[gradientIndex],
-          color: '#fff',
+          color: 'var(--on-brand)',
           fontSize: size * 0.38,
           fontWeight: 800,
           letterSpacing: '-0.01em',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
         }}
       >
         {initials}
@@ -97,7 +97,7 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false, 
           className="rounded-full"
           style={
             isPremium
-              ? { padding: 2.5, background: 'linear-gradient(135deg, #F59E0B 0%, #FDE68A 50%, #D97706 100%)' }
+              ? { padding: 2.5, background: 'var(--vip-text)' }
               : undefined
           }
         >
@@ -106,7 +106,7 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false, 
         {/* Decorative for screen readers: the row that uses this states the level in text. */}
         <span
           aria-hidden="true"
-          className="absolute -bottom-0.5 -right-1 min-w-[26px] h-[20px] px-1 rounded-full bg-bg border border-border-strong text-[11px] font-extrabold leading-[18px] text-center text-content shadow-sm"
+          className="absolute -bottom-0.5 -right-1 min-w-[26px] h-[20px] px-1 rounded-full bg-bg border border-border-strong text-2xs font-extrabold leading-[18px] text-center text-content shadow-sm"
         >
           {levelCode}
         </span>
@@ -132,8 +132,7 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false, 
         flexShrink: 0,
         borderRadius: '50%',
         padding: 2.5,
-        background: 'linear-gradient(135deg, #F59E0B 0%, #FDE68A 50%, #D97706 100%)',
-        boxShadow: '0 0 12px rgba(245, 158, 11, 0.55), 0 0 4px rgba(245, 158, 11, 0.3)',
+        background: 'var(--vip-text)',
       }}
     >
       {renderContent()}
@@ -147,24 +146,21 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false, 
           width: badgeSize,
           height: badgeSize,
           borderRadius: '50%',
-          background: 'linear-gradient(135deg, #1E152E 0%, #0D0818 100%)',
-          border: '1.5px solid #F59E0B',
-          boxShadow: '0 2px 6px rgba(0, 0, 0, 0.7), 0 0 6px rgba(245, 158, 11, 0.5)',
+          background: 'var(--bg)',
+          border: '1.5px solid var(--vip-border)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           zIndex: 3,
           boxSizing: 'border-box',
         }}
-        title="Premium Member"
+        title="Tiloch VIP"
       >
         <Crown
           size={iconSize}
-          color="#FDE68A"
-          fill="#F59E0B"
-          style={{
-            filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.5))',
-          }}
+          color="var(--vip-text)"
+          fill="var(--vip-text)"
+          aria-hidden="true"
         />
       </div>
     </div>

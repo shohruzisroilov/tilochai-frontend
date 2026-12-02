@@ -55,9 +55,9 @@ export default function MicPermissionModal() {
         <div className="mic-modal-badge-wrapper">
           <div className={`mic-modal-badge ${permissionGranted ? 'mic-modal-badge--success' : 'mic-modal-badge--idle'}`}>
             {permissionGranted ? (
-              <CheckCircle2 size={28} />
+              <CheckCircle2 size={28} aria-hidden="true" />
             ) : (
-              <Mic size={28} />
+              <Mic size={28} aria-hidden="true" />
             )}
           </div>
         </div>
@@ -83,7 +83,7 @@ export default function MicPermissionModal() {
               onClick={handleTryAgain}
               disabled={isRetrying}
             >
-              {isRetrying && <RefreshCw size={20} className="spin-anim" />}
+              {isRetrying && <RefreshCw size={20} className="spin-anim" aria-hidden="true" />}
               <span>{isRetrying ? t('mic.checking') : 'Enable microphone'}</span>
             </button>
           )}

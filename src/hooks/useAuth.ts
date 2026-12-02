@@ -46,7 +46,7 @@ export function useAuth() {
   const user = useAppStore((s) => s.user);
 
   useEffect(() => {
-    const { setToken, setUser, setAuthLoading, setStats, setRecentSessions, navigate, setAppError, setPendingStartParam } =
+    const { setToken, setUser, setAuthLoading, setStats, setRecentSessions, setMeLoaded, navigate, setAppError, setPendingStartParam } =
       useAppStore.getState();
 
     const applyTheme = () => {
@@ -54,8 +54,12 @@ export function useAuth() {
       const urlParams = new URLSearchParams(window.location.search);
       const urlTheme = urlParams.get('theme');
       const tgScheme = window.Telegram?.WebApp?.colorScheme;
+      const prefersLight =
+        tgScheme === undefined &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: light)')?.matches;
 
-      const isLight = urlTheme === 'light' || (!urlTheme && tgScheme === 'light');
+      const isLight = urlTheme === 'light' || (!urlTheme && (tgScheme === 'light' || Boolean(prefersLight)));
 
       const tg = window.Telegram?.WebApp;
       // Matches --bg in global.css for each theme, so Telegram's own header and the
@@ -64,8 +68,10 @@ export function useAuth() {
       root.classList.toggle('light', isLight);
       root.classList.toggle('dark', !isLight);
       try {
-        tg?.setHeaderColor?.(chromeColor);
-        tg?.setBackgroundColor?.(chromeColor);
+        if (tg?.isVersionAtLeast?.('6.1')) {
+          tg.setHeaderColor?.(chromeColor);
+          tg.setBackgroundColor?.(chromeColor);
+        }
         // Bot API 7.10+. Without it the strip below the app keeps Telegram's colour.
         if (tg?.isVersionAtLeast?.('7.10')) tg.setBottomBarColor?.(chromeColor);
       } catch {}
@@ -161,6 +167,7 @@ export function useAuth() {
           if (meData?.user) setUser(meData.user);
           if (meData?.stats) setStats(meData.stats);
           if (meData?.recentSessions) setRecentSessions(meData.recentSessions);
+          setMeLoaded(true);
         } catch (meErr) {
           console.warn('[Auth] getMe call failed or timed out — continuing login:', meErr);
         }

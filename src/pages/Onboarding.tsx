@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Lock, ShieldCheck, Users } from 'lucide-react';
 import { updateMe, trackEvent } from '../api/endpoints';
+import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
+
+const ONBOARDING_DRAFT_KEY = 'tiloch.onboardingDraft';
 
 const LEVELS = [1, 2, 3, 4, 5, 6];
 
@@ -39,7 +42,7 @@ function StepHeader({ step, onBack }: { step: 1 | 2; onBack?: () => void }) {
       <div className="flex items-center justify-between gap-3">
         {step === 1 ? (
           <div className="flex items-center gap-2 select-none">
-            <span className="w-8 h-8 rounded-full bg-brand border border-border flex items-center justify-center text-white" aria-hidden="true">
+            <span className="w-8 h-8 rounded-full bg-brand border border-border flex items-center justify-center text-on-brand" aria-hidden="true">
               <svg width="16" height="14" viewBox="0 2 52 46" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
                   d="M 6 5 H 26 Q 29 5 29 8 V 44 Q 29 48 25 48 H 20 Q 16 48 16 44 V 19.5 Q 16 17 13.5 17 H 6 Q 2 17 2 13 V 9 Q 2 5 6 5 Z"
@@ -58,9 +61,9 @@ function StepHeader({ step, onBack }: { step: 1 | 2; onBack?: () => void }) {
             type="button"
             onClick={onBack}
             aria-label="Back to English level"
-            className="w-10 h-10 rounded-full bg-surface border border-border flex items-center justify-center text-content active:scale-95 transition-transform"
+            className="w-11 h-11 rounded-full bg-surface border border-border flex items-center justify-center text-content active:scale-95 transition-transform"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={20} aria-hidden="true" />
           </button>
         )}
         <span className="text-sm font-semibold text-content-secondary tabular-nums">Step {step} of 2</span>
@@ -80,13 +83,37 @@ export default function Onboarding() {
   const { user, setUser, navigate, partnerPref, setPartnerPref } = useAppStore();
   const t = useT();
 
-  const [step, setStep] = useState<1 | 2>(1);
-  const [level, setLevel] = useState(3);
+  const [initialDraft] = useState<{ step?: 1 | 2; level?: number; gender?: Gender | null } | null>(() => {
+    try {
+      const raw = sessionStorage.getItem(ONBOARDING_DRAFT_KEY);
+      if (!raw) return null;
+      sessionStorage.removeItem(ONBOARDING_DRAFT_KEY);
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  });
+
+  const [step, setStep] = useState<1 | 2>(initialDraft?.step === 2 ? 2 : 1);
+  const [level, setLevel] = useState(
+    typeof initialDraft?.level === 'number' && initialDraft.level >= 1 && initialDraft.level <= 6
+      ? initialDraft.level
+      : 3
+  );
   const [gender, setGender] = useState<Gender | null>(
-    user?.gender === 'male' || user?.gender === 'female' ? user.gender : null
+    initialDraft?.gender === 'male' || initialDraft?.gender === 'female'
+      ? initialDraft.gender
+      : user?.gender === 'male' || user?.gender === 'female'
+      ? user.gender
+      : null
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useTelegramBackButton(() => {
+    tapHaptic('light');
+    setStep(1);
+  }, step === 2);
 
   function pickLevel(n: number) {
     selectionHaptic();
@@ -108,6 +135,9 @@ export default function Onboarding() {
   function pickMatchPref(p: 'any' | 'same') {
     selectionHaptic();
     if (p === 'same' && !isPremium) {
+      try {
+        sessionStorage.setItem(ONBOARDING_DRAFT_KEY, JSON.stringify({ step, level, gender }));
+      } catch {}
       navigate('premium', { from: 'onboarding' });
       return;
     }
@@ -122,6 +152,7 @@ export default function Onboarding() {
       const result = await updateMe(gender ? { level, gender } : { level });
       setUser(result.user);
       setPartnerPref(isPremium && matchPref === 'same' && gender ? gender : 'any');
+      try { sessionStorage.removeItem(ONBOARDING_DRAFT_KEY); } catch {}
       trackEvent('onboarding_complete', { level });
       navigate('home');
     } catch (e: any) {
@@ -164,7 +195,7 @@ export default function Onboarding() {
                   >
                     <span
                       className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-sm font-bold ${
-                        active ? 'bg-brand text-white' : 'bg-surface-2 text-content'
+                        active ? 'bg-brand text-on-brand' : 'bg-surface-2 text-content'
                       }`}
                     >
                       {t(`level.${n}`)}
@@ -175,7 +206,7 @@ export default function Onboarding() {
                     </div>
                     <span
                       className={`w-[22px] h-[22px] rounded-full flex items-center justify-center shrink-0 ${
-                        active ? 'bg-primary text-white' : 'border-2 border-border'
+                        active ? 'bg-brand text-on-brand' : 'border-2 border-border'
                       }`}
                       aria-hidden="true"
                     >
@@ -283,7 +314,7 @@ export default function Onboarding() {
                     </div>
                     <span
                       className={`w-[22px] h-[22px] rounded-full flex items-center justify-center shrink-0 ${
-                        active ? 'bg-primary text-white' : 'border-2 border-border'
+                        active ? 'bg-brand text-on-brand' : 'border-2 border-border'
                       }`}
                       aria-hidden="true"
                     >

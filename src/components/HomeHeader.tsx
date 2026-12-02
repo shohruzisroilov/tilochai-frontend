@@ -43,9 +43,10 @@ export default function HomeHeader({
             tapHaptic('light');
             navigate('settings', { from: 'home', section: 'level' });
           }}
+          aria-label={`${user?.displayName || t('common.anonymous')}, ${t(`levelName.${level}`)}. ${t('hh.tapToChange')}`}
         >
           <span className="hh__name">{user?.displayName || t('common.anonymous')}</span>
-          <span className="hh__level" aria-label={`${t(`levelName.${level}`)}. ${t('hh.tapToChange')}`}>
+          <span className="hh__level">
             {t(`level.${level}`)}
             <ChevronDown size={16} aria-hidden="true" />
           </span>
@@ -57,10 +58,10 @@ export default function HomeHeader({
               type="button"
               className="hh__pill hh__pill--vip"
               onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
-              aria-label="Premium"
+              aria-label="Tiloch VIP"
             >
-              <Crown size={16} />
-              <span className="hh__pill-text hh__pill-text--vip">Premium</span>
+              <Crown size={16} aria-hidden="true" />
+              <span className="hh__pill-text hh__pill-text--vip">VIP</span>
             </button>
           ) : isUnlimited ? (
             <button
@@ -69,7 +70,7 @@ export default function HomeHeader({
               onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
               aria-label={"Unlimited speaking"}
             >
-              <Clock size={16} className="text-accent-cyan" />
+              <Clock size={16} className="text-accent-cyan" aria-hidden="true" />
               <span className="hh__pill-text">∞</span>
             </button>
           ) : (
@@ -79,7 +80,7 @@ export default function HomeHeader({
               onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
               aria-label={"Available minutes today"}
             >
-              <Clock size={16} style={{ color: availableMinutes <= 3 ? 'var(--warning)' : 'var(--accent-cyan)' }} />
+              <Clock size={16} style={{ color: availableMinutes <= 3 ? 'var(--warning)' : 'var(--accent-cyan)' }} aria-hidden="true" />
               <span className="hh__pill-text">{availableMinutes}{'m'}</span>
             </button>
           )}
@@ -91,7 +92,7 @@ export default function HomeHeader({
               onClick={() => { tapHaptic('light'); navigate('profile'); }}
               aria-label={"Speaking streak"}
             >
-              <Flame size={16} className="hh__flame-icon" />
+              <Flame size={16} className="hh__flame-icon" aria-hidden="true" />
               <span className="hh__pill-text">{shown}{'d'}</span>
             </button>
           )}

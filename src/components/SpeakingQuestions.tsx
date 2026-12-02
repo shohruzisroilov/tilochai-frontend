@@ -46,6 +46,7 @@ const PART_CARDS = [
 
 interface SpeakingQuestionsProps {
   onDetailChange?: (inDetail: boolean) => void;
+  closeDetailTick?: number;
   partnerName?: string;
   elapsedText?: string;
   partnerConnected?: boolean;
@@ -53,6 +54,7 @@ interface SpeakingQuestionsProps {
 
 export default function SpeakingQuestions({
   onDetailChange,
+  closeDetailTick = 0,
   partnerName,
   elapsedText,
   partnerConnected = false,
@@ -107,14 +109,21 @@ export default function SpeakingQuestions({
       localActionRef.current = false;
       return;
     }
-    if (speakingTopicId) {
+    if (!speakingTopicId) return;
+    if (viewRef.current === 'parts') {
       setBrowsePart(speakingPart || 1);
       setExpandedId(speakingTopicId);
     }
-    if (viewRef.current === 'parts') {
-      setPendingPartnerChange(true);
-    }
+    setPendingPartnerChange(true);
   }, [speakingTopicId, speakingPart, speakingQuestionIndex]);
+
+  useEffect(() => {
+    if (prepTimeLeft === 0 && timerRunning) {
+      stopTimer();
+      playTimerDoneSound();
+      notifyHaptic('success');
+    }
+  }, [prepTimeLeft, timerRunning]);
 
   useEffect(() => {
     stopTimer();
@@ -132,22 +141,18 @@ export default function SpeakingQuestions({
     onDetailChange?.(view !== 'parts');
   }, [view, onDetailChange]);
 
+  useEffect(() => {
+    if (closeDetailTick > 0) setView('parts');
+  }, [closeDetailTick]);
+
   useEffect(() => () => onDetailChange?.(false), [onDetailChange]);
 
   const startTimer = () => {
     if (timerRunning) return;
+    if (prepTimeLeft === 0) setPrepTimeLeft(60);
     setTimerRunning(true);
     timerRef.current = setInterval(() => {
-      setPrepTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timerRef.current);
-          setTimerRunning(false);
-          playTimerDoneSound();
-          notifyHaptic('success');
-          return 0;
-        }
-        return prev - 1;
-      });
+      setPrepTimeLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
   };
 
@@ -277,7 +282,7 @@ export default function SpeakingQuestions({
 
   const partnerBanner = pendingPartnerChange ? (
     <button type="button" className="sq-banner" onClick={viewPartnerChange}>
-      <Bell size={16} />
+      <Bell size={16} aria-hidden="true" />
       <span>{sharedTopic?.title ? `${partnerName || 'Partner'} shared: ${sharedTopic.title}` : t('sq.partnerPicked')}</span>
     </button>
   ) : null;
@@ -332,7 +337,7 @@ export default function SpeakingQuestions({
               aria-label={isFeaturedSaved ? 'Saved' : 'Save question'}
               aria-pressed={isFeaturedSaved}
             >
-              <Bookmark size={20} fill={isFeaturedSaved ? 'currentColor' : 'none'} />
+              <Bookmark size={20} fill={isFeaturedSaved ? 'currentColor' : 'none'} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -340,7 +345,7 @@ export default function SpeakingQuestions({
               onClick={pickNewQuestion}
               aria-label={'New question'}
             >
-              <RotateCcw size={20} />
+              <RotateCcw size={20} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -356,7 +361,7 @@ export default function SpeakingQuestions({
             >
               <div className="sq-card__top">
                 <div className="sq-card__icon-box">
-                  <card.Icon size={20} />
+                  <card.Icon size={20} aria-hidden="true" />
                 </div>
                 <ChevronRight size={18} className="sq-card__arrow" aria-hidden="true" />
               </div>
@@ -378,7 +383,7 @@ export default function SpeakingQuestions({
           >
             <div className="sq-card__top">
               <div className="sq-card__icon-box">
-                <Bookmark size={20} fill="currentColor" />
+                <Bookmark size={20} fill="currentColor" aria-hidden="true" />
               </div>
               <ChevronRight size={18} className="sq-card__arrow" aria-hidden="true" />
             </div>
@@ -406,7 +411,8 @@ export default function SpeakingQuestions({
 
     return (
       <div className="sq sq--detail">
-        {renderContextualHeader('Saved Questions')}
+        {renderContextualHeader('Saved questions')}
+        {partnerBanner}
 
         <div className="relative flex items-center">
           <Search size={18} className="text-content-secondary absolute left-3.5 pointer-events-none" aria-hidden="true" />
@@ -416,6 +422,7 @@ export default function SpeakingQuestions({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search saved questions..."
+            aria-label="Search saved questions"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
@@ -443,14 +450,14 @@ export default function SpeakingQuestions({
               return (
                 <article key={key} className="rounded-xl bg-surface border border-border p-4 flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${badgeCls}`}>
-                      {s.part === 2 ? 'Part 2 · Cue Card' : `Part ${s.part} · ${s.topicTitle || 'Topic'}`}
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${badgeCls}`}>
+                      {s.part === 2 ? 'Part 2 · Cue card' : `Part ${s.part} · ${s.topicTitle || 'Topic'}`}
                     </span>
                     <button
                       type="button"
                       onClick={() => toggleSave(s)}
                       aria-label="Remove saved question"
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-vip shrink-0 active:scale-90 transition-transform"
+                      className="w-11 h-11 rounded-full flex items-center justify-center text-vip shrink-0 active:scale-90 transition-transform"
                     >
                       <Bookmark size={18} fill="currentColor" aria-hidden="true" />
                     </button>
@@ -464,7 +471,7 @@ export default function SpeakingQuestions({
                         applySelection(s.topicId, s.part, s.index ?? 0, `saved:${key}`);
                       }
                     }}
-                    className="self-start min-h-[36px] px-4 rounded-full bg-success-strong text-on-brand text-xs font-semibold active:scale-95 transition-transform"
+                    className="self-start min-h-[44px] px-4 rounded-full bg-success-strong text-on-brand text-xs font-semibold active:scale-95 transition-transform"
                   >
                     {shared ? 'Shared to call ✓' : 'Share to call'}
                   </button>
@@ -494,7 +501,7 @@ export default function SpeakingQuestions({
 
   const headerTitle =
     browsePart === 2
-      ? 'Part 2 · Cue Cards'
+      ? 'Part 2 · Cue cards'
       : browsePart === 3
       ? 'Part 3 · Discussion'
       : 'Part 1 · Topics';
@@ -509,6 +516,7 @@ export default function SpeakingQuestions({
   return (
     <div className="sq sq--detail">
       {renderContextualHeader(headerTitle)}
+      {partnerBanner}
 
       <div className="relative flex items-center">
         <Search size={18} className="text-content-secondary absolute left-3.5 pointer-events-none" aria-hidden="true" />
@@ -518,6 +526,7 @@ export default function SpeakingQuestions({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={searchPlaceholder}
+          aria-label={searchPlaceholder}
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
@@ -577,7 +586,7 @@ export default function SpeakingQuestions({
                         })
                       }
                       aria-label="Save cue card"
-                      className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform ${
+                      className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform ${
                         saved ? 'text-vip' : 'text-content-secondary'
                       }`}
                     >
@@ -615,7 +624,7 @@ export default function SpeakingQuestions({
                         </button>
                       )}
                       <button type="button" className="sq-tbtn sq-tbtn--reset" onClick={resetTimer} aria-label="Reset">
-                        ↺
+                        <RotateCcw size={16} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -626,7 +635,7 @@ export default function SpeakingQuestions({
                       selectionHaptic();
                       applySelection(tp.id, 2, 0, shareKey);
                     }}
-                    className="w-full min-h-[40px] px-4 rounded-full bg-success-strong text-on-brand text-xs font-semibold active:scale-[0.98] transition-transform"
+                    className="w-full min-h-[44px] px-4 rounded-full bg-success-strong text-on-brand text-xs font-semibold active:scale-[0.98] transition-transform"
                   >
                     {sharedFlash ? 'Shared to call ✓' : isSyncedActive ? 'Shared · Share again' : 'Share to call'}
                   </button>
@@ -647,7 +656,7 @@ export default function SpeakingQuestions({
                       selectionHaptic();
                       applySelection(tp.id, browsePart, 0, shareKey);
                     }}
-                    className="min-h-[38px] px-3.5 rounded-full bg-success-strong text-on-brand text-xs font-semibold shrink-0 active:scale-95 transition-transform"
+                    className="min-h-[44px] px-3.5 rounded-full bg-success-strong text-on-brand text-xs font-semibold shrink-0 active:scale-95 transition-transform"
                   >
                     {sharedFlash ? 'Shared ✓' : 'Share to call'}
                   </button>
@@ -689,7 +698,7 @@ export default function SpeakingQuestions({
                             })
                           }
                           aria-label={`Save question ${idx + 1}`}
-                          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform ${
+                          className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform ${
                             saved ? 'text-vip' : 'text-content-secondary'
                           }`}
                         >
@@ -747,7 +756,7 @@ const css = `
   }
   .sq-featured__actions { display: flex; gap: var(--space-1); flex-shrink: 0; }
   .sq-featured__icon-btn {
-    width: 40px; height: 40px; border-radius: 50%;
+    width: 44px; height: 44px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     background: var(--surface-2); border: 1px solid var(--border);
     color: var(--text-secondary);
@@ -871,7 +880,7 @@ const css = `
   .sq-timer__btns { display: flex; gap: var(--space-1-5); align-items: center; }
   .sq-tbtn {
     border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: var(--weight-bold);
-    min-height: 36px; padding: 0 var(--space-3);
+    min-height: 44px; padding: 0 var(--space-3);
     display: flex; align-items: center; justify-content: center; gap: var(--space-1);
     transition: transform var(--t), background var(--t);
   }
@@ -886,7 +895,7 @@ const css = `
   .sq-tbtn--reset {
     background: var(--surface); color: var(--text-secondary);
     border: 1px solid var(--border);
-    min-width: 36px; padding: 0;
+    min-width: 44px; padding: 0;
   }
   @media (max-width: 375px) {
     .sq { gap: var(--space-2); padding: 0 var(--space-3); }

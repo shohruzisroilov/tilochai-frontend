@@ -70,7 +70,7 @@ export default function FriendChatView({
   return (
     <div className="fixed inset-0 w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
       <header className="app-bar gap-3 px-4 bg-bg">
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <button
             type="button"
             onClick={() => {
@@ -80,7 +80,7 @@ export default function FriendChatView({
             className="w-11 h-11 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content shrink-0"
             aria-label={"Back to chats"}
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={20} aria-hidden="true" />
           </button>
 
           <div className="relative shrink-0">
@@ -94,6 +94,7 @@ export default function FriendChatView({
               className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-bg ${
                 activeFriend.online ? 'bg-success' : 'bg-content-tertiary'
               }`}
+              aria-hidden="true"
             />
           </div>
 
@@ -116,9 +117,9 @@ export default function FriendChatView({
               type="button"
               disabled={busyId === `call:${activeFriend.userId}`}
               onClick={() => onCall(activeFriend.userId)}
-              className="min-h-[40px] px-4 rounded-full bg-success-strong text-on-brand text-sm font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-transform disabled:opacity-45"
+              className="min-h-[44px] px-4 rounded-full bg-success-strong text-on-brand text-sm font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-transform disabled:opacity-45"
             >
-              <PhoneCall size={16} />
+              <PhoneCall size={16} aria-hidden="true" />
               <span>{"Call"}</span>
             </button>
           )}
@@ -129,7 +130,7 @@ export default function FriendChatView({
               type="button"
               disabled={busyId === `unfriend:${activeFriend.userId}`}
               onClick={onUnfriend}
-              className="min-h-[40px] px-4 rounded-full bg-danger-soft border border-danger-border text-danger-text text-sm font-semibold disabled:opacity-45"
+              className="min-h-[44px] px-4 rounded-full bg-danger-soft border border-danger-border text-danger-text text-sm font-semibold disabled:opacity-45"
             >
               {"Remove?"}
             </button>
@@ -137,10 +138,10 @@ export default function FriendChatView({
             <button
               type="button"
               onClick={() => setConfirmUnfriend(true)}
-              className="w-10 h-10 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content-secondary"
+              className="w-11 h-11 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content-secondary"
               aria-label={"Remove friend"}
             >
-              <UserMinus size={16} />
+              <UserMinus size={16} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -233,7 +234,7 @@ export default function FriendChatView({
             className="w-11 h-11 rounded-full bg-brand text-on-brand flex items-center justify-center shrink-0 disabled:opacity-40 active:scale-95 transition-transform"
             aria-label={"Send message"}
           >
-            <Send size={16} />
+            <Send size={16} aria-hidden="true" />
           </button>
         </form>
       </div>

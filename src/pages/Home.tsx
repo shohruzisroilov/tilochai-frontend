@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   getMe,
   getLobby,
@@ -21,6 +21,7 @@ import Modal from '../components/Modal';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import LobbyPartnerRow from '../components/LobbyPartnerRow';
 import PartnerPreviewSheet from '../components/PartnerPreviewSheet';
+import SkeletonRow from '../components/SkeletonRow';
 import type { LobbyPartner } from '../types';
 
 /**
@@ -39,26 +40,33 @@ export default function Home() {
     navigate,
     homeLoaded,
     setHomeLoaded,
+    meLoaded,
+    setMeLoaded,
     partnerPref,
     setPartnerPref,
     setAppError,
     screen,
     stats,
   } = useAppStore(
-    useShallow((s) => ({
-      user: s.user,
-      setStats: s.setStats,
-      setRecentSessions: s.setRecentSessions,
-      setUser: s.setUser,
-      navigate: s.navigate,
-      homeLoaded: s.homeLoaded,
-      setHomeLoaded: s.setHomeLoaded,
-      partnerPref: s.partnerPref,
-      setPartnerPref: s.setPartnerPref,
-      setAppError: s.setAppError,
-      screen: s.screen,
-      stats: s.stats,
-    }))
+    useShallow((s) => {
+      const store = s as typeof s & { meLoaded?: boolean; setMeLoaded?: (loaded: boolean) => void };
+      return {
+        user: s.user,
+        setStats: s.setStats,
+        setRecentSessions: s.setRecentSessions,
+        setUser: s.setUser,
+        navigate: s.navigate,
+        homeLoaded: s.homeLoaded,
+        setHomeLoaded: s.setHomeLoaded,
+        meLoaded: Boolean(store.meLoaded),
+        setMeLoaded: store.setMeLoaded,
+        partnerPref: s.partnerPref,
+        setPartnerPref: s.setPartnerPref,
+        setAppError: s.setAppError,
+        screen: s.screen,
+        stats: s.stats,
+      };
+    })
   );
   const t = useT();
 
@@ -71,6 +79,8 @@ export default function Home() {
     readyNow: [],
     onlinePartners: [],
   });
+  const [lobbyLoading, setLobbyLoading] = useState(true);
+  const [lobbyError, setLobbyError] = useState(false);
   // Lobby chips from design-reference/2._home_lobby. They filter the list on the
   // client only, from fields the lobby already returns (level, ratings).
   const [lobbyFilter, setLobbyFilter] = useState<'mine' | 'all' | 'top'>('all');
@@ -107,7 +117,7 @@ export default function Home() {
     let cancelled = false;
 
     // useAuth already fetches /me on initial boot and populates user + stats; avoid duplicating it on first mount.
-    if (!homeLoaded && stats != null) {
+    if (!homeLoaded && meLoaded) {
       setHomeLoaded(true);
     } else {
       getMe()
@@ -116,6 +126,7 @@ export default function Home() {
           setStats(d.stats);
           setRecentSessions(d.recentSessions);
           if (d.user) setUser(d.user);
+          setMeLoaded?.(true);
         })
         .catch(() => {})
         .finally(() => {
@@ -128,26 +139,11 @@ export default function Home() {
     };
   }, [screen]);
 
-  useEffect(() => {
-    if (screen !== 'home') return;
-    const fetchLobby = () => {
-      getLobby()
-        .then((res) => {
-          if (res) {
-            setLobby({
-              readyNow: res.readyNow || [],
-              onlinePartners: res.onlinePartners || [],
-            });
-          }
-        })
-        .catch(() => { });
-    };
-    fetchLobby();
-    window.addEventListener('tiloch:refresh_lobby', fetchLobby);
-    return () => window.removeEventListener('tiloch:refresh_lobby', fetchLobby);
-  }, [screen]);
-
-  async function refreshLobby() {
+  const fetchLobby = useCallback(async (showLoading = false) => {
+    if (showLoading) {
+      setLobbyLoading(true);
+      setLobbyError(false);
+    }
     try {
       const res = await getLobby();
       if (res) {
@@ -156,8 +152,24 @@ export default function Home() {
           onlinePartners: res.onlinePartners || [],
         });
       }
-    } catch { }
-  }
+      setLobbyError(false);
+    } catch {
+      setLobbyError(true);
+    } finally {
+      setLobbyLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (screen !== 'home') return;
+    fetchLobby(lobbyPartners.length === 0);
+    const onRefresh = () => {
+      void fetchLobby(false);
+    };
+    window.addEventListener('tiloch:refresh_lobby', onRefresh);
+    return () => window.removeEventListener('tiloch:refresh_lobby', onRefresh);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen, fetchLobby]);
 
   async function handleLobbyConnect(partnerId: string) {
     tapHaptic('medium');
@@ -178,7 +190,7 @@ export default function Home() {
     } catch (err: any) {
       setConnectingId(null);
       setAppError(err?.response?.data?.error || 'Partner is no longer available');
-      refreshLobby();
+      void fetchLobby(false);
     }
   }
 
@@ -209,13 +221,13 @@ export default function Home() {
           {!isUnlimited && (
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="text-content-secondary">
+                <span className="text-content-secondary inline-flex items-center flex-wrap">
                   {t('home.dailyQuota')}
                   {' · '}
                   <button
                     type="button"
                     onClick={() => { tapHaptic('light'); navigate('invite', { from: 'home' }); }}
-                    className="text-primary font-semibold"
+                    className="text-primary font-semibold min-h-[44px] px-1.5 inline-flex items-center"
                   >
                     {'+15m'}
                   </button>
@@ -223,7 +235,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
-                    className="text-vip font-semibold"
+                    className="text-vip font-semibold min-h-[44px] px-1.5 inline-flex items-center"
                   >
                     {'VIP'}
                   </button>
@@ -317,7 +329,7 @@ export default function Home() {
               {!isPremium && <Lock size={13} className="text-vip shrink-0" aria-hidden="true" />}
               <span>{'Same gender'}</span>
               {!isPremium && (
-                <span className="px-1.5 py-0.5 rounded bg-vip-soft text-vip text-[11px] font-semibold leading-none">
+                <span className="px-1.5 py-0.5 rounded bg-vip-soft text-vip text-xs font-semibold leading-none">
                   {'VIP'}
                 </span>
               )}
@@ -345,25 +357,48 @@ export default function Home() {
               {!isPremium && <Lock size={13} className="text-vip shrink-0" aria-hidden="true" />}
               <span>{'Top rated'}</span>
               {!isPremium && (
-                <span className="px-1.5 py-0.5 rounded bg-vip-soft text-vip text-[11px] font-semibold leading-none">
+                <span className="px-1.5 py-0.5 rounded bg-vip-soft text-vip text-xs font-semibold leading-none">
                   {'VIP'}
                 </span>
               )}
             </button>
           </div>
 
-          {shownPartners.length === 0 ? (
+          {lobbyLoading && lobbyPartners.length === 0 ? (
+            <div className="flex flex-col gap-2" aria-busy="true" aria-label="Loading online partners">
+              {[0, 1, 2].map((i) => (
+                <SkeletonRow key={i} avatar={48} />
+              ))}
+            </div>
+          ) : lobbyError && lobbyPartners.length === 0 ? (
+            <div className="empty-state">
+              <p className="empty-state__title">{'Could not load online partners'}</p>
+              <p className="empty-state__text">{'Check your connection and try again.'}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  tapHaptic('light');
+                  void fetchLobby(true);
+                }}
+                className="btn-secondary !w-auto min-h-[44px] px-5 mt-1"
+              >
+                {t('common.tryAgain')}
+              </button>
+            </div>
+          ) : shownPartners.length === 0 ? (
             <div className="rounded-2xl bg-surface border border-border p-6 flex flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <h3 className="text-base font-semibold text-content">
                   {lobbyFilter === 'mine'
                     ? `No partners at ${getLevelCode(myLevel)} right now`
+                    : lobbyFilter === 'top'
+                    ? 'No top-rated partners online right now'
                     : 'No partners online right now'}
                 </h3>
                 <p className="text-sm text-content-secondary leading-relaxed">
-                  {lobbyFilter === 'mine'
-                    ? 'Start a quick match or switch to All levels. Here is how a session works:'
-                    : 'Start a quick match and wait a little. Here is how a session works:'}
+                  {lobbyFilter === 'mine' || lobbyFilter === 'top'
+                    ? 'Start a quick match or switch to All levels. Here is how a talk works:'
+                    : 'Start a quick match and wait a little. Here is how a talk works:'}
                 </p>
               </div>
               <ol className="flex flex-col gap-3">

@@ -53,7 +53,10 @@ export function useMatch() {
     if (startingRef.current || useAppStore.getState().matchingStatus === 'searching') return;
     startingRef.current = true;
     try {
-      if (!(await ensureMicPermission())) return;
+      if (!(await ensureMicPermission())) {
+        useAppStore.getState().setMatchingStatus('idle');
+        return;
+      }
       if (useAppStore.getState().matchingStatus === 'searching') return;
 
       const { partnerPref, minLevel, maxLevel, topRated } = useAppStore.getState();
@@ -64,8 +67,9 @@ export function useMatch() {
 
       clearTimeout(timeoutRef.current);
       timeoutRef.current = setTimeout(() => {
-        if (useAppStore.getState().matchingStatus === 'searching') {
-          useAppStore.getState().setMatchingStatus('timeout');
+        const st = useAppStore.getState();
+        if (st.screen === 'matching' && st.matchingStatus === 'searching' && !st.screenParams?.roomCode) {
+          st.setMatchingStatus('timeout');
           cancelMatching();
         }
       }, MATCH_TIMEOUT_MS);

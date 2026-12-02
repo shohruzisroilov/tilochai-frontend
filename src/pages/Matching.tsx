@@ -50,9 +50,10 @@ export default function Matching() {
   } = useAppStore();
   const { matchingStatus, startSearch, cancel } = useMatch();
   const { joinPrivateRoom, leavePrivateRoom, cancelMatching } = useSocket();
+  const setMatchingStatus = useAppStore((s) => s.setMatchingStatus);
   const t = useT();
-  const started = useRef(false);
   const [elapsed, setElapsed] = useState(0);
+  const [privateNoAnswer, setPrivateNoAnswer] = useState(false);
   const [friends, setFriends] = useState<any[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [sentIds, setSentIds] = useState<Set<string>>(new Set());
@@ -85,7 +86,8 @@ export default function Matching() {
     try {
       const data = await sendFriendCallInvite(friendUserId);
       if (data?.roomCode) {
-        cancel();
+        cancelMatching();
+        setMatchingStatus('searching');
         navigate('matching', { roomCode: data.roomCode });
       }
     } catch (err: any) {
@@ -172,10 +174,15 @@ export default function Matching() {
   const isPrivateRoom = Boolean(roomCode);
   const isFriendRoom = Boolean(roomCode?.toLowerCase().startsWith('fr_'));
 
+  const myLevel = user?.level || 3;
+  const { dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
+  const isLimitReached = matchingStatus === 'limit_reached' || (!isUnlimited && availableMins <= 0);
+
   const handleCancel = () => {
     stopOutgoingRingback();
     if (isPrivateRoom && roomCode) {
       leavePrivateRoom(roomCode);
+      setMatchingStatus('idle');
       navigate('home');
     } else {
       cancel();
@@ -186,6 +193,7 @@ export default function Matching() {
   cancelRef.current = handleCancel;
 
   useEffect(() => {
+    let cancelled = false;
     const backBtn = window.Telegram?.WebApp?.BackButton;
     let handleBack: (() => void) | undefined;
     if (backBtn) {
@@ -193,24 +201,45 @@ export default function Matching() {
       backBtn.onClick(handleBack);
       backBtn.show();
     }
-    if (!started.current) {
-      started.current = true;
+
+    if (!isLimitReached) {
       if (isPrivateRoom && roomCode) {
+        setPrivateNoAnswer(false);
+        setMatchingStatus('searching');
         ensureMicPermission().then((ok) => {
-          if (ok) joinPrivateRoom(roomCode);
-          else navigate('home');
+          if (cancelled) return;
+          if (ok) {
+            joinPrivateRoom(roomCode);
+          } else {
+            setMatchingStatus('idle');
+            navigate('home');
+          }
         });
       } else {
         startSearch();
       }
     }
+
     return () => {
+      cancelled = true;
       if (backBtn) {
         if (handleBack) backBtn.offClick(handleBack);
         backBtn.hide();
       }
     };
-  }, [isPrivateRoom, roomCode]);
+  }, [isPrivateRoom, roomCode, isLimitReached]);
+
+  // 60s "no answer" timeout for friend / private room calls (PRODUCT_AUDIT #14)
+  useEffect(() => {
+    if (!isPrivateRoom || !roomCode || matchingStatus !== 'searching' || privateNoAnswer) return;
+    const id = window.setTimeout(() => {
+      stopOutgoingRingback();
+      leavePrivateRoom(roomCode);
+      setMatchingStatus('idle');
+      setPrivateNoAnswer(true);
+    }, 60_000);
+    return () => window.clearTimeout(id);
+  }, [isPrivateRoom, roomCode, matchingStatus, privateNoAnswer]);
 
   useEffect(() => {
     if (matchingStatus !== 'searching') {
@@ -224,9 +253,6 @@ export default function Matching() {
   }, [matchingStatus]);
 
   const isTimeout = matchingStatus === 'timeout';
-  const myLevel = user?.level || 3;
-  const { dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
-  const isLimitReached = matchingStatus === 'limit_reached' || (!isUnlimited && availableMins <= 0);
 
   if (isLimitReached) {
     return (
@@ -245,12 +271,54 @@ export default function Matching() {
     );
   }
 
+  if (privateNoAnswer && isPrivateRoom) {
+    return (
+      <div className="mt-page">
+        <div className="app-bar app-bar--plain">
+          <button type="button" onClick={() => navigate('home')} className="btn-icon" aria-label={"Close"}>
+            <ChevronDown size={24} aria-hidden="true" />
+          </button>
+          <span className="app-bar__title">{"Call a friend"}</span>
+          <span className="app-bar__spacer" />
+        </div>
+
+        <div className="mt-center scale-in">
+          <div className="empty-state__icon">
+            <PhoneCall size={20} aria-hidden="true" />
+          </div>
+          <div className="space-y-1.5 text-center">
+            <h2 className="text-lg font-bold text-content">{"No answer"}</h2>
+            <p className="text-sm text-content-secondary max-w-[280px] mx-auto leading-relaxed">
+              {"Your friend did not pick up in time. You can try again or message them first."}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setPrivateNoAnswer(false);
+              setMatchingStatus('searching');
+              if (roomCode) joinPrivateRoom(roomCode);
+            }}
+          >
+            <RotateCcw size={20} aria-hidden="true" />
+            <span>{t('common.tryAgain')}</span>
+          </button>
+          <button type="button" className="btn-secondary" onClick={() => navigate('friends')}>
+            {t('common.goBack')}
+          </button>
+        </div>
+        <Styles />
+      </div>
+    );
+  }
+
   if (isTimeout) {
     return (
       <div className="mt-page">
         <div className="app-bar app-bar--plain">
           <button type="button" onClick={() => navigate('home')} className="btn-icon" aria-label={"Close"}>
-            <ChevronDown size={24} />
+            <ChevronDown size={24} aria-hidden="true" />
           </button>
           <span className="app-bar__title">{"Find a partner"}</span>
           <span className="app-bar__spacer" />
@@ -258,7 +326,7 @@ export default function Matching() {
 
         <div className="mt-center scale-in">
           <div className="empty-state__icon">
-            <Users size={20} />
+            <Users size={20} aria-hidden="true" />
           </div>
 
           <div className="space-y-1.5 text-center">
@@ -284,7 +352,7 @@ export default function Matching() {
               startSearch();
             }}
           >
-            <RotateCcw size={20} />
+            <RotateCcw size={20} aria-hidden="true" />
             <span>{t('common.tryAgain')}</span>
           </button>
 
@@ -296,6 +364,42 @@ export default function Matching() {
       </div>
     );
   }
+
+  if (!isPrivateRoom && matchingStatus === 'idle') {
+    return (
+      <div className="mt-page">
+        <div className="app-bar app-bar--plain">
+          <button type="button" onClick={() => navigate('home')} className="btn-icon" aria-label={"Close"}>
+            <ChevronDown size={24} aria-hidden="true" />
+          </button>
+          <span className="app-bar__title">{"Find a partner"}</span>
+          <span className="app-bar__spacer" />
+        </div>
+
+        <div className="mt-center scale-in">
+          <div className="empty-state__icon">
+            <Mic size={20} aria-hidden="true" />
+          </div>
+          <div className="space-y-1.5 text-center">
+            <h2 className="text-lg font-bold text-content">{"Microphone required"}</h2>
+            <p className="text-sm text-content-secondary max-w-[280px] mx-auto leading-relaxed">
+              {"Allow microphone access to start a 1-on-1 speaking call."}
+            </p>
+          </div>
+          <button type="button" className="btn-primary" onClick={() => startSearch()}>
+            <Mic size={20} aria-hidden="true" />
+            <span>{t('common.tryAgain')}</span>
+          </button>
+          <button type="button" className="btn-secondary" onClick={() => navigate('home')}>
+            {t('common.goBack')}
+          </button>
+        </div>
+        <Styles />
+      </div>
+    );
+  }
+
+  const filterSummary = `${minLevel === maxLevel ? `Level ${t(`level.${minLevel}`)}` : `Level ${t(`level.${minLevel}`)}–${t(`level.${maxLevel}`)}`}${isPremium && partnerPref && partnerPref !== 'any' ? ' · Same gender' : ' · Any gender'}${isPremium && topRated ? ' · Top rated' : ''}`;
 
   return (
     <div className="mt-page">
@@ -351,14 +455,10 @@ export default function Matching() {
               setDraftTopRated(isPremium ? Boolean(topRated) : false);
               setFilterOpen(true);
             }}
-            className="inline-flex items-center gap-2 min-h-[36px] pl-3.5 pr-2 rounded-full bg-surface-2 border border-border text-sm font-semibold text-content active:scale-[0.98] transition-transform"
-            aria-label={'Search settings'}
+            className="inline-flex items-center gap-2 min-h-[44px] pl-3.5 pr-2 rounded-full bg-surface-2 border border-border text-sm font-semibold text-content active:scale-[0.98] transition-transform"
+            aria-label={`Search settings: ${filterSummary}`}
           >
-            <span>
-              {minLevel === maxLevel ? `Level ${t(`level.${minLevel}`)}` : `Level ${t(`level.${minLevel}`)}–${t(`level.${maxLevel}`)}`}
-              {isPremium && partnerPref && partnerPref !== 'any' ? ' · Same gender' : ' · Any gender'}
-              {isPremium && topRated ? ' · Top rated' : ''}
-            </span>
+            <span>{filterSummary}</span>
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-full text-content-secondary">
               <SlidersHorizontal size={16} aria-hidden="true" />
             </span>
@@ -642,39 +742,6 @@ const Styles = React.memo(function Styles() {
         align-items: center;
         justify-content: center;
         gap: var(--space-5);
-      }
-      /* Qidiruv halqasi: bitta brend rangidagi aylanuvchi yoy — jarayon belgisi, bezak emas. */
-      .mt-ring-wrap {
-        position: relative;
-        width: 172px;
-        height: 172px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .mt-ring-arc {
-        position: absolute;
-        inset: 0;
-        border-radius: 50%;
-        background: conic-gradient(from 0deg, var(--primary) 0deg, transparent 240deg);
-        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-        mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-        animation: mtSpin 1.8s linear infinite;
-      }
-      .mt-ring-inner {
-        width: 152px;
-        height: 152px;
-        border-radius: 50%;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: var(--space-3);
-      }
-      @keyframes mtSpin {
-        to { transform: rotate(360deg); }
       }
     `}</style>
   );

@@ -53,8 +53,7 @@ export const rateSession = (id: string | number, score: number) =>
 export const reportSession = (id: string | number, reason: string, note?: string) =>
   api.post(`/session/${id}/report`, note ? { reason, note } : { reason }).then((r) => r.data);
 
-export const blockSession = (id: string | number) =>
-  api.post(`/session/${id}/block`).then((r) => r.data);
+export const getPublicLanding = () => api.get('/public/landing').then((r) => r.data);
 
 export const getFriends = () => api.get('/friends').then((r) => r.data);
 

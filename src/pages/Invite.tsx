@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getInvite } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
@@ -6,6 +6,32 @@ import { useT } from '../i18n';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
 import { ArrowLeft, Check, Copy, Gift, RotateCcw, Send } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import Skeleton from '../components/Skeleton';
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below for WebViews where Clipboard API is restricted
+  }
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 export default function Invite() {
   const t = useT();
@@ -14,6 +40,13 @@ export default function Invite() {
   useTelegramBackButton(() => navigate(screenParams?.from || 'profile'));
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const loaded = invite !== null;
 
@@ -65,16 +98,17 @@ export default function Invite() {
     }
   }
 
-  function handleCopy() {
+  async function handleCopy() {
     if (!link) return;
-    try {
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(link).catch(() => { });
-      }
-    } catch (e) { }
+    const ok = await copyText(link);
+    if (!ok) {
+      notifyHaptic('error');
+      return;
+    }
     notifyHaptic('success');
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
   }
 
   return (
@@ -126,31 +160,51 @@ export default function Invite() {
               onClick={() => { tapHaptic('light'); loadInvite(); }}
               className="chip"
             >
-              <RotateCcw size={16} />
+              <RotateCcw size={16} aria-hidden="true" />
               <span>{"Retry"}</span>
             </button>
+          </div>
+        ) : !loaded ? (
+          <div className="flex flex-col gap-5" aria-busy="true" aria-label="Loading invite details">
+            <div className="flex flex-col gap-2">
+              <Skeleton width={110} height={12} />
+              <div className="rounded-lg bg-surface border border-border py-2 pl-4 pr-2 flex items-center justify-between gap-2 min-h-[60px]">
+                <Skeleton width="65%" height={14} />
+                <Skeleton width={88} height={40} radius="var(--radius-full)" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-lg bg-surface border border-border px-4 py-3 flex items-center justify-between gap-2">
+                <Skeleton width={48} height={14} />
+                <Skeleton width={56} height={16} />
+              </div>
+              <div className="rounded-lg bg-surface border border-border px-4 py-3 flex items-center justify-between gap-2">
+                <Skeleton width={48} height={14} />
+                <Skeleton width={44} height={16} />
+              </div>
+            </div>
           </div>
         ) : (
           <>
             {/* Link box */}
-            {loaded && link && (
+            {link && (
               <section className="flex flex-col gap-2">
                 <span className="eyebrow px-1">{"Your invite link"}</span>
                 <div
-                  onClick={handleCopy}
+                  onClick={() => void handleCopy()}
                   className="rounded-lg bg-surface border border-border py-2 pl-4 pr-2 flex items-center justify-between gap-2 cursor-pointer active:bg-surface-2 transition-colors"
                 >
                   <span className="text-sm text-content truncate flex-1">{link}</span>
                   <button
                     type="button"
-                    onClick={(e) => { e.stopPropagation(); handleCopy(); }}
-                    className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors ${
+                    onClick={(e) => { e.stopPropagation(); void handleCopy(); }}
+                    className={`min-h-[44px] px-4 rounded-full border text-sm font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors ${
                       copied
                         ? 'bg-success-soft border-success text-success'
                         : 'bg-primary-subtle border-primary text-primary'
                     }`}
                   >
-                    {copied ? <Check size={16} /> : <Copy size={16} />}
+                    {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
                     <span>{copied ? t('im.copied') : t('im.copy')}</span>
                   </button>
                 </div>

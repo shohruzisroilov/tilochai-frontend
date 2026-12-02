@@ -99,16 +99,28 @@ export default function Leaderboard() {
   const t = useT();
   const [tab, setTab] = useState<'active' | 'rated'>('active');
   const [scope, setScope] = useState<'today' | 'weekly' | 'all'>('weekly');
+  const [error, setError] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
 
   const leaderboard = leaderboardCache[scope] || null;
   const loaded = leaderboard != null;
 
   useEffect(() => {
+    if (!user?.id) {
+      for (const k of Object.keys(scopeFetchedAt)) {
+        delete scopeFetchedAt[k];
+      }
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
     const lastAt = scopeFetchedAt[scope] || 0;
     if (leaderboardCache[scope] && Date.now() - lastAt < LEADERBOARD_STALE_MS) {
+      setError(false);
       return;
     }
     let cancelled = false;
+    setError(false);
     getLeaderboard(scope)
       .then((d) => {
         if (cancelled) return;
@@ -117,14 +129,14 @@ export default function Leaderboard() {
       })
       .catch(() => {
         if (!cancelled && !leaderboardCache[scope]) {
-          setLeaderboardScope(scope, { mostActive: [], topRated: [] });
+          setError(true);
         }
       });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scope]);
+  }, [scope, retryKey]);
 
   const mostActive = leaderboard?.mostActive || [];
   const topRated   = leaderboard?.topRated   || [];
@@ -204,7 +216,22 @@ export default function Leaderboard() {
       </div>
 
       <div className="lb-scroll">
-        {!loaded ? (
+        {error && !loaded ? (
+          <div className="empty-state">
+            <p className="empty-state__title">{'Could not load leaderboard'}</p>
+            <p className="empty-state__text">{'Check your connection and try again.'}</p>
+            <button
+              type="button"
+              onClick={() => {
+                selectionHaptic();
+                setRetryKey((k) => k + 1);
+              }}
+              className="btn-secondary !w-auto min-h-[44px] px-5 mt-1"
+            >
+              {t('common.tryAgain')}
+            </button>
+          </div>
+        ) : !loaded ? (
           <div className="lb-list">
             {[0, 1, 2, 3, 4].map(i => <SkeletonRow key={i} rank avatar={0} />)}
           </div>
@@ -281,7 +308,7 @@ export default function Leaderboard() {
           border-radius: var(--radius-full);
         }
         .lb-cat-btn {
-          min-height: 40px; border-radius: var(--radius-full);
+          min-height: 44px; border-radius: var(--radius-full);
           font-size: var(--text-sm); font-weight: var(--weight-semi);
           color: var(--text-secondary);
           transition: background var(--t), color var(--t);
@@ -294,7 +321,7 @@ export default function Leaderboard() {
           margin: 0 var(--space-4) var(--space-4);
         }
         .lb-scope-btn {
-          flex: 1; min-height: 36px; padding: 0 var(--space-3);
+          flex: 1; min-height: 44px; padding: 0 var(--space-3);
           font-size: var(--text-sm); font-weight: var(--weight-semi);
           color: var(--text-secondary);
           background: var(--surface);

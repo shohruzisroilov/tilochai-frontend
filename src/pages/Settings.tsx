@@ -1,21 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
-import { useMutation } from '@tanstack/react-query';
 import { getBlockedUsers, unblockUser, updateMe, updateNotifications } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
-import { selectionHaptic, tapHaptic } from '../utils/haptics';
-import { ArrowLeft, Ban, ChevronRight, Crown, Check, Loader2, LogOut, Mic, Square } from 'lucide-react';
+import { notifyHaptic, selectionHaptic, tapHaptic } from '../utils/haptics';
+import {
+  ArrowLeft,
+  Ban,
+  Bell,
+  Check,
+  ChevronRight,
+  Crown,
+  GraduationCap,
+  Headphones,
+  LogOut,
+  RotateCcw,
+  User,
+  Users,
+} from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
-import { notifyHaptic } from '../utils/haptics';
-import {
-  getSoundSettings,
-  playConfirmSound,
-  playNotificationSound,
-  playPartnerJoinedSound,
-  updateSoundSettings,
-} from '../utils/audio';
 
 const SUPPORT_HANDLE = 'Shohruz_Isroilov';
 const SUPPORT_URL = `https://t.me/${SUPPORT_HANDLE}`;
@@ -28,33 +32,31 @@ const GENDERS = [
   { v: 'skip', key: 'gender.notSay' },
 ];
 
-const TITLES: Record<string, string> = {
+const TITLES: Record<'menu' | 'level' | 'gender', string> = {
   menu: 'settings.title',
   level: 'settings.levelTitle',
   gender: 'settings.genderTitle',
-  notifications: 'settings.notifTitle',
-  sound: 'settings.soundTitle',
-  mic: 'settings.micTitle',
 };
 
 export default function Settings() {
-  const { user, setUser, setToken, clearSession, setMatchingStatus, navigate, screenParams, setMicErrorModal, partnerPref, setPartnerPref, setAppError } = useAppStore();
+  const { user, setUser, resetSessionState, navigate, screenParams, partnerPref, setPartnerPref, setAppError } =
+    useAppStore();
   const t = useT();
 
   useTelegramBackButton(() => back());
 
-  const initialSection = (screenParams?.section as any) || 'menu';
-  const [section, setSection] = useState<'menu' | 'level' | 'gender' | 'notifications' | 'sound' | 'mic'>(initialSection);
-  const [micStatus, setMicStatus] = useState<'idle' | 'testing' | 'ok' | 'fail'>('idle');
-  const [micBars, setMicBars] = useState<number[]>(() => new Array(16).fill(0));
-  const [soundCfg, setSoundCfg] = useState(() => getSoundSettings());
+  const initialSection: 'menu' | 'level' | 'gender' =
+    screenParams?.section === 'level' || screenParams?.section === 'gender' ? screenParams.section : 'menu';
+  const [section, setSection] = useState<'menu' | 'level' | 'gender'>(initialSection);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingNotif, setSavingNotif] = useState(false);
 
+  // Keeps the last server-confirmed user across rapid optimistic clicks so a failure rolls
+  // back to the real prior state rather than an intermediate optimistic selection.
   const prevUserRef = useRef(user);
-  const streamRef = useRef<MediaStream | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const rafRef = useRef<number | null>(null);
-  const stopTimerRef = useRef<number | null>(null);
+  const profileInFlightRef = useRef(0);
+  const profileSeqRef = useRef(0);
 
   const level = user?.level || 1;
   const gender = user?.gender || null;
@@ -62,13 +64,40 @@ export default function Settings() {
 
   // Blocked users moved here from the Friends page (mockup 9._settings).
   const [blockedUsers, setBlockedUsers] = useState<Array<{ userId: string; displayName: string; blockedAt?: string }>>([]);
+  const [blockedLoading, setBlockedLoading] = useState(true);
+  const [blockedError, setBlockedError] = useState<string | null>(null);
   const [unblockingId, setUnblockingId] = useState<string | null>(null);
+
+  const loadBlockedUsers = useCallback(async () => {
+    setBlockedLoading(true);
+    setBlockedError(null);
+    try {
+      const d = await getBlockedUsers();
+      setBlockedUsers(d?.blocked || []);
+    } catch {
+      setBlockedError('Could not load blocked users.');
+    } finally {
+      setBlockedLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
+    setBlockedLoading(true);
+    setBlockedError(null);
     getBlockedUsers()
-      .then((d) => { if (!cancelled) setBlockedUsers(d?.blocked || []); })
-      .catch(() => {});
-    return () => { cancelled = true; };
+      .then((d) => {
+        if (!cancelled) setBlockedUsers(d?.blocked || []);
+      })
+      .catch(() => {
+        if (!cancelled) setBlockedError('Could not load blocked users.');
+      })
+      .finally(() => {
+        if (!cancelled) setBlockedLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function handleUnblock(blockedUserId: string) {
@@ -85,93 +114,76 @@ export default function Settings() {
     }
   }
 
-  // Mutation for updating profile details
-  const updateProfileMutation = useMutation({
-    mutationFn: (patch: Record<string, any>) => updateMe(patch),
-    onSuccess: (data) => {
-      setSaveError(null);
-      if (data?.user) setUser(data.user);
-    },
-    onError: () => {
-      if (prevUserRef.current) setUser(prevUserRef.current);
-      setSaveError('Could not save. Try again.');
-      notifyHaptic('error');
-    },
-  });
+  async function saveProfilePatch(patch: Record<string, any>, optimisticUpdates: Record<string, any>) {
+    if (!user) return;
+    if (profileInFlightRef.current === 0) {
+      prevUserRef.current = user;
+    }
+    profileInFlightRef.current += 1;
+    const reqId = ++profileSeqRef.current;
 
-  // Mutation for updating notifications
-  const updateNotifMutation = useMutation({
-    mutationFn: (prefs: Record<string, any>) => updateNotifications(prefs),
-    onSuccess: (data) => {
-      setSaveError(null);
-      if (data?.user) setUser(data.user);
-    },
-    onError: () => {
-      setSaveError('Could not save. Try again.');
-      notifyHaptic('error');
-    },
-  });
+    setSaveError(null);
+    setSavingProfile(true);
+    setUser({ ...user, ...optimisticUpdates });
+
+    try {
+      const data = await updateMe(patch);
+      if (reqId === profileSeqRef.current) {
+        setSaveError(null);
+        if (data?.user) {
+          setUser(data.user);
+          prevUserRef.current = data.user;
+        }
+      }
+    } catch {
+      if (reqId === profileSeqRef.current) {
+        if (prevUserRef.current) setUser(prevUserRef.current);
+        setSaveError('Could not save. Try again.');
+        notifyHaptic('error');
+      }
+    } finally {
+      profileInFlightRef.current -= 1;
+      if (reqId === profileSeqRef.current) {
+        setSavingProfile(false);
+      }
+    }
+  }
 
   function pickLevel(v: number) {
     if (!user || v === level) return;
     selectionHaptic();
-    setSaveError(null);
-    prevUserRef.current = user;
-    setUser({ ...user, level: v }); // optimistic update
-    updateProfileMutation.mutate({ level: v });
+    void saveProfilePatch({ level: v }, { level: v });
   }
 
   function pickGender(v: string) {
     const next = v === 'skip' ? null : v;
     if (!user || next === gender) return;
     selectionHaptic();
-    setSaveError(null);
-    prevUserRef.current = user;
-    setUser({ ...user, gender: next }); // optimistic update
-    updateProfileMutation.mutate({ gender: next ?? '' });
+    void saveProfilePatch({ gender: next ?? '' }, { gender: next });
   }
 
-  function toggleNotif(field: string, value: boolean) {
-    if (updateNotifMutation.isPending) return;
+  async function toggleNotif(field: 'remindersEnabled', value: boolean) {
+    if (savingNotif || !user) return;
     selectionHaptic();
     setSaveError(null);
-    updateNotifMutation.mutate({ [field]: value });
+    const prevUser = user;
+    setUser({ ...user, [field]: value });
+    setSavingNotif(true);
+    try {
+      const data = await updateNotifications({ [field]: value });
+      setSaveError(null);
+      if (data?.user) setUser(data.user);
+    } catch {
+      setUser(prevUser);
+      setSaveError('Could not save. Try again.');
+      notifyHaptic('error');
+    } finally {
+      setSavingNotif(false);
+    }
   }
-
-  function cleanupMicResources() {
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    if (stopTimerRef.current !== null) {
-      window.clearTimeout(stopTimerRef.current);
-      stopTimerRef.current = null;
-    }
-    if (audioCtxRef.current) {
-      audioCtxRef.current.close().catch(() => {});
-      audioCtxRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-    setMicBars(new Array(16).fill(0));
-  }
-
-  useEffect(() => {
-    return () => cleanupMicResources();
-  }, []);
-
-  useEffect(() => {
-    if (section !== 'mic') {
-      cleanupMicResources();
-      setMicStatus('idle');
-    }
-  }, [section]);
 
   function back() {
     tapHaptic('light');
-    cleanupMicResources();
     // If opened directly into a sub-section from another screen (e.g. from home to level)
     if (screenParams?.section && section === screenParams.section) {
       navigate(screenParams?.from || 'profile');
@@ -179,63 +191,6 @@ export default function Settings() {
       setSection('menu');
     } else {
       navigate(screenParams?.from || 'profile');
-    }
-  }
-
-  async function testMic() {
-    if (micStatus === 'testing') {
-      cleanupMicResources();
-      notifyHaptic('success');
-      setMicStatus('ok');
-      return;
-    }
-    tapHaptic('light');
-    cleanupMicResources();
-    setMicStatus('testing');
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Unsupported');
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        const ctx = new AudioCtx();
-        audioCtxRef.current = ctx;
-        const src = ctx.createMediaStreamSource(stream);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 64;
-        analyser.smoothingTimeConstant = 0.72;
-        src.connect(analyser);
-        const bins = new Uint8Array(analyser.frequencyBinCount);
-
-        const tick = () => {
-          analyser.getByteFrequencyData(bins);
-          const bars: number[] = [];
-          for (let i = 0; i < 16; i++) {
-            const val = bins[Math.min(i + 1, bins.length - 1)] || 0;
-            bars.push(Math.min(100, Math.round((val / 180) * 100)));
-          }
-          setMicBars(bars);
-          rafRef.current = requestAnimationFrame(tick);
-        };
-        rafRef.current = requestAnimationFrame(tick);
-      }
-
-      stopTimerRef.current = window.setTimeout(() => {
-        cleanupMicResources();
-        notifyHaptic('success');
-        setMicStatus('ok');
-      }, 4500);
-    } catch {
-      cleanupMicResources();
-      notifyHaptic('error');
-      setMicStatus('fail');
-      setMicErrorModal({
-        isOpen: true,
-        errorMsg: 'Microphone access is needed for live calls. Please grant permission in your device/Telegram settings.',
-      });
     }
   }
 
@@ -257,9 +212,7 @@ export default function Settings() {
             {saveError}
           </div>
         )}
-        {/* Main Menu — mockup 9._settings: Speaking preferences, Alerts, Blocked users, Support.
-            Sound and microphone-test sections are not in the mockup, so the menu no longer
-            links to them (their code below is kept in case they come back). */}
+        {/* Main Menu — mockup 9._settings: Speaking preferences, Alerts, Blocked users, Support. */}
         {section === 'menu' && (
           <div className="flex flex-col gap-6">
             <section className="flex flex-col gap-2">
@@ -270,20 +223,22 @@ export default function Settings() {
                   className="w-full min-h-[56px] px-5 py-4 flex items-center gap-3 text-left active:bg-surface-2 transition-colors [&:not(:first-child)]:border-t border-border"
                   onClick={() => { selectionHaptic(); setSection('level'); }}
                 >
-                  <span className="flex-1 text-base font-semibold text-content">{'English Level'}</span>
+                  <GraduationCap size={20} className="text-accent-cyan shrink-0" aria-hidden="true" />
+                  <span className="flex-1 text-base font-semibold text-content">{'English level'}</span>
                   <span className="text-base text-accent-cyan font-semibold">{t(`level.${level}`)}</span>
-                  <ChevronRight className="h-4 w-4 text-content-tertiary shrink-0" />
+                  <ChevronRight className="h-4 w-4 text-content-tertiary shrink-0" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   className="w-full min-h-[56px] px-5 py-4 flex items-center gap-3 text-left active:bg-surface-2 transition-colors [&:not(:first-child)]:border-t border-border"
                   onClick={() => { selectionHaptic(); setSection('gender'); }}
                 >
-                  <span className="flex-1 text-base font-semibold text-content">{'Your Gender'}</span>
+                  <User size={20} className="text-content-secondary shrink-0" aria-hidden="true" />
+                  <span className="flex-1 text-base font-semibold text-content">{'Your gender'}</span>
                   <span className="text-sm text-content-secondary">
                     {gender === 'male' ? t('gender.male') : gender === 'female' ? t('gender.female') : t('settings.genderNotSet')}
                   </span>
-                  <ChevronRight className="h-4 w-4 text-content-tertiary shrink-0" />
+                  <ChevronRight className="h-4 w-4 text-content-tertiary shrink-0" aria-hidden="true" />
                 </button>
                 {/* Partner filter: "same gender only" (either gender). Premium-only since
                     2026-12-02 — free users see a crown and go to the paywall; the server also
@@ -301,16 +256,17 @@ export default function Settings() {
                       setPartnerPref(partnerPref === gender ? 'any' : gender);
                     }}
                   >
-                    <span className="flex-1 text-base font-semibold text-content">{'Partner Filter'}</span>
+                    <Users size={20} className="text-vip shrink-0" aria-hidden="true" />
+                    <span className="flex-1 text-base font-semibold text-content">{'Partner filter'}</span>
                     {user?.isPremium ? (
                       <span className="text-sm text-content-secondary">{partnerPref === gender ? 'Same gender' : 'Any gender'}</span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-sm font-semibold text-vip">
-                        <Crown className="h-4 w-4" />
+                        <Crown className="h-4 w-4" aria-hidden="true" />
                         {'VIP'}
                       </span>
                     )}
-                    <ChevronRight className="h-4 w-4 text-content-tertiary shrink-0" />
+                    <ChevronRight className="h-4 w-4 text-content-tertiary shrink-0" aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -318,10 +274,13 @@ export default function Settings() {
 
             <section className="flex flex-col gap-2">
               <h2 className="eyebrow px-1">{'Alerts'}</h2>
-              <div className="rounded-2xl bg-surface border border-border px-5 py-4 min-h-[60px] flex items-center justify-between gap-4">
-                <div className="flex flex-col min-w-0">
-                  <span className="text-base font-semibold text-content">{'Notifications'}</span>
-                  <span className="text-sm text-content-secondary">{t('settings.notifRemindersSub')}</span>
+              <div className="rounded-2xl bg-surface border border-border px-5 py-4 min-h-[60px] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Bell size={20} className="text-content-secondary shrink-0" aria-hidden="true" />
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-base font-semibold text-content">{'Notifications'}</span>
+                    <span className="text-sm text-content-secondary">{t('settings.notifRemindersSub')}</span>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -329,7 +288,7 @@ export default function Settings() {
                   aria-checked={reminders}
                   aria-label={'Notifications'}
                   onClick={() => toggleNotif('remindersEnabled', !reminders)}
-                  disabled={updateNotifMutation.isPending}
+                  disabled={savingNotif}
                   className={`switch shrink-0 ${reminders ? 'switch--on' : ''}`}
                 />
               </div>
@@ -337,16 +296,33 @@ export default function Settings() {
 
             <section className="flex flex-col gap-2">
               <h2 className="eyebrow px-1">{`Blocked users (${blockedUsers.length})`}</h2>
-              {blockedUsers.length === 0 ? (
+              {blockedLoading ? (
                 <div className="rounded-2xl bg-surface border border-border p-4 text-center text-sm text-content-secondary">
-                  {'No blocked users'}
+                  {'Loading blocked users…'}
+                </div>
+              ) : blockedError ? (
+                <div className="rounded-2xl bg-danger-soft border border-danger-border p-4 text-center text-sm text-danger-text flex flex-col items-center gap-3">
+                  <span>{blockedError}</span>
+                  <button
+                    type="button"
+                    onClick={() => { tapHaptic('light'); void loadBlockedUsers(); }}
+                    className="chip"
+                  >
+                    <RotateCcw size={16} aria-hidden="true" />
+                    <span>{'Retry'}</span>
+                  </button>
+                </div>
+              ) : blockedUsers.length === 0 ? (
+                <div className="rounded-2xl bg-surface border border-border p-4 text-center text-sm text-content-secondary flex items-center justify-center gap-2">
+                  <Ban size={20} className="text-content-tertiary shrink-0" aria-hidden="true" />
+                  <span>{'No blocked users'}</span>
                 </div>
               ) : (
                 blockedUsers.map((b) => (
                   <div key={b.userId} className="rounded-2xl bg-surface border border-border p-4 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-10 h-10 rounded-full bg-surface-2 border border-border flex items-center justify-center text-content-secondary shrink-0">
-                        <Ban className="h-5 w-5" />
+                        <Ban size={20} aria-hidden="true" />
                       </div>
                       <div className="flex flex-col min-w-0">
                         <span className="text-base font-semibold text-content truncate">{b.displayName}</span>
@@ -361,7 +337,7 @@ export default function Settings() {
                       type="button"
                       disabled={unblockingId === b.userId}
                       onClick={() => handleUnblock(b.userId)}
-                      className="min-h-[36px] px-4 rounded-full bg-surface-2 border border-border text-content text-sm font-semibold shrink-0 disabled:opacity-45"
+                      className="min-h-[44px] px-4 rounded-full bg-surface-2 border border-border text-content text-sm font-semibold shrink-0 disabled:opacity-45"
                     >
                       {'Unblock'}
                     </button>
@@ -374,7 +350,7 @@ export default function Settings() {
               <h2 className="eyebrow px-1">{'Support'}</h2>
               <button
                 type="button"
-                className="rounded-2xl bg-surface border border-border min-h-[56px] px-5 py-4 flex items-center justify-between gap-4 text-left active:bg-surface-2"
+                className="rounded-2xl bg-surface border border-border min-h-[56px] px-5 py-4 flex items-center justify-between gap-3 text-left active:bg-surface-2"
                 onClick={() => {
                   tapHaptic('light');
                   const wa = window.Telegram?.WebApp;
@@ -382,10 +358,13 @@ export default function Settings() {
                   else window.open(SUPPORT_URL, '_blank', 'noopener');
                 }}
               >
-                <span className="text-base font-semibold text-content">{'Telegram Support'}</span>
-                <span className="inline-flex items-center gap-1 text-sm font-semibold text-accent-cyan">
+                <span className="inline-flex items-center gap-3 min-w-0">
+                  <Headphones size={20} className="text-accent-cyan shrink-0" aria-hidden="true" />
+                  <span className="text-base font-semibold text-content">{'Telegram support'}</span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-sm font-semibold text-accent-cyan shrink-0">
                   @{SUPPORT_HANDLE}
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </button>
             </section>
@@ -395,13 +374,7 @@ export default function Settings() {
               type="button"
               onClick={() => {
                 tapHaptic('medium');
-                try {
-                  localStorage.removeItem('tiloch.partnerPref');
-                } catch {}
-                clearSession();
-                setMatchingStatus('idle');
-                setToken(null);
-                setUser(null);
+                resetSessionState();
                 setAppError('You have been logged out.', 'reopen');
               }}
               className="w-full min-h-[48px] rounded-full bg-surface border border-danger-border text-danger-text font-semibold text-base flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
@@ -417,7 +390,7 @@ export default function Settings() {
         {section === 'level' && (
           <div className="space-y-3">
             <p className="text-sm text-content-secondary px-1">{t('settings.levelSub')}</p>
-            <div className="space-y-2.5" role="radiogroup" aria-label={t('settings.levelTitle')}>
+            <div className="space-y-2.5" role="radiogroup" aria-label={t('settings.levelTitle')} aria-busy={savingProfile}>
               {LEVELS.map((lv) => {
                 const selected = level === lv.value;
                 return (
@@ -455,7 +428,7 @@ export default function Settings() {
         {section === 'gender' && (
           <div className="space-y-3">
             <p className="text-sm text-content-secondary px-1">{t('settings.genderSub')}</p>
-            <div className="space-y-2.5" role="radiogroup" aria-label={t('settings.genderTitle')}>
+            <div className="space-y-2.5" role="radiogroup" aria-label={t('settings.genderTitle')} aria-busy={savingProfile}>
               {GENDERS.map((g) => {
                 const selected = (g.v === 'skip' ? null : g.v) === gender;
                 return (
@@ -482,161 +455,6 @@ export default function Settings() {
                 );
               })}
             </div>
-          </div>
-        )}
-
-        {/* Notifications Section */}
-        {section === 'notifications' && (
-          <div className="space-y-3">
-            <p className="text-sm text-content-secondary px-1">{t('settings.notifSub')}</p>
-            <Card className="px-5 py-4">
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <div className="text-base font-semibold text-content">{t('settings.notifReminders')}</div>
-                  <div className="text-sm text-content-secondary">{t('settings.notifRemindersSub')}</div>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={reminders}
-                  onClick={() => toggleNotif('remindersEnabled', !reminders)}
-                  disabled={updateNotifMutation.isPending}
-                  className={`switch ${reminders ? 'switch--on' : ''}`}
-                >
-                </button>
-              </div>
-            </Card>
-          </div>
-        )}
-
-        {/* Microphone Test Section */}
-        {section === 'mic' && (
-          <div className="space-y-4">
-            <p className="text-sm text-content-secondary px-1">
-              {"Check your microphone and sound before a call."}
-            </p>
-
-            <Card className="p-6 text-center flex flex-col items-center gap-4">
-              <div className={`w-16 h-16 rounded-full flex items-center justify-center transition-colors ${
-                micStatus === 'ok'
-                  ? 'bg-success-soft text-success'
-                  : micStatus === 'fail'
-                  ? 'bg-danger-soft text-danger-text'
-                  : 'bg-primary-subtle text-primary'
-              }`}>
-                {micStatus === 'testing' ? (
-                  <Loader2 className="w-8 h-8 animate-spin" />
-                ) : micStatus === 'ok' ? (
-                  <Check className="w-8 h-8" />
-                ) : (
-                  <Mic className="w-8 h-8" />
-                )}
-              </div>
-
-              <div>
-                <h3 className="font-bold text-base text-content">
-                  {micStatus === 'ok'
-                    ? 'Your microphone works'
-                    : micStatus === 'testing'
-                    ? 'Listening… Say something'
-                    : micStatus === 'fail'
-                    ? 'No microphone access'
-                    : 'Check your microphone'}
-                </h3>
-                <p className="text-xs text-content-secondary mt-1 max-w-[260px]">
-                  {micStatus === 'ok'
-                    ? 'It is ready for voice calls.'
-                    : micStatus === 'testing'
-                    ? 'Speak normally. The bars move with your voice.'
-                    : micStatus === 'fail'
-                    ? 'Allow microphone access in Telegram or phone settings.'
-                    : 'Tap the button below and say something.'}
-                </p>
-              </div>
-
-              {micStatus === 'testing' && (
-                <div
-                  className="w-full max-w-[240px] h-12 px-3 rounded-xl bg-surface-2 border border-border flex items-end justify-center gap-1 py-2"
-                  aria-label={"Live microphone input level"}
-                >
-                  {micBars.map((levelPct, idx) => (
-                    <span
-                      key={idx}
-                      className="flex-1 rounded-full bg-gradient-to-t from-[var(--brand)] to-[var(--accent-cyan)] transition-[height] duration-75"
-                      style={{ height: `${Math.max(14, levelPct)}%` }}
-                    />
-                  ))}
-                </div>
-              )}
-
-              <Button
-                type="button"
-                className="w-full font-bold mt-1 bg-brand hover:bg-brand-hover text-on-brand hover:opacity-95"
-                onClick={testMic}
-              >
-                {micStatus === 'testing' ? (
-                  <>
-                    <Square className="w-3.5 h-3.5 mr-2 fill-current" />
-                    {"Stop test"}
-                  </>
-                ) : micStatus === 'ok' ? (
-                  'Test again'
-                ) : (
-                  'Start test'
-                )}
-              </Button>
-            </Card>
-          </div>
-        )}
-
-        {/* Sound & Audio Section */}
-        {section === 'sound' && (
-          <div className="space-y-3 animate-in fade-in duration-200">
-            {[
-              {
-                key: 'uiSounds' as const,
-                title: 'Button sounds',
-                desc: 'Taps and confirmations',
-                test: playConfirmSound,
-              },
-              {
-                key: 'callSounds' as const,
-                title: 'Call sounds',
-                desc: 'Ringing, mute and call end',
-                test: playPartnerJoinedSound,
-              },
-              {
-                key: 'notificationSounds' as const,
-                title: 'Notification sounds',
-                desc: 'New messages and friend requests',
-                test: playNotificationSound,
-              },
-            ].map((item) => {
-              const enabled = soundCfg[item.key];
-              return (
-                <Card
-                  key={item.key}
-                  as="button"
-                  type="button"
-                  className="w-full text-left p-4 cursor-pointer hover:bg-surface-2 transition-all active:scale-[0.99] border-border bg-surface rounded-2xl"
-                  onClick={() => {
-                    selectionHaptic();
-                    const next = updateSoundSettings({ [item.key]: !enabled });
-                    setSoundCfg(next);
-                    if (!enabled) item.test();
-                  }}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="text-base font-semibold text-content">{item.title}</div>
-                      <div className="text-xs text-content-secondary">{item.desc}</div>
-                    </div>
-                    <div className={`switch ${enabled ? 'switch--on' : ''}`} aria-hidden="true" />
-                  </div>
-                </Card>
-              );
-            })}
-
           </div>
         )}
       </div>

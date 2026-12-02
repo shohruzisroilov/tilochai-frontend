@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Check,
   PhoneCall,
+  RotateCcw,
   Search,
   Users,
   X,
@@ -99,6 +101,8 @@ export default function Friends() {
   // Bloklanganlar Sozlamalar ekraniga ko'chdi (mockup 9._settings).
   useEffect(() => { setSearch(''); }, [screen]);
   const [loading, setLoading] = useState(true);
+  const [friendsError, setFriendsError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
   const [friends, setFriends] = useState<FriendItem[]>([]);
   const [incoming, setIncoming] = useState<RequestItem[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -107,34 +111,34 @@ export default function Friends() {
   // Chat state
   const [messages, setMessages] = useState<any[]>([]);
   const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [chatRetryKey, setChatRetryKey] = useState(0);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [confirmUnfriend, setConfirmUnfriend] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  useTelegramBackButton(() => {
-    if (selectedFriendId) {
-      closeChatPage();
-      return;
-    }
-  });
+  useTelegramBackButton(() => closeChatPage(), Boolean(selectedFriendId));
 
   useEffect(() => {
     let cancelled = false;
+    setFriendsError(null);
     getFriends()
       .then((data) => {
         if (cancelled) return;
         setFriends(data?.friends || []);
         setIncoming(data?.incomingRequests || []);
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!cancelled) setFriendsError('Could not load friends. Please try again.');
+      })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [friendsRefreshKey]);
+  }, [friendsRefreshKey, retryKey]);
 
   // Live online/offline presence updates over Socket.IO
   useEffect(() => {
@@ -154,11 +158,13 @@ export default function Friends() {
   useEffect(() => {
     if (!selectedFriendId) {
       setMessages([]);
+      setChatError(null);
       setConfirmUnfriend(false);
       return;
     }
     let cancelled = false;
     setChatLoading(true);
+    setChatError(null);
     getFriendMessages(selectedFriendId)
       .then((data) => {
         if (cancelled) return;
@@ -167,14 +173,16 @@ export default function Friends() {
           prev.map((f) => (f.userId === selectedFriendId ? { ...f, unreadCount: 0 } : f))
         );
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!cancelled) setChatError('Could not load messages. Please try again.');
+      })
       .finally(() => {
         if (!cancelled) setChatLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [selectedFriendId]);
+  }, [selectedFriendId, chatRetryKey]);
 
   useEffect(() => {
     if (!selectedFriendId) return;
@@ -280,26 +288,142 @@ export default function Friends() {
     return `Talked ${relativeDay(s.ended_at || s.started_at)} · ${mins}m`;
   };
 
-  // ── FULL-SCREEN FRIEND CHAT ──
-  if (activeFriend) {
+  const retryFriends = () => {
+    tapHaptic('light');
+    setLoading(true);
+    setFriendsError(null);
+    setRetryKey((k) => k + 1);
+  };
+
+  // ── FULL-SCREEN FRIEND CHAT (including loading / error / not-found fallback) ──
+  if (selectedFriendId && !activeFriend) {
     return (
-      <FriendChatView
-        activeFriend={activeFriend}
-        currentUserId={user?.id}
-        messages={messages}
-        chatLoading={chatLoading}
-        draft={draft}
-        setDraft={setDraft}
-        sending={sending}
-        busyId={busyId}
-        scrollRef={scrollRef}
-        onClose={closeChatPage}
-        onCall={handleCallFriend}
-        confirmUnfriend={confirmUnfriend}
-        setConfirmUnfriend={setConfirmUnfriend}
-        onUnfriend={handleUnfriend}
-        onSend={handleSendText}
-      />
+      <div className="fixed inset-0 w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
+        <header className="app-bar gap-3 px-4 bg-bg">
+          <button
+            type="button"
+            onClick={() => {
+              tapHaptic('light');
+              closeChatPage();
+            }}
+            className="w-11 h-11 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content shrink-0"
+            aria-label="Back to friends"
+          >
+            <ArrowLeft size={20} aria-hidden="true" />
+          </button>
+          <h1 className="text-lg font-semibold text-content truncate">{'Chat'}</h1>
+        </header>
+        <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-4">
+          {loading ? (
+            <div className="w-full max-w-sm space-y-2.5">
+              <SkeletonRow avatar={44} />
+              <SkeletonRow avatar={44} />
+            </div>
+          ) : friendsError ? (
+            <div className="w-full max-w-sm p-4 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text flex flex-col items-center gap-3">
+              <span>{friendsError}</span>
+              <button type="button" onClick={retryFriends} className="chip">
+                <RotateCcw size={16} aria-hidden="true" />
+                <span>{'Retry'}</span>
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-3">
+              <p className="text-base font-semibold text-content">{'Friend not found'}</p>
+              <p className="text-sm text-content-secondary">
+                {'This friend may have been removed or is no longer available.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  tapHaptic('light');
+                  closeChatPage();
+                }}
+                className="min-h-[44px] px-5 rounded-full bg-surface-2 border border-border text-content text-sm font-semibold"
+              >
+                {'Back to friends'}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (activeFriend) {
+    if (chatError && !chatLoading && messages.length === 0) {
+      return (
+        <div className="fixed inset-0 w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
+          <header className="app-bar gap-3 px-4 bg-bg">
+            <button
+              type="button"
+              onClick={() => {
+                tapHaptic('light');
+                closeChatPage();
+              }}
+              className="w-11 h-11 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content shrink-0"
+              aria-label="Back to chats"
+            >
+              <ArrowLeft size={20} aria-hidden="true" />
+            </button>
+            <h1 className="text-lg font-semibold text-content truncate">{activeFriend.displayName}</h1>
+          </header>
+          <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
+            <div className="w-full max-w-sm p-4 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text flex flex-col items-center gap-3">
+              <span>{chatError}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  tapHaptic('light');
+                  setChatRetryKey((k) => k + 1);
+                }}
+                className="chip"
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+                <span>{'Retry'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <>
+        <FriendChatView
+          activeFriend={activeFriend}
+          currentUserId={user?.id}
+          messages={messages}
+          chatLoading={chatLoading}
+          draft={draft}
+          setDraft={setDraft}
+          sending={sending}
+          busyId={busyId}
+          scrollRef={scrollRef}
+          onClose={closeChatPage}
+          onCall={handleCallFriend}
+          confirmUnfriend={confirmUnfriend}
+          setConfirmUnfriend={setConfirmUnfriend}
+          onUnfriend={handleUnfriend}
+          onSend={handleSendText}
+        />
+        {chatError && (
+          <div className="fixed top-[calc(72px+env(safe-area-inset-top,0px))] left-4 right-4 z-50 max-w-[508px] mx-auto p-3 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text flex items-center justify-between gap-3">
+            <span className="truncate">{chatError}</span>
+            <button
+              type="button"
+              onClick={() => {
+                tapHaptic('light');
+                setChatRetryKey((k) => k + 1);
+              }}
+              className="chip shrink-0"
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>{'Retry'}</span>
+            </button>
+          </div>
+        )}
+      </>
     );
   }
 
@@ -351,8 +475,25 @@ export default function Friends() {
             <SkeletonRow avatar={44} />
             <SkeletonRow avatar={44} />
           </div>
+        ) : friendsError && friends.length === 0 && incoming.length === 0 ? (
+          <div className="p-4 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text text-center flex flex-col items-center gap-3">
+            <span>{friendsError}</span>
+            <button type="button" onClick={retryFriends} className="chip">
+              <RotateCcw size={16} aria-hidden="true" />
+              <span>{'Retry'}</span>
+            </button>
+          </div>
         ) : (
           <>
+            {friendsError && (
+              <div className="p-3 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text flex items-center justify-between gap-3">
+                <span className="truncate">{friendsError}</span>
+                <button type="button" onClick={retryFriends} className="chip shrink-0">
+                  <RotateCcw size={14} aria-hidden="true" />
+                  <span>{'Retry'}</span>
+                </button>
+              </div>
+            )}
             {incoming.length > 0 && (
               <section className="flex flex-col gap-2">
                 <h2 className="eyebrow">{`Friend requests (${incoming.length})`}</h2>

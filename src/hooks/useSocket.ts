@@ -38,9 +38,24 @@ const SOCKET_URL = resolveSocketUrl();
 
 let socketInstance: Socket | null = null;
 let listenersAttached = false;
+let joinedSessionId: string | null = null;
+let endingSessionId: string | null = null;
+
+export function markSessionEnding(sessionId?: string | number | null) {
+  joinedSessionId = null;
+  endingSessionId = sessionId != null ? String(sessionId) : '__ending__';
+}
+
+export function hasJoinedSession(sessionId?: string | number | null): boolean {
+  if (sessionId == null) return false;
+  return joinedSessionId === String(sessionId) && Boolean(socketInstance?.connected);
+}
 
 function attachListeners(sock: Socket) {
+  sock.off('private_room_waiting');
+  sock.off('match_no_partner_yet');
   sock.off('message');
+  sock.off('speaking_topic_changed');
   sock.off('partner_typing');
   sock.off('partner_joined');
   sock.off('partner_left');
@@ -48,11 +63,16 @@ function attachListeners(sock: Socket) {
   sock.off('match_found');
   sock.off('match_waiting');
   sock.off('match_cancelled');
-  sock.off('match_no_partner_yet');
   sock.off('waiting_update');
   sock.off('limit_reached');
-  sock.off('speaking_topic_changed');
-  sock.off('private_room_waiting');
+  sock.off('daily_limit_reached');
+  sock.off('referral_bonus_credited');
+  sock.off('friend_request');
+  sock.off('friend_accepted');
+  sock.off('friend_message');
+  sock.off('friend_call_invite');
+  sock.off('friend_call_declined');
+  sock.off('friend_presence');
   sock.off('connect_error');
   sock.off('error');
   sock.off('banned');
@@ -90,17 +110,28 @@ function attachListeners(sock: Socket) {
     useAppStore.getState().setPartnerConnected(true);
   });
 
-  sock.on('partner_left', () => {
+  sock.on('partner_left', (payload?: { reason?: string }) => {
     const store = useAppStore.getState();
     store.setPartnerConnected(false);
     const { screen, session } = store;
+    if (endingSessionId === '__ending__') return;
+    if (session?.id && endingSessionId === String(session.id)) return;
     if (screen === 'chat' || screen === 'matching') {
       if (session) {
+        endingSessionId = String(session.id);
+        joinedSessionId = null;
+        store.setCallActive(false);
+        store.setLivekitCredentials(null, null);
         const elapsed = (session as any).startedAt
           ? Math.floor((Date.now() - new Date((session as any).startedAt).getTime()) / 1000)
           : null;
-        store.navigate('session_end', { sessionId: session.id, reason: 'partner_left', elapsed });
+        store.navigate('session_end', {
+          sessionId: session.id,
+          reason: payload?.reason || 'partner_left',
+          elapsed,
+        });
       } else {
+        joinedSessionId = null;
         store.navigate('home');
       }
     }
@@ -123,6 +154,8 @@ function attachListeners(sock: Socket) {
     playMatchChime();
     notifyHaptic('success');
 
+    endingSessionId = null;
+    joinedSessionId = String(session_id);
     store.setMatchingStatus('matched');
     store.setPartnerConnected(false);
     store.setLivekitCredentials(livekit_token, livekit_url);
@@ -240,6 +273,7 @@ function attachListeners(sock: Socket) {
     useAppStore.getState().setConnected(true);
   });
   sock.on('disconnect', (reason) => {
+    joinedSessionId = null;
     useAppStore.getState().setConnected(false);
     console.warn('Socket disconnected:', reason);
   });
@@ -253,8 +287,14 @@ function attachListeners(sock: Socket) {
     const store = useAppStore.getState();
     if (code === 'DUPLICATE_SESSION') {
       console.warn('Duplicate session detected — disconnected by server');
+      stopAllCallLoops();
+      joinedSessionId = null;
+      endingSessionId = null;
       store.clearSession();
+      store.setMatchingStatus('idle');
+      store.setIncomingCallInvite(null);
       store.navigate('home');
+      store.setAppError(message || 'Connected from another device');
       return;
     }
     // Ilgari faqat DUPLICATE_SESSION tinglanardi: bloklangan odamning xonasiga kirishda
@@ -274,6 +314,8 @@ function attachListeners(sock: Socket) {
   sock.on('banned', () => {
     const message = translate('auth.banned');
     const store = useAppStore.getState();
+    joinedSessionId = null;
+    endingSessionId = null;
     store.clearSession();
     store.setMatchingStatus('idle');
     store.setToken(null);
@@ -296,10 +338,14 @@ function onReconnect() {
   const sock = socketInstance;
   if (!sock) return;
 
+  joinedSessionId = null;
   const { matchingStatus, partnerPref, minLevel, maxLevel, topRated, screen, screenParams, session } = useAppStore.getState();
-  if (matchingStatus === 'searching' && !screenParams?.roomCode) {
+  if (screen === 'matching' && screenParams?.roomCode) {
+    sock.emit('join_private_room', { room_code: screenParams.roomCode });
+  } else if (matchingStatus === 'searching' && !screenParams?.roomCode) {
     sock.emit('start_matching', { partnerPref: partnerPref || 'any', minLevel, maxLevel, topRated: Boolean(topRated) });
   } else if (screen === 'chat' && session?.id) {
+    joinedSessionId = String(session.id);
     sock.emit('join_session', { session_id: session.id });
   }
 }
@@ -315,14 +361,22 @@ export function useSocket() {
         socketInstance = null;
         socketRef.current = null;
         listenersAttached = false;
+        joinedSessionId = null;
+        endingSessionId = null;
       }
       return;
     }
 
-    if (socketInstance?.connected) {
+    if (socketInstance) {
       socketRef.current = socketInstance;
+      const auth = (socketInstance.auth as Record<string, string>) || {};
+      auth.token = token;
+      socketInstance.auth = auth;
       if (!listenersAttached) {
         attachListeners(socketInstance);
+      }
+      if (!socketInstance.connected) {
+        socketInstance.connect();
       }
       return;
     }
@@ -383,6 +437,9 @@ export function useSocket() {
   }
 
   const joinSession = useCallback((sessionId: string | number) => {
+    const idStr = String(sessionId);
+    if (joinedSessionId === idStr && socketRef.current?.connected) return;
+    joinedSessionId = idStr;
     socketRef.current?.emit('join_session', { session_id: sessionId });
   }, []);
 
@@ -411,6 +468,8 @@ export function useSocket() {
     socketInstance = null;
     socketRef.current = null;
     listenersAttached = false;
+    joinedSessionId = null;
+    endingSessionId = null;
   }, []);
 
   const changeSpeakingTopic = useCallback(

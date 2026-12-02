@@ -39,7 +39,7 @@ const ONLINE_MIN = 5;
 
 function TilochBadge() {
   return (
-    <span className="w-10 h-10 rounded-full bg-brand border border-border flex items-center justify-center text-white" aria-hidden="true">
+    <span className="w-10 h-10 rounded-full bg-brand border border-border flex items-center justify-center text-on-brand" aria-hidden="true">
       <svg width="20" height="18" viewBox="0 2 52 46" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path
           d="M 6 5 H 26 Q 29 5 29 8 V 44 Q 29 48 25 48 H 20 Q 16 48 16 44 V 19.5 Q 16 17 13.5 17 H 6 Q 2 17 2 13 V 9 Q 2 5 6 5 Z"
@@ -91,7 +91,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
           href={telegramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 min-h-[44px] px-5 rounded-full bg-brand text-white font-semibold text-sm inline-flex items-center gap-2 active:scale-[0.98] transition-transform"
+          className="shrink-0 min-h-[44px] px-5 rounded-full bg-brand text-on-brand font-semibold text-sm inline-flex items-center gap-2 active:scale-[0.98] transition-transform"
         >
           <Send size={18} aria-hidden="true" />
           <span>Open @{BOT_USERNAME}</span>
@@ -100,14 +100,14 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
 
       <main className="max-w-5xl w-full mx-auto px-5 sm:px-8 py-6 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-center">
         <div className="flex flex-col gap-5">
-          <h1 className="text-[36px] sm:text-5xl font-bold tracking-tight leading-[1.1] text-balance">{c.title}</h1>
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-balance">{c.title}</h1>
           <p className="text-base sm:text-lg text-content-secondary leading-relaxed text-pretty">{c.sub}</p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <a
               href={telegramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[48px] px-6 rounded-full bg-success text-white font-semibold text-base inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+              className="min-h-[48px] px-6 rounded-full bg-success-strong text-on-brand font-semibold text-base inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
             >
               <Phone size={20} aria-hidden="true" />
               <span>{c.cta}</span>

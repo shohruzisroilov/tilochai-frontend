@@ -114,301 +114,137 @@ export default function CallControls({
   };
 
   if (elapsedText) {
-    // Voice & video call dock (design-reference/4._voice_call & 4a._video_call):
-    // four equal tiles — Mute, Camera, Chat, End.
-    return (
-      <div className={`cc-dock${hidden ? ' cc-bar--hidden' : ''}`} aria-hidden={hidden}>
-        <span className="sr-only" aria-live="polite">
-          {partnerConnected ? "You're talking" : t('call.waiting')} {elapsedText}
-        </span>
-        <div className="cc-dock__inner">
-          <button
-            type="button"
-            className={`cc-tile${!micOn ? ' cc-tile--muted' : ''}${speaking ? ' cc-tile--speaking' : ''}`}
-            onClick={handleMic}
-            aria-label={micOn ? t('cc.mute') : t('cc.unmute')}
-            aria-pressed={!micOn}
-          >
-            <MicIcon off={!micOn} />
-            <span className="cc-tile__label">{micOn ? t('cc.mute') : t('cc.unmute')}</span>
-          </button>
-          {showCamera && (
-            <button
-              type="button"
-              className={`cc-tile${camOn ? ' cc-tile--cam-on' : ''}`}
-              onClick={handleCam}
-              aria-label={camOn ? t('cc.stop') : t('cc.camera')}
-              aria-pressed={camOn}
-            >
-              <CamIcon off={!camOn} />
-              <span className="cc-tile__label">{t('cc.camera')}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            className="cc-tile"
-            onClick={handleChat}
-            aria-label={t('cc.chat')}
-          >
-            <ChatBubbleIcon />
-            <span className="cc-tile__label">{t('cc.chat')}</span>
-            {unread > 0 && <span className="cc-badge">{unread > 9 ? '9+' : unread}</span>}
-          </button>
-          <button
-            type="button"
-            className="cc-tile cc-tile--end"
-            onClick={handleEnd}
-            aria-label={t('cc.end')}
-          >
-            <PhoneHangupIcon />
-            <span className="cc-tile__label">{t('cc.end')}</span>
-          </button>
-        </div>
-        <style>{`
-          /* Ovozli/video qo'ng'iroq paneli: pastda suzuvchi karta, ichida 4 ta teng plitka
-             (design-reference/4._voice_call & 4a._video_call). */
-          .cc-dock {
-            position: absolute;
-            left: var(--space-4);
-            right: var(--space-4);
-            bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
-            z-index: 25;
-            transition: transform 0.24s var(--ease-out), opacity 0.24s ease;
-          }
-          .cc-bar--hidden {
-            transform: translateY(140%);
-            opacity: 0;
-            pointer-events: none;
-          }
-          .cc-dock__inner {
-            max-width: 440px;
-            margin: 0 auto;
-            display: grid;
-            grid-auto-flow: column;
-            grid-auto-columns: minmax(0, 1fr);
-            gap: var(--space-2);
-            padding: var(--space-3);
-            border-radius: var(--radius-xl);
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-md);
-          }
-          .cc-tile {
-            position: relative;
-            min-height: 56px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            border-radius: var(--radius-md);
-            background: var(--surface-2);
-            color: var(--text-primary);
-            transition: transform var(--t), background var(--t), color var(--t);
-          }
-          .cc-tile:active { transform: scale(0.96); }
-          .cc-tile__label {
-            font-size: var(--text-2xs);
-            font-weight: var(--weight-semi);
-            line-height: 1;
-          }
-          .cc-tile--cam-on {
-            background: var(--brand);
-            color: var(--on-brand);
-          }
-          /* Mikrofon o'chiq: teskari rang — holat bir qarashda ko'rinsin. */
-          .cc-tile--muted {
-            background: var(--text-primary);
-            color: var(--bg);
-          }
-          .cc-tile--speaking { color: var(--success); }
-          .cc-tile--end {
-            background: var(--danger);
-            color: var(--on-brand);
-          }
-          .cc-badge {
-            position: absolute;
-            top: 6px;
-            right: 10px;
-            min-width: 16px;
-            height: 16px;
-            padding: 0 var(--space-1);
-            border-radius: var(--radius-full);
-            background: var(--danger);
-            color: var(--on-brand);
-            font-size: var(--text-2xs);
-            font-weight: var(--weight-bold);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid var(--surface-2);
-          }
-        `}</style>
-      </div>
-    );
+    // Keep parameter used; dock is always rendered below
   }
 
+  // Voice & video call dock (design-reference/4._voice_call & 4a._video_call):
+  // four equal tiles — Mute, Camera, Chat, End.
   return (
-    <div className={`cc-bar${hidden ? ' cc-bar--hidden' : ''}`} aria-hidden={hidden}>
-      <div className="cc-capsule">
-        {/* Mic Column */}
+    <div className={`cc-dock${hidden ? ' cc-bar--hidden' : ''}`} aria-hidden={hidden}>
+      <span className="sr-only" aria-live="polite">
+        {partnerConnected ? "You're talking" : t('call.waiting')} {elapsedText}
+      </span>
+      <div className="cc-dock__inner">
         <button
-          className={`cc-col${!micOn ? ' cc-col--muted' : ''}${speaking ? ' cc-col--speaking' : ''}`}
+          type="button"
+          className={`cc-tile${!micOn ? ' cc-tile--muted' : ''}${speaking ? ' cc-tile--speaking' : ''}`}
           onClick={handleMic}
           aria-label={micOn ? t('cc.mute') : t('cc.unmute')}
+          aria-pressed={!micOn}
         >
-          <div className="cc-icon-box">
-            <MicIcon off={!micOn} />
-          </div>
-          <span className="cc-label">{micOn ? t('cc.mute') : t('cc.unmute')}</span>
+          <MicIcon off={!micOn} />
+          <span className="cc-tile__label">{micOn ? t('cc.mute') : t('cc.unmute')}</span>
         </button>
-
         {showCamera && (
-          <>
-            <div className="cc-divider" aria-hidden="true" />
-            {/* Camera Column */}
-            <button
-              className={`cc-col${camOn ? ' cc-col--active' : ' cc-col--muted'}`}
-              onClick={handleCam}
-              aria-label={camOn ? t('cc.stop') : t('cc.camera')}
-            >
-              <div className="cc-icon-box">
-                <CamIcon off={!camOn} />
-              </div>
-              <span className="cc-label">{camOn ? t('cc.stop') : t('cc.camera')}</span>
-            </button>
-          </>
+          <button
+            type="button"
+            className={`cc-tile${camOn ? ' cc-tile--cam-on' : ''}`}
+            onClick={handleCam}
+            aria-label={camOn ? t('cc.stop') : t('cc.camera')}
+            aria-pressed={camOn}
+          >
+            <CamIcon off={!camOn} />
+            <span className="cc-tile__label">{t('cc.camera')}</span>
+          </button>
         )}
-
-        <div className="cc-divider" aria-hidden="true" />
-
-        {/* Chat Column */}
-        <button className="cc-col cc-col--chat" onClick={handleChat} aria-label={t('cc.chat')}>
-          <div className="cc-icon-box">
-            <ChatBubbleIcon />
-            {unread > 0 && <span className="cc-badge">{unread > 9 ? '9+' : unread}</span>}
-          </div>
-          <span className="cc-label">{t('cc.chat')}</span>
+        <button
+          type="button"
+          className="cc-tile"
+          onClick={handleChat}
+          aria-label={t('cc.chat')}
+        >
+          <ChatBubbleIcon />
+          <span className="cc-tile__label">{t('cc.chat')}</span>
+          {unread > 0 && <span className="cc-badge">{unread > 9 ? '9+' : unread}</span>}
         </button>
-
-        <div className="cc-divider" aria-hidden="true" />
-
-        {/* End Call Column */}
-        <button className="cc-col cc-col--end" onClick={handleEnd} aria-label={t('cc.end')}>
-          <div className="cc-end-btn">
-            <PhoneHangupIcon />
-          </div>
-          <span className="cc-label cc-label--end">{t('cc.end')}</span>
+        <button
+          type="button"
+          className="cc-tile cc-tile--end"
+          onClick={handleEnd}
+          aria-label={t('cc.end')}
+        >
+          <PhoneHangupIcon />
+          <span className="cc-tile__label">{t('cc.end')}</span>
         </button>
       </div>
-
       <style>{`
-        /* Video rejimidagi boshqaruv kapsulasi: suzuvchi qatlam, tekis yuza. */
-        .cc-bar {
+        /* Ovozli/video qo'ng'iroq paneli: pastda suzuvchi karta, ichida 4 ta teng plitka
+           (design-reference/4._voice_call & 4a._video_call). */
+        .cc-dock {
           position: absolute;
-          bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-4));
           left: var(--space-4);
           right: var(--space-4);
+          bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
           z-index: 25;
-          display: flex;
-          justify-content: center;
-          pointer-events: none;
-          transition: transform 0.3s var(--ease-out), opacity 0.3s ease;
+          transition: transform 0.24s var(--ease-out), opacity 0.24s ease;
         }
         .cc-bar--hidden {
           transform: translateY(140%);
           opacity: 0;
+          pointer-events: none;
         }
-        .cc-capsule {
-          pointer-events: auto;
-          width: 100%;
-          max-width: 375px;
-          background: var(--surface);
-          border: 1px solid var(--border-strong);
-          border-radius: var(--radius-full);
-          padding: var(--space-2) var(--space-3);
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          box-shadow: var(--shadow-lg);
+        .cc-dock__inner {
+          max-width: 440px;
+          margin: 0 auto;
+          display: grid;
+          grid-auto-flow: column;
+          grid-auto-columns: minmax(0, 1fr);
+          gap: var(--space-2);
+          padding: var(--space-3);
+          border-radius: var(--radius-xl);
+          background: var(--bg-secondary);
+          border: 1px solid var(--border);
+          box-shadow: var(--shadow-md);
         }
-        .cc-col {
+        .cc-tile {
+          position: relative;
+          min-height: 56px;
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: var(--space-1);
-          flex: 1;
-          padding: var(--space-1) 0;
-          color: var(--text-secondary);
-          transition: transform var(--t), color var(--t);
-          position: relative;
-        }
-        .cc-col:active { transform: scale(0.94); }
-        .cc-icon-box {
-          width: 40px;
-          height: 40px;
-          display: flex;
-          align-items: center;
           justify-content: center;
-          border-radius: 50%;
-          position: relative;
-          color: currentColor;
-          transition: background var(--t), color var(--t);
-        }
-        .cc-col--muted .cc-icon-box {
+          gap: 4px;
+          border-radius: var(--radius-md);
           background: var(--surface-2);
+          color: var(--text-primary);
+          transition: transform var(--t), background var(--t), color var(--t);
         }
-        .cc-col--speaking .cc-icon-box {
-          color: var(--success);
-          animation: ccPulse 1.4s infinite;
-        }
-        @keyframes ccPulse {
-          0% { box-shadow: 0 0 0 0 var(--success-bg); }
-          70% { box-shadow: 0 0 0 8px transparent; }
-          100% { box-shadow: 0 0 0 0 transparent; }
-        }
-        .cc-col--active .cc-icon-box { color: var(--primary); }
-        .cc-divider {
-          width: 1px;
-          height: 28px;
-          background: var(--border);
-          flex-shrink: 0;
-        }
-        .cc-end-btn {
-          width: 48px;
-          height: 48px;
-          border-radius: 50%;
-          background: var(--danger);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: var(--on-brand);
-          transition: transform var(--t);
-        }
-        .cc-col--end:active .cc-end-btn { transform: scale(0.94); }
-        .cc-label {
+        .cc-tile:active { transform: scale(0.96); }
+        .cc-tile__label {
           font-size: var(--text-2xs);
           font-weight: var(--weight-semi);
-          color: var(--text-secondary);
           line-height: 1;
         }
-        .cc-label--end { color: var(--danger-text); }
+        .cc-tile--cam-on {
+          background: var(--brand);
+          color: var(--on-brand);
+        }
+        /* Mikrofon o'chiq: teskari rang — holat bir qarashda ko'rinsin. */
+        .cc-tile--muted {
+          background: var(--text-primary);
+          color: var(--bg);
+        }
+        .cc-tile--speaking { color: var(--success); }
+        .cc-tile--end {
+          background: var(--danger);
+          color: var(--on-brand);
+        }
         .cc-badge {
           position: absolute;
-          top: 0;
-          right: 0;
+          top: 6px;
+          right: 10px;
+          min-width: 16px;
+          height: 16px;
+          padding: 0 var(--space-1);
+          border-radius: var(--radius-full);
           background: var(--danger);
           color: var(--on-brand);
           font-size: var(--text-2xs);
           font-weight: var(--weight-bold);
-          min-width: 16px;
-          height: 16px;
-          border-radius: var(--radius-full);
-          padding: 0 var(--space-1);
           display: flex;
           align-items: center;
           justify-content: center;
-          border: 2px solid var(--surface);
+          border: 2px solid var(--surface-2);
         }
       `}</style>
     </div>

@@ -16,22 +16,22 @@ const TABS: Tab[] = [
   {
     key: 'home',
     label: 'Home',
-    icon: <Home size={22} />,
+    icon: <Home size={22} aria-hidden="true" />,
   },
   {
     key: 'friends',
     label: 'Friends',
-    icon: <Users size={22} />,
+    icon: <Users size={22} aria-hidden="true" />,
   },
   {
     key: 'leaderboard',
     label: 'Leaderboard',
-    icon: <BarChart2 size={22} />,
+    icon: <BarChart2 size={22} aria-hidden="true" />,
   },
   {
     key: 'profile',
     label: 'Profile',
-    icon: <User size={22} />,
+    icon: <User size={22} aria-hidden="true" />,
   },
 ];
 
@@ -56,13 +56,14 @@ export default function BottomNav({ active }: BottomNavProps) {
   }, [token, friendsRefreshKey]);
 
   return (
-    <nav className="bottom-nav">
+    <nav className="bottom-nav max-w-[540px] mx-auto" aria-label="Primary navigation">
       <div className="bottom-nav__inner">
         {TABS.map((tab) => {
           const isActive = active === tab.key;
           return (
             <button
               key={tab.key}
+              type="button"
               className={`bottom-nav__item ${isActive ? 'active' : ''}`}
               onClick={() => {
                 if (!isActive) {
@@ -77,7 +78,8 @@ export default function BottomNav({ active }: BottomNavProps) {
                 {tab.icon}
                 {tab.key === 'friends' && chatsBadge > 0 && (
                   <span className="bottom-nav__badge">
-                    {chatsBadge > 9 ? '9+' : chatsBadge}
+                    <span aria-hidden="true">{chatsBadge > 9 ? '9+' : chatsBadge}</span>
+                    <span className="sr-only">{`, ${chatsBadge} unread`}</span>
                   </span>
                 )}
               </div>

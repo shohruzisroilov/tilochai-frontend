@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { getAppReviews, getMe, getMyRatings, getMyReview, submitReview, updateMe } from '../api/endpoints';
-import { BASE_URL } from '../api/client';
+import { getAppReviews, getMe, getMyRatings, getMyReview, getPublicLanding, submitReview, updateMe } from '../api/endpoints';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -11,6 +10,7 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
+  RotateCcw,
   SlidersHorizontal,
   Star,
   Flame,
@@ -84,8 +84,11 @@ export default function Profile() {
     reviews: Array<{ rating: number; comment: string; name: string; level?: number | null }>;
   } | null>(null);
   const [reviewSent, setReviewSent] = useState(false);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
   const [ratingsList, setRatingsList] = useState<RatingItem[]>([]);
   const [loadingRatings, setLoadingRatings] = useState(false);
+  const [ratingsError, setRatingsError] = useState<string | null>(null);
   const [editingBio, setEditingBio] = useState(false);
   const [bioDraft, setBioDraft] = useState('');
   const [savingBio, setSavingBio] = useState(false);
@@ -164,11 +167,9 @@ export default function Profile() {
   }
 
   useTelegramBackButton(() => {
-    if (viewMode !== 'profile') {
-      tapHaptic('light');
-      setViewMode('profile');
-    }
-  });
+    tapHaptic('light');
+    setViewMode('profile');
+  }, viewMode !== 'profile');
 
   useEffect(() => {
     getMe()
@@ -185,18 +186,32 @@ export default function Profile() {
     tapHaptic('light');
     setViewMode('review');
     setReviewSent(false);
-    fetch(`${BASE_URL}/public/landing`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d && setPublicReviews({ rating: d.rating, reviews: d.reviews ?? [] }))
-      .catch(() => {});
-    getMyReview()
-      .then((d) => {
-        if (d?.review) {
-          setReviewRating(d.review.rating || 0);
-          setReviewComment(d.review.comment || '');
+    setReviewLoading(true);
+    setReviewError(null);
+    Promise.allSettled([getPublicLanding(), getMyReview()])
+      .then(([landingRes, myRes]) => {
+        let hadFailure = false;
+        if (landingRes.status === 'fulfilled' && landingRes.value) {
+          setPublicReviews({
+            rating: landingRes.value.rating,
+            reviews: landingRes.value.reviews ?? [],
+          });
+        } else {
+          hadFailure = true;
+        }
+        if (myRes.status === 'fulfilled') {
+          if (myRes.value?.review) {
+            setReviewRating(myRes.value.review.rating || 0);
+            setReviewComment(myRes.value.review.comment || '');
+          }
+        } else {
+          hadFailure = true;
+        }
+        if (hadFailure) {
+          setReviewError('Could not load all review details.');
         }
       })
-      .catch(() => {});
+      .finally(() => setReviewLoading(false));
   };
 
   async function sendReview() {
@@ -217,11 +232,14 @@ export default function Profile() {
     tapHaptic('light');
     setViewMode('ratings');
     setLoadingRatings(true);
+    setRatingsError(null);
     getMyRatings()
       .then((d) => {
         setRatingsList(d.ratings || []);
       })
-      .catch(() => {})
+      .catch(() => {
+        setRatingsError('Could not load ratings. Please try again.');
+      })
       .finally(() => setLoadingRatings(false));
   };
 
@@ -263,6 +281,20 @@ export default function Profile() {
         </header>
 
         <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 pb-[calc(110px+env(safe-area-inset-bottom,0px))]">
+          {reviewLoading && (
+            <div className="text-center py-4 text-content-secondary text-sm">
+              {'Loading reviews…'}
+            </div>
+          )}
+          {reviewError && !reviewLoading && (
+            <div className="p-3 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text flex items-center justify-between gap-3">
+              <span className="truncate">{reviewError}</span>
+              <button type="button" onClick={openReview} className="chip shrink-0">
+                <RotateCcw size={14} aria-hidden="true" />
+                <span>{'Retry'}</span>
+              </button>
+            </div>
+          )}
           {reviewSent ? (
             <div className="rounded-2xl bg-surface border border-border p-6 text-center flex flex-col items-center gap-2">
               <span className="w-14 h-14 rounded-full bg-success-soft text-success flex items-center justify-center" aria-hidden="true">
@@ -284,11 +316,11 @@ export default function Profile() {
                     type="button"
                     role="radio"
                     aria-checked={reviewRating === n}
-                    aria-label={`${n}`}
+                    aria-label={`${n} ${n === 1 ? 'star' : 'stars'}`}
                     onClick={() => { tapHaptic('light'); setReviewRating(n); }}
-                    className="w-9 h-11 flex items-center justify-center"
+                    className="w-11 h-11 flex items-center justify-center"
                   >
-                    <Star size={22} className="text-vip" fill={n <= reviewRating ? 'currentColor' : 'none'} />
+                    <Star size={22} className="text-vip" fill={n <= reviewRating ? 'currentColor' : 'none'} aria-hidden="true" />
                   </button>
                 ))}
               </div>
@@ -364,6 +396,14 @@ export default function Profile() {
           {loadingRatings ? (
             <div className="text-center py-16 text-content-secondary text-sm">
               {'Loading ratings…'}
+            </div>
+          ) : ratingsError ? (
+            <div className="p-4 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text text-center flex flex-col items-center gap-3">
+              <span>{ratingsError}</span>
+              <button type="button" onClick={openRatings} className="chip">
+                <RotateCcw size={16} aria-hidden="true" />
+                <span>{'Retry'}</span>
+              </button>
             </div>
           ) : ratingsList.length > 0 ? (
             <div className="flex flex-col gap-2.5">
@@ -515,7 +555,7 @@ export default function Profile() {
                   setEditingBio(true);
                 }
               }}
-              className="min-h-[36px] px-4 rounded-full bg-surface-2 border border-border text-primary text-sm font-semibold shrink-0 disabled:opacity-45"
+              className="min-h-[44px] px-4 rounded-full bg-surface-2 border border-border text-primary text-sm font-semibold shrink-0 disabled:opacity-45"
             >
               {editingBio ? 'Save' : 'Edit'}
             </button>
@@ -589,7 +629,7 @@ export default function Profile() {
           </div>
           <button
             type="button"
-            className="min-h-[40px] px-5 rounded-full bg-brand text-on-brand text-sm font-semibold shrink-0 active:scale-[0.97] transition-transform"
+            className="min-h-[44px] px-5 rounded-full bg-brand text-on-brand text-sm font-semibold shrink-0 active:scale-[0.97] transition-transform"
             onClick={() => { tapHaptic('light'); navigate('invite', { from: 'profile' }); }}
           >
             {t('nav.invite')}
@@ -602,14 +642,14 @@ export default function Profile() {
           onClick={openReview}
           className="w-full min-h-[48px] rounded-full bg-surface-2 border border-border text-content text-base font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-transform shrink-0"
         >
-          <Star size={18} className="text-vip fill-[var(--vip-text)]" />
-          <span>{appRating ? `${appRating.avg.toFixed(1)} ★ · Read & leave app review` : 'Read & leave app review'}</span>
+          <Star size={18} className="text-vip fill-[var(--vip-text)]" aria-hidden="true" />
+          <span className="tabular-nums">{appRating ? `${appRating.avg.toFixed(1)} ★ · Read & leave app review` : 'Read & leave app review'}</span>
         </button>
 
-        {/* Recent sessions (from the /me payload; AI sessions are gone, skip any leftovers) */}
+        {/* Recent talks (from the /me payload; AI sessions are gone, skip any leftovers) */}
         {recentTalks.length > 0 && (
           <section className="flex flex-col gap-2 shrink-0">
-            <h2 className="text-base font-semibold text-content">{'Recent sessions'}</h2>
+            <h2 className="text-base font-semibold text-content">{'Recent talks'}</h2>
             {recentTalks.map((s: any) => (
               <article key={s.id} className="rounded-lg bg-surface border border-border p-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -661,7 +701,7 @@ export default function Profile() {
         /* Daraja va jins teglari: bosilsa sozlamalarning tegishli bo'limi ochiladi. */
         .profile__tag {
           display: inline-flex; align-items: center;
-          min-height: 26px; padding: 0 10px; border-radius: var(--radius-full);
+          min-height: 36px; padding: 0 12px; border-radius: var(--radius-full);
           font-size: var(--text-xs); font-weight: var(--weight-semi);
           background: var(--surface-2); color: var(--text-secondary);
         }
@@ -686,50 +726,6 @@ export default function Profile() {
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
         }
 
-        .profile__section-header {
-          font-size: var(--text-xs); font-weight: var(--weight-bold);
-          color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em;
-          padding: var(--space-1) var(--space-1) 0;
-          display: flex; align-items: center; gap: var(--space-1-5);
-          flex-shrink: 0;
-        }
-        .profile__card {
-          background: var(--surface);
-          border: 1px solid var(--border);
-          border-radius: var(--radius-lg);
-          display: flex; flex-direction: column;
-          flex-shrink: 0;
-          width: 100%;
-          overflow: hidden;
-        }
-        .profile__row {
-          display: flex; align-items: center; gap: var(--space-3);
-          width: 100%; min-height: 56px;
-          text-align: left;
-          padding: var(--space-3) var(--space-4);
-          border-bottom: 1px solid var(--border);
-          transition: background var(--t);
-          flex-shrink: 0;
-        }
-        .profile__row:last-child { border-bottom: none; }
-        .profile__row:active { background: var(--surface-2); }
-        /* Ikonka foni: odatda brend; Premium — sariq; xavfli — qizil; neytral — kulrang. */
-        .profile__row-icon-wrapper {
-          width: 36px; height: 36px; border-radius: var(--radius-md);
-          display: flex; align-items: center; justify-content: center;
-          flex-shrink: 0;
-          background: var(--primary-subtle); color: var(--primary);
-        }
-        .profile__row-icon-wrapper--amber { background: var(--vip-bg); color: var(--vip-text); }
-        .profile__row-icon-wrapper--slate { background: var(--surface-2); color: var(--text-secondary); }
-        .profile__row-icon-wrapper--rose { background: var(--danger-bg); color: var(--danger-text); }
-        .profile__row-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-        .profile__row-title { font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--text-primary); }
-        .profile__row-sub { font-size: var(--text-xs); color: var(--text-secondary); line-height: 1.35; }
-        .profile__row-val {
-          font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--primary);
-          white-space: nowrap; flex-shrink: 0; margin-right: var(--space-1);
-        }
         .profile__chev { color: var(--text-tertiary); flex-shrink: 0; }
         .profile__footer { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
       `}</style>

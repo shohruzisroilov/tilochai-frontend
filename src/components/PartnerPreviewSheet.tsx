@@ -1,4 +1,5 @@
 import { Phone, X } from 'lucide-react';
+import Avatar from './Avatar';
 import Modal from './Modal';
 import { getLevelCode } from '../lib/utils';
 import type { LobbyPartner } from '../types';
@@ -36,15 +37,23 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
       <div className="sheet-handle" aria-hidden="true" />
 
       <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-col gap-1 min-w-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <h2 id="partner-preview-name" className="text-2xl font-bold text-content truncate">{p.displayName}</h2>
-            <span className="shrink-0 px-2 py-0.5 rounded-sm bg-surface-2 text-accent-cyan text-sm font-semibold">{levelCode}</span>
+        <div className="flex items-center gap-3 min-w-0">
+          <Avatar
+            name={p.displayName}
+            avatarUrl={p.avatarUrl ?? undefined}
+            size={56}
+            isPremium={p.isPremium}
+          />
+          <div className="flex flex-col gap-1 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 id="partner-preview-name" className="text-2xl font-bold text-content truncate">{p.displayName}</h2>
+              <span className="shrink-0 px-2 py-0.5 rounded-sm bg-surface-2 text-accent-cyan text-sm font-semibold">{levelCode}</span>
+            </div>
+            <span className="text-sm text-content-secondary tabular-nums">{meta}</span>
           </div>
-          <span className="text-sm text-content-secondary tabular-nums">{meta}</span>
         </div>
         <button type="button" onClick={onClose} className="btn-icon shrink-0 bg-surface-2" aria-label={'Close'}>
-          <X size={20} />
+          <X size={20} aria-hidden="true" />
         </button>
       </div>
 

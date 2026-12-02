@@ -34,13 +34,10 @@ export const TRANSLATIONS: Record<string, string> = {
     'common.anonymous': 'Anonymous',
     'common.yourPartner': 'your partner',
     'common.goBack': 'Back',
-    'common.goHome': 'Go Home',
+    'common.goHome': 'Go home',
     'common.tryAgain': 'Try again',
-    'common.skip': 'Skip',
 
-    // onboarding (welcome)
-    'ob.welcome.sub': 'You know more English than you think. Now let’s speak it.',
-    'ob.start': 'Let’s go',
+    // onboarding
     'ob.saving': 'Saving…',
     'ob.error': 'Could not save. Try again.',
     'ob.chooseLevel': 'What is your English level?',
@@ -56,24 +53,19 @@ export const TRANSLATIONS: Record<string, string> = {
     'nav.profile': 'Profile',
 
     // leaderboard
-    'lb.title': 'Ranking',
-    'lb.scopeToday': 'Today',
-    'lb.scopeWeekly': 'Week',
-    'lb.scopeMonthly': 'Month',
-    'lb.mostActive': 'Most Active',
-    'lb.topRated': 'Top Rated',
+    'lb.mostActive': 'Most active',
+    'lb.topRated': 'Top rated',
     'lb.emptyActive': 'No one here yet. Be the first!',
     'lb.emptyRated': 'Not enough ratings yet.',
     'lb.you': 'You',
 
     // settings
     'settings.title': 'Settings',
-    'settings.levelTitle': 'English Level',
+    'settings.levelTitle': 'English level',
     'settings.levelSub': 'We find partners close to your level.',
     'settings.genderTitle': 'Gender',
     'settings.genderSub': 'Girls can choose to talk only with girls.',
     'settings.genderNotSet': 'Not set',
-    'settings.notifNone': 'All off',
     'gender.female': 'Female',
     'gender.male': 'Male',
     'gender.notSay': 'Prefer not to say',
@@ -81,11 +73,8 @@ export const TRANSLATIONS: Record<string, string> = {
     'settings.notifSub': 'What can the bot send you?',
     'settings.notifReminders': 'Reminders',
     'settings.notifRemindersSub': 'Your weekly progress and small reminders',
-    'settings.notifAllOn': 'On',
-    'settings.soundTitle': 'Sound Effects',
-    'settings.soundEnabled': 'On',
+    'settings.soundTitle': 'Sound effects',
     'settings.micTitle': 'Microphone test',
-    'settings.soundDisabled': 'Off',
 
     // home
     'home.getPremium': 'Get Premium',
@@ -101,29 +90,16 @@ export const TRANSLATIONS: Record<string, string> = {
     // matching
     'match.noneTitle': 'Everyone is talking right now',
     'match.noneDesc': 'Try again in a few minutes. Evenings are the busiest time.',
-    'match.pref.womenOnly': 'Girls only',
 
     // report / block
     'rep.link': 'Report or block',
     'rep.title': 'Report {name}',
-    'rep.desc': 'You will not meet them again.',
-    'rep.reason.inappropriate': 'Bad behavior',
-    'rep.reason.harassment': 'Abuse or harassment',
-    'rep.reason.spam': 'Spam or ads',
-    'rep.reason.fake': 'Fake user',
-    'rep.reason.other': 'Something else',
-    'rep.blockOnly': 'Just block',
     'rep.cancel': 'Cancel',
     'rep.doneReport': 'Thanks for telling us. You will not meet them again.',
-    'rep.doneBlock': 'Blocked. You will not meet them again.',
 
     // profile
-    'profile.partners': 'Partners',
-    'profile.timeTalked': 'Practice time',
-    'profile.ratingsModalTitle': 'Partner Ratings',
+    'profile.ratingsModalTitle': 'Partner ratings',
     'profile.noRatingsYet': 'No ratings yet. They come after your talks.',
-    'profile.support': 'Support',
-    'profile.supportSub': 'Need help? Write to us.',
 
     // match limits
     'call.waiting': 'Waiting…',
@@ -142,11 +118,6 @@ export const TRANSLATIONS: Record<string, string> = {
     'mic.notFound': 'No microphone found. Connect one and try again.',
     'mic.busy': 'Another app is using your microphone. Close it and try again.',
     'mic.unsupported': 'Voice calls work on mobile. Open Tiloch on your phone.',
-    'mic.instructionsTitle': 'How to turn it on:',
-    'mic.step1': 'Open Telegram Settings ⚙️ → Privacy and Security.',
-    'mic.step2': 'Tap Microphone and allow access.',
-    'mic.tryAgain': 'Try again',
-    'mic.close': 'Close',
     'mic.checking': 'Checking…',
     'call.err.network': 'Connection problem. Check your network and try again.',
 
@@ -157,25 +128,17 @@ export const TRANSLATIONS: Record<string, string> = {
     'cc.end': 'End',
     'cc.chat': 'Chat',
 
-    'sq.part': 'Part {n}',
     'sq.youShouldSay': 'You should say:',
     'sq.prepTime': 'Prep time',
     'sq.start': '▶ Start',
     'sq.resume': '▶ Resume',
     'sq.pause': '⏸ Pause',
-    'sq.parts': 'Parts',
-    'sq.topics': 'Topics',
-    'sq.questionCount': '{n} questions',
-    'sq.cueCardLabel': 'Cue card',
-    'sq.search': 'Search topics…',
     'sq.noResults': 'No topics found',
-    'sq.saved': 'Saved',
     'sq.partnerPicked': 'Your partner picked a new question. Tap to see it.',
-    'sq.savedEmpty': 'No saved questions yet. Tap ☆ to save one.',
+    'sq.savedEmpty': 'No saved questions yet. Tap the bookmark icon to save one.',
 
-'co.title': 'Chat',
+    'co.title': 'Chat',
     'co.empty': 'No messages yet. Say hi!',
-    'co.placeholder': 'Message…',
 
     'es.title': 'End call?',
     'es.desc': 'Every minute of speaking counts.',
@@ -184,24 +147,14 @@ export const TRANSLATIONS: Record<string, string> = {
     'es.keep': 'Keep talking',
 
     'se.partnerLeft': 'Partner left',
-    'se.complete': 'Well done!',
     'se.partnerLeftDesc': '{name} left the call.',
-    'se.greatConv': 'You just spoke English with {name}. Great job!',
     'se.partner': 'Partner',
     'se.duration': 'Duration',
-    'se.rate': 'How was your partner?',
-    'se.submit': 'Send',
     'se.submitting': 'Submitting…',
-    'se.skip': 'Skip',
     'se.thanks': 'Thanks!',
-    'se.findAnother': 'Talk to someone new',
 
-// invite modal
-    'im.title': 'Practice with friends',
+    // invite
     'im.subtitle': 'It is easier with a friend. You both get +15 minutes.',
-    'im.invited': 'Invited',
-    'im.daysEarned': 'Bonus minutes',
-    'im.share': 'Invite a friend (+15 min)',
     'im.copy': 'Copy',
     'im.copied': 'Copied',
     'im.shareText': 'I practice speaking English with real people on Tiloch, right in Telegram. Join with my link and we both get +15 free minutes: ',
@@ -215,7 +168,4 @@ export const TRANSLATIONS: Record<string, string> = {
     'auth.expired': 'This session is too old. Close the app and open it again.',
     'auth.banned': 'This account is suspended. If you think this is a mistake, write to @Shohruz_Isroilov.',
     'auth.notInTelegram': 'Tiloch works inside Telegram. Open @tilochaibot to start.',
-
-    'profile.inviteSub': '+15 minutes for you and each friend',
-    'profile.settingsSub': 'Notifications, sounds and microphone',
 };

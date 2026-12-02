@@ -71,4 +71,21 @@ describe('Frontend App Store (Zustand)', () => {
     assert.equal(next.appError, 'Session expired');
     assert.equal(next.appErrorAction, 'reopen');
   });
+
+  it('should track meLoaded and clear transient session state on resetSessionState', () => {
+    const store = useAppStore.getState();
+    store.setMeLoaded(true);
+    store.setUser({ id: 'u1', displayName: 'Aziza' } as any);
+    store.setSession({ id: 's1', user1_id: 1, user2_id: 2 });
+    store.setCallActive(true);
+    assert.equal(useAppStore.getState().meLoaded, true);
+
+    store.resetSessionState();
+    const cleared = useAppStore.getState();
+    assert.equal(cleared.user, null);
+    assert.equal(cleared.session, null);
+    assert.equal(cleared.isCallActive, false);
+    assert.equal(cleared.homeLoaded, false);
+    assert.equal(cleared.meLoaded, false);
+  });
 });

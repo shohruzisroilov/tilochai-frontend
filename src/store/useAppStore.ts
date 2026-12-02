@@ -1,15 +1,28 @@
 import { create } from 'zustand';
 import { User, Session } from '../types';
 
-const SAVED_KEY = 'suhbatdosh.savedQuestions';
+const SAVED_KEY = 'tiloch.savedQuestions';
+const LEGACY_SAVED_KEY = 'suhbatdosh.savedQuestions';
 const PARTNER_PREF_KEY = 'tiloch.partnerPref';
 const savedKey = (it: any) => `${it.part}:${it.topicId}:${it.index ?? 0}`;
 
 function loadSaved() {
   try {
     const raw = localStorage.getItem(SAVED_KEY);
-    const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? arr : [];
+    if (raw !== null) {
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    }
+    const legacyRaw = localStorage.getItem(LEGACY_SAVED_KEY);
+    if (legacyRaw !== null) {
+      const arr = JSON.parse(legacyRaw);
+      if (Array.isArray(arr)) {
+        localStorage.setItem(SAVED_KEY, JSON.stringify(arr));
+        localStorage.removeItem(LEGACY_SAVED_KEY);
+        return arr;
+      }
+    }
+    return [];
   } catch {
     return [];
   }
@@ -82,9 +95,11 @@ export interface AppState {
   };
   recentSessions: any[];
   homeLoaded: boolean;
+  meLoaded: boolean;
   setStats: (stats: any) => void;
   setRecentSessions: (sessions: any[]) => void;
   setHomeLoaded: (loaded: boolean) => void;
+  setMeLoaded: (loaded: boolean) => void;
 
   leaderboardCache: Record<string, any>;
   setLeaderboardScope: (scope: string, data: any) => void;
@@ -132,6 +147,7 @@ export interface AppState {
   setLivekitCredentials: (token: string | null, url: string | null) => void;
   setSpeakingState: (topicId: string, part: number, index: number) => void;
   clearSession: () => void;
+  resetSessionState: () => void;
 }
 
 const useAppStore = create<AppState>((set) => ({
@@ -167,9 +183,11 @@ const useAppStore = create<AppState>((set) => ({
   stats: { total_sessions: 0, total_minutes: 0, unique_partners: 0, avg_rating: '0.0', rating_count: 0 },
   recentSessions: [],
   homeLoaded: false,
+  meLoaded: false,
   setStats: (stats) => set({ stats }),
   setRecentSessions: (recentSessions) => set({ recentSessions }),
   setHomeLoaded: (homeLoaded) => set({ homeLoaded }),
+  setMeLoaded: (meLoaded) => set({ meLoaded }),
 
   leaderboardCache: {},
   setLeaderboardScope: (scope, data) =>
@@ -255,6 +273,43 @@ const useAppStore = create<AppState>((set) => ({
       speakingPart: 1,
       speakingQuestionIndex: 0,
     }),
+
+  resetSessionState: () => {
+    try {
+      localStorage.removeItem(PARTNER_PREF_KEY);
+      localStorage.removeItem(SAVED_KEY);
+      localStorage.removeItem(LEGACY_SAVED_KEY);
+    } catch {}
+    set({
+      token: null,
+      user: null,
+      session: null,
+      messages: [],
+      isPartnerTyping: false,
+      partnerConnected: false,
+      isCallActive: false,
+      livekitToken: null,
+      livekitUrl: null,
+      speakingTopicId: '',
+      speakingPart: 1,
+      speakingQuestionIndex: 0,
+      matchingStatus: 'idle',
+      waitingCount: 0,
+      partnerPref: 'any',
+      minLevel: 1,
+      maxLevel: 6,
+      topRated: false,
+      noPartnerYet: false,
+      incomingCallInvite: null,
+      stats: { total_sessions: 0, total_minutes: 0, unique_partners: 0, avg_rating: '0.0', rating_count: 0 },
+      recentSessions: [],
+      leaderboardCache: {},
+      invite: null,
+      homeLoaded: false,
+      meLoaded: false,
+      savedQuestions: [],
+    });
+  },
 }));
 
 export default useAppStore;

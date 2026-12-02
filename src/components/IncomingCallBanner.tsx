@@ -22,7 +22,7 @@ export default function IncomingCallBanner() {
     const timer = window.setTimeout(() => {
       stopAllCallLoops();
       setIncomingCallInvite(null);
-    }, 35_000);
+    }, 55_000);
     return () => {
       window.clearTimeout(timer);
       stopAllCallLoops();
@@ -67,7 +67,7 @@ export default function IncomingCallBanner() {
             setIncomingCallInvite(null);
             declineFriendCallInvite(from.id).catch(() => {});
           }}
-          className="w-11 h-11 rounded-full bg-danger text-white flex items-center justify-center active:scale-95 transition-transform"
+          className="w-11 h-11 rounded-full bg-danger text-on-brand flex items-center justify-center active:scale-95 transition-transform"
           aria-label={"Decline call"}
         >
           <PhoneOff size={20} />
@@ -81,7 +81,7 @@ export default function IncomingCallBanner() {
             setIncomingCallInvite(null);
             navigate('matching', { roomCode });
           }}
-          className="w-11 h-11 rounded-full bg-success text-white flex items-center justify-center active:scale-95 transition-transform"
+          className="w-11 h-11 rounded-full bg-success-strong text-on-brand flex items-center justify-center active:scale-95 transition-transform"
           aria-label={"Answer"}
         >
           <PhoneCall size={20} />

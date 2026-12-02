@@ -118,7 +118,7 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           border-radius: 50%;
           background: var(--brand);
           border: 1px solid var(--border);
-          color: #fff;
+          color: var(--on-brand);
           display: flex;
           align-items: center;
           justify-content: center;

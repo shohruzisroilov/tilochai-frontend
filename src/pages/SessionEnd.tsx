@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { rateSession, sendFriendRequest, trackEvent, getMe } from '../api/endpoints';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
@@ -8,7 +8,7 @@ import { playStarSound } from '../utils/audio';
 import ReportSheet from '../components/ReportSheet';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import { getDailyQuota } from '../lib/utils';
-import { Check, Flag, LogOut, Clock, UserPlus, Flame, Phone, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { Check, Flag, LogOut, Clock, RotateCcw, UserPlus, Flame, Phone, ThumbsUp, ThumbsDown } from 'lucide-react';
 import Avatar from '../components/Avatar';
 
 function ThumbsVote({ value, onChange, disabled = false }: { value: number; onChange: (v: number) => void; disabled?: boolean }) {
@@ -55,28 +55,40 @@ export default function SessionEnd() {
   const { dailyLimit } = getDailyQuota(user);
   const t = useT();
   const [progress, setProgress] = useState<{ total_sessions: number; total_minutes: number; streakCount: number } | null>(null);
+  const [progressError, setProgressError] = useState(false);
+
+  const loadProgress = useCallback(async () => {
+    setProgressError(false);
+    try {
+      const d = await getMe();
+      if (d?.stats) {
+        setProgress({
+          total_sessions: Number(d.stats.total_sessions) || 0,
+          total_minutes: Number(d.stats.total_minutes) || 0,
+          streakCount: Number(d.stats.streakCount) || 0,
+        });
+      }
+    } catch {
+      setProgressError(true);
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     // Sessiya serverda yozilishiga ulgursin (session-end / bankSessionMinutes).
     const id = window.setTimeout(() => {
-      getMe()
-        .then((d) => {
-          if (cancelled || !d?.stats) return;
-          setProgress({
-            total_sessions: Number(d.stats.total_sessions) || 0,
-            total_minutes: Number(d.stats.total_minutes) || 0,
-            streakCount: Number(d.stats.streakCount) || 0,
-          });
-        })
-        .catch(() => {});
+      if (!cancelled) void loadProgress();
     }, 1200);
     return () => {
       cancelled = true;
       window.clearTimeout(id);
     };
-  }, []);
+  }, [loadProgress]);
+
   const [rating, setRating] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  const [ratingBusy, setRatingBusy] = useState(false);
+  const [ratingError, setRatingError] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportDone, setReportDone] = useState<string | null>(null);
 
@@ -118,12 +130,26 @@ export default function SessionEnd() {
       : `${Math.floor(dur / 60)}m ${dur % 60 > 0 ? `${dur % 60}s` : ''}`
     : null;
 
-  function rateNow(value: number) {
-    if (submitted) return;
+  async function rateNow(value: number) {
+    if (submitted || ratingBusy) return;
     tapHaptic('medium');
     setRating(value);
-    setSubmitted(true);
-    if (sessionId) rateSession(sessionId, value).catch(() => {});
+    setRatingError(null);
+    if (!sessionId) {
+      setSubmitted(true);
+      return;
+    }
+    setRatingBusy(true);
+    try {
+      await rateSession(sessionId, value);
+      setSubmitted(true);
+    } catch {
+      setRating(0);
+      setSubmitted(false);
+      setRatingError('Could not save rating. Please try again.');
+    } finally {
+      setRatingBusy(false);
+    }
   }
 
   // This talk's length for the "Spoken" cell.
@@ -140,10 +166,10 @@ export default function SessionEnd() {
 
   const heading =
     reason === 'daily_limit'
-      ? `Daily ${dailyLimit}m Limit Reached`
+      ? `Daily ${dailyLimit}m limit reached`
       : reason === 'partner_left'
         ? t('se.partnerLeft')
-        : 'Session completed';
+        : 'Talk completed';
 
   return (
     <div className="end-screen">
@@ -175,13 +201,13 @@ export default function SessionEnd() {
             ) : (
               <h1 className="text-2xl font-bold text-content">{heading}</h1>
             )}
-            <p className="text-sm text-content-secondary leading-relaxed max-w-[320px]">
-              {reason === 'daily_limit'
-                ? `Great practice! Today's ${dailyLimit} free minutes are done. New minutes come tomorrow. Want more now? Invite a friend (+15 min for both) or get Premium.`
-                : reason === 'partner_left'
+            {reason !== 'daily_limit' && (
+              <p className="text-sm text-content-secondary leading-relaxed max-w-[320px]">
+                {reason === 'partner_left'
                   ? t('se.partnerLeftDesc', { name: partnerName })
                   : `Great practice with ${partnerName}${session?.partnerLevel ? ` (${t(`level.${session.partnerLevel}`)})` : ''}`}
-            </p>
+              </p>
+            )}
           </div>
 
           {/* Session strip: this talk's minutes, streak, total talks. Streak and talks come
@@ -203,18 +229,32 @@ export default function SessionEnd() {
               <span className="text-xs text-content-secondary">{'Talks'}</span>
             </div>
           </div>
+          {progressError && (
+            <button
+              type="button"
+              onClick={() => { tapHaptic('light'); void loadProgress(); }}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-content-secondary min-h-[36px] px-3 rounded-full bg-surface border border-border"
+            >
+              <RotateCcw size={13} aria-hidden="true" />
+              <span>{'Stats unavailable · Tap to retry'}</span>
+            </button>
+          )}
         </section>
 
         {/* ── Partner card: rating + add friend ── */}
         <section className="w-full rounded-2xl bg-surface border border-border p-4 flex flex-col gap-3">
           <div className="flex flex-col items-center gap-0.5 text-center">
             <h2 className="text-md font-bold text-content">{`How was ${partnerName}?`}</h2>
-            <p className="text-xs text-content-secondary">
-              {submitted ? t('se.thanks') : 'Your rating keeps matches fair for everyone'}
+            <p className={`text-xs ${ratingError ? 'text-danger-text font-medium' : 'text-content-secondary'}`}>
+              {ratingError
+                ? ratingError
+                : submitted
+                ? t('se.thanks')
+                : 'Your rating keeps matches fair for everyone'}
             </p>
           </div>
           {/* A tap rates at once (no separate Send step), as in the mockup. */}
-          <ThumbsVote value={rating} onChange={rateNow} disabled={submitted} />
+          <ThumbsVote value={rating} onChange={rateNow} disabled={submitted || ratingBusy} />
 
           {sessionId && (
             <button
@@ -259,8 +299,16 @@ export default function SessionEnd() {
           {reason === 'daily_limit' ? (
             <DailyLimitPrompt
               dailyLimit={dailyLimit}
-              onPremium={() => navigate('premium', { from: 'session_end' })}
-              onInvite={() => navigate('invite', { from: 'session_end' })}
+              onPremium={() => {
+                clearSession();
+                setMatchingStatus('idle');
+                navigate('premium', { from: 'session_end' });
+              }}
+              onInvite={() => {
+                clearSession();
+                setMatchingStatus('idle');
+                navigate('invite', { from: 'session_end' });
+              }}
             />
           ) : (
             <button className="btn-primary w-full" onClick={goMatch}>
@@ -268,7 +316,7 @@ export default function SessionEnd() {
               <span>{'Find next partner'}</span>
             </button>
           )}
-          <button className="btn-secondary w-full" onClick={handleGoHome}>{"Back to Home"}</button>
+          <button className="btn-secondary w-full" onClick={handleGoHome}>{"Back to home"}</button>
         </div>
 
         {(reportDone ? (
@@ -337,16 +385,6 @@ export default function SessionEnd() {
           font-size: 40px; line-height: 1.1; font-weight: var(--weight-heavy);
           letter-spacing: -0.02em; color: var(--text-primary);
         }
-
-        .end-rate { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); width: 100%; }
-
-        .end-skip {
-          font-size: var(--text-sm); color: var(--text-tertiary);
-          min-height: 44px; padding: 0 var(--space-3); font-weight: var(--weight-semi);
-        }
-        .end-skip:active { color: var(--text-secondary); }
-
-        .end-thanks { font-size: var(--text-base); font-weight: var(--weight-bold); color: var(--success); }
         .end-actions { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
 
 

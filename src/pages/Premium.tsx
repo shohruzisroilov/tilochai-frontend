@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import useAppStore from '../store/useAppStore';
 import { notifyHaptic, tapHaptic } from '../utils/haptics';
-import { getDailyQuota } from '../lib/utils';
+import { getDailyQuota, LEVEL_CODES } from '../lib/utils';
 import { getAppReviews, trackEvent } from '../api/endpoints';
 import Avatar from '../components/Avatar';
-import { LEVEL_CODES } from '../lib/utils';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import {
   ArrowLeft,
@@ -17,6 +16,31 @@ import {
   Star,
   SlidersHorizontal,
 } from 'lucide-react';
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below for WebViews where Clipboard API is restricted
+  }
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 const CARD_NUMBER = '9860190110799466';
 const CARD_HOLDER = 'Shohruz Isroilov';
@@ -40,6 +64,13 @@ export default function Premium() {
   const AMOUNT_UZS = formatUzs(plan.amount);
   const { user, navigate, screenParams } = useAppStore();
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
   // Real app rating + one real learner review (design-reference/10._premium_paywall).
   // Only approved reviews with a comment and 4-5 stars are shown; nothing is invented.
   const [reviews, setReviews] = useState<{ avg: number; total: number; top: any | null } | null>(null);
@@ -63,16 +94,17 @@ export default function Premium() {
     trackEvent('premium_view', { from: screenParams?.from || 'unknown' });
   }, []);
 
-  function handleCopyCard() {
+  async function handleCopyCard() {
     tapHaptic('light');
-    try {
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(CARD_NUMBER).catch(() => { });
-      }
-    } catch { }
+    const ok = await copyText(CARD_NUMBER);
+    if (!ok) {
+      notifyHaptic('error');
+      return;
+    }
     notifyHaptic('success');
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
   }
 
   function handleSendReceipt() {
@@ -85,7 +117,7 @@ export default function Premium() {
     const usernamePart = cleanUsername ? ` (@${cleanUsername})` : '';
 
     const msg = encodeURIComponent(
-      `Hello! I sent ${plan.amount.toLocaleString('en-US')} so'm for Tiloch Premium (${plan.label}).\n\n👤 Name: ${name}${usernamePart}\n\nHere is my payment receipt:`
+      `Hello! I sent ${plan.amount.toLocaleString('en-US')} UZS for Tiloch Premium (${plan.label}).\n\n👤 Name: ${name}${usernamePart}\n\nHere is my payment receipt:`
     );
     const url = `https://t.me/${ADMIN_USERNAME}?text=${msg}`;
     const wa = (window as any).Telegram?.WebApp;
@@ -163,6 +195,8 @@ export default function Premium() {
                     setPlanIdx(i);
                   }}
                   className={`relative rounded-xl p-4 flex flex-col items-start gap-0.5 text-left transition-colors ${
+                    i === 2 ? 'col-span-2' : ''
+                  } ${
                     on ? 'border-2 border-vip-border bg-surface-2' : 'border border-border bg-surface'
                   }`}
                 >
@@ -216,7 +250,7 @@ export default function Premium() {
                 {reviews.top.display_name || 'Learner'}
                 {reviews.top.level && LEVEL_CODES[reviews.top.level] ? ` · ${LEVEL_CODES[reviews.top.level]}` : ''}
               </span>
-              <span className="text-xs font-semibold text-vip shrink-0">{`${Number(reviews.top.rating).toFixed(1)} ★`}</span>
+              <span className="text-xs font-semibold text-vip tabular-nums shrink-0">{`${Number(reviews.top.rating).toFixed(1)} ★`}</span>
             </div>
             <p className="text-sm text-content-secondary">{`“${reviews.top.comment.trim()}”`}</p>
           </article>
@@ -272,14 +306,6 @@ export default function Premium() {
           color: var(--on-brand);
           flex-shrink: 0; width: 100%;
         }
-        .prem-hero__badge {
-          display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1-5);
-          min-height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-full);
-          background: rgba(255, 255, 255, 0.14); color: var(--on-brand);
-          font-size: var(--text-xs); font-weight: var(--weight-bold);
-          margin-bottom: var(--space-3); flex-shrink: 0;
-        }
-        .prem-hero__badge--active { color: var(--on-brand); }
         .prem-hero__item {
           display: flex; align-items: center; gap: var(--space-2);
           font-size: var(--text-sm); color: var(--on-brand); opacity: 0.92;
@@ -291,140 +317,15 @@ export default function Premium() {
         .prem-hero__sub {
           font-size: var(--text-sm); color: var(--on-brand); opacity: 0.88; line-height: 1.5; margin: 0;
         }
-        .prem-cards-grid {
-          display: flex; flex-direction: column; gap: var(--space-5);
-          width: 100%;
-        }
-        .prem-tier-card {
-          position: relative; border-radius: var(--radius-xl, 20px);
-          padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4);
-          background: var(--surface); border: 1px solid var(--border);
-          flex-shrink: 0; width: 100%;
-        }
-        /* Tavsiya etilgan tarif: ajratilgan Premium chegarasi, nur va gradientsiz. */
-        .prem-tier-card--premium {
-          border: 2px solid var(--vip-border);
-        }
-        .prem-premium-ribbon {
-          position: absolute; top: -12px; right: var(--space-5);
-          display: flex; align-items: center; gap: var(--space-1);
-          background: var(--surface);
-          border: 1px solid var(--vip-border);
-          color: var(--vip-text); font-size: var(--text-2xs); font-weight: var(--weight-bold);
-          padding: var(--space-1) var(--space-3); border-radius: var(--radius-full);
-        }
-        .prem-tier-header {
-          display: flex; align-items: flex-start; justify-content: space-between;
-        }
-        .prem-tier-tag {
-          font-size: var(--text-2xs); font-weight: var(--weight-bold); text-transform: uppercase;
-          letter-spacing: 0.08em; color: var(--text-secondary);
-        }
-        .prem-tier-tag--gold { color: var(--vip-text); }
-        .prem-tier-name {
-          font-size: var(--text-lg); font-weight: var(--weight-heavy); margin: 2px 0 0; color: var(--text-primary);
-        }
-        .prem-tier-price {
-          text-align: right; display: flex; flex-direction: column; align-items: flex-end;
-        }
-        .prem-tier-amount {
-          font-size: var(--text-xl); font-weight: var(--weight-heavy); line-height: 1;
-          font-variant-numeric: tabular-nums;
-          color: var(--text-primary);
-        }
-        .prem-tier-period {
-          font-size: var(--text-2xs); color: var(--text-secondary); font-weight: var(--weight-semi); margin-top: 2px;
-        }
-        .prem-features-list {
-          list-style: none; padding: 0; margin: 0;
-          display: flex; flex-direction: column; gap: var(--space-2);
-        }
-        .prem-features-list li {
-          display: flex; align-items: center; gap: var(--space-2);
-          font-size: var(--text-sm); color: var(--text-primary); line-height: 1.4;
-        }
-        .prem-feat-icon { flex-shrink: 0; }
-        .prem-tier-btn {
-          width: 100%; min-height: 48px; border-radius: var(--radius-full);
-          display: flex; align-items: center; justify-content: center; gap: var(--space-2);
-          font-size: var(--text-base); font-weight: var(--weight-bold);
-          transition: transform var(--t), background var(--t);
-        }
-        .prem-tier-btn:active { transform: scale(0.98); }
-        .prem-tier-btn--free {
-          background: var(--surface-2); color: var(--text-primary);
-          border: 1px solid var(--border);
-        }
-
-        /* To'lov kartasi: ilovadagi boshqa kartalar bilan bir xil yuza. */
-        .prem-bank-card {
-          border-radius: var(--radius-lg); padding: var(--space-4);
-          background: var(--surface);
-          border: 1px solid var(--border);
-          color: var(--text-primary); display: flex; flex-direction: column; gap: var(--space-3);
-          cursor: pointer;
-          transition: transform var(--t);
-        }
-        .prem-bank-card:active { transform: scale(0.99); }
-        .prem-bank-card__top {
-          display: flex; align-items: center; justify-content: space-between;
-        }
-        .prem-bank-card__chip {
-          font-size: var(--text-2xs); font-weight: var(--weight-bold); letter-spacing: 0.08em;
-          color: var(--primary); text-transform: uppercase;
-        }
-        .prem-bank-card__badge {
-          background: var(--surface-3); padding: 2px var(--space-2); border-radius: var(--radius-xs);
-          font-size: var(--text-2xs); font-weight: var(--weight-bold); color: var(--text-primary);
-        }
-        .prem-bank-card__num-row {
-          width: 100%; display: flex; align-items: center;
-          padding: var(--space-1) 0;
-        }
-        .prem-bank-card__num {
-          font-size: clamp(16px, 5.2vw, 20px); font-weight: var(--weight-heavy);
-          font-variant-numeric: tabular-nums;
-          letter-spacing: 0.08em; color: var(--text-primary); white-space: nowrap !important;
-          word-break: keep-all; flex-shrink: 0;
-        }
-        .prem-bank-card__bot {
-          display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2);
-          padding-top: var(--space-3); border-top: 1px solid var(--border);
-          flex-wrap: wrap;
-        }
-        .prem-bank-card__sublabel {
-          font-size: var(--text-2xs); text-transform: uppercase; color: var(--text-tertiary);
-          letter-spacing: 0.08em; display: block;
-        }
-        .prem-bank-card__holder {
-          font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--text-primary); margin: 2px 0 0;
-        }
         .prem-copy-btn {
           display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1-5);
           background: var(--primary-subtle); color: var(--primary); flex-shrink: 0;
-          min-height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-full); border: 1px solid var(--primary);
+          min-height: 44px; padding: 0 var(--space-3-5, 14px); border-radius: var(--radius-full); border: 1px solid var(--primary);
           font-size: var(--text-sm); font-weight: var(--weight-bold);
           transition: transform var(--t), background var(--t); white-space: nowrap;
         }
         .prem-copy-btn.copied { background: var(--success-bg); color: var(--success); border-color: var(--success); }
         .prem-copy-btn:active { transform: scale(0.97); }
-
-        .prem-steps {
-          display: flex; flex-direction: column; gap: var(--space-2);
-          background: var(--surface); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg);
-          border: 1px solid var(--border);
-        }
-        .prem-step { display: flex; align-items: center; gap: var(--space-3); }
-        .prem-step__num {
-          width: 22px; height: 22px; border-radius: 50%;
-          background: var(--primary-subtle); color: var(--primary);
-          display: flex; align-items: center; justify-content: center;
-          font-size: var(--text-2xs); font-weight: var(--weight-bold); flex-shrink: 0;
-        }
-        .prem-step p {
-          font-size: var(--text-sm); color: var(--text-secondary); margin: 0; line-height: 1.4;
-        }
-        .prem-step p strong { color: var(--text-primary); }
         .prem-cta-btn {
           width: 100%; min-height: 48px; border-radius: var(--radius-full);
           display: flex; align-items: center; justify-content: center; gap: var(--space-2);
@@ -433,10 +334,6 @@ export default function Premium() {
           transition: transform var(--t), background var(--t);
         }
         .prem-cta-btn:active { transform: scale(0.98); background: var(--brand-active); }
-        .prem-note {
-          font-size: var(--text-xs); color: var(--text-secondary); text-align: center;
-          margin: calc(var(--space-2) * -1) 0 0; line-height: 1.4;
-        }
       `}</style>
     </div>
   );

@@ -104,7 +104,7 @@ export default function LobbyPartnerRow({ partner: p, variant, connecting, onCal
         type="button"
         disabled={connecting}
         onClick={() => onCall(p)}
-        className={`shrink-0 inline-flex items-center justify-center min-h-[40px] px-4 rounded-full text-sm font-semibold text-on-brand active:scale-95 transition-transform disabled:opacity-55 ${
+        className={`shrink-0 inline-flex items-center justify-center min-h-[44px] px-4 rounded-full text-sm font-semibold text-on-brand active:scale-95 transition-transform disabled:opacity-55 ${
           ready ? 'bg-success-strong' : 'bg-brand'
         }`}
         aria-label={ready ? `Talk now with ${p.displayName}` : `Call ${p.displayName}`}

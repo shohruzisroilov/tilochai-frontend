@@ -92,9 +92,15 @@ export default function ChatOverlay({
   return (
     <div className="chat-overlay">
       <div className="chat-overlay__header">
-        <span className="chat-overlay__title">{t('co.title')}</span>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="chat-overlay__title">{t('co.title')}</span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-soft border border-success/30 text-success text-xs font-semibold">
+            <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
+            {'In call'}
+          </span>
+        </div>
         <button className="chat-overlay__close" onClick={onClose} aria-label={"Close chat"}>
-          <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+          <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
@@ -134,7 +140,7 @@ export default function ChatOverlay({
         )}
       </div>
 
-      <div className="px-3 pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] border-t border-border bg-bg-secondary flex flex-col gap-2 shrink-0">
+      <div className="px-3 pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] border-t border-border bg-surface flex flex-col gap-2 shrink-0">
         <div className="flex items-center gap-1.5 flex-wrap">
           {QUICK_PHRASES.map((phrase) => (
             <button
@@ -169,7 +175,7 @@ export default function ChatOverlay({
             disabled={!input.trim()}
             aria-label={"Send"}
           >
-            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
             </svg>
           </button>
@@ -206,7 +212,7 @@ export default function ChatOverlay({
           font-size: var(--text-lg); font-weight: var(--weight-bold);
         }
         .chat-overlay__close {
-          width: 40px; height: 40px; border-radius: 50%;
+          width: 44px; height: 44px; border-radius: 50%;
           background: var(--surface-2);
           color: var(--text-secondary);
           display: flex; align-items: center; justify-content: center;

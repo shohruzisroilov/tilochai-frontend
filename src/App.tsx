@@ -1,6 +1,5 @@
 import React, { Suspense, useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useShallow } from 'zustand/react/shallow';
 import useAppStore from './store/useAppStore';
 import { useAuth } from './hooks/useAuth';
@@ -29,16 +28,6 @@ const SessionEnd = lazyWithRetry(() => import('./pages/SessionEnd.tsx'));
 const Friends = lazyWithRetry(() => import('./pages/Friends.tsx'));
 
 
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
-      staleTime: 5 * 60 * 1000,
-    },
-  },
-});
 
 const SCREENS: Record<string, React.ComponentType<any>> = {
   onboarding: Onboarding,
@@ -84,13 +73,13 @@ function AuthErrorScreen({
         justifyContent: 'center',
         padding: '24px',
         gap: '16px',
-        background: 'var(--bg, #fff)',
-        color: 'var(--text-primary, #000)',
+        background: 'var(--bg)',
+        color: 'var(--text-primary)',
         textAlign: 'center',
         minHeight: '100dvh',
       }}
     >
-      <AlertTriangle size={44} color="var(--danger, var(--danger))" aria-hidden="true" />
+      <AlertTriangle size={44} color="var(--danger)" aria-hidden="true" />
       <p style={{ fontSize: 16, lineHeight: 1.5, maxWidth: 280 }}>{message}</p>
       <button
         onClick={action === 'reopen' ? reopen : () => window.location.reload()}
@@ -98,10 +87,10 @@ function AuthErrorScreen({
           marginTop: 8,
           minHeight: 44,
           padding: '12px 28px',
-          borderRadius: 12,
+          borderRadius: 'var(--radius-full)',
           border: 'none',
-          background: 'var(--btn-bg, var(--accent-cyan))',
-          color: '#fff',
+          background: 'var(--brand)',
+          color: 'var(--on-brand)',
           fontSize: 15,
           fontWeight: 600,
           cursor: 'pointer',
@@ -188,9 +177,5 @@ export default function App() {
    * to every user to do nothing, plus a second Suspense boundary around a component
    * that is not lazy.
    */
-  return (
-    <QueryClientProvider client={queryClient}>
-      <TelegramApp />
-    </QueryClientProvider>
-  );
+  return <TelegramApp />;
 }
