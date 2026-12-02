@@ -71,7 +71,6 @@ function Row({ row, index, me, valueText, thumbs = false, showMinutes = false, p
 function PodiumCard({ row, rank, me, valueText, thumbs = false, showMinutes = false }: { row: any; rank: 1 | 2 | 3; me: any; valueText: React.ReactNode; thumbs?: boolean; showMinutes?: boolean }) {
   const t = useT();
   const name = formatDisplayName(row, t('common.anonymous'));
-  const levelCode = LEVEL_CODE[row.level];
   const isMe = me && row.id === me;
   const first = rank === 1;
   const isPrem = Boolean(row.is_premium);
@@ -81,17 +80,12 @@ function PodiumCard({ row, rank, me, valueText, thumbs = false, showMinutes = fa
         first ? 'rounded-2xl bg-surface-2 border-vip-border' : 'rounded-xl bg-surface border-border'
       } ${isMe ? '!border-primary' : ''}`}
     >
-      <div className="inline-flex items-center justify-center gap-1 min-h-[22px]">
+      <div className="inline-flex items-center justify-center min-h-[22px]">
         {first ? (
           <Crown size={18} className="text-vip fill-[var(--vip-text)]" aria-label="#1" />
         ) : (
           <span className="px-2 py-0.5 rounded-full bg-surface-2 text-content-secondary text-[11px] font-bold tabular-nums">
             #{rank}
-          </span>
-        )}
-        {levelCode && (
-          <span className="px-1.5 py-0.5 rounded-full bg-surface-2 text-accent-cyan text-[11px] font-bold leading-none">
-            {levelCode}
           </span>
         )}
       </div>
