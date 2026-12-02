@@ -289,8 +289,8 @@ export default function Home() {
           {/* Filter chips (design-reference/2._home_lobby) */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label={'Filter partners'}>
             {([
-              { key: 'mine', label: 'My level' },
               { key: 'all', label: 'All levels' },
+              { key: 'mine', label: 'My level' },
             ] as const).map((chip) => (
               <button
                 key={chip.key}
