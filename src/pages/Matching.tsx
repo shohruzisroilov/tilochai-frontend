@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import Modal from '../components/Modal';
-import Avatar from '../components/Avatar';
 import { getDailyQuota } from '../lib/utils';
 import { getFriends, sendFriendCallInvite, sendFriendRequest } from '../api/endpoints';
 import { startOutgoingRingback, stopOutgoingRingback } from '../utils/audio';
@@ -64,6 +63,15 @@ export default function Matching() {
   const [draftMaxLvl, setDraftMaxLvl] = useState(maxLevel || 6);
   const [draftPref, setDraftPref] = useState(isPremium ? (partnerPref || 'any') : 'any');
   const [draftTopRated, setDraftTopRated] = useState(isPremium ? Boolean(topRated) : false);
+  const [radarAvatarErr, setRadarAvatarErr] = useState(false);
+
+  const radarInitials = (user?.displayName || user?.username || 'You')
+    .trim()
+    .split(/\s+/)
+    .map((w: string) => w[0] || '')
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() || '?';
 
   useEffect(() => {
     const rc = screenParams?.roomCode;
@@ -429,13 +437,18 @@ export default function Matching() {
         <div className="mt-radar" aria-hidden="true">
           <span className="mt-radar__ring" />
           <span className="mt-radar__ring mt-radar__ring--late" />
-          <span className="mt-radar__core">
-            <Avatar
-              name={user?.displayName}
-              avatarUrl={user?.avatarUrl}
-              size={96}
-            />
-          </span>
+          <div className="mt-radar__core">
+            {user?.avatarUrl && !radarAvatarErr ? (
+              <img
+                src={user.avatarUrl}
+                alt={user.displayName || 'You'}
+                className="mt-radar__img"
+                onError={() => setRadarAvatarErr(true)}
+              />
+            ) : (
+              <span className="mt-radar__initials">{radarInitials}</span>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-col items-center text-center gap-2">
@@ -737,19 +750,32 @@ const Styles = React.memo(function Styles() {
         z-index: 1;
         width: 112px;
         height: 112px;
-        padding: 6px;
+        aspect-ratio: 1 / 1;
+        flex-shrink: 0;
+        padding: 4px;
         border-radius: 50%;
+        overflow: hidden;
         background: linear-gradient(135deg, #4F46E5 0%, #312E81 100%);
         border: 2px solid #818CF8;
-        color: var(--on-brand);
+        color: #FFFFFF;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 0 28px rgba(79, 70, 229, 0.35);
+        box-shadow: 0 0 28px rgba(79, 70, 229, 0.4);
       }
-      .mt-radar__core > div {
-        width: 100% !important;
-        height: 100% !important;
+      .mt-radar__img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+      }
+      .mt-radar__initials {
+        font-size: 32px;
+        font-weight: 800;
+        color: #FFFFFF;
+        letter-spacing: -0.02em;
+        line-height: 1;
       }
       @keyframes mtPulse {
         0% { transform: scale(1); opacity: 0.78; }
