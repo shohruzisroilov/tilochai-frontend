@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  MessageCircle,
   PhoneCall,
   RotateCcw,
   Search,
@@ -589,16 +590,26 @@ export default function Friends() {
                       </div>
                     </button>
                     {f.online ? (
-                      <button
-                        type="button"
-                        disabled={busyId === `call:${f.userId}`}
-                        onClick={() => handleCallFriend(f.userId)}
-                        className="min-h-[40px] sm:min-h-[44px] px-3.5 sm:px-4 rounded-full bg-success-strong text-on-brand text-sm font-semibold inline-flex items-center gap-1 shrink-0 active:scale-[0.97] transition-transform disabled:opacity-45"
-                        aria-label={`Call ${f.displayName}`}
-                      >
-                        <PhoneCall size={16} />
-                        <span>{'Call'}</span>
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => openChatPage(f.userId)}
+                          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-2 border border-border inline-flex items-center justify-center text-content active:scale-[0.97] transition-transform"
+                          aria-label={`Message ${f.displayName}`}
+                        >
+                          <MessageCircle size={18} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId === `call:${f.userId}`}
+                          onClick={() => handleCallFriend(f.userId)}
+                          className="min-h-[40px] sm:min-h-[44px] px-3.5 sm:px-4 rounded-full bg-success-strong text-on-brand text-sm font-semibold inline-flex items-center gap-1 shrink-0 active:scale-[0.97] transition-transform disabled:opacity-45"
+                          aria-label={`Call ${f.displayName}`}
+                        >
+                          <PhoneCall size={16} aria-hidden="true" />
+                          <span>{'Call'}</span>
+                        </button>
+                      </div>
                     ) : (
                       <button
                         type="button"
