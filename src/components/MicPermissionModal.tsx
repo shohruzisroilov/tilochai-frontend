@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import Modal from './Modal';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
-import { MicOff, Settings, RefreshCw, X, CheckCircle2 } from 'lucide-react';
+import { Mic, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { selectionHaptic, tapHaptic, notifyHaptic } from '../utils/haptics';
 
 export default function MicPermissionModal() {
@@ -51,23 +51,13 @@ export default function MicPermissionModal() {
       className="mic-modal-card"
       labelledBy="mic-modal-title"
     >
-        {/* Close Icon Button */}
-        <button
-          type="button"
-          className="btn-icon mic-modal-close-btn"
-          onClick={handleClose}
-          aria-label="Close"
-        >
-          <X size={20} />
-        </button>
-
         {/* Animated Badge Icon */}
         <div className="mic-modal-badge-wrapper">
-          <div className={`mic-modal-badge ${permissionGranted ? 'mic-modal-badge--success' : 'mic-modal-badge--error'}`}>
+          <div className={`mic-modal-badge ${permissionGranted ? 'mic-modal-badge--success' : 'mic-modal-badge--idle'}`}>
             {permissionGranted ? (
               <CheckCircle2 size={28} />
             ) : (
-              <MicOff size={28} />
+              <Mic size={28} />
             )}
           </div>
         </div>
@@ -84,24 +74,6 @@ export default function MicPermissionModal() {
             : micErrorModal.errorMsg || t('mic.modalDesc')}
         </p>
 
-        {/* Instructions Steps Card */}
-        {!permissionGranted && (
-          <div className="mic-modal-steps-card">
-            <div className="mic-modal-steps-header">
-              <Settings size={16} />
-              <span>{t('mic.instructionsTitle')}</span>
-            </div>
-            <div className="mic-modal-step-item">
-              <span className="mic-modal-step-num">1</span>
-              <span className="mic-modal-step-text">{t('mic.step1')}</span>
-            </div>
-            <div className="mic-modal-step-item">
-              <span className="mic-modal-step-num">2</span>
-              <span className="mic-modal-step-text">{t('mic.step2')}</span>
-            </div>
-          </div>
-        )}
-
         {/* Buttons */}
         <div className="mic-modal-actions">
           {!permissionGranted && (
@@ -111,11 +83,8 @@ export default function MicPermissionModal() {
               onClick={handleTryAgain}
               disabled={isRetrying}
             >
-              <RefreshCw
-                size={20}
-                className={isRetrying ? 'spin-anim' : ''}
-              />
-              <span>{isRetrying ? t('mic.checking') : t('mic.tryAgain')}</span>
+              {isRetrying && <RefreshCw size={20} className="spin-anim" />}
+              <span>{isRetrying ? t('mic.checking') : 'Enable microphone'}</span>
             </button>
           )}
 
@@ -124,7 +93,7 @@ export default function MicPermissionModal() {
             className="btn-secondary"
             onClick={handleClose}
           >
-            {t('mic.close')}
+            {'Not now'}
           </button>
         </div>
 
@@ -139,11 +108,6 @@ export default function MicPermissionModal() {
           gap: var(--space-4);
           padding-top: var(--space-6);
         }
-        .mic-modal-close-btn {
-          position: absolute;
-          top: var(--space-2);
-          right: var(--space-2);
-        }
         .mic-modal-badge-wrapper { display: flex; justify-content: center; }
         .mic-modal-badge {
           width: 56px;
@@ -154,48 +118,8 @@ export default function MicPermissionModal() {
           align-items: center;
           justify-content: center;
         }
-        .mic-modal-badge--error { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+        .mic-modal-badge--idle { background: var(--primary-subtle); color: var(--primary); }
         .mic-modal-badge--success { background: var(--success-bg); color: var(--success); }
-        .mic-modal-steps-card {
-          width: 100%;
-          text-align: left;
-          background: var(--surface-2);
-          border: 1px solid var(--border);
-          border-radius: var(--radius-lg);
-          padding: var(--space-4);
-          display: flex;
-          flex-direction: column;
-          gap: var(--space-2);
-        }
-        .mic-modal-steps-header {
-          display: flex;
-          align-items: center;
-          gap: var(--space-2);
-          font-size: var(--text-xs);
-          font-weight: var(--weight-bold);
-          color: var(--text-secondary);
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-        }
-        .mic-modal-step-item { display: flex; align-items: flex-start; gap: var(--space-3); }
-        .mic-modal-step-num {
-          width: 22px;
-          height: 22px;
-          border-radius: 50%;
-          background: var(--primary-subtle);
-          color: var(--primary);
-          font-size: var(--text-2xs);
-          font-weight: var(--weight-bold);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-        .mic-modal-step-text {
-          font-size: var(--text-sm);
-          color: var(--text-primary);
-          line-height: 1.45;
-        }
         .mic-modal-actions {
           width: 100%;
           display: flex;

@@ -13,8 +13,16 @@ export default function ConnectionBanner() {
     <>
       <div className="conn-banner" role="alert" aria-live="assertive">
         <div className="conn-banner__box">
-          <WifiOff size={18} className="shrink-0" aria-hidden="true" />
-          <span className="truncate">{t('conn.disconnected')}</span>
+          <WifiOff size={20} className="shrink-0" aria-hidden="true" />
+          <span className="conn-banner__title">{t('conn.disconnected')}</span>
+          {/* useSocket 'online' hodisasida ulanish uzilgan bo'lsa socketni qayta ulaydi. */}
+          <button
+            type="button"
+            className="conn-banner__retry"
+            onClick={() => window.dispatchEvent(new Event('online'))}
+          >
+            {'Retry'}
+          </button>
         </div>
       </div>
       <style>{`
@@ -37,7 +45,23 @@ export default function ConnectionBanner() {
           background: var(--danger-bg);
           border: 1px solid var(--danger-border);
           color: var(--danger-text);
+        }
+        .conn-banner__title {
+          flex: 1; min-width: 0;
+          overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+          color: var(--text-primary);
           font-size: var(--text-sm);
+          font-weight: var(--weight-semi);
+        }
+        .conn-banner__retry {
+          flex-shrink: 0;
+          min-height: 40px;
+          padding: 0 var(--space-3);
+          border-radius: var(--radius-full);
+          background: var(--surface-2);
+          border: 1px solid var(--border);
+          color: var(--text-primary);
+          font-size: var(--text-xs);
           font-weight: var(--weight-semi);
         }
       `}</style>

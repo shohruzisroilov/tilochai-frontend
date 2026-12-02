@@ -34,6 +34,7 @@ export default function Toast() {
     <>
       <div
         className="toast-bar fade-up"
+        style={{ borderColor: `color-mix(in srgb, ${tone.color} 35%, transparent)` }}
         onClick={() => setAppError(null)}
         role="alert"
         aria-live="assertive"

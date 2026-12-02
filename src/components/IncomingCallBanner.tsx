@@ -39,12 +39,12 @@ export default function IncomingCallBanner() {
     >
       <div className="flex items-center gap-3 min-w-0">
         <div className="relative shrink-0">
-          <span className="absolute -inset-1 rounded-full bg-success-soft animate-ping" />
+          <span className="absolute bottom-0 right-0 z-10 w-3 h-3 rounded-full bg-success border-2 border-[var(--surface)]" aria-hidden="true" />
           <Avatar name={from.displayName} avatarUrl={from.avatarUrl || undefined} size={42} />
         </div>
         <div className="min-w-0">
           <div className="text-xs text-success font-semibold uppercase tracking-wide">
-            {"Incoming call…"}
+            {"Incoming voice call"}
           </div>
           <div className="text-base font-semibold text-content truncate">
             {from.displayName}
