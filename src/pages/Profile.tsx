@@ -5,7 +5,7 @@ import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { tapHaptic } from '../utils/haptics';
-import { getDailyQuota } from '../lib/utils';
+import { getDailyQuota, getLevelCode } from '../lib/utils';
 import Avatar from '../components/Avatar';
 import {
   ArrowLeft,
@@ -80,7 +80,7 @@ export default function Profile() {
   // Mockup 14: tasdiqlangan sharhlar lentasi va umumiy reyting (ochiq GET /public/landing).
   const [publicReviews, setPublicReviews] = useState<{
     rating: { total: number; avg: number | null };
-    reviews: Array<{ rating: number; comment: string; name: string }>;
+    reviews: Array<{ rating: number; comment: string; name: string; level?: number | null }>;
   } | null>(null);
   const [reviewSent, setReviewSent] = useState(false);
   const [ratingsList, setRatingsList] = useState<RatingItem[]>([]);
@@ -264,6 +264,9 @@ const totalTalks = stats.total_sessions || 0;  const recentTalks = (recentSessio
                     <div className="flex items-center gap-2 min-w-0">
                       <Avatar name={r.name} size={32} />
                       <span className="text-base font-semibold text-content truncate">{r.name}</span>
+                      {r.level ? (
+                        <span className="shrink-0 px-1.5 py-0.5 rounded bg-surface-2 text-accent-cyan text-xs font-semibold">{getLevelCode(r.level)}</span>
+                      ) : null}
                     </div>
                     <span className="shrink-0 text-sm font-semibold text-vip tabular-nums">{r.rating.toFixed(1)} ★</span>
                   </div>

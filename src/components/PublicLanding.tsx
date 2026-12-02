@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Mic, Phone, Send, Star } from 'lucide-react';
 import { BASE_URL } from '../api/client';
+import { getLevelCode } from '../lib/utils';
 
 interface PublicLandingProps {
   startParam?: string | null;
@@ -30,8 +31,11 @@ const COPY = {
  */
 interface LandingProof {
   rating: { total: number; avg: number | null };
-  reviews: Array<{ rating: number; comment: string; name: string }>;
+  reviews: Array<{ rating: number; comment: string; name: string; level?: number | null }>;
+  online?: number;
 }
+// Kichik raqam ishonch o'rniga shubha uyg'otadi: onlayn soni shundan boshlab chiqadi.
+const ONLINE_MIN = 5;
 
 function TilochBadge() {
   return (
@@ -109,10 +113,16 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
               <span>{c.cta}</span>
             </a>
           </div>
-          {rating && (
-            <span className="text-sm font-semibold text-vip tabular-nums">
-              {c.ratingOf((rating.avg as number).toFixed(1), rating.total)}
-            </span>
+          {(rating || (proof?.online ?? 0) >= ONLINE_MIN) && (
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-content-secondary tabular-nums">
+              {(proof?.online ?? 0) >= ONLINE_MIN && (
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true" />
+                  {proof?.online} online now
+                </span>
+              )}
+              {rating && <span className="text-vip">{c.ratingOf((rating.avg as number).toFixed(1), rating.total)}</span>}
+            </div>
           )}
         </div>
 
@@ -142,7 +152,12 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
             {reviews.map((r) => (
               <article key={r.name + r.comment.slice(0, 20)} className="p-4 rounded-2xl bg-surface border border-border flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-base font-semibold truncate">{r.name}</span>
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-base font-semibold truncate">{r.name}</span>
+                    {r.level ? (
+                      <span className="shrink-0 px-1.5 py-0.5 rounded bg-surface-2 text-accent-cyan text-xs font-semibold">{getLevelCode(r.level)}</span>
+                    ) : null}
+                  </span>
                   <span className="shrink-0 inline-flex items-center gap-0.5 text-xs font-semibold text-vip tabular-nums" aria-label={`${r.rating} / 5`}>
                     {r.rating.toFixed(1)}
                     <Star size={12} className="fill-current" aria-hidden="true" />
