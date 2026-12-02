@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { PhoneCall, PhoneOff } from 'lucide-react';
 import Avatar from './Avatar';
+import { getLevelCode } from '../lib/utils';
 import useAppStore from '../store/useAppStore';
 import { declineFriendCallInvite } from '../api/endpoints';
 import { tapHaptic } from '../utils/haptics';
@@ -30,7 +31,11 @@ export default function IncomingCallBanner() {
 
   if (!incomingCallInvite) return null;
 
-  const { roomCode, from } = incomingCallInvite;
+  const { roomCode, from, isFriend } = incomingCallInvite;
+  // Mockup 12a: "Aziz · B1 · Friend"
+  const subtitle = [from.displayName, from.level ? getLevelCode(from.level) : null, isFriend ? 'Friend' : null]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <div
@@ -47,7 +52,7 @@ export default function IncomingCallBanner() {
             {"Incoming voice call"}
           </div>
           <div className="text-base font-semibold text-content truncate">
-            {from.displayName}
+            {subtitle}
           </div>
         </div>
       </div>

@@ -14,7 +14,10 @@ export default function ConnectionBanner() {
       <div className="conn-banner" role="alert" aria-live="assertive">
         <div className="conn-banner__box">
           <WifiOff size={20} className="shrink-0" aria-hidden="true" />
-          <span className="conn-banner__title">{t('conn.disconnected')}</span>
+          <span className="conn-banner__text">
+            <span className="conn-banner__title">{t('conn.disconnected')}</span>
+            <span className="conn-banner__sub">{'Reconnecting · Weak network'}</span>
+          </span>
           {/* useSocket 'online' hodisasida ulanish uzilgan bo'lsa socketni qayta ulaydi. */}
           <button
             type="button"
@@ -46,8 +49,16 @@ export default function ConnectionBanner() {
           border: 1px solid var(--danger-border);
           color: var(--danger-text);
         }
-        .conn-banner__title {
+        .conn-banner__text {
           flex: 1; min-width: 0;
+          display: flex; flex-direction: column;
+        }
+        .conn-banner__sub {
+          font-size: var(--text-xs);
+          font-weight: var(--weight-semi);
+          color: var(--danger-text);
+        }
+        .conn-banner__title {
           overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
           color: var(--text-primary);
           font-size: var(--text-sm);
