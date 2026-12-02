@@ -172,17 +172,17 @@ function AudioUnlocker() {
   );
 }
 
-// ── Drag hook for PiP window ───────────────────────────────────────────────
-function useDrag(initialPos: { x: number; y: number }, onClick?: () => void) {
+// ── Drag hook for PiP window (top-right anchored so bottom partner bar stays clear) ──
+function useDrag(initialPos: { right: number; top: number }, onClick?: () => void) {
   const [pos, setPos] = useState(initialPos);
   const dragging = useRef(false);
   const moved = useRef(false);
-  const startRef = useRef({ x: 0, y: 0, px: 0, py: 0 });
+  const startRef = useRef({ x: 0, y: 0, pr: 0, pt: 0 });
 
   function onPointerDown(e: React.PointerEvent) {
     dragging.current = true;
     moved.current = false;
-    startRef.current = { x: e.clientX, y: e.clientY, px: pos.x, py: pos.y };
+    startRef.current = { x: e.clientX, y: e.clientY, pr: pos.right, pt: pos.top };
     e.currentTarget.setPointerCapture(e.pointerId);
     e.stopPropagation();
   }
@@ -196,18 +196,18 @@ function useDrag(initialPos: { x: number; y: number }, onClick?: () => void) {
       moved.current = true;
     }
 
-    const newX = startRef.current.px + dx;
-    const newY = startRef.current.py + dy;
-
-    const vw = window.innerWidth;
+    const vw = Math.min(window.innerWidth, 680);
     const vh = window.innerHeight;
-    const pipW = 110;
-    const pipH = 160;
+    const pipW = 96;
+    const pipH = 136;
 
-    const clampedX = Math.max(-(vw - pipW - 12), Math.min(newX, -12));
-    const clampedY = Math.max(-(vh - pipH - 12), Math.min(newY, -12));
+    const nextRight = startRef.current.pr - dx;
+    const nextTop = startRef.current.pt + dy;
 
-    setPos({ x: clampedX, y: clampedY });
+    const clampedRight = Math.max(12, Math.min(nextRight, Math.max(12, vw - pipW - 12)));
+    const clampedTop = Math.max(58, Math.min(nextTop, Math.max(58, vh - pipH - 120)));
+
+    setPos({ right: clampedRight, top: clampedTop });
   }
 
   function onPointerUp() {
@@ -250,7 +250,7 @@ function VideoGrid({
 
   const [swapped, setSwapped] = useState(false);
 
-  const pip = useDrag({ x: -14, y: -130 }, () => setSwapped(v => !v));
+  const pip = useDrag({ right: 14, top: 64 }, () => setSwapped(v => !v));
 
   useEffect(() => {
     onHasVideoChange(hasLocal || hasRemote);
@@ -288,9 +288,9 @@ function VideoGrid({
         <div className="video-scrim" />
         {/* Bottom Partner Identity + Ratings Scrim (design-reference/4a._video_call) */}
         <div className="video-bottom-bar">
-          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+          <div className="flex-1 flex items-center gap-2 min-w-0 flex-wrap">
             {mainSpeaking && <span className="video-label__dot" />}
-            <span className="text-lg font-bold text-white truncate">{mainName}</span>
+            <span className="text-lg font-bold text-white truncate max-w-full">{mainName}</span>
             {!swapped && partnerLevelCode && (
               <span className="px-2 py-0.5 rounded-full bg-accent-soft text-accent-cyan text-xs font-semibold">
                 {partnerLevelCode}
@@ -323,8 +323,8 @@ function VideoGrid({
         tabIndex={0}
         aria-label="Swap camera views"
         style={{
-          right: Math.max(12, -pip.pos.x),
-          bottom: Math.max(12, -pip.pos.y),
+          right: pip.pos.right,
+          top: `calc(var(--safe-top) + ${pip.pos.top}px)`,
           touchAction: 'none',
         }}
         onPointerDown={pip.onPointerDown}
@@ -820,7 +820,7 @@ export default function Chat() {
 
       {/* Video mode floating banner when partner shares a topic */}
       {camOn && hasVideoTrack && partnerSharedPending && sharedVideoTopic && (
-        <div className="px-3 pb-2 z-20 shrink-0">
+        <div className="px-3 pr-[118px] pb-2 z-20 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -1138,8 +1138,8 @@ export default function Chat() {
           50% { opacity: 1; }
         }
         .video-pip {
-          position: absolute; bottom: 130px; right: 14px;
-          width: 112px; height: 162px;
+          position: absolute; top: calc(var(--safe-top) + 64px); right: 14px;
+          width: 96px; height: 136px;
           border-radius: var(--radius-lg); overflow: hidden;
           background: var(--surface-2);
           border: 2px solid var(--border-strong);
