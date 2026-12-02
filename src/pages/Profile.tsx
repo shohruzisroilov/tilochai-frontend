@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getMe, getMyRatings, getMyReview, submitReview, updateMe } from '../api/endpoints';
+import { BASE_URL } from '../api/client';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -70,6 +71,11 @@ export default function Profile() {
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewComment, setReviewComment] = useState('');
   const [reviewSending, setReviewSending] = useState(false);
+  // Mockup 14: tasdiqlangan sharhlar lentasi va umumiy reyting (ochiq GET /public/landing).
+  const [publicReviews, setPublicReviews] = useState<{
+    rating: { total: number; avg: number | null };
+    reviews: Array<{ rating: number; comment: string; name: string }>;
+  } | null>(null);
   const [reviewSent, setReviewSent] = useState(false);
   const [ratingsList, setRatingsList] = useState<RatingItem[]>([]);
   const [loadingRatings, setLoadingRatings] = useState(false);
@@ -115,6 +121,10 @@ export default function Profile() {
     tapHaptic('light');
     setViewMode('review');
     setReviewSent(false);
+    fetch(`${BASE_URL}/public/landing`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setPublicReviews({ rating: d.rating, reviews: d.reviews ?? [] }))
+      .catch(() => {});
     getMyReview()
       .then((d) => {
         if (d?.review) {
@@ -179,10 +189,16 @@ export default function Profile() {
           >
             <ArrowLeft size={20} />
           </button>
-          <h1 className="text-2xl font-bold text-content tracking-tight truncate">{'Rate Tiloch'}</h1>
+          <h1 className="flex-1 min-w-0 text-2xl font-bold text-content tracking-tight truncate">{'App Reviews'}</h1>
+          {publicReviews?.rating.avg ? (
+            <span className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface border border-border text-vip text-sm font-semibold tabular-nums">
+              <Star size={16} className="fill-current" aria-hidden="true" />
+              {publicReviews.rating.avg.toFixed(1)} ({publicReviews.rating.total})
+            </span>
+          ) : null}
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4 pb-[calc(110px+env(safe-area-inset-bottom,0px))]">
+        <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 pb-[calc(110px+env(safe-area-inset-bottom,0px))]">
           {reviewSent ? (
             <div className="rounded-2xl bg-surface border border-border p-6 text-center flex flex-col items-center gap-2">
               <span className="w-14 h-14 rounded-full bg-success-soft text-success flex items-center justify-center" aria-hidden="true">
@@ -195,10 +211,9 @@ export default function Profile() {
             </div>
           ) : (
             <section className="rounded-2xl bg-surface border border-border p-4 flex flex-col gap-4">
-              <p className="text-base font-semibold text-content text-center">
-                {'How do you like Tiloch?'}
-              </p>
-              <div className="flex justify-center gap-1" role="radiogroup" aria-label={'Rating'}>
+              <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-semibold text-content">{'Rate Tiloch'}</h2>
+              <div className="flex items-center" role="radiogroup" aria-label={'Rating'}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     key={n}
@@ -207,18 +222,19 @@ export default function Profile() {
                     aria-checked={reviewRating === n}
                     aria-label={`${n}`}
                     onClick={() => { tapHaptic('light'); setReviewRating(n); }}
-                    className="w-11 h-11 flex items-center justify-center"
+                    className="w-9 h-11 flex items-center justify-center"
                   >
-                    <Star size={30} className="text-vip" fill={n <= reviewRating ? 'currentColor' : 'none'} />
+                    <Star size={22} className="text-vip" fill={n <= reviewRating ? 'currentColor' : 'none'} />
                   </button>
                 ))}
+              </div>
               </div>
               <textarea
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
                 maxLength={500}
-                rows={4}
-                placeholder={'What do you like? What can be better?'}
+                rows={2}
+                placeholder={'Share how Tiloch helps your English speaking...'}
                 className="input-base resize-none bg-surface-2 rounded-lg"
               />
               <button
@@ -227,8 +243,28 @@ export default function Profile() {
                 onClick={sendReview}
                 className="btn-primary w-full disabled:opacity-50"
               >
-                {reviewSending ? t('se.submitting') : t('se.submit')}
+                {reviewSending ? t('se.submitting') : 'Post review'}
               </button>
+            </section>
+          )}
+
+          {publicReviews && publicReviews.reviews.length > 0 && (
+            <section className="flex flex-col gap-2" aria-labelledby="recent-reviews-title">
+              <h2 id="recent-reviews-title" className="text-sm font-semibold uppercase tracking-wide text-content-secondary">
+                {'Recent learner reviews'}
+              </h2>
+              {publicReviews.reviews.map((r) => (
+                <article key={r.name + r.comment.slice(0, 20)} className="rounded-2xl bg-surface border border-border p-4 flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Avatar name={r.name} size={32} />
+                      <span className="text-base font-semibold text-content truncate">{r.name}</span>
+                    </div>
+                    <span className="shrink-0 text-sm font-semibold text-vip tabular-nums">{r.rating.toFixed(1)} ★</span>
+                  </div>
+                  <p className="text-sm text-content-secondary leading-relaxed text-pretty">{r.comment}</p>
+                </article>
+              ))}
             </section>
           )}
         </div>
