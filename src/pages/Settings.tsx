@@ -1,23 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { useMutation } from '@tanstack/react-query';
-import { updateMe, updateNotifications } from '../api/endpoints';
+import { getBlockedUsers, unblockUser, updateMe, updateNotifications } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { selectionHaptic, tapHaptic } from '../utils/haptics';
-import { ArrowLeft, ChevronRight, Bell, Check, Loader2, Mic, Volume2, VolumeX, Square } from 'lucide-react';
+import { ArrowLeft, Ban, ChevronRight, Check, Loader2, Mic, Square } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { notifyHaptic } from '../utils/haptics';
 import {
   getSoundSettings,
-  isSoundEnabled,
   playConfirmSound,
   playNotificationSound,
   playPartnerJoinedSound,
-  playTapSound,
   updateSoundSettings,
 } from '../utils/audio';
+
+const SUPPORT_HANDLE = 'Shohruz_Isroilov';
+const SUPPORT_URL = `https://t.me/${SUPPORT_HANDLE}`;
 
 const LEVELS = [{ value: 1 }, { value: 2 }, { value: 3 }, { value: 4 }, { value: 5 }, { value: 6 }];
 
@@ -37,7 +38,7 @@ const TITLES: Record<string, string> = {
 };
 
 export default function Settings() {
-  const { user, setUser, navigate, screenParams, setMicErrorModal } = useAppStore();
+  const { user, setUser, navigate, screenParams, setMicErrorModal, partnerPref, setPartnerPref, setAppError } = useAppStore();
   const t = useT();
 
   useTelegramBackButton(() => back());
@@ -47,7 +48,6 @@ export default function Settings() {
   const [micStatus, setMicStatus] = useState<'idle' | 'testing' | 'ok' | 'fail'>('idle');
   const [micBars, setMicBars] = useState<number[]>(() => new Array(16).fill(0));
   const [soundCfg, setSoundCfg] = useState(() => getSoundSettings());
-  const soundOn = isSoundEnabled();
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const prevUserRef = useRef(user);
@@ -59,6 +59,31 @@ export default function Settings() {
   const level = user?.level || 1;
   const gender = user?.gender || null;
   const reminders = user?.remindersEnabled !== false;
+
+  // Blocked users moved here from the Friends page (mockup 9._settings).
+  const [blockedUsers, setBlockedUsers] = useState<Array<{ userId: string; displayName: string; blockedAt?: string }>>([]);
+  const [unblockingId, setUnblockingId] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getBlockedUsers()
+      .then((d) => { if (!cancelled) setBlockedUsers(d?.blocked || []); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  async function handleUnblock(blockedUserId: string) {
+    tapHaptic('light');
+    setUnblockingId(blockedUserId);
+    try {
+      await unblockUser(blockedUserId);
+      setBlockedUsers((prev) => prev.filter((b) => b.userId !== blockedUserId));
+      setAppError('User unblocked');
+    } catch {
+      setAppError('Could not unblock user');
+    } finally {
+      setUnblockingId(null);
+    }
+  }
 
   // Mutation for updating profile details
   const updateProfileMutation = useMutation({
@@ -214,7 +239,6 @@ export default function Settings() {
     }
   }
 
-  const notifSummary = reminders ? t('settings.notifAllOn') : t('settings.notifNone');
 
   return (
     <div className="flex flex-col h-full bg-bg text-content">
@@ -233,106 +257,122 @@ export default function Settings() {
             {saveError}
           </div>
         )}
-        {/* Main Menu */}
+        {/* Main Menu — mockup 9._settings: Speaking preferences, Alerts, Blocked users, Support.
+            Sound and microphone-test sections are not in the mockup, so the menu no longer
+            links to them (their code below is kept in case they come back). */}
         {section === 'menu' && (
-          <div className="space-y-2">
-            <h2 className="eyebrow px-1">{"Preferences"}</h2>
-            <div className="rounded-2xl bg-surface border border-border overflow-hidden">
-            {/* Daraja va jins bu menyuda yo'q: ular Profil'da ko'rsatiladi va o'sha yerdan
-                shu ekranning 'level' / 'gender' bo'limlari to'g'ridan-to'g'ri ochiladi. */}
-            <Card
-              as="button"
-              type="button"
-              className="w-full text-left px-5 py-4 min-h-[60px] !rounded-none !border-0 [&:not(:first-child)]:!border-t !bg-transparent active:!bg-surface-2 active:!scale-100"
-              onClick={() => { selectionHaptic(); setSection('notifications'); }}
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-lg bg-primary-subtle text-primary flex items-center justify-center shrink-0">
-                  <Bell className="h-5 w-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-base font-semibold text-content">{t('settings.notifTitle')}</div>
-                  <div className="text-sm text-content-secondary truncate">{notifSummary}</div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-content-tertiary" />
+          <div className="flex flex-col gap-6">
+            <section className="flex flex-col gap-2">
+              <h2 className="eyebrow px-1">{'Speaking preferences'}</h2>
+              <div className="rounded-2xl bg-surface border border-border overflow-hidden">
+                <button
+                  type="button"
+                  className="w-full min-h-[56px] px-5 py-4 flex items-center gap-3 text-left active:bg-surface-2 transition-colors [&:not(:first-child)]:border-t border-border"
+                  onClick={() => { selectionHaptic(); setSection('level'); }}
+                >
+                  <span className="flex-1 text-base font-semibold text-content">{'English Level'}</span>
+                  <span className="text-base text-accent-cyan font-semibold">{t(`level.${level}`)}</span>
+                  <ChevronRight className="h-4 w-4 text-content-tertiary shrink-0" />
+                </button>
+                <button
+                  type="button"
+                  className="w-full min-h-[56px] px-5 py-4 flex items-center gap-3 text-left active:bg-surface-2 transition-colors [&:not(:first-child)]:border-t border-border"
+                  onClick={() => { selectionHaptic(); setSection('gender'); }}
+                >
+                  <span className="flex-1 text-base font-semibold text-content">{'Your Gender'}</span>
+                  <span className="text-sm text-content-secondary">
+                    {gender === 'male' ? t('gender.male') : gender === 'female' ? t('gender.female') : t('settings.genderNotSet')}
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-content-tertiary shrink-0" />
+                </button>
+                {/* Partner filter: only women can narrow to women (same rule as the Home chip). */}
+                {gender === 'female' && (
+                  <button
+                    type="button"
+                    className="w-full min-h-[56px] px-5 py-4 flex items-center gap-3 text-left active:bg-surface-2 transition-colors [&:not(:first-child)]:border-t border-border"
+                    onClick={() => { selectionHaptic(); setPartnerPref(partnerPref === 'female' ? 'any' : 'female'); }}
+                  >
+                    <span className="flex-1 text-base font-semibold text-content">{'Partner Filter'}</span>
+                    <span className="text-sm text-content-secondary">{partnerPref === 'female' ? t('match.pref.womenOnly') : 'Any gender'}</span>
+                    <ChevronRight className="h-4 w-4 text-content-tertiary shrink-0" />
+                  </button>
+                )}
               </div>
-            </Card>
+            </section>
 
-            <Card
-              as="button"
-              type="button"
-              className="w-full text-left px-5 py-4 min-h-[60px] !rounded-none !border-0 [&:not(:first-child)]:!border-t !bg-transparent active:!bg-surface-2 active:!scale-100"
-              onClick={() => {
-                tapHaptic('light');
-                playTapSound();
-                setSection('sound');
-              }}
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-lg bg-primary-subtle text-primary flex items-center justify-center shrink-0">
-                  {soundOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+            <section className="flex flex-col gap-2">
+              <h2 className="eyebrow px-1">{'Alerts'}</h2>
+              <div className="rounded-2xl bg-surface border border-border px-5 py-4 min-h-[60px] flex items-center justify-between gap-4">
+                <div className="flex flex-col min-w-0">
+                  <span className="text-base font-semibold text-content">{'Notifications'}</span>
+                  <span className="text-sm text-content-secondary">{t('settings.notifRemindersSub')}</span>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-base font-semibold text-content">
-                    {t('settings.soundTitle')}
-                  </div>
-                  <div className="text-sm text-content-secondary truncate">
-                    {soundOn
-                      ? t('settings.soundEnabled')
-                      : t('settings.soundDisabled')}
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-content-tertiary" />
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={reminders}
+                  aria-label={'Notifications'}
+                  onClick={() => toggleNotif('remindersEnabled', !reminders)}
+                  disabled={updateNotifMutation.isPending}
+                  className={`switch shrink-0 ${reminders ? 'switch--on' : ''}`}
+                />
               </div>
-            </Card>
+            </section>
 
-            <Card
-              as="button"
-              type="button"
-              className="w-full text-left px-5 py-4 min-h-[60px] !rounded-none !border-0 [&:not(:first-child)]:!border-t !bg-transparent active:!bg-surface-2 active:!scale-100"
-              onClick={() => {
-                tapHaptic('light');
-                setSection('mic');
-              }}
-            >
-              <div className="flex items-center gap-3.5">
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                  micStatus === 'ok'
-                    ? 'bg-success-soft text-success'
-                    : micStatus === 'fail'
-                    ? 'bg-danger-soft text-danger-text'
-                    : 'bg-primary-subtle text-primary'
-                }`}>
-                  {micStatus === 'testing' ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                  ) : micStatus === 'ok' ? (
-                    <Check className="h-5 w-5" />
-                  ) : (
-                    <Mic className="h-5 w-5" />
-                  )}
+            <section className="flex flex-col gap-2">
+              <h2 className="eyebrow px-1">{`Blocked users (${blockedUsers.length})`}</h2>
+              {blockedUsers.length === 0 ? (
+                <div className="rounded-2xl bg-surface border border-border p-4 text-center text-sm text-content-secondary">
+                  {'No blocked users'}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-base font-semibold text-content">
-                    {micStatus === 'ok'
-                      ? 'Microphone is ready'
-                      : micStatus === 'testing'
-                      ? 'Checking microphone…'
-                      : micStatus === 'fail'
-                      ? 'Permission needed'
-                      : 'Microphone test'}
+              ) : (
+                blockedUsers.map((b) => (
+                  <div key={b.userId} className="rounded-2xl bg-surface border border-border p-4 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-surface-2 border border-border flex items-center justify-center text-content-secondary shrink-0">
+                        <Ban className="h-5 w-5" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-base font-semibold text-content truncate">{b.displayName}</span>
+                        {b.blockedAt && (
+                          <span className="text-sm text-content-secondary">
+                            {`Blocked ${new Date(b.blockedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={unblockingId === b.userId}
+                      onClick={() => handleUnblock(b.userId)}
+                      className="min-h-[36px] px-4 rounded-full bg-surface-2 border border-border text-content text-sm font-semibold shrink-0 disabled:opacity-45"
+                    >
+                      {'Unblock'}
+                    </button>
                   </div>
-                  <div className="text-sm text-content-secondary truncate">
-                    {micStatus === 'ok'
-                      ? 'Access is on and working'
-                      : micStatus === 'fail'
-                      ? 'Tap to see how to allow it'
-                      : 'Tap to check your microphone'}
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-content-tertiary" />
-              </div>
-            </Card>
-            </div>
+                ))
+              )}
+            </section>
+
+            <section className="flex flex-col gap-2">
+              <h2 className="eyebrow px-1">{'Support'}</h2>
+              <button
+                type="button"
+                className="rounded-2xl bg-surface border border-border min-h-[56px] px-5 py-4 flex items-center justify-between gap-4 text-left active:bg-surface-2"
+                onClick={() => {
+                  tapHaptic('light');
+                  const wa = window.Telegram?.WebApp;
+                  if (wa?.openTelegramLink) wa.openTelegramLink(SUPPORT_URL);
+                  else window.open(SUPPORT_URL, '_blank', 'noopener');
+                }}
+              >
+                <span className="text-base font-semibold text-content">{'Telegram Support'}</span>
+                <span className="inline-flex items-center gap-1 text-sm font-semibold text-accent-cyan">
+                  @{SUPPORT_HANDLE}
+                  <ChevronRight className="h-4 w-4" />
+                </span>
+              </button>
+            </section>
           </div>
         )}
 
