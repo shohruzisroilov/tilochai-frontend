@@ -291,7 +291,7 @@ export default function Home() {
           {/* Filter chips (design-reference/2._home_lobby) */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label={'Filter partners'}>
             {([
-              { key: 'mine', label: `My level (${getLevelCode(myLevel)})` },
+              { key: 'mine', label: 'My level' },
               { key: 'all', label: 'All levels' },
             ] as const).map((chip) => (
               <button

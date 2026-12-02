@@ -512,7 +512,7 @@ export default function Matching() {
           <div className="flex flex-wrap gap-2">
             {[
               { label: 'Any level', min: 1, max: 6 },
-              { label: `My level (${t(`level.${myLevel}`)})`, min: myLevel, max: myLevel },
+              { label: 'My level', min: myLevel, max: myLevel },
               { label: 'A1–A2', min: 1, max: 2 },
               { label: 'B1–B2', min: 3, max: 4 },
               { label: 'C1–C2', min: 5, max: 6 },
