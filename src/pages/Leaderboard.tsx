@@ -3,7 +3,6 @@ import { getLeaderboard } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { selectionHaptic } from '../utils/haptics';
-import { LEVEL_CODES as LEVEL_CODE } from '../lib/utils';
 import Avatar from '../components/Avatar';
 import SkeletonRow from '../components/SkeletonRow';
 import { Crown, ThumbsDown, ThumbsUp } from 'lucide-react';
@@ -56,9 +55,6 @@ function Row({ row, index, me, valueText, thumbs = false, showMinutes = false, p
       <div className="lb-row__info">
         <div className="lb-row__name-line">
           <span className="lb-row__nametext">{isMe ? `${name} (${t('lb.you')})` : name}</span>
-          {LEVEL_CODE[row.level] && (
-            <span className="lb-row__level">{LEVEL_CODE[row.level]}</span>
-          )}
         </div>
         {(thumbs || showMinutes) && <Thumbs row={row} showMinutes={showMinutes} />}
       </div>
