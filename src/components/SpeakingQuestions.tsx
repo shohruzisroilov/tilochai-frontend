@@ -339,29 +339,34 @@ export default function SpeakingQuestions({
       <div className="sq sq--parts">
         {partnerBanner}
 
-        {/* ── Random question (design-reference/4._voice_call): question + save + new ── */}
+        {/* ── Random question: full-width text + action row below ── */}
         <div className="sq-featured">
           <button type="button" className="sq-featured__question" onClick={handleSelectFeatured}>
             {featured.question}
           </button>
-          <div className="sq-featured__actions">
-            <button
-              type="button"
-              className={`sq-featured__icon-btn${isFeaturedSaved ? ' sq-featured__icon-btn--saved' : ''}`}
-              onClick={toggleFeaturedSave}
-              aria-label={isFeaturedSaved ? 'Saved' : 'Save question'}
-              aria-pressed={isFeaturedSaved}
-            >
-              <Bookmark size={20} fill={isFeaturedSaved ? 'currentColor' : 'none'} aria-hidden="true" />
+          <div className="sq-featured__footer">
+            <button type="button" onClick={handleSelectFeatured} className="sq-featured__meta">
+              {`Part ${featured.part} · ${featured.topicTitle}`}
             </button>
-            <button
-              type="button"
-              className="sq-featured__icon-btn sq-featured__icon-btn--new"
-              onClick={pickNewQuestion}
-              aria-label={'New question'}
-            >
-              <RotateCcw size={20} aria-hidden="true" />
-            </button>
+            <div className="sq-featured__actions">
+              <button
+                type="button"
+                className={`sq-featured__icon-btn${isFeaturedSaved ? ' sq-featured__icon-btn--saved' : ''}`}
+                onClick={toggleFeaturedSave}
+                aria-label={isFeaturedSaved ? 'Saved' : 'Save question'}
+                aria-pressed={isFeaturedSaved}
+              >
+                <Bookmark size={18} fill={isFeaturedSaved ? 'currentColor' : 'none'} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="sq-featured__icon-btn sq-featured__icon-btn--new"
+                onClick={pickNewQuestion}
+                aria-label={'New question'}
+              >
+                <RotateCcw size={18} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -762,7 +767,7 @@ export default function SpeakingQuestions({
 const css = `
   .sq {
     width: 100%;
-    padding: 0 var(--space-3);
+    padding: 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -780,23 +785,39 @@ const css = `
   .sq-featured {
     width: 100%;
     border-radius: var(--radius-lg);
-    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    padding: var(--space-3-5, 14px) var(--space-4) var(--space-3);
     background: var(--surface);
     border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2-5, 10px);
+  }
+  .sq-featured__question {
+    width: 100%;
+    text-align: left;
+    font-size: var(--text-base); font-weight: var(--weight-semi);
+    line-height: 1.45; color: var(--text-primary);
+  }
+  .sq-featured__footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
   }
-  .sq-featured__question {
-    flex: 1; min-width: 0;
+  .sq-featured__meta {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold, 600);
+    color: var(--text-secondary);
     text-align: left;
-    font-size: var(--text-base); font-weight: var(--weight-semi);
-    line-height: 1.4; color: var(--text-primary);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  .sq-featured__actions { display: flex; gap: var(--space-1); flex-shrink: 0; }
+  .sq-featured__actions { display: flex; gap: var(--space-1-5, 6px); flex-shrink: 0; }
   .sq-featured__icon-btn {
-    width: 44px; height: 44px; border-radius: 50%;
+    width: 40px; height: 40px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     background: var(--surface-2); border: 1px solid var(--border);
     color: var(--text-secondary);
