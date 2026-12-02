@@ -71,30 +71,48 @@ function Row({ row, index, me, valueText, thumbs = false, showMinutes = false, p
 function PodiumCard({ row, rank, me, valueText, thumbs = false, showMinutes = false }: { row: any; rank: 1 | 2 | 3; me: any; valueText: React.ReactNode; thumbs?: boolean; showMinutes?: boolean }) {
   const t = useT();
   const name = formatDisplayName(row, t('common.anonymous'));
+  const levelCode = LEVEL_CODE[row.level];
   const isMe = me && row.id === me;
   const first = rank === 1;
+  const isPrem = Boolean(row.is_premium);
   return (
     <div
-      className={`flex flex-col items-center text-center gap-1.5 px-1.5 sm:px-2 py-3 sm:py-4 min-w-0 border ${
-        first ? 'rounded-2xl bg-surface-2 border-vip-border' : 'rounded-lg bg-surface border-border'
+      className={`flex flex-col items-center text-center gap-2 px-1.5 sm:px-2 py-3 sm:py-4 min-w-0 border ${
+        first ? 'rounded-2xl bg-surface-2 border-vip-border' : 'rounded-xl bg-surface border-border'
       } ${isMe ? '!border-primary' : ''}`}
     >
-      {first ? (
-        <Crown size={20} className="text-vip fill-[var(--vip-text)]" aria-label="#1" />
-      ) : (
-        <span className="px-2 py-0.5 rounded-full bg-surface-2 text-content-secondary text-xs font-semibold tabular-nums">
-          #{rank}
-        </span>
-      )}
-      <div className={`rounded-full p-0.5 ${first ? 'border-2 border-[var(--vip-text)]' : 'border border-border-strong'}`}>
+      <div className="inline-flex items-center justify-center gap-1 min-h-[22px]">
+        {first ? (
+          <Crown size={18} className="text-vip fill-[var(--vip-text)]" aria-label="#1" />
+        ) : (
+          <span className="px-2 py-0.5 rounded-full bg-surface-2 text-content-secondary text-[11px] font-bold tabular-nums">
+            #{rank}
+          </span>
+        )}
+        {levelCode && (
+          <span className="px-1.5 py-0.5 rounded-full bg-surface-2 text-accent-cyan text-[11px] font-bold leading-none">
+            {levelCode}
+          </span>
+        )}
+      </div>
+
+      <div
+        className={`inline-flex items-center justify-center rounded-full shrink-0 ${
+          !isPrem
+            ? first
+              ? 'ring-2 ring-[var(--vip-text)] ring-offset-2 ring-offset-[var(--surface-2)]'
+              : 'ring-1 ring-border-strong ring-offset-2 ring-offset-[var(--surface)]'
+            : ''
+        }`}
+      >
         <Avatar
           name={name}
           avatarUrl={row.avatar_url || undefined}
-          size={first ? 52 : 42}
-          isPremium={Boolean(row.is_premium)}
-          levelCode={LEVEL_CODE[row.level]}
+          size={first ? 52 : 44}
+          isPremium={isPrem}
         />
       </div>
+
       <span
         className="text-xs sm:text-sm font-semibold text-content leading-tight line-clamp-2 break-words w-full"
         title={name}

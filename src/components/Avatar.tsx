@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Crown } from 'lucide-react';
+import { Crown, User } from 'lucide-react';
 
 const GRADIENTS = [
   'linear-gradient(135deg, #14B8A6 0%, #06B6D4 100%)', // teal/cyan
@@ -33,14 +33,14 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false, 
     setImgError(false);
   }, [avatarUrl]);
 
-  const initials = name
-    ? name
-        .split(' ')
-        .map((w) => w[0])
+  const readableWords = name ? name.match(/[\p{L}\p{N}]+/gu) || [] : [];
+  const initials = readableWords.length
+    ? readableWords
         .slice(0, 2)
+        .map((w) => Array.from(w)[0] || '')
         .join('')
         .toUpperCase()
-    : '?';
+    : '';
 
   const gradientIndex = name
     ? Math.abs(name.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0)) % GRADIENTS.length
@@ -85,7 +85,7 @@ export default function Avatar({ name, avatarUrl, size = 40, isPremium = false, 
           letterSpacing: '-0.01em',
         }}
       >
-        {initials}
+        {initials || <User size={Math.max(16, Math.round(size * 0.46))} strokeWidth={2.2} aria-hidden="true" />}
       </div>
     );
   };
