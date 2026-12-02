@@ -307,10 +307,18 @@ body {
   height: 100%;
   height: var(--visual-vh, 100dvh);
   width: 100%;
-  overflow-x: hidden;
+  overflow: hidden;
   overscroll-behavior: none;
   background: var(--bg);
   color: var(--text-primary);
+}
+
+html:has(.public-landing),
+body:has(.public-landing) {
+  height: auto;
+  min-height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 body {
@@ -326,13 +334,20 @@ body {
   width: 100%;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow: hidden;
   background: var(--bg);
+}
+
+#root:has(.public-landing) {
+  height: auto;
+  min-height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* Ekranlar (flex: 1) aloqa banneri chiqqanda qolgan joyga sig'ishi va ichki scroll
    ishlashi uchun min-height: 0 majburiy (aks holda min-height: auto konteynerni cho'zib yuboradi). */
-#root > *:not(.public-landing):not(.toast-bar):not([role="alert"]):not(.conn-banner) {
+#root > *:not(.public-landing):not(.toast-wrap):not(.toast-bar):not([role="alert"]):not(.conn-banner) {
   flex: 1 1 0%;
   min-height: 0;
 }
