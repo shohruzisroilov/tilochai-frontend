@@ -20,6 +20,7 @@ import {
   respondFriendRequest,
   sendFriendCallInvite,
   sendFriendMessage,
+  removeFriend,
 } from '../api/endpoints';
 
 interface FriendItem {
@@ -82,6 +83,7 @@ export default function Friends() {
   const [chatLoading, setChatLoading] = useState(false);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const [confirmUnfriend, setConfirmUnfriend] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useTelegramBackButton(() => {
@@ -126,6 +128,7 @@ export default function Friends() {
   useEffect(() => {
     if (!selectedFriendId) {
       setMessages([]);
+      setConfirmUnfriend(false);
       return;
     }
     let cancelled = false;
@@ -197,6 +200,22 @@ export default function Friends() {
     }
   }
 
+  async function handleUnfriend() {
+    if (!selectedFriendId) return;
+    setBusyId(`unfriend:${selectedFriendId}`);
+    try {
+      await removeFriend(selectedFriendId);
+      closeChatPage();
+      bumpFriendsRefresh();
+      setAppError('Removed from Friends');
+    } catch {
+      setAppError('Could not remove friend');
+    } finally {
+      setBusyId(null);
+      setConfirmUnfriend(false);
+    }
+  }
+
   async function handleSendText(textToSend?: string) {
     if (!selectedFriendId || sending) return;
     const body = (textToSend ?? draft).trim();
@@ -241,6 +260,9 @@ export default function Friends() {
         scrollRef={scrollRef}
         onClose={closeChatPage}
         onCall={handleCallFriend}
+        confirmUnfriend={confirmUnfriend}
+        setConfirmUnfriend={setConfirmUnfriend}
+        onUnfriend={handleUnfriend}
         onSend={handleSendText}
       />
     );

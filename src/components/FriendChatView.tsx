@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, PhoneCall, Send } from 'lucide-react';
+import { ArrowLeft, PhoneCall, Send, UserMinus } from 'lucide-react';
 import Avatar from './Avatar';
 import { LEVEL_CODES } from '../lib/utils';
 import { tapHaptic } from '../utils/haptics';
@@ -41,6 +41,9 @@ interface FriendChatViewProps {
   setDraft: (val: string) => void;
   sending: boolean;
   busyId: string | null;
+  confirmUnfriend: boolean;
+  setConfirmUnfriend: (val: boolean) => void;
+  onUnfriend: () => void;
   scrollRef: React.RefObject<HTMLDivElement>;
   onClose: () => void;
   onCall: (friendUserId: string) => void;
@@ -56,6 +59,9 @@ export default function FriendChatView({
   setDraft,
   sending,
   busyId,
+  confirmUnfriend,
+  setConfirmUnfriend,
+  onUnfriend,
   scrollRef,
   onClose,
   onCall,
@@ -104,7 +110,7 @@ export default function FriendChatView({
           </div>
         </div>
 
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {activeFriend.online && (
             <button
               type="button"
@@ -114,6 +120,27 @@ export default function FriendChatView({
             >
               <PhoneCall size={16} />
               <span>{"Call"}</span>
+            </button>
+          )}
+          {/* Not in mockup 6b, but the owner kept it: the only place to remove a friend.
+              Two taps (icon → red "Remove?") so it can't happen by accident. */}
+          {confirmUnfriend ? (
+            <button
+              type="button"
+              disabled={busyId === `unfriend:${activeFriend.userId}`}
+              onClick={onUnfriend}
+              className="min-h-[40px] px-4 rounded-full bg-danger-soft border border-danger-border text-danger-text text-sm font-semibold disabled:opacity-45"
+            >
+              {"Remove?"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmUnfriend(true)}
+              className="w-10 h-10 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content-secondary"
+              aria-label={"Remove friend"}
+            >
+              <UserMinus size={16} />
             </button>
           )}
         </div>
