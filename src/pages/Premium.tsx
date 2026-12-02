@@ -9,13 +9,13 @@ import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import {
   ArrowLeft,
   CheckCircle2,
-  Crown,
   Copy,
   Check,
   Send,
   Zap,
   Infinity as InfinityIcon,
   Star,
+  SlidersHorizontal,
 } from 'lucide-react';
 
 const CARD_NUMBER = '9860190110799466';
@@ -120,10 +120,10 @@ export default function Premium() {
 
       <div className="prem-scroll">
         {/* VIP hero. Only real Premium benefits are listed (docs/qarorlar.md):
-            no daily limit, priority matching, crown badge. */}
+            no daily limit, gender + top-rated filters, priority matching, crown badge. */}
         <section className="prem-hero">
           <h2 className="prem-hero__title">
-            {isPremium ? 'No limits for you' : 'Unlimited talks & priority matching'}
+            {isPremium ? 'No limits for you' : 'Unlimited talks & full filters'}
           </h2>
           {isPremium && expiryStr ? (
             <p className="prem-hero__sub">{`Your VIP is active until ${expiryStr}.`}</p>
@@ -133,13 +133,15 @@ export default function Premium() {
               <InfinityIcon size={17} className="text-accent-cyan shrink-0" />
               <span>{isUnlimited && !isPremium ? 'No daily limit' : `No ${freeMins}m daily limit`}</span>
             </li>
+            {/* Same-gender + Top-rated filters became Premium-only on 2026-12-02 (docs/qarorlar.md);
+                the server enforces it in start_matching. */}
             <li className="prem-hero__item">
-              <Zap size={17} className="text-success shrink-0" />
-              <span>{'Priority matching'}</span>
+              <SlidersHorizontal size={17} className="text-vip shrink-0" />
+              <span>{'Gender & Top-Rated filters'}</span>
             </li>
             <li className="prem-hero__item">
-              <Crown size={17} className="text-vip shrink-0" />
-              <span>{'VIP crown badge'}</span>
+              <Zap size={17} className="text-success shrink-0" />
+              <span>{'Priority matching + VIP badge'}</span>
             </li>
           </ul>
         </section>

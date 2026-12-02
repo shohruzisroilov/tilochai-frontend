@@ -5,7 +5,7 @@ import { getBlockedUsers, unblockUser, updateMe, updateNotifications } from '../
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { selectionHaptic, tapHaptic } from '../utils/haptics';
-import { ArrowLeft, Ban, ChevronRight, Check, Loader2, Mic, Square } from 'lucide-react';
+import { ArrowLeft, Ban, ChevronRight, Crown, Check, Loader2, Mic, Square } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { notifyHaptic } from '../utils/haptics';
@@ -285,15 +285,31 @@ export default function Settings() {
                   </span>
                   <ChevronRight className="h-4 w-4 text-content-tertiary shrink-0" />
                 </button>
-                {/* Partner filter: only women can narrow to women (same rule as the Home chip). */}
-                {gender === 'female' && (
+                {/* Partner filter: "same gender only" (either gender). Premium-only since
+                    2026-12-02 — free users see a crown and go to the paywall; the server also
+                    ignores the filter for them. */}
+                {gender && (
                   <button
                     type="button"
                     className="w-full min-h-[56px] px-5 py-4 flex items-center gap-3 text-left active:bg-surface-2 transition-colors [&:not(:first-child)]:border-t border-border"
-                    onClick={() => { selectionHaptic(); setPartnerPref(partnerPref === 'female' ? 'any' : 'female'); }}
+                    onClick={() => {
+                      selectionHaptic();
+                      if (!user?.isPremium) {
+                        navigate('premium', { from: 'settings' });
+                        return;
+                      }
+                      setPartnerPref(partnerPref === gender ? 'any' : gender);
+                    }}
                   >
                     <span className="flex-1 text-base font-semibold text-content">{'Partner Filter'}</span>
-                    <span className="text-sm text-content-secondary">{partnerPref === 'female' ? t('match.pref.womenOnly') : 'Any gender'}</span>
+                    {user?.isPremium ? (
+                      <span className="text-sm text-content-secondary">{partnerPref === gender ? 'Same gender' : 'Any gender'}</span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-sm font-semibold text-vip">
+                        <Crown className="h-4 w-4" />
+                        {'VIP'}
+                      </span>
+                    )}
                     <ChevronRight className="h-4 w-4 text-content-tertiary shrink-0" />
                   </button>
                 )}
