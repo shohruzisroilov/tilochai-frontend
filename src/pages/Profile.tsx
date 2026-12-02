@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { getAppReviews, getMe, getMyRatings, getMyReview, getPublicLanding, submitReview, updateMe } from '../api/endpoints';
+import { getAppReviews, getMe, getMyRatings, getMyReview, getPublicLanding, rateSession, sendFriendRequest, submitReview, updateMe } from '../api/endpoints';
 import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -18,6 +18,7 @@ import {
   ThumbsUp,
   ThumbsDown,
   Pencil,
+  UserPlus,
   X,
 } from 'lucide-react';
 
@@ -70,8 +71,9 @@ interface RatingItem {
 }
 
 export default function Profile() {
-  const { user, stats, recentSessions, setStats, setRecentSessions, setUser, navigate, setHomeLoaded, setAppError } = useAppStore();
+  const { user, stats, recentSessions, setStats, setRecentSessions, setUser, navigate, setHomeLoaded, setAppError, bumpFriendsRefresh } = useAppStore();
   const t = useT();
+  const [busyTalkId, setBusyTalkId] = useState<string | null>(null);
 
   const [viewMode, setViewMode] = useState<'profile' | 'ratings' | 'review'>('profile');
   // Ilova haqida sharh: tasdiqlanganlari landing'da ijtimoiy dalil sifatida chiqadi
@@ -214,6 +216,62 @@ export default function Profile() {
       })
       .finally(() => setReviewLoading(false));
   };
+
+  async function handleRateTalk(sessionId: string, partnerId: string, score: number) {
+    if (busyTalkId) return;
+    setBusyTalkId(`rate:${sessionId}`);
+    tapHaptic('light');
+    try {
+      await rateSession(sessionId, score);
+      setRecentSessions(
+        recentSessions.map((item: any) => {
+          if (item.id === sessionId) {
+            const wasGood = item.my_rating != null && item.my_rating >= 4;
+            const wasBad = item.my_rating != null && item.my_rating < 4;
+            const nowGood = score >= 4;
+            let good = Number(item.partner_good_count || 0);
+            let bad = Number(item.partner_bad_count || 0);
+            if (item.my_rating == null) {
+              if (nowGood) good += 1;
+              else bad += 1;
+            } else if (wasGood && !nowGood) {
+              good = Math.max(0, good - 1);
+              bad += 1;
+            } else if (wasBad && nowGood) {
+              bad = Math.max(0, bad - 1);
+              good += 1;
+            }
+            return { ...item, my_rating: score, partner_good_count: good, partner_bad_count: bad };
+          }
+          return item.partner_id === partnerId ? item : item;
+        })
+      );
+    } catch {
+      setAppError('Could not save rating.');
+    } finally {
+      setBusyTalkId(null);
+    }
+  }
+
+  async function handleAddTalkFriend(sessionId: string, partnerId: string) {
+    if (busyTalkId) return;
+    setBusyTalkId(`friend:${sessionId}`);
+    tapHaptic('light');
+    try {
+      const res = await sendFriendRequest({ partnerId, sessionId });
+      const nextStatus = res?.status === 'accepted' ? 'accepted' : 'pending';
+      setRecentSessions(
+        recentSessions.map((item: any) =>
+          item.partner_id === partnerId ? { ...item, friendship_status: nextStatus } : item
+        )
+      );
+      bumpFriendsRefresh();
+    } catch (err: any) {
+      setAppError(err?.response?.data?.error || 'Could not send friend request.');
+    } finally {
+      setBusyTalkId(null);
+    }
+  }
 
   async function sendReview() {
     if (reviewSending || reviewRating < 1) return;
@@ -737,20 +795,128 @@ export default function Profile() {
         {recentTalks.length > 0 && (
           <section className="flex flex-col gap-2 shrink-0">
             <h2 className="text-base font-semibold text-content">{'Recent talks'}</h2>
-            {recentTalks.map((s: any) => (
-              <article key={s.id} className="rounded-lg bg-surface border border-border p-4 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <Avatar name={s.partner_name || 'Partner'} avatarUrl={s.partner_avatar_url || undefined} size={40} isPremium={Boolean(s.partner_is_premium)} />
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-base font-semibold text-content truncate">
-                      {s.partner_name || 'Partner'}{s.partner_level ? ` (${t(`level.${s.partner_level}`)})` : ''}
-                    </span>
-                    <span className="text-sm text-content-secondary">{sessionDayLabel(s.ended_at || s.started_at)}</span>
+            {recentTalks.map((s: any) => {
+              const partnerLevelCode = s.partner_level ? getLevelCode(s.partner_level) : null;
+              const genderLabel =
+                s.partner_gender === 'female'
+                  ? t('gender.female')
+                  : s.partner_gender === 'male'
+                  ? t('gender.male')
+                  : null;
+              const partnerGood = Number(s.partner_good_count || 0);
+              const partnerBad = Number(s.partner_bad_count || 0);
+              const myScore = s.my_rating != null ? Number(s.my_rating) : null;
+              const ratedGood = myScore != null && myScore >= 4;
+              const ratedBad = myScore != null && myScore < 4;
+              const friendStatus = s.friendship_status as string | null | undefined;
+              return (
+                <article key={s.id} className="rounded-xl bg-surface border border-border p-3.5 flex flex-col gap-3">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <Avatar
+                        name={s.partner_name || 'Partner'}
+                        avatarUrl={s.partner_avatar_url || undefined}
+                        size={42}
+                        isPremium={Boolean(s.partner_is_premium)}
+                      />
+                      <div className="flex flex-col gap-1 min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                          <span className="text-sm sm:text-base font-semibold text-content truncate max-w-full">
+                            {s.partner_name || 'Partner'}
+                          </span>
+                          {partnerLevelCode && (
+                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-surface-2 text-accent-cyan text-[11px] font-bold leading-none">
+                              {partnerLevelCode}
+                            </span>
+                          )}
+                          {genderLabel && (
+                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-surface-2 text-content-secondary text-[11px] font-semibold leading-none">
+                              {genderLabel}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 text-xs text-content-secondary tabular-nums flex-wrap">
+                          <span>{sessionDayLabel(s.ended_at || s.started_at)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-accent-cyan font-semibold">{formatDuration(s.duration_seconds)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1 text-success">
+                            <ThumbsUp size={12} aria-hidden="true" />
+                            {partnerGood}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <ThumbsDown size={11} aria-hidden="true" />
+                            {partnerBad}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <span className="text-sm font-semibold text-accent-cyan tabular-nums shrink-0">{formatDuration(s.duration_seconds)}</span>
-              </article>
-            ))}
+
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={busyTalkId === `rate:${s.id}`}
+                        onClick={() => handleRateTalk(s.id, s.partner_id, 5)}
+                        aria-pressed={ratedGood}
+                        aria-label="Rate talk good"
+                        className={`min-h-[36px] px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1 border transition-colors ${
+                          ratedGood
+                            ? 'bg-success-soft border-success/40 text-success'
+                            : 'bg-surface-2 border-border text-content-secondary'
+                        }`}
+                      >
+                        <ThumbsUp size={13} aria-hidden="true" />
+                        <span>{ratedGood ? 'Good' : 'Rate'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyTalkId === `rate:${s.id}`}
+                        onClick={() => handleRateTalk(s.id, s.partner_id, 2)}
+                        aria-pressed={ratedBad}
+                        aria-label="Rate talk bad"
+                        className={`min-h-[36px] px-2.5 rounded-full text-xs font-semibold inline-flex items-center justify-center border transition-colors ${
+                          ratedBad
+                            ? 'bg-danger-soft border-danger-border text-danger-text'
+                            : 'bg-surface-2 border-border text-content-secondary'
+                        }`}
+                      >
+                        <ThumbsDown size={13} aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    {friendStatus === 'accepted' ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          tapHaptic('light');
+                          navigate('friends');
+                        }}
+                        className="min-h-[36px] px-3 rounded-full bg-success-soft text-success text-xs font-semibold inline-flex items-center gap-1 shrink-0"
+                      >
+                        <Check size={13} aria-hidden="true" />
+                        <span>{'Friends'}</span>
+                      </button>
+                    ) : friendStatus === 'pending' ? (
+                      <span className="min-h-[36px] px-3 rounded-full bg-surface-2 border border-border text-content-secondary text-xs font-semibold inline-flex items-center shrink-0">
+                        {'Sent'}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={busyTalkId === `friend:${s.id}`}
+                        onClick={() => handleAddTalkFriend(s.id, s.partner_id)}
+                        className="min-h-[36px] px-3 rounded-full bg-primary-subtle border border-primary/40 text-primary text-xs font-semibold inline-flex items-center gap-1 shrink-0 disabled:opacity-45"
+                      >
+                        <UserPlus size={13} aria-hidden="true" />
+                        <span>{'Add friend'}</span>
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </section>
         )}
 
