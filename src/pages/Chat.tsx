@@ -867,16 +867,19 @@ export default function Chat() {
                 />
               </div>
 
-              <div className="flex flex-col items-center gap-1.5">
-                <div className="flex items-center justify-center flex-wrap gap-2">
-                  <h2 className="text-2xl font-bold text-content">
-                    {session?.partnerName || t('se.partner')}
-                  </h2>
+              <div className="flex flex-col items-center gap-1.5 w-full min-w-0 px-2">
+                <h2
+                  className="text-xl sm:text-2xl font-bold text-content leading-tight max-w-full truncate"
+                  title={session?.partnerName || t('se.partner')}
+                >
+                  {session?.partnerName || t('se.partner')}
+                </h2>
+                <div className="flex items-center justify-center flex-wrap gap-1.5">
                   <span
                     className="px-2.5 py-0.5 rounded-full bg-accent-soft text-accent-cyan text-xs font-bold"
                     title={t(`levelName.${partnerLevel}`)}
                   >
-                    {t(`level.${partnerLevel}`)}
+                    {`${t(`level.${partnerLevel}`)} · ${t(`levelName.${partnerLevel}`)}`}
                   </span>
                   {(session as any)?.partnerGender && (
                     <span className="px-2.5 py-0.5 rounded-full bg-surface-2 text-content-secondary text-xs font-semibold">
@@ -884,9 +887,11 @@ export default function Chat() {
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-content-secondary max-w-[300px]">
-                  {(session as any)?.partnerBio || t(`levelName.${partnerLevel}`)}
-                </p>
+                {(session as any)?.partnerBio && (
+                  <p className="text-xs text-content-secondary max-w-[300px] line-clamp-2 text-pretty">
+                    {(session as any).partnerBio}
+                  </p>
+                )}
               </div>
 
               {/* Compact stats strip: 👍 · 👎 · minutes · streak (design-reference/4._voice_call) */}
