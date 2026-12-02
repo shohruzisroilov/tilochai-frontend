@@ -4,6 +4,7 @@ import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { selectionHaptic } from '../utils/haptics';
 import { LEVEL_CODES as LEVEL_CODE } from '../lib/utils';
+import Avatar from '../components/Avatar';
 import SkeletonRow from '../components/SkeletonRow';
 import { Crown, ThumbsDown, ThumbsUp } from 'lucide-react';
 
@@ -27,18 +28,31 @@ function Thumbs({ row, center = false, showMinutes = false }: { row: any; center
   );
 }
 
+function formatDisplayName(row: any, fallback: string) {
+  const dn = typeof row?.display_name === 'string' ? row.display_name.trim() : '';
+  if (dn) return dn;
+  const un = typeof row?.username === 'string' ? row.username.trim().replace(/^@/, '') : '';
+  if (un) return `@${un}`;
+  return fallback;
+}
+
 // Ranked row (#4 and below, or everyone when there are fewer than 3 people).
-// Mockup 7._leaderboard: no avatar — rank number, name + level tag, value on the right.
-// The current user's row is highlighted (indigo fill, "(You)", solid level tag).
+// Mockup 7._leaderboard: rank number, avatar, name + level tag, value on the right.
 function Row({ row, index, me, valueText, thumbs = false, showMinutes = false, pinned = false }: { row: any; index: number; me: any; valueText: React.ReactNode; thumbs?: boolean; showMinutes?: boolean; pinned?: boolean }) {
   const t = useT();
   const isMe = pinned || (me && row.id === me);
-  const name = row.display_name || row.username || t('common.anonymous');
+  const name = formatDisplayName(row, t('common.anonymous'));
   const rank = index + 1;
 
   return (
     <div className={`lb-row ${isMe ? 'me' : ''}`}>
       <span className="lb-rank-num">{rank}</span>
+      <Avatar
+        name={name}
+        avatarUrl={row.avatar_url || undefined}
+        size={40}
+        isPremium={Boolean(row.is_premium)}
+      />
       <div className="lb-row__info">
         <div className="lb-row__name-line">
           <span className="lb-row__nametext">{isMe ? `${name} (${t('lb.you')})` : name}</span>
@@ -53,16 +67,15 @@ function Row({ row, index, me, valueText, thumbs = false, showMinutes = false, p
   );
 }
 
-// Top-3 podium card (no avatar, as in the mockup). #1 sits in the middle with a
-// gold border and crown (vip tokens); #2 and #3 get a small rank pill.
+// Top-3 podium card with avatar and readable name (design-reference/7._leaderboard).
 function PodiumCard({ row, rank, me, valueText, thumbs = false, showMinutes = false }: { row: any; rank: 1 | 2 | 3; me: any; valueText: React.ReactNode; thumbs?: boolean; showMinutes?: boolean }) {
   const t = useT();
-  const name = row.display_name || row.username || t('common.anonymous');
+  const name = formatDisplayName(row, t('common.anonymous'));
   const isMe = me && row.id === me;
   const first = rank === 1;
   return (
     <div
-      className={`flex flex-col items-center text-center gap-1.5 px-1.5 sm:px-2 py-3.5 sm:py-4 min-w-0 border ${
+      className={`flex flex-col items-center text-center gap-1.5 px-1.5 sm:px-2 py-3 sm:py-4 min-w-0 border ${
         first ? 'rounded-2xl bg-surface-2 border-vip-border' : 'rounded-lg bg-surface border-border'
       } ${isMe ? '!border-primary' : ''}`}
     >
@@ -73,7 +86,21 @@ function PodiumCard({ row, rank, me, valueText, thumbs = false, showMinutes = fa
           #{rank}
         </span>
       )}
-      <span className="text-base font-semibold text-content truncate w-full">{name}</span>
+      <div className={`rounded-full p-0.5 ${first ? 'border-2 border-[var(--vip-text)]' : 'border border-border-strong'}`}>
+        <Avatar
+          name={name}
+          avatarUrl={row.avatar_url || undefined}
+          size={first ? 52 : 42}
+          isPremium={Boolean(row.is_premium)}
+          levelCode={LEVEL_CODE[row.level]}
+        />
+      </div>
+      <span
+        className="text-xs sm:text-sm font-semibold text-content leading-tight line-clamp-2 break-words w-full"
+        title={name}
+      >
+        {name}
+      </span>
       <span className={`text-sm font-semibold tabular-nums ${first ? 'text-vip' : 'text-accent-cyan'}`}>
         {valueText}
       </span>
@@ -233,7 +260,7 @@ export default function Leaderboard() {
           </div>
         ) : !loaded ? (
           <div className="lb-list">
-            {[0, 1, 2, 3, 4].map(i => <SkeletonRow key={i} rank avatar={0} />)}
+            {[0, 1, 2, 3, 4].map(i => <SkeletonRow key={i} rank avatar={40} />)}
           </div>
         ) : activeList.length > 0 ? (
           <>
@@ -267,6 +294,8 @@ export default function Leaderboard() {
                     id: user.id,
                     display_name: user.displayName,
                     username: user.username,
+                    avatar_url: user.avatarUrl,
+                    is_premium: user.isPremium,
                     level: user.level,
                     good_count: meRank.good_count,
                     bad_count: meRank.bad_count,
