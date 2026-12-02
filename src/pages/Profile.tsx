@@ -10,6 +10,7 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
+  History,
   RotateCcw,
   Settings,
   Star,
@@ -75,7 +76,7 @@ export default function Profile() {
   const t = useT();
   const [busyTalkId, setBusyTalkId] = useState<string | null>(null);
 
-  const [viewMode, setViewMode] = useState<'profile' | 'ratings' | 'review'>('profile');
+  const [viewMode, setViewMode] = useState<'profile' | 'ratings' | 'review' | 'talks'>('profile');
   // Ilova haqida sharh: tasdiqlanganlari landing'da ijtimoiy dalil sifatida chiqadi
   // (GET /public/landing). Yozish oynasi bo'lmasa, sharhlar soni hech qachon o'smaydi.
   const [reviewRating, setReviewRating] = useState(0);
@@ -315,7 +316,162 @@ export default function Profile() {
   const totalMinutes = stats.total_minutes || 0;
   const streakCount = stats?.streakCount || user?.streakCount || 0;
   const totalTalks = stats.total_sessions || 0;
-  const recentTalks = (recentSessions || []).filter((s: any) => s.kind !== 'ai' && s.partner_id).slice(0, 3);
+  const recentTalks = (recentSessions || []).filter((s: any) => s.kind !== 'ai' && s.partner_id);
+
+  if (viewMode === 'talks') {
+    return (
+      <div className="flex flex-col flex-1 min-h-0 overflow-hidden bg-bg text-content">
+        <header className="flex items-center gap-3 px-3 pt-[calc(14px+var(--safe-top))] pb-2 shrink-0">
+          <button
+            type="button"
+            className="w-11 h-11 rounded-full bg-surface border border-border text-content flex items-center justify-center shrink-0 active:scale-95 transition-transform"
+            onClick={() => { tapHaptic('light'); setViewMode('profile'); }}
+            aria-label={'Back to profile'}
+          >
+            <ArrowLeft size={20} />
+          </button>
+          <h1 className="flex-1 min-w-0 text-xl sm:text-2xl font-bold text-content tracking-tight truncate">
+            {'Recent talks'}
+          </h1>
+        </header>
+
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 pt-2 pb-[calc(40px+var(--safe-bottom))] flex flex-col gap-2.5">
+          {recentTalks.length === 0 ? (
+            <div className="empty-state mt-4">
+              <div className="empty-state__icon">
+                <History size={22} aria-hidden="true" />
+              </div>
+              <p className="empty-state__title">{'No talks yet'}</p>
+              <p className="empty-state__text">{'Your recent speaking calls will appear here.'}</p>
+            </div>
+          ) : (
+            recentTalks.map((s: any) => {
+              const partnerLevelCode = s.partner_level ? getLevelCode(s.partner_level) : null;
+              const genderLabel =
+                s.partner_gender === 'female'
+                  ? t('gender.female')
+                  : s.partner_gender === 'male'
+                  ? t('gender.male')
+                  : null;
+              const partnerGood = Number(s.partner_good_count || 0);
+              const partnerBad = Number(s.partner_bad_count || 0);
+              const myScore = s.my_rating != null ? Number(s.my_rating) : null;
+              const ratedGood = myScore != null && myScore >= 4;
+              const ratedBad = myScore != null && myScore < 4;
+              const friendStatus = s.friendship_status as string | null | undefined;
+              return (
+                <article key={s.id} className="rounded-xl bg-surface border border-border p-3.5 flex flex-col gap-3">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <Avatar
+                        name={s.partner_name || 'Partner'}
+                        avatarUrl={s.partner_avatar_url || undefined}
+                        size={42}
+                        isPremium={Boolean(s.partner_is_premium)}
+                      />
+                      <div className="flex flex-col gap-1 min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                          <span className="text-sm sm:text-base font-semibold text-content truncate max-w-full">
+                            {s.partner_name || 'Partner'}
+                          </span>
+                          {partnerLevelCode && (
+                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-surface-2 text-accent-cyan text-[11px] font-bold leading-none">
+                              {partnerLevelCode}
+                            </span>
+                          )}
+                          {genderLabel && (
+                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-surface-2 text-content-secondary text-[11px] font-semibold leading-none">
+                              {genderLabel}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 text-xs text-content-secondary tabular-nums flex-wrap">
+                          <span>{sessionDayLabel(s.ended_at || s.started_at)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-accent-cyan font-semibold">{formatDuration(s.duration_seconds)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1 text-success">
+                            <ThumbsUp size={12} aria-hidden="true" />
+                            {partnerGood}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <ThumbsDown size={11} aria-hidden="true" />
+                            {partnerBad}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={busyTalkId === `rate:${s.id}`}
+                        onClick={() => handleRateTalk(s.id, s.partner_id, 5)}
+                        aria-pressed={ratedGood}
+                        aria-label="Rate talk good"
+                        className={`min-h-[36px] px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1 border transition-colors ${
+                          ratedGood
+                            ? 'bg-success-soft border-success/40 text-success'
+                            : 'bg-surface-2 border-border text-content-secondary'
+                        }`}
+                      >
+                        <ThumbsUp size={13} aria-hidden="true" />
+                        <span>{ratedGood ? 'Good' : 'Rate'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyTalkId === `rate:${s.id}`}
+                        onClick={() => handleRateTalk(s.id, s.partner_id, 2)}
+                        aria-pressed={ratedBad}
+                        aria-label="Rate talk bad"
+                        className={`min-h-[36px] px-2.5 rounded-full text-xs font-semibold inline-flex items-center justify-center border transition-colors ${
+                          ratedBad
+                            ? 'bg-danger-soft border-danger-border text-danger-text'
+                            : 'bg-surface-2 border-border text-content-secondary'
+                        }`}
+                      >
+                        <ThumbsDown size={13} aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    {friendStatus === 'accepted' ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          tapHaptic('light');
+                          navigate('friends');
+                        }}
+                        className="min-h-[36px] px-3 rounded-full bg-success-soft text-success text-xs font-semibold inline-flex items-center gap-1 shrink-0"
+                      >
+                        <Check size={13} aria-hidden="true" />
+                        <span>{'Friends'}</span>
+                      </button>
+                    ) : friendStatus === 'pending' ? (
+                      <span className="min-h-[36px] px-3 rounded-full bg-surface-2 border border-border text-content-secondary text-xs font-semibold inline-flex items-center shrink-0">
+                        {'Sent'}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={busyTalkId === `friend:${s.id}`}
+                        onClick={() => handleAddTalkFriend(s.id, s.partner_id)}
+                        className="min-h-[36px] px-3 rounded-full bg-primary-subtle border border-primary/40 text-primary text-xs font-semibold inline-flex items-center gap-1 shrink-0 disabled:opacity-45"
+                      >
+                        <UserPlus size={13} aria-hidden="true" />
+                        <span>{'Add friend'}</span>
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </div>
+      </div>
+    );
+  }
 
   if (viewMode === 'review') {
     return (
@@ -801,133 +957,29 @@ export default function Profile() {
           <span className="tabular-nums">{appRating ? `${appRating.avg.toFixed(1)} ★ · Read & write a review` : 'Read or write a review'}</span>
         </button>
 
-        {/* Recent talks (from the /me payload; AI sessions are gone, skip any leftovers) */}
+        {/* Recent talks entry — opens dedicated list */}
         {recentTalks.length > 0 && (
-          <section className="flex flex-col gap-2 shrink-0">
-            <h2 className="text-base font-semibold text-content">{'Recent talks'}</h2>
-            {recentTalks.map((s: any) => {
-              const partnerLevelCode = s.partner_level ? getLevelCode(s.partner_level) : null;
-              const genderLabel =
-                s.partner_gender === 'female'
-                  ? t('gender.female')
-                  : s.partner_gender === 'male'
-                  ? t('gender.male')
-                  : null;
-              const partnerGood = Number(s.partner_good_count || 0);
-              const partnerBad = Number(s.partner_bad_count || 0);
-              const myScore = s.my_rating != null ? Number(s.my_rating) : null;
-              const ratedGood = myScore != null && myScore >= 4;
-              const ratedBad = myScore != null && myScore < 4;
-              const friendStatus = s.friendship_status as string | null | undefined;
-              return (
-                <article key={s.id} className="rounded-xl bg-surface border border-border p-3.5 flex flex-col gap-3">
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <Avatar
-                        name={s.partner_name || 'Partner'}
-                        avatarUrl={s.partner_avatar_url || undefined}
-                        size={42}
-                        isPremium={Boolean(s.partner_is_premium)}
-                      />
-                      <div className="flex flex-col gap-1 min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                          <span className="text-sm sm:text-base font-semibold text-content truncate max-w-full">
-                            {s.partner_name || 'Partner'}
-                          </span>
-                          {partnerLevelCode && (
-                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-surface-2 text-accent-cyan text-[11px] font-bold leading-none">
-                              {partnerLevelCode}
-                            </span>
-                          )}
-                          {genderLabel && (
-                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-surface-2 text-content-secondary text-[11px] font-semibold leading-none">
-                              {genderLabel}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2 text-xs text-content-secondary tabular-nums flex-wrap">
-                          <span>{sessionDayLabel(s.ended_at || s.started_at)}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="text-accent-cyan font-semibold">{formatDuration(s.duration_seconds)}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1 text-success">
-                            <ThumbsUp size={12} aria-hidden="true" />
-                            {partnerGood}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <ThumbsDown size={11} aria-hidden="true" />
-                            {partnerBad}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        disabled={busyTalkId === `rate:${s.id}`}
-                        onClick={() => handleRateTalk(s.id, s.partner_id, 5)}
-                        aria-pressed={ratedGood}
-                        aria-label="Rate talk good"
-                        className={`min-h-[36px] px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1 border transition-colors ${
-                          ratedGood
-                            ? 'bg-success-soft border-success/40 text-success'
-                            : 'bg-surface-2 border-border text-content-secondary'
-                        }`}
-                      >
-                        <ThumbsUp size={13} aria-hidden="true" />
-                        <span>{ratedGood ? 'Good' : 'Rate'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyTalkId === `rate:${s.id}`}
-                        onClick={() => handleRateTalk(s.id, s.partner_id, 2)}
-                        aria-pressed={ratedBad}
-                        aria-label="Rate talk bad"
-                        className={`min-h-[36px] px-2.5 rounded-full text-xs font-semibold inline-flex items-center justify-center border transition-colors ${
-                          ratedBad
-                            ? 'bg-danger-soft border-danger-border text-danger-text'
-                            : 'bg-surface-2 border-border text-content-secondary'
-                        }`}
-                      >
-                        <ThumbsDown size={13} aria-hidden="true" />
-                      </button>
-                    </div>
-
-                    {friendStatus === 'accepted' ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          tapHaptic('light');
-                          navigate('friends');
-                        }}
-                        className="min-h-[36px] px-3 rounded-full bg-success-soft text-success text-xs font-semibold inline-flex items-center gap-1 shrink-0"
-                      >
-                        <Check size={13} aria-hidden="true" />
-                        <span>{'Friends'}</span>
-                      </button>
-                    ) : friendStatus === 'pending' ? (
-                      <span className="min-h-[36px] px-3 rounded-full bg-surface-2 border border-border text-content-secondary text-xs font-semibold inline-flex items-center shrink-0">
-                        {'Sent'}
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={busyTalkId === `friend:${s.id}`}
-                        onClick={() => handleAddTalkFriend(s.id, s.partner_id)}
-                        className="min-h-[36px] px-3 rounded-full bg-primary-subtle border border-primary/40 text-primary text-xs font-semibold inline-flex items-center gap-1 shrink-0 disabled:opacity-45"
-                      >
-                        <UserPlus size={13} aria-hidden="true" />
-                        <span>{'Add friend'}</span>
-                      </button>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </section>
+          <button
+            type="button"
+            onClick={() => {
+              tapHaptic('light');
+              setViewMode('talks');
+            }}
+            className="rounded-2xl bg-surface border border-border px-3.5 py-3.5 flex items-center justify-between gap-3 text-left active:bg-surface-2 transition-colors shrink-0"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-10 h-10 rounded-lg bg-primary-subtle text-primary inline-flex items-center justify-center shrink-0">
+                <History size={20} aria-hidden="true" />
+              </span>
+              <div className="flex flex-col min-w-0">
+                <span className="text-base font-semibold text-content">{'Recent talks'}</span>
+                <span className="text-sm text-content-secondary tabular-nums">
+                  {`${recentTalks.length} ${recentTalks.length === 1 ? 'call' : 'calls'}`}
+                </span>
+              </div>
+            </div>
+            <Chevron />
+          </button>
         )}
 
         <div className="profile__footer" />
