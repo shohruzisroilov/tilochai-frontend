@@ -15,6 +15,7 @@ import { ensureMicPermission } from '../hooks/useMatch';
 import {
   Lock,
   Phone,
+  Users,
 } from 'lucide-react';
 
 import HomeHeader from '../components/HomeHeader';
@@ -393,35 +394,34 @@ export default function Home() {
               </button>
             </div>
           ) : shownPartners.length === 0 ? (
-            <div className="rounded-2xl bg-surface border border-border p-4 flex flex-col gap-3.5">
-              <div className="flex flex-col gap-1">
-                <h3 className="text-base font-semibold text-content">
-                  {lobbyFilter === 'mine'
-                    ? `No partners at ${getLevelCode(myLevel)} right now`
-                    : lobbyFilter === 'top'
-                    ? 'No top-rated partners online right now'
-                    : 'No partners online right now'}
-                </h3>
-                <p className="text-sm text-content-secondary leading-relaxed">
-                  {lobbyFilter === 'mine' || lobbyFilter === 'top'
-                    ? 'Tap "Find a partner" or switch to All levels. Here is how easy it is:'
-                    : 'Tap "Find a partner" to start! Here is how your first talk works:'}
-                </p>
+            <div className="empty-state">
+              <div className="empty-state__icon">
+                <Users size={20} aria-hidden="true" />
               </div>
-              <ol className="flex flex-col gap-3">
-                {[
-                  'Tap "Find a partner" — we match you in seconds.',
-                  'Not sure what to say? Easy beginner questions sit right on screen.',
-                  'Mistakes are OK! Rate your talk and add great partners as friends.',
-                ].map((stepText, idx) => (
-                  <li key={idx} className="flex items-center gap-3">
-                    <span className="w-8 h-8 rounded-full bg-brand text-on-brand flex items-center justify-center text-sm font-semibold shrink-0 tabular-nums">
-                      {idx + 1}
-                    </span>
-                    <span className="text-sm text-content leading-snug">{stepText}</span>
-                  </li>
-                ))}
-              </ol>
+              <p className="empty-state__title">
+                {lobbyFilter === 'mine'
+                  ? `No ${getLevelCode(myLevel)} partners online`
+                  : lobbyFilter === 'top'
+                  ? 'No top-rated partners online'
+                  : 'No partners online right now'}
+              </p>
+              <p className="empty-state__text">
+                {lobbyFilter === 'mine' || lobbyFilter === 'top'
+                  ? 'Try All levels or tap "Find a partner" above.'
+                  : 'Tap "Find a partner" above to match in seconds.'}
+              </p>
+              {lobbyFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    selectionHaptic();
+                    setLobbyFilter('all');
+                  }}
+                  className="btn-secondary !w-auto min-h-[40px] px-4 mt-1 text-sm"
+                >
+                  {'Show all levels'}
+                </button>
+              )}
             </div>
           ) : (
             <ul className="flex flex-col gap-2">
