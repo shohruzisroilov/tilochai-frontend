@@ -1031,6 +1031,7 @@ textarea:focus-visible {
 html.keyboard-open .bottom-nav {
   display: none;
 }
+html.keyboard-open .toast-wrap,
 html.keyboard-open .toast-bar {
   bottom: 16px;
 }

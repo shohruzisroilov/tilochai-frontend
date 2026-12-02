@@ -33,23 +33,34 @@ export default function Toast() {
 
   return (
     <>
-      <div
-        className="toast-bar fade-up"
-        style={{ borderColor: tone.borderColor }}
-        onClick={() => setAppError(null)}
-        role="alert"
-        aria-live="assertive"
-      >
-        <ToneIcon size={18} className="shrink-0" style={{ color: tone.color }} aria-hidden="true" />
-        <span className="toast-bar__text">{appError}</span>
+      <div className="toast-wrap">
+        <div
+          className="toast-bar fade-up"
+          style={{ borderColor: tone.borderColor }}
+          onClick={() => setAppError(null)}
+          role="alert"
+          aria-live="assertive"
+        >
+          <ToneIcon size={18} className="shrink-0" style={{ color: tone.color }} aria-hidden="true" />
+          <span className="toast-bar__text">{appError}</span>
+        </div>
       </div>
       <style>{`
-        /* Toast: suzuvchi qatlam — yuza, chegara va soya boshqa suzuvchi qatlamlar bilan bir xil. */
-        .toast-bar {
+        /* Toast: suzuvchi qatlam — tashqi flex konteyner markazlaydi, shunda fade-up transform
+           markazlashni buzmaydi. */
+        .toast-wrap {
           position: fixed;
           bottom: calc(var(--safe-bottom) + 88px);
-          left: 50%; transform: translateX(-50%);
+          left: 0;
+          right: 0;
           z-index: 9999;
+          display: flex;
+          justify-content: center;
+          padding: 0 var(--space-4);
+          pointer-events: none;
+        }
+        .toast-bar {
+          pointer-events: auto;
           display: inline-flex; align-items: center; gap: var(--space-2);
           min-height: 44px;
           padding: 10px var(--space-4);
@@ -59,7 +70,7 @@ export default function Toast() {
           box-shadow: var(--shadow-lg);
           white-space: normal;
           cursor: pointer;
-          max-width: calc(100vw - 32px);
+          max-width: min(560px, 100%);
         }
         .toast-bar__text {
           color: var(--text-primary);
