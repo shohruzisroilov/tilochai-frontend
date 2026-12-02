@@ -22,6 +22,7 @@ import {
   Clock,
   Volume2,
   Flag,
+  Flame,
   ThumbsUp,
   ThumbsDown,
 } from 'lucide-react';
@@ -656,7 +657,7 @@ export default function Chat() {
                 </p>
               </div>
 
-              {/* Compact stats strip: 👍 · 👎 · minutes · talks */}
+              {/* Compact stats strip: 👍 · 👎 · minutes · streak (design-reference/4._voice_call) */}
               <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-surface border border-border text-sm font-semibold tabular-nums">
                 <span className="inline-flex items-center gap-1 text-success">
                   <ThumbsUp size={14} aria-hidden="true" />
@@ -668,11 +669,12 @@ export default function Chat() {
                 </span>
                 <span className="text-content-tertiary" aria-hidden="true">·</span>
                 <span className="text-accent-cyan">
-                  {Math.round(Number((session as any)?.partnerStats?.hours || 0) * 60)}{'m'}
+                  {Number((session as any)?.partnerStats?.minutes ?? Math.round(Number((session as any)?.partnerStats?.hours || 0) * 60))}{'m'}
                 </span>
                 <span className="text-content-tertiary" aria-hidden="true">·</span>
-                <span className="text-content">
-                  {(session as any)?.partnerStats?.talks || 0} {Number((session as any)?.partnerStats?.talks) === 1 ? "talk" : "talks"}
+                <span className="inline-flex items-center gap-1 text-vip">
+                  <Flame size={14} aria-hidden="true" />
+                  {(session as any)?.partnerStats?.streak || 0}{'d'}
                 </span>
               </div>
             </div>

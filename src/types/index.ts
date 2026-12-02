@@ -102,6 +102,8 @@ export interface LobbyPartner {
   avatarUrl?: string | null;
   level: number;
   gender?: string | null;
+  /** Short self-description, shown on the partner preview sheet. */
+  bio?: string | null;
   isPremium: boolean;
   talksCount: number;
   /** Sheriklar bergan 👍 (score >= 4) va 👎 (score < 4) baholar soni. */

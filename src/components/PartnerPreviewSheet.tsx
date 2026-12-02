@@ -14,7 +14,7 @@ interface PartnerPreviewSheetProps {
 /**
  * A short look at someone before calling them (design-reference/2._home_lobby).
  *
- * Name with level, ratings and talk count, then Cancel / Start call. Only fields the
+ * Name with level, ratings and talk count, their bio, then Cancel / Start call. Only fields the
  * lobby already returns are shown, so opening it makes no request.
  */
 export default function PartnerPreviewSheet({ partner: p, ready, connecting, onClose, onCall }: PartnerPreviewSheetProps) {
@@ -47,6 +47,8 @@ export default function PartnerPreviewSheet({ partner: p, ready, connecting, onC
           <X size={20} />
         </button>
       </div>
+
+      {p.bio && <p className="text-sm text-content-secondary leading-relaxed">{p.bio}</p>}
 
       <div className="grid grid-cols-2 gap-3">
         <button
