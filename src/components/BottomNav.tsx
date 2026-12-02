@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import useAppStore from '../store/useAppStore';
 import { selectionHaptic } from '../utils/haptics';
-import { playTapSound } from '../utils/audio';
 import { getFriends } from '../api/endpoints';
 import { Home, Users, BarChart2, User } from 'lucide-react';
 
@@ -68,7 +67,6 @@ export default function BottomNav({ active }: BottomNavProps) {
               onClick={() => {
                 if (!isActive) {
                   selectionHaptic();
-                  playTapSound();
                   navigate(tab.key);
                 }
               }}

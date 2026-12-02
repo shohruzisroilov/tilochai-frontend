@@ -5,7 +5,7 @@ import { saveQuestion, deleteSavedQuestion } from '../api/endpoints';
 import { PART1, PART3, topicsForPart, findTopic } from '../constants/speakingTopics';
 import { useT } from '../i18n';
 import { selectionHaptic, tapHaptic, notifyHaptic } from '../utils/haptics';
-import { playNewQuestionSound, playStarSound, playTimerDoneSound, playTapSound } from '../utils/audio';
+import { playTimerDoneSound } from '../utils/audio';
 import {
   ArrowLeft,
   Bell,
@@ -203,7 +203,6 @@ export default function SpeakingQuestions({
 
   const openPart = (part: number) => {
     selectionHaptic();
-    playTapSound();
     setBrowsePart(part);
     setQuery('');
     const list = topicsForPart(part);
@@ -219,7 +218,6 @@ export default function SpeakingQuestions({
   const toggleSave = (item: SavedQuestion) => {
     const alreadySaved = isSaved(item.part, item.topicId || '', item.index ?? 0);
     selectionHaptic();
-    playStarSound(3);
     toggleSavedQuestion(item);
     if (useAppStore.getState().token && item.topicId) {
       if (alreadySaved) {
@@ -244,7 +242,6 @@ export default function SpeakingQuestions({
   const pickNewQuestion = (e: React.MouseEvent) => {
     e.stopPropagation();
     tapHaptic('light');
-    playNewQuestionSound();
     const pool = Math.random() > 0.4 ? PART1 : PART3;
     const randTopic = pool[Math.floor(Math.random() * pool.length)];
     const qList = randTopic.questions || [];

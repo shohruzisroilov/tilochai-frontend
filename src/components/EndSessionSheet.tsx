@@ -1,6 +1,6 @@
 import Modal from './Modal';
 import { useT } from '../i18n';
-import { playTapSound } from '../utils/audio';
+import { tapHaptic } from '../utils/haptics';
 
 interface EndSessionSheetProps {
   onConfirm: () => void;
@@ -30,7 +30,7 @@ export default function EndSessionSheet({ onConfirm, onCancel, isEnding }: EndSe
         type="button"
         className="btn-secondary"
         onClick={() => {
-          playTapSound();
+          tapHaptic('light');
           onCancel();
         }}
         disabled={isEnding}

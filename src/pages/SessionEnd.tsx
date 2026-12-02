@@ -4,7 +4,6 @@ import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
-import { playStarSound } from '../utils/audio';
 import ReportSheet from '../components/ReportSheet';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import { getDailyQuota } from '../lib/utils';
@@ -21,7 +20,7 @@ function ThumbsVote({ value, onChange, disabled = false }: { value: number; onCh
         role="radio"
         aria-checked={isUp}
         disabled={disabled}
-        onClick={() => { selectionHaptic(); playStarSound(5); onChange(5); }}
+        onClick={() => { selectionHaptic(); onChange(5); }}
         className={`min-h-[52px] rounded-lg border font-semibold text-base inline-flex items-center justify-center gap-2 transition-colors active:scale-95 ${
           isUp
             ? 'bg-success-soft border-success text-success'
@@ -36,7 +35,7 @@ function ThumbsVote({ value, onChange, disabled = false }: { value: number; onCh
         role="radio"
         aria-checked={isDown}
         disabled={disabled}
-        onClick={() => { selectionHaptic(); playStarSound(2); onChange(1); }}
+        onClick={() => { selectionHaptic(); onChange(1); }}
         className={`min-h-[52px] rounded-lg border font-semibold text-base inline-flex items-center justify-center gap-2 transition-colors active:scale-95 ${
           isDown
             ? 'bg-danger-soft border-danger text-danger-text'

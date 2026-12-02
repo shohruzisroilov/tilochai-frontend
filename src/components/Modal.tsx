@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { playModalOpenSound, playModalCloseSound } from '../utils/audio';
+import { tapHaptic } from '../utils/haptics';
 import { cn } from '../lib/utils';
 
 /**
@@ -65,9 +65,7 @@ export default function Modal({
 
   useEffect(() => {
     if (isOpen && !wasOpenRef.current) {
-      playModalOpenSound();
-    } else if (!isOpen && wasOpenRef.current) {
-      playModalCloseSound();
+      tapHaptic('light');
     }
     wasOpenRef.current = isOpen;
   }, [isOpen]);
