@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, ShieldCheck, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Lock, ShieldCheck, Users } from 'lucide-react';
 import { updateMe, trackEvent } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -94,8 +94,10 @@ export default function Onboarding() {
   }
 
   // "Who to match with": 'same' = faqat o'z jinsi (backend start_matching'da partnerPref = gender).
+  // "Same gender" filtri faqat Premium uchun (egasi qarori; backend ham tekshiradi).
+  const isPremium = Boolean(user?.isPremium);
   const [matchPref, setMatchPref] = useState<'any' | 'same'>(
-    partnerPref && partnerPref !== 'any' ? 'same' : 'any'
+    isPremium && partnerPref && partnerPref !== 'any' ? 'same' : 'any'
   );
 
   function pickGender(g: Gender) {
@@ -115,7 +117,7 @@ export default function Onboarding() {
     try {
       const result = await updateMe(gender ? { level, gender } : { level });
       setUser(result.user);
-      setPartnerPref(matchPref === 'same' && gender ? gender : 'any');
+      setPartnerPref(isPremium && matchPref === 'same' && gender ? gender : 'any');
       trackEvent('onboarding_complete', { level });
       navigate('home');
     } catch (e: any) {
@@ -240,7 +242,8 @@ export default function Onboarding() {
                 { v: 'same' as const, Icon: ShieldCheck, title: 'Same gender only', sub: 'Match only with the same gender' },
               ]).map(({ v, Icon, title, sub }) => {
                 const active = matchPref === v;
-                const disabled = v === 'same' && !gender;
+                const locked = v === 'same' && !isPremium;
+                const disabled = v === 'same' && (!gender || locked);
                 return (
                   <button
                     key={v}
@@ -263,7 +266,15 @@ export default function Onboarding() {
                       <Icon size={20} aria-hidden="true" />
                     </span>
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-                      <span className="text-base font-semibold text-content">{title}</span>
+                      <span className="flex items-center gap-2 text-base font-semibold text-content">
+                        {title}
+                        {locked && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-vip-soft border border-vip-border text-vip text-xs font-semibold">
+                            <Lock size={12} aria-hidden="true" />
+                            {'VIP'}
+                          </span>
+                        )}
+                      </span>
                       <span className="text-sm text-content-secondary">{sub}</span>
                     </div>
                     <span
