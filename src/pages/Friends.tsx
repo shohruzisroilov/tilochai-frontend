@@ -445,7 +445,7 @@ export default function Friends() {
   // ── FRIENDS PAGE — mockup 6._friends_chat: title + online count, search,
   //    "Friend requests (N)", "Your speaking partners". ──
   return (
-    <div className="flex flex-col h-full bg-bg">
+    <div className="flex flex-col flex-1 min-h-0 overflow-hidden bg-bg">
       <header className="px-3 sm:px-4 pt-[calc(16px+var(--safe-top))] pb-2.5 bg-bg shrink-0">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-2xl font-bold text-content leading-tight tracking-tight">{'Friends'}</h1>
@@ -457,7 +457,7 @@ export default function Friends() {
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-3 pt-1 pb-[calc(96px+var(--safe-bottom))] flex flex-col gap-5">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 pt-1 pb-[calc(96px+var(--safe-bottom))] flex flex-col gap-5">
         <div className="relative">
           <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-content-secondary pointer-events-none" aria-hidden="true" />
           <input

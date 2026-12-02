@@ -266,7 +266,8 @@ export default function Premium() {
 
       <style>{`
         .prem-page {
-          display: flex; flex-direction: column; height: 100%;
+          display: flex; flex-direction: column;
+          flex: 1 1 0%; min-height: 0; width: 100%; overflow: hidden;
           background: var(--bg); color: var(--text-primary);
         }
         /* Yuqori panel — mockup 10._premium_paywall: dumaloq orqaga tugmasi + katta sarlavha, chegarasiz. */
@@ -289,7 +290,9 @@ export default function Premium() {
           letter-spacing: -0.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
         .prem-scroll {
-          flex: 1; overflow-y: auto;
+          flex: 1 1 0%; min-height: 0; overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+          overscroll-behavior-y: contain;
           padding: var(--space-2) var(--space-3) calc(var(--space-6) + var(--safe-bottom));
           display: flex; flex-direction: column; gap: var(--space-3-5, 14px);
           max-width: 680px; margin: 0 auto; width: 100%;

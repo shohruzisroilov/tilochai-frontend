@@ -330,9 +330,10 @@ body {
   background: var(--bg);
 }
 
-/* Ekranlar (h-full / flex:1) aloqa banneri chiqqanda qolgan joyga sig'ishi uchun:
-   flex elementining standart min-height:auto si ularni kichrayishga qo'ymaydi. */
-#root > *:not(.public-landing) {
+/* Ekranlar (flex: 1) aloqa banneri chiqqanda qolgan joyga sig'ishi va ichki scroll
+   ishlashi uchun min-height: 0 majburiy (aks holda min-height: auto konteynerni cho'zib yuboradi). */
+#root > *:not(.public-landing):not(.toast-bar):not([role="alert"]):not(.conn-banner) {
+  flex: 1 1 0%;
   min-height: 0;
 }
 #root > .public-landing {
@@ -405,10 +406,11 @@ h3 {
 }
 
 .screen {
-  flex: 1;
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  height: 100%;
   overflow: hidden;
   background: var(--bg);
 }
@@ -763,8 +765,9 @@ h3 {
 
 /* ─── Tab Shell ──────────────────────────────────────────────────────────── */
 .tab-shell {
-  flex: 1;
-  height: 100%;
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;

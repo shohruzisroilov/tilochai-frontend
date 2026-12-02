@@ -196,7 +196,7 @@ export default function Settings() {
 
 
   return (
-    <div className="flex flex-col h-full bg-bg text-content">
+    <div className="flex flex-col flex-1 min-h-0 overflow-hidden bg-bg text-content">
       {/* Topbar */}
       {/* Header — mockup 9._settings: round back button + large left-aligned title */}
       <header className="flex items-center gap-3 px-3 pt-[calc(14px+var(--safe-top))] pb-2 shrink-0">
@@ -206,7 +206,7 @@ export default function Settings() {
         <h1 className="text-2xl font-bold text-content tracking-tight truncate">{t(TITLES[section])}</h1>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-4 pb-[calc(40px+var(--safe-bottom))]">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain p-3 space-y-4 pb-[calc(40px+var(--safe-bottom))]">
         {saveError && (
           <div className="p-3 rounded-xl bg-danger-soft border border-danger-border text-xs text-danger-text font-medium text-center">
             {saveError}

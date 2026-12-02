@@ -25,6 +25,7 @@ const FOCUSABLE = [
 
 /** Tracks nesting so the body scroll lock is only released by the last modal to close. */
 let openModalCount = 0;
+let initialBodyOverflow = '';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -129,13 +130,15 @@ export default function Modal({
     const firstField = panel?.querySelector<HTMLElement>(FOCUSABLE);
     (firstField ?? panel)?.focus({ preventScroll: true });
 
+    if (openModalCount === 0) {
+      initialBodyOverflow = document.body.style.overflow;
+    }
     openModalCount += 1;
-    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     return () => {
       openModalCount = Math.max(0, openModalCount - 1);
-      if (openModalCount === 0) document.body.style.overflow = previousOverflow;
+      if (openModalCount === 0) document.body.style.overflow = initialBodyOverflow;
       restoreFocusRef.current?.focus?.({ preventScroll: true });
     };
   }, [isOpen]);

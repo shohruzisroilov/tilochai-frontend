@@ -506,14 +506,19 @@ export default function Home() {
         .lobby-page {
           display: flex;
           flex-direction: column;
-          height: 100%;
+          flex: 1 1 0%;
+          min-height: 0;
+          width: 100%;
           overflow: hidden;
           background: var(--bg);
           position: relative;
         }
         .lobby-scroll {
-          flex: 1;
+          flex: 1 1 0%;
+          min-height: 0;
           overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+          overscroll-behavior-y: contain;
           padding: var(--space-3) var(--space-3) calc(96px + var(--safe-bottom));
           display: flex;
           flex-direction: column;

@@ -350,8 +350,9 @@ export default function SessionEnd() {
         .end-screen {
           display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
           padding: calc(var(--space-5) + var(--safe-top)) var(--space-3) calc(var(--space-5) + var(--safe-bottom));
-          flex: 1; background: var(--bg);
-          overflow-y: auto; overflow-x: hidden; width: 100%; position: relative;
+          flex: 1 1 0%; min-height: 0; background: var(--bg);
+          overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+          width: 100%; position: relative;
         }
         .end-body {
           width: 100%; max-width: 560px;

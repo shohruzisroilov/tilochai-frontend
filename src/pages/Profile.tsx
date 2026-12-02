@@ -261,7 +261,7 @@ export default function Profile() {
 
   if (viewMode === 'review') {
     return (
-      <div className="flex flex-col h-full bg-bg text-content">
+      <div className="flex flex-col flex-1 min-h-0 overflow-hidden bg-bg text-content">
         {/* Header — mockup 14._app_reviews: round back button + large left-aligned title */}
         <header className="flex items-center gap-3 px-3 pt-[calc(14px+var(--safe-top))] pb-2 shrink-0">
           <button
@@ -381,7 +381,7 @@ export default function Profile() {
 
   if (viewMode === 'ratings') {
     return (
-      <div className="flex flex-col h-full bg-bg text-content">
+      <div className="flex flex-col flex-1 min-h-0 overflow-hidden bg-bg text-content">
         {/* Top bar with back button */}
         <div className="app-bar">
           <button
@@ -400,7 +400,7 @@ export default function Profile() {
         </div>
 
         {/* Scrollable list */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-2.5 pb-[calc(110px+var(--safe-bottom))]">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain p-3 space-y-2.5 pb-[calc(110px+var(--safe-bottom))]">
           {loadingRatings ? (
             <div className="text-center py-16 text-content-secondary text-sm">
               {'Loading ratings…'}
@@ -702,13 +702,14 @@ export default function Profile() {
       <style>{`
         .profile {
           display: flex; flex-direction: column;
-          height: 100%; background: var(--bg);
+          flex: 1 1 0%; min-height: 0; width: 100%; overflow: hidden; background: var(--bg);
         }
         .profile__scroll {
-          flex: 1;
+          flex: 1 1 0%;
           min-height: 0;
           overflow-y: auto;
           -webkit-overflow-scrolling: touch;
+          overscroll-behavior-y: contain;
           padding: calc(var(--space-3) + var(--safe-top)) var(--space-3) calc(115px + var(--safe-bottom));
           display: flex; flex-direction: column; gap: var(--space-3);
         }

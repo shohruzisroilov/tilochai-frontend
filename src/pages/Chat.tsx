@@ -802,7 +802,7 @@ export default function Chat() {
 
       {/* ── Middle: partner header + random question + IELTS part cards ── */}
       {(!camOn || !hasVideoTrack) && (
-        <div className="flex-1 overflow-y-auto px-3 pb-[calc(116px+var(--safe-bottom))] z-10">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 pb-[calc(116px+var(--safe-bottom))] z-10">
           {!partnerConnected && (
             <div className="call-waiting-note mb-3">
               <span className="call-waiting-spinner" />
@@ -927,7 +927,7 @@ export default function Chat() {
       <style>{`
         .call-screen {
           position: relative;
-          width: 100%; height: 100%;
+          flex: 1 1 0%; min-height: 0; width: 100%;
           background: var(--bg);
           color: var(--text-primary);
           overflow: hidden;

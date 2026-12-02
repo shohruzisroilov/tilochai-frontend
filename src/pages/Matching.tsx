@@ -681,12 +681,15 @@ const Styles = React.memo(function Styles() {
   return (
     <style>{`
       .mt-page {
-        flex: 1;
-        height: 100%;
+        flex: 1 1 0%;
+        min-height: 0;
+        width: 100%;
         display: flex;
         flex-direction: column;
         background: var(--bg);
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
       }
       .mt-header {
         display: flex;

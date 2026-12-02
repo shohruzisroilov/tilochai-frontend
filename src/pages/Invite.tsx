@@ -112,7 +112,7 @@ export default function Invite() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-bg text-content overflow-hidden">
+    <div className="flex flex-col flex-1 min-h-0 bg-bg text-content overflow-hidden">
       {/* Header — mockup 11._invite: round back button + large left-aligned title */}
       <header className="flex items-center gap-3 px-3 pt-[calc(14px+var(--safe-top))] pb-2 shrink-0">
         <Button
@@ -127,7 +127,7 @@ export default function Invite() {
         <h1 className="text-2xl font-bold tracking-tight text-content truncate">{'Invite friends'}</h1>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-3 pt-2.5 pb-4 flex flex-col gap-4">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 pt-2.5 pb-4 flex flex-col gap-4">
         {/* Referral hero card */}
         <section className="rounded-2xl bg-surface border border-border p-4 flex flex-col items-center text-center gap-2.5">
           <div className="w-12 h-12 rounded-full bg-primary-subtle text-primary flex items-center justify-center">

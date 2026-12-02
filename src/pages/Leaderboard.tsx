@@ -291,7 +291,8 @@ export default function Leaderboard() {
       <style>{`
         .lb {
           display: flex; flex-direction: column;
-          height: 100%; overflow: hidden; background: var(--bg);
+          flex: 1 1 0%; min-height: 0; width: 100%;
+          overflow: hidden; background: var(--bg);
         }
         .lb-head {
           display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3);
@@ -341,7 +342,9 @@ export default function Leaderboard() {
         }
 
         .lb-scroll {
-          flex: 1; overflow-y: auto;
+          flex: 1 1 0%; min-height: 0; overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+          overscroll-behavior-y: contain;
           padding: 0 var(--space-3) calc(120px + var(--safe-bottom));
           display: flex; flex-direction: column; gap: var(--space-3);
         }

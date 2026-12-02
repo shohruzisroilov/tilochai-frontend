@@ -15,6 +15,8 @@ export function useTelegramViewport() {
 
     try {
       tg?.expand?.();
+      // Telegram iOS/Android Mini App'larda pastga/yuqoriga scroll qilganda oynani yopib yubormasligi uchun
+      tg?.disableVerticalSwipes?.();
     } catch {}
 
     let lastWidth = window.innerWidth;
