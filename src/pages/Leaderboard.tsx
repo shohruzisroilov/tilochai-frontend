@@ -4,12 +4,12 @@ import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { selectionHaptic } from '../utils/haptics';
 import { LEVEL_CODES as LEVEL_CODE } from '../lib/utils';
-import Avatar from '../components/Avatar';
 import SkeletonRow from '../components/SkeletonRow';
-import { Trophy, Crown } from 'lucide-react';
+import { Crown } from 'lucide-react';
 
 // Ranked row (#4 and below, or everyone when there are fewer than 3 people).
-// Mockup 7._leaderboard: plain rank number on the left, name + level tag, value right.
+// Mockup 7._leaderboard: no avatar — rank number, name + level tag, value on the right.
+// The current user's row is highlighted (indigo fill, "(You)", solid level tag).
 function Row({ row, index, me, valueText }: { row: any; index: number; me: any; valueText: React.ReactNode }) {
   const t = useT();
   const isMe = me && row.id === me;
@@ -19,14 +19,12 @@ function Row({ row, index, me, valueText }: { row: any; index: number; me: any; 
   return (
     <div className={`lb-row ${isMe ? 'me' : ''}`}>
       <span className="lb-rank-num">{rank}</span>
-      <Avatar name={name} avatarUrl={row.avatar_url} size={40} isPremium={Boolean(row.is_premium)} />
       <div className="lb-row__info">
         <div className="lb-row__name-line">
-          <span className="lb-row__nametext">{name}</span>
+          <span className="lb-row__nametext">{isMe ? `${name} (${t('lb.you')})` : name}</span>
           {LEVEL_CODE[row.level] && (
             <span className="lb-row__level">{LEVEL_CODE[row.level]}</span>
           )}
-          {isMe && <span className="lb-you">{t('lb.you')}</span>}
         </div>
       </div>
       <span className="lb-row__value">{valueText}</span>
@@ -34,8 +32,8 @@ function Row({ row, index, me, valueText }: { row: any; index: number; me: any; 
   );
 }
 
-// Top-3 podium card. #1 sits in the middle, a little taller, with a gold border
-// and crown (vip tokens); #2 and #3 get a small rank pill.
+// Top-3 podium card (no avatar, as in the mockup). #1 sits in the middle with a
+// gold border and crown (vip tokens); #2 and #3 get a small rank pill.
 function PodiumCard({ row, rank, me, valueText }: { row: any; rank: 1 | 2 | 3; me: any; valueText: React.ReactNode }) {
   const t = useT();
   const name = row.display_name || row.username || t('common.anonymous');
@@ -54,20 +52,20 @@ function PodiumCard({ row, rank, me, valueText }: { row: any; rank: 1 | 2 | 3; m
           #{rank}
         </span>
       )}
-      <Avatar name={name} avatarUrl={row.avatar_url} size={first ? 52 : 44} isPremium={Boolean(row.is_premium)} />
-      <span className="text-sm font-semibold text-content truncate w-full">{name}</span>
-      <span className={`text-xs font-semibold tabular-nums ${first ? 'text-vip' : 'text-accent-cyan'}`}>
+      <span className="text-base font-semibold text-content truncate w-full">{name}</span>
+      <span className={`text-sm font-semibold tabular-nums ${first ? 'text-vip' : 'text-accent-cyan'}`}>
         {valueText}
       </span>
     </div>
   );
 }
 
+// Mockup timeframes: Daily / Weekly / All-time (backend scopes today / weekly / all).
 const SCOPES = [
-  { key: 'today',   label: 'lb.scopeToday' },
-  { key: 'weekly',  label: 'lb.scopeWeekly' },
-  { key: 'monthly', label: 'lb.scopeMonthly' },
-];
+  { key: 'today',  label: 'Daily' },
+  { key: 'weekly', label: 'Weekly' },
+  { key: 'all',    label: 'All-time' },
+] as const;
 
 const LEADERBOARD_STALE_MS = 60_000;
 const scopeFetchedAt: Record<string, number> = {};
@@ -78,7 +76,7 @@ export default function Leaderboard() {
   const setLeaderboardScope = useAppStore((s) => s.setLeaderboardScope);
   const t = useT();
   const [tab, setTab] = useState<'active' | 'rated'>('active');
-  const [scope, setScope] = useState<'today' | 'weekly' | 'monthly'>('today');
+  const [scope, setScope] = useState<'today' | 'weekly' | 'all'>('weekly');
 
   const leaderboard = leaderboardCache[scope] || null;
   const loaded = leaderboard != null;
@@ -129,9 +127,9 @@ export default function Leaderboard() {
 
   return (
     <div className="lb">
-      {/* Header — mockup 7._leaderboard: big title, "your rank" on the right */}
+      {/* Header — mockup 7._leaderboard: big title, "Your rank" on the right */}
       <div className="lb-head">
-        <h1 className="lb-title">{t('lb.title')}</h1>
+        <h1 className="lb-title">{'Leaderboard'}</h1>
         {myIndex >= 0 && (
           <span className="text-sm font-semibold text-vip tabular-nums">
             {"Your rank"}: #{myIndex + 1}
@@ -139,11 +137,11 @@ export default function Leaderboard() {
         )}
       </div>
 
-      {/* Category tabs — pill segmented control */}
-      <div className="lb-cat" role="tablist">
+      {/* Ranking criteria — pill segmented control */}
+      <div className="lb-cat" role="tablist" aria-label={'Ranking criteria'}>
         {([
-          ['active', 'lb.mostActive'],
-          ['rated', 'lb.topRated'],
+          ['active', 'Spoken time'],
+          ['rated', 'Top rated'],
         ] as const).map(([key, label]) => (
           <button
             key={key}
@@ -153,13 +151,13 @@ export default function Leaderboard() {
             className={`lb-cat-btn ${tab === key ? 'on' : ''}`}
             onClick={() => { if (tab !== key) { selectionHaptic(); setTab(key); } }}
           >
-            {t(label)}
+            {label}
           </button>
         ))}
       </div>
 
-      {/* Scope filter (time period) */}
-      <div className="lb-scope" role="tablist">
+      {/* Timeframe */}
+      <div className="lb-scope" role="tablist" aria-label={'Timeframe'}>
         {SCOPES.map((s) => (
           <button
             key={s.key}
@@ -167,9 +165,9 @@ export default function Leaderboard() {
             role="tab"
             aria-selected={scope === s.key}
             className={`lb-scope-btn ${scope === s.key ? 'on' : ''}`}
-            onClick={() => { if (scope !== s.key) { selectionHaptic(); setScope(s.key as any); } }}
+            onClick={() => { if (scope !== s.key) { selectionHaptic(); setScope(s.key); } }}
           >
-            {t(s.label)}
+            {s.label}
           </button>
         ))}
       </div>
@@ -177,7 +175,7 @@ export default function Leaderboard() {
       <div className="lb-scroll">
         {!loaded ? (
           <div className="lb-list">
-            {[0, 1, 2, 3, 4].map(i => <SkeletonRow key={i} rank avatar={40} />)}
+            {[0, 1, 2, 3, 4].map(i => <SkeletonRow key={i} rank avatar={0} />)}
           </div>
         ) : activeList.length > 0 ? (
           <>
@@ -205,12 +203,6 @@ export default function Leaderboard() {
         ) : (
           <p className="lb-empty">{t(tab === 'active' ? 'lb.emptyActive' : 'lb.emptyRated')}</p>
         )}
-
-        {/* Motivational nudge — kept from the old banner, now a quiet hairline card */}
-        <div className="px-4 py-3 rounded-lg bg-surface border border-border text-content-secondary flex items-center gap-3">
-          <Trophy size={18} className="shrink-0 text-vip" />
-          <span className="text-sm leading-snug">{"One talk puts you on the list."}</span>
-        </div>
         <div className="lb-footer" />
       </div>
 
@@ -279,6 +271,7 @@ export default function Leaderboard() {
         }
         .lb-row:active { transform: scale(0.99); }
         .lb-row.me {
+          border-width: 2px;
           border-color: var(--primary);
           background: var(--primary-subtle);
         }
@@ -301,11 +294,12 @@ export default function Leaderboard() {
           background: var(--surface-2); color: var(--accent-cyan);
           flex-shrink: 0; width: fit-content;
         }
-        .lb-you { background: var(--primary-subtle); color: var(--primary); }
+        .lb-row.me .lb-row__level { background: var(--brand); color: var(--on-brand); }
+        .lb-row.me .lb-rank-num { color: var(--primary); }
         .lb-row__value {
           flex-shrink: 0;
           font-size: var(--text-sm); font-weight: var(--weight-semi);
-          color: var(--accent-cyan); white-space: nowrap; font-variant-numeric: tabular-nums;
+          color: var(--text-primary); white-space: nowrap; font-variant-numeric: tabular-nums;
         }
         .lb-empty {
           font-size: var(--text-sm); color: var(--text-secondary);
