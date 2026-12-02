@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, ShieldCheck, Users } from 'lucide-react';
 import { updateMe, trackEvent } from '../api/endpoints';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
@@ -77,7 +77,7 @@ function StepHeader({ step, onBack }: { step: 1 | 2; onBack?: () => void }) {
 }
 
 export default function Onboarding() {
-  const { user, setUser, navigate } = useAppStore();
+  const { user, setUser, navigate, partnerPref, setPartnerPref } = useAppStore();
   const t = useT();
 
   const [step, setStep] = useState<1 | 2>(1);
@@ -93,9 +93,19 @@ export default function Onboarding() {
     setLevel(n);
   }
 
+  // "Who to match with": 'same' = faqat o'z jinsi (backend start_matching'da partnerPref = gender).
+  const [matchPref, setMatchPref] = useState<'any' | 'same'>(
+    partnerPref && partnerPref !== 'any' ? 'same' : 'any'
+  );
+
   function pickGender(g: Gender) {
     selectionHaptic();
     setGender(g);
+  }
+
+  function pickMatchPref(p: 'any' | 'same') {
+    selectionHaptic();
+    setMatchPref(p);
   }
 
   async function handleFinish() {
@@ -105,6 +115,7 @@ export default function Onboarding() {
     try {
       const result = await updateMe(gender ? { level, gender } : { level });
       setUser(result.user);
+      setPartnerPref(matchPref === 'same' && gender ? gender : 'any');
       trackEvent('onboarding_complete', { level });
       navigate('home');
     } catch (e: any) {
@@ -174,7 +185,7 @@ export default function Onboarding() {
             <StepHeader step={2} onBack={() => { tapHaptic('light'); setStep(1); }} />
             <div className="flex flex-col gap-2 animate-in fade-in duration-200">
               <h1 className="text-[28px] font-bold tracking-tight leading-tight text-content text-balance">
-                {'Your gender'}
+                {'Gender & match preference'}
               </h1>
               <p className="text-base text-content-secondary text-pretty">
                 {'Shown on your profile so you can filter speaking partners comfortably.'}
@@ -215,6 +226,57 @@ export default function Onboarding() {
                   );
                 })}
               </div>
+            </section>
+
+            <section className="flex flex-col gap-2" role="radiogroup" aria-labelledby="ob-pref-label">
+              <div className="flex items-center justify-between gap-2">
+                <h2 id="ob-pref-label" className="text-sm font-semibold uppercase tracking-wide text-content-secondary">
+                  {'Who to match with'}
+                </h2>
+                <span className="text-xs font-semibold text-primary">{'Change anytime'}</span>
+              </div>
+              {([
+                { v: 'any' as const, Icon: Users, title: 'Any gender', sub: 'Fastest matching with all learners' },
+                { v: 'same' as const, Icon: ShieldCheck, title: 'Same gender only', sub: 'Match only with the same gender' },
+              ]).map(({ v, Icon, title, sub }) => {
+                const active = matchPref === v;
+                const disabled = v === 'same' && !gender;
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    disabled={disabled}
+                    onClick={() => pickMatchPref(v)}
+                    className={`w-full text-left rounded-2xl p-3 min-h-[64px] flex items-center gap-3 transition-colors disabled:opacity-50 ${
+                      active
+                        ? 'bg-surface-2 border-2 border-primary'
+                        : 'bg-surface border border-border active:bg-surface-2'
+                    }`}
+                  >
+                    <span
+                      className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                        active ? 'bg-primary-subtle text-primary' : 'bg-surface-2 text-content-secondary'
+                      }`}
+                    >
+                      <Icon size={20} aria-hidden="true" />
+                    </span>
+                    <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                      <span className="text-base font-semibold text-content">{title}</span>
+                      <span className="text-sm text-content-secondary">{sub}</span>
+                    </div>
+                    <span
+                      className={`w-[22px] h-[22px] rounded-full flex items-center justify-center shrink-0 ${
+                        active ? 'bg-primary text-white' : 'border-2 border-border'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {active && <Check size={14} strokeWidth={3} />}
+                    </span>
+                  </button>
+                );
+              })}
             </section>
           </>
         )}

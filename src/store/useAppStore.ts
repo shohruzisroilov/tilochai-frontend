@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { User, Session } from '../types';
 
 const SAVED_KEY = 'suhbatdosh.savedQuestions';
+const PARTNER_PREF_KEY = 'tiloch.partnerPref';
 const savedKey = (it: any) => `${it.part}:${it.topicId}:${it.index ?? 0}`;
 
 function loadSaved() {
@@ -55,11 +56,13 @@ export interface AppState {
   incomingCallInvite: {
     roomCode: string;
     from: { id: string; displayName: string; avatarUrl?: string | null; level?: number };
+    isFriend?: boolean;
   } | null;
   bumpFriendsRefresh: () => void;
   setIncomingCallInvite: (invite: {
     roomCode: string;
     from: { id: string; displayName: string; avatarUrl?: string | null; level?: number };
+    isFriend?: boolean;
   } | null) => void;
 
   stats: {
@@ -175,8 +178,14 @@ const useAppStore = create<AppState>((set) => ({
   setMatchingStatus: (matchingStatus) => set({ matchingStatus }),
   waitingCount: 0,
   setWaitingCount: (waitingCount) => set({ waitingCount }),
-  partnerPref: 'any',
-  setPartnerPref: (partnerPref) => set({ partnerPref }),
+  // Onboarding'dagi "Who to match with" tanlovi qayta ochilganda ham saqlanib qolsin.
+  partnerPref: (() => {
+    try { return localStorage.getItem(PARTNER_PREF_KEY) || 'any'; } catch { return 'any'; }
+  })(),
+  setPartnerPref: (partnerPref) => {
+    try { localStorage.setItem(PARTNER_PREF_KEY, partnerPref); } catch { /* ignore */ }
+    set({ partnerPref });
+  },
   minLevel: 1,
   maxLevel: 6,
   setLevelRange: (minLevel, maxLevel) => set({ minLevel, maxLevel }),
