@@ -343,7 +343,7 @@ export default function SpeakingQuestions({
           </button>
           <div className="sq-featured__footer">
             <button type="button" onClick={handleSelectFeatured} className="sq-featured__meta">
-              {`Part ${featured.part} · ${featured.topicTitle}`}
+              {'Ask your partner'}
             </button>
             <div className="sq-featured__actions">
               <button
