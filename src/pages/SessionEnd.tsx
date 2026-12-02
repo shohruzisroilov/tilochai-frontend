@@ -8,9 +8,10 @@ import { playStarSound } from '../utils/audio';
 import ReportSheet from '../components/ReportSheet';
 import DailyLimitPrompt from '../components/DailyLimitPrompt';
 import { getDailyQuota } from '../lib/utils';
-import { Check, Flag, PartyPopper, LogOut, Clock, UserPlus, Gift, Flame, Phone, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { Check, Flag, LogOut, Clock, UserPlus, Flame, Phone, ThumbsUp, ThumbsDown } from 'lucide-react';
+import Avatar from '../components/Avatar';
 
-function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+function ThumbsVote({ value, onChange, disabled = false }: { value: number; onChange: (v: number) => void; disabled?: boolean }) {
   const isUp = value >= 4;
   const isDown = value > 0 && value < 4;
   return (
@@ -19,6 +20,7 @@ function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) 
         type="button"
         role="radio"
         aria-checked={isUp}
+        disabled={disabled}
         onClick={() => { selectionHaptic(); playStarSound(5); onChange(5); }}
         className={`min-h-[52px] rounded-lg border font-semibold text-base inline-flex items-center justify-center gap-2 transition-colors active:scale-95 ${
           isUp
@@ -33,6 +35,7 @@ function ThumbsVote({ value, onChange }: { value: number; onChange: (v: number) 
         type="button"
         role="radio"
         aria-checked={isDown}
+        disabled={disabled}
         onClick={() => { selectionHaptic(); playStarSound(2); onChange(1); }}
         className={`min-h-[52px] rounded-lg border font-semibold text-base inline-flex items-center justify-center gap-2 transition-colors active:scale-95 ${
           isDown
@@ -74,7 +77,6 @@ export default function SessionEnd() {
   }, []);
   const [rating, setRating] = useState(0);
   const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportDone, setReportDone] = useState<string | null>(null);
 
@@ -116,16 +118,16 @@ export default function SessionEnd() {
       : `${Math.floor(dur / 60)}m ${dur % 60 > 0 ? `${dur % 60}s` : ''}`
     : null;
 
-  async function handleRate() {
-    if (!rating) return;
+  function rateNow(value: number) {
+    if (submitted) return;
     tapHaptic('medium');
-    if (sessionId) {
-      setLoading(true);
-      try { await rateSession(sessionId, rating); } catch { }
-    }
+    setRating(value);
     setSubmitted(true);
-    setLoading(false);
+    if (sessionId) rateSession(sessionId, value).catch(() => {});
   }
+
+  // This talk's length for the "Spoken" cell.
+  const spokenText = dur != null && dur > 0 ? (dur < 60 ? `+${dur}s` : `+${Math.round(dur / 60)}m`) : '—';
 
   function goMatch() {
     tapHaptic('light');
@@ -141,28 +143,26 @@ export default function SessionEnd() {
       ? `Daily ${dailyLimit}m Limit Reached`
       : reason === 'partner_left'
         ? t('se.partnerLeft')
-        : t('se.complete');
+        : 'Session completed';
 
   return (
     <div className="end-screen">
       <div className="end-body scale-in">
 
-        {/* ── Summary (design-reference/5._session_end): status ring, label, big duration ── */}
+        {/* ── Summary (design-reference/5._session_end): partner ring, label, big duration ── */}
         <section className="flex flex-col items-center text-center gap-3 w-full">
-          <span className={`end-ico${reason === 'daily_limit' ? ' end-ico--vip' : reason === 'partner_left' ? ' end-ico--muted' : ''}`}>
-            {reason === 'daily_limit' ? (
-              <Clock size={28} />
-            ) : reason === 'partner_left' ? (
-              <LogOut size={26} />
-            ) : (
-              <PartyPopper size={26} />
-            )}
-            {reason !== 'daily_limit' && reason !== 'partner_left' && (
+          {reason === 'daily_limit' || reason === 'partner_left' ? (
+            <span className={`end-ico${reason === 'daily_limit' ? ' end-ico--vip' : ' end-ico--muted'}`}>
+              {reason === 'daily_limit' ? <Clock size={28} /> : <LogOut size={26} />}
+            </span>
+          ) : (
+            <span className="end-avatar">
+              <Avatar name={session?.partnerName} avatarUrl={session?.partnerAvatarUrl} size={72} />
               <span className="end-ico__check" aria-hidden="true">
                 <Check size={14} strokeWidth={3} />
               </span>
-            )}
-          </span>
+            </span>
+          )}
 
           <div className="flex flex-col gap-1">
             {durText ? (
@@ -180,71 +180,41 @@ export default function SessionEnd() {
                 ? `Great practice! Today's ${dailyLimit} free minutes are done. New minutes come tomorrow. Want more now? Invite a friend (+15 min for both) or get Premium.`
                 : reason === 'partner_left'
                   ? t('se.partnerLeftDesc', { name: partnerName })
-                  : t('se.greatConv', { name: partnerName })}
+                  : `Great practice with ${partnerName}${session?.partnerLevel ? ` (${t(`level.${session.partnerLevel}`)})` : ''}`}
             </p>
           </div>
 
-          {/* Progress strip: suhbatdan keyin "nimaga erishdim?" degan savolga javob va ertaga
-              qaytishga sabab (streak). Suhbat yozilgach /me dan yangi raqamlar olinadi. */}
-          {progress && progress.total_sessions > 0 && (
-            <div className="w-full fade-up flex flex-col gap-2" aria-label={'Your progress'}>
-              <div className="grid grid-cols-3 divide-x divide-border rounded-2xl bg-surface border border-border py-2.5 tabular-nums">
-                <div className="flex flex-col items-center justify-center px-1">
-                  <span className="text-md font-bold text-accent-cyan">{progress.total_minutes}{'m'}</span>
-                  <span className="text-xs text-content-secondary">{'minutes spoken'}</span>
-                </div>
-                <div className="flex flex-col items-center justify-center px-1">
-                  <span className="text-md font-bold text-vip inline-flex items-center gap-1">
-                    <Flame size={16} aria-hidden="true" />
-                    {progress.streakCount}{'d'}
-                  </span>
-                  <span className="text-xs text-content-secondary">
-                    {progress.streakCount === 1 ? 'day in a row' : 'days in a row'}
-                  </span>
-                </div>
-                <div className="flex flex-col items-center justify-center px-1">
-                  <span className="text-md font-bold text-content">{progress.total_sessions}</span>
-                  <span className="text-xs text-content-secondary">{'talks'}</span>
-                </div>
-              </div>
-              <p className="text-xs text-content-secondary">
-                {progress.streakCount > 0
-                  ? 'Come back tomorrow. Don’t lose your streak!'
-                  : 'Talk again tomorrow and start a streak.'}
-              </p>
+          {/* Session strip: this talk's minutes, streak, total talks. Streak and talks come
+              from /me once the server has written the session. */}
+          <div className="w-full grid grid-cols-3 divide-x divide-border rounded-2xl bg-surface border border-border py-2.5 tabular-nums">
+            <div className="flex flex-col items-center justify-center px-1">
+              <span className="text-md font-bold text-accent-cyan">{spokenText}</span>
+              <span className="text-xs text-content-secondary">{'Spoken'}</span>
             </div>
-          )}
+            <div className="flex flex-col items-center justify-center px-1">
+              <span className="text-md font-bold text-vip inline-flex items-center gap-1">
+                <Flame size={16} aria-hidden="true" />
+                {progress ? `${progress.streakCount}d` : '—'}
+              </span>
+              <span className="text-xs text-content-secondary">{'Streak'}</span>
+            </div>
+            <div className="flex flex-col items-center justify-center px-1">
+              <span className="text-md font-bold text-content">{progress ? progress.total_sessions : '—'}</span>
+              <span className="text-xs text-content-secondary">{'Talks'}</span>
+            </div>
+          </div>
         </section>
 
         {/* ── Partner card: rating + add friend ── */}
         <section className="w-full rounded-2xl bg-surface border border-border p-4 flex flex-col gap-3">
-          {!submitted ? (
-            <div className="end-rate fade-up">
-              <p className="text-md font-bold text-content">{t('se.rate')}</p>
-              <ThumbsVote value={rating} onChange={setRating} />
-              <button className="btn-primary w-full" onClick={handleRate} disabled={!rating || loading}>
-                {loading ? t('se.submitting') : t('se.submit')}
-              </button>
-              <button className="end-skip" onClick={() => setSubmitted(true)}>{t('se.skip')}</button>
-            </div>
-          ) : (
-            <div className="end-thanks fade-up flex flex-col items-center gap-2">
-              <p>{t('se.thanks')}</p>
-              {rating >= 4 && reason !== 'daily_limit' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    tapHaptic('light');
-                    navigate('invite', { from: 'session_end' });
-                  }}
-                  className="inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-full bg-surface-2 border border-border text-sm font-semibold text-content"
-                >
-                  <Gift size={16} className="text-primary" aria-hidden="true" />
-                  <span>{"Enjoyed it? Invite a friend (+15 min)"}</span>
-                </button>
-              )}
-            </div>
-          )}
+          <div className="flex flex-col items-center gap-0.5 text-center">
+            <h2 className="text-md font-bold text-content">{`How was ${partnerName}?`}</h2>
+            <p className="text-xs text-content-secondary">
+              {submitted ? t('se.thanks') : 'Your rating keeps matches fair for everyone'}
+            </p>
+          </div>
+          {/* A tap rates at once (no separate Send step), as in the mockup. */}
+          <ThumbsVote value={rating} onChange={rateNow} disabled={submitted} />
 
           {sessionId && (
             <button
@@ -277,7 +247,7 @@ export default function SessionEnd() {
               ) : (
                 <>
                   <UserPlus size={16} />
-                  <span>{friendStatus === 'sending' ? t('se.submitting') : 'Add friend'}</span>
+                  <span>{friendStatus === 'sending' ? t('se.submitting') : `Add ${partnerName} as friend`}</span>
                 </>
               )}
             </button>
@@ -295,10 +265,10 @@ export default function SessionEnd() {
           ) : (
             <button className="btn-primary w-full" onClick={goMatch}>
               <Phone size={20} aria-hidden="true" />
-              <span>{t('se.findAnother')}</span>
+              <span>{'Find next partner'}</span>
             </button>
           )}
-          <button className="btn-secondary w-full" onClick={handleGoHome}>{"Back home"}</button>
+          <button className="btn-secondary w-full" onClick={handleGoHome}>{"Back to Home"}</button>
         </div>
 
         {(reportDone ? (
@@ -341,6 +311,11 @@ export default function SessionEnd() {
           background: var(--success-bg);
           border: 2px solid var(--success);
           color: var(--success);
+        }
+        .end-avatar {
+          position: relative; display: inline-flex;
+          padding: 2px; border-radius: 50%;
+          border: 2px solid var(--success);
         }
         .end-ico--vip { background: var(--vip-bg); border-color: var(--vip-text); color: var(--vip-text); }
         .end-ico--muted { background: var(--surface-2); border-color: var(--border-strong); color: var(--text-secondary); }

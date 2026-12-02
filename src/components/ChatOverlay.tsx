@@ -157,9 +157,15 @@ export default function ChatOverlay({
       <style>{`
         /* fixed: absolute bo'lganda input fokus olgach ota konteyner aylanib, sarlavha va yopish
            tugmasi ekran tepasidan chiqib ketardi. Kenglik ilova ustuni bilan bir xil. */
+        /* design-reference/4._voice_call: chat opens as a bottom sheet over the call. */
         .chat-overlay {
-          position: fixed; inset: 0;
+          position: fixed; left: 0; right: 0; bottom: 0;
+          height: min(75vh, 620px); height: min(75dvh, 620px);
           max-width: 540px; margin: 0 auto;
+          border-top-left-radius: var(--radius-xl); border-top-right-radius: var(--radius-xl);
+          border-top: 1px solid var(--border-strong);
+          box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+          overflow: hidden;
           background: var(--bg-secondary);
           display: flex; flex-direction: column;
           z-index: 50;
@@ -168,8 +174,8 @@ export default function ChatOverlay({
 
         .chat-overlay__header {
           display: flex; align-items: center; justify-content: space-between;
-          min-height: calc(56px + env(safe-area-inset-top, 0px));
-          padding: env(safe-area-inset-top, 0px) var(--space-3) 0 var(--space-4);
+          min-height: 60px;
+          padding: 0 var(--space-3) 0 var(--space-4);
           border-bottom: 1px solid var(--border);
           background: var(--bg-secondary);
           flex-shrink: 0;

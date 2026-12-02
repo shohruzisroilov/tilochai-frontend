@@ -12,9 +12,9 @@ import {
   MessageSquare,
   Timer,
   Lightbulb,
-  ArrowRight,
   RotateCcw,
-  Clock,
+  Bookmark,
+  ChevronRight,
 } from 'lucide-react';
 import { SavedQuestion } from '../types';
 
@@ -22,7 +22,7 @@ const PART_CARDS = [
   {
     part: 1,
     title: 'Part 1',
-    desc: 'Intro & interview',
+    desc: 'Everyday topics',
     Icon: MessageSquare,
     badge: '1',
     colorKey: 'part1',
@@ -30,7 +30,7 @@ const PART_CARDS = [
   {
     part: 2,
     title: 'Part 2',
-    desc: 'Long turn (cue card)',
+    desc: 'Cue cards',
     Icon: Timer,
     badge: '2',
     colorKey: 'part2',
@@ -38,7 +38,7 @@ const PART_CARDS = [
   {
     part: 3,
     title: 'Part 3',
-    desc: 'Discussion',
+    desc: 'Deep discussion',
     Icon: Lightbulb,
     badge: '3',
     colorKey: 'part3',
@@ -268,58 +268,33 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
       <div className="sq sq--parts">
         {partnerBanner}
 
-        {/* ── Featured "Today's Question" Card ── */}
+        {/* ── Random question (design-reference/4._voice_call): question + save + new ── */}
         <div className="sq-featured">
-          <div className="sq-featured__top">
-            <div className="sq-featured__title-wrap">
-              <span className="sq-featured__icon">
-                <MessageSquare size={16} />
-              </span>
-              <span className="sq-featured__heading">{"Today's Question"}</span>
-            </div>
-            <button className="sq-featured__new-btn" onClick={pickNewQuestion}>
-              <RotateCcw size={16} />
-              <span>{"New Question"}</span>
-            </button>
-          </div>
-
-          {/* A div rather than a <button> because it holds block content (a <p> and a
-              hint row). role="button" alone only announces it; Enter and Space have to
-              be wired by hand or keyboard users can reach the card but not open it. */}
-          <div
-            className="sq-featured__content"
-            onClick={handleSelectFeatured}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                handleSelectFeatured();
-              }
-            }}
-            role="button"
-            tabIndex={0}
-          >
-            <p className="sq-featured__question">{featured.question}</p>
-            <div className="sq-featured__hint">
-              <Clock size={16} />
-              <span>{featured.hint}</span>
-            </div>
-          </div>
-
-          <div className="sq-featured__footer">
-            <span className="sq-featured__meta">
-              Part {featured.part} • {featured.topicTitle}
-            </span>
+          <button type="button" className="sq-featured__question" onClick={handleSelectFeatured}>
+            {featured.question}
+          </button>
+          <div className="sq-featured__actions">
             <button
-              className={`sq-featured__save-btn${isFeaturedSaved ? ' sq-featured__save-btn--active' : ''}`}
+              type="button"
+              className={`sq-featured__icon-btn${isFeaturedSaved ? ' sq-featured__icon-btn--saved' : ''}`}
               onClick={toggleFeaturedSave}
+              aria-label={isFeaturedSaved ? 'Saved' : 'Save question'}
+              aria-pressed={isFeaturedSaved}
             >
-              <Star size={16} fill={isFeaturedSaved ? 'currentColor' : 'none'} />
-              <span>{isFeaturedSaved ? 'Saved' : 'Save'}</span>
+              <Bookmark size={20} fill={isFeaturedSaved ? 'currentColor' : 'none'} />
+            </button>
+            <button
+              type="button"
+              className="sq-featured__icon-btn sq-featured__icon-btn--new"
+              onClick={pickNewQuestion}
+              aria-label={'New question'}
+            >
+              <RotateCcw size={20} />
             </button>
           </div>
         </div>
 
-        {/* ── 2x2 Grid of 4 Cards ── */}
+        {/* ── IELTS Speaking: Part 1, Part 2, Part 3, Saved ── */}
         <div className="sq-grid">
           {PART_CARDS.map((card) => (
             <button
@@ -331,21 +306,15 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
                 <div className="sq-card__icon-box">
                   <card.Icon size={20} />
                 </div>
-                <span className="sq-card__badge">{card.badge}</span>
+                <ChevronRight size={18} className="sq-card__arrow" aria-hidden="true" />
               </div>
-              <div className="sq-card__bottom">
-                <div className="sq-card__text">
-                  <span className="sq-card__title">{card.title}</span>
-                  <span className="sq-card__desc">{card.desc}</span>
-                </div>
-                <div className="sq-card__arrow">
-                  <ArrowRight size={16} />
-                </div>
+              <div className="sq-card__text">
+                <span className="sq-card__title">{card.title}</span>
+                <span className="sq-card__desc">{card.desc}</span>
               </div>
             </button>
           ))}
 
-          {/* 4th Card: Saved */}
           <button
             className="sq-card sq-card--saved"
             onClick={() => {
@@ -355,20 +324,13 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
           >
             <div className="sq-card__top">
               <div className="sq-card__icon-box">
-                <Star size={20} fill="none" />
+                <Bookmark size={20} fill="currentColor" />
               </div>
-              {savedQuestions.length > 0 && (
-                <span className="sq-card__badge sq-card__badge--saved">{savedQuestions.length}</span>
-              )}
+              <ChevronRight size={18} className="sq-card__arrow" aria-hidden="true" />
             </div>
-            <div className="sq-card__bottom">
-              <div className="sq-card__text">
-                <span className="sq-card__title">{"Saved"}</span>
-                <span className="sq-card__desc">{"Your favourites"}</span>
-              </div>
-              <div className="sq-card__arrow">
-                <ArrowRight size={16} />
-              </div>
+            <div className="sq-card__text">
+              <span className="sq-card__title">{"Saved"}</span>
+              <span className="sq-card__desc">{"Favorite questions"}</span>
             </div>
           </button>
         </div>
@@ -384,8 +346,8 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
         {partnerBanner}
         <div className="sq-nav">
           <button className="sq-back" onClick={backToParts}>
-            <ChevronLeft size={16} />
-            <span>{t('sq.parts')}</span>
+            <ChevronLeft size={20} />
+            <span className="sr-only">{t('sq.parts')}</span>
           </button>
           <span className="sq-nav__title">
             <Star size={16} /> {t('sq.saved')}
@@ -425,10 +387,10 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
         {partnerBanner}
         <div className="sq-nav">
           <button className="sq-back" onClick={backToParts}>
-            <ChevronLeft size={16} />
-            <span>{t('sq.parts')}</span>
+            <ChevronLeft size={20} />
+            <span className="sr-only">{t('sq.parts')}</span>
           </button>
-          <span className="sq-nav__title">{t('sq.part', { n: browsePart })}</span>
+          <span className="sq-nav__title">{t('sq.part', { n: browsePart })} · {browsePart === 2 ? 'Cue Cards' : browsePart === 3 ? 'Discussion' : 'Topics'}</span>
         </div>
         <input
           className="sq-search"
@@ -479,8 +441,8 @@ export default function SpeakingQuestions({ onDetailChange }: SpeakingQuestionsP
     <div className="sq">
       <div className="sq-nav">
         <button className="sq-back" onClick={backToTopics}>
-          <ChevronLeft size={16} />
-          <span>{t('sq.topics')}</span>
+          <ChevronLeft size={20} />
+          <span className="sr-only">{t('sq.topics')}</span>
         </button>
         <span className="sq-nav__title">
           {t('sq.part', { n: speakingPart })} · {topic.title}
@@ -602,88 +564,31 @@ const css = `
   .sq-featured {
     width: 100%;
     border-radius: var(--radius-lg);
-    padding: var(--space-4);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border-strong);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-  .sq-featured__top {
+    border: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-  }
-  .sq-featured__title-wrap {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-  .sq-featured__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--primary);
-  }
-  .sq-featured__heading {
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semi);
-    color: var(--text-secondary);
-  }
-  .sq-featured__new-btn,
-  .sq-featured__save-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1-5);
-    min-height: 32px;
-    padding: 0 var(--space-2);
-    border-radius: var(--radius-full);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-semi);
-    transition: background var(--t), transform var(--t);
-  }
-  .sq-featured__new-btn { color: var(--primary); }
-  .sq-featured__save-btn { color: var(--text-secondary); }
-  .sq-featured__new-btn:active,
-  .sq-featured__save-btn:active {
-    transform: scale(0.96);
-    background: var(--surface-2);
-  }
-  .sq-featured__save-btn--active { color: var(--vip-text); }
-  .sq-featured__content {
-    cursor: pointer;
-    text-align: center;
-    padding: var(--space-1) 0;
   }
   .sq-featured__question {
-    font-size: var(--text-md);
-    font-weight: var(--weight-bold);
-    line-height: 1.35;
-    color: var(--text-primary);
-    margin: 0;
+    flex: 1; min-width: 0;
+    text-align: left;
+    font-size: var(--text-base); font-weight: var(--weight-semi);
+    line-height: 1.4; color: var(--text-primary);
   }
-  .sq-featured__hint {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    margin-top: var(--space-2);
-    font-size: var(--text-xs);
-    color: var(--text-tertiary);
+  .sq-featured__actions { display: flex; gap: var(--space-1); flex-shrink: 0; }
+  .sq-featured__icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text-secondary);
+    transition: transform var(--t), color var(--t);
   }
-  .sq-featured__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--border);
-  }
-  .sq-featured__meta {
-    font-size: var(--text-xs);
-    color: var(--text-tertiary);
-  }
-
-  /* ── Qismlar to'plami: 4 ta bir xil karta. Rang emas, ikonka va matn farqlaydi. ── */
+  .sq-featured__icon-btn:active { transform: scale(0.94); }
+  .sq-featured__icon-btn--saved { color: var(--vip-text); }
+  .sq-featured__icon-btn--new { color: var(--primary); }
   .sq-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -775,17 +680,7 @@ const css = `
     color: var(--text-secondary);
     line-height: 1.3;
   }
-  .sq-card__arrow {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    background: transparent;
-    color: var(--text-secondary);
-  }
+  .sq-card__arrow { color: var(--text-secondary); flex-shrink: 0; }
 
   /* ── Ichki ko'rinishlar (navigatsiya, qidiruv, ro'yxat, cue card) ── */
   .sq-banner {
@@ -800,12 +695,12 @@ const css = `
   }
   .sq-banner:active { transform: scale(0.98); }
   .sq-nav {
-    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+    display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3);
     min-height: 44px;
   }
   .sq-back {
     display: inline-flex; align-items: center; gap: var(--space-1-5);
-    min-height: 44px; padding: 0 var(--space-4) 0 var(--space-3); border-radius: var(--radius-full);
+    width: 44px; height: 44px; justify-content: center; padding: 0; border-radius: var(--radius-full); flex-shrink: 0;
     background: var(--surface);
     border: 1px solid var(--border);
     color: var(--text-primary);
@@ -818,10 +713,10 @@ const css = `
   }
   .sq-nav__title {
     flex: 1; min-width: 0;
-    font-size: var(--text-sm); font-weight: var(--weight-semi);
-    color: var(--text-secondary);
+    font-size: var(--text-xl); font-weight: var(--weight-bold);
+    color: var(--text-primary);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    text-align: right;
+    text-align: left;
   }
   .sq-search {
     width: 100%;

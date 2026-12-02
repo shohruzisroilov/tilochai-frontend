@@ -361,7 +361,7 @@ export default function Matching() {
 
       <footer className="mt-footer">
         <button type="button" className="btn-secondary w-full" onClick={handleCancel}>
-          {"Cancel the search"}
+          {"Cancel search"}
         </button>
       </footer>
 
