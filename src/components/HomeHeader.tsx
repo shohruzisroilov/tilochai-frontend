@@ -44,14 +44,11 @@ export default function HomeHeader({
             navigate('settings', { from: 'home', section: 'level' });
           }}
         >
-          <div className="hh__name-row">
-            <span className="hh__name">{user?.displayName || t('common.anonymous')}</span>
-            <span className="hh__level-pill">
-              {t(`level.${level}`)}
-              <ChevronDown size={10} style={{ marginLeft: 2, opacity: 0.8 }} />
-            </span>
-          </div>
-          <span className="hh__sub">{t(`levelName.${level}`)} • {t('hh.tapToChange')}</span>
+          <span className="hh__name">{user?.displayName || t('common.anonymous')}</span>
+          <span className="hh__level" aria-label={`${t(`levelName.${level}`)}. ${t('hh.tapToChange')}`}>
+            {t(`level.${level}`)}
+            <ChevronDown size={16} aria-hidden="true" />
+          </span>
         </button>
 
         <div className="hh__actions">
@@ -120,24 +117,16 @@ export default function HomeHeader({
           flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 2px;
           text-align: left; overflow: hidden;
         }
-        .hh__name-row { display: flex; align-items: center; gap: var(--space-1-5); min-width: 0; max-width: 100%; }
         .hh__name {
           font-size: var(--text-base); font-weight: var(--weight-bold);
           color: var(--text-primary);
           overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
           flex-shrink: 1; min-width: 0;
         }
-        .hh__level-pill {
-          display: inline-flex; align-items: center;
-          font-size: var(--text-2xs); font-weight: var(--weight-bold);
-          color: var(--primary); background: var(--primary-subtle);
-          padding: 2px var(--space-1-5); border-radius: var(--radius-full);
-          flex-shrink: 0;
-        }
-        .hh__sub {
-          font-size: var(--text-xs); color: var(--text-secondary);
-          white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-          display: block; max-width: 100%; line-height: 1.3;
+        .hh__level {
+          display: inline-flex; align-items: center; gap: 1px; width: fit-content;
+          font-size: var(--text-sm); font-weight: var(--weight-semi);
+          color: var(--primary); line-height: 1.2;
         }
         .hh__actions { display: flex; align-items: center; gap: var(--space-1-5); flex-shrink: 0; }
         .hh__pill {

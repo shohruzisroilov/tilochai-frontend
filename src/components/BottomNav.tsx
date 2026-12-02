@@ -3,7 +3,7 @@ import useAppStore from '../store/useAppStore';
 import { selectionHaptic } from '../utils/haptics';
 import { playTapSound } from '../utils/audio';
 import { getFriends } from '../api/endpoints';
-import { Home, MessageCircle, Trophy, User } from 'lucide-react';
+import { Home, Users, BarChart2, User } from 'lucide-react';
 
 
 interface Tab {
@@ -20,13 +20,13 @@ const TABS: Tab[] = [
   },
   {
     key: 'friends',
-    label: 'Chats',
-    icon: <MessageCircle size={22} />,
+    label: 'Friends',
+    icon: <Users size={22} />,
   },
   {
     key: 'leaderboard',
-    label: 'Ranking',
-    icon: <Trophy size={22} />,
+    label: 'Leaderboard',
+    icon: <BarChart2 size={22} />,
   },
   {
     key: 'profile',

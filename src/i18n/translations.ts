@@ -92,7 +92,7 @@ export const TRANSLATIONS: Record<string, string> = {
     'home.heroEyebrow': 'Instant voice match',
     'home.heroTitle': 'Speak English 1‑on‑1',
     'home.onlineCount': '{count} online',
-    'home.dailyQuota': 'Free minutes today',
+    'home.dailyQuota': 'Daily free quota',
     'home.minutesLeft': '{left}m / {total}m left',
 
     // header

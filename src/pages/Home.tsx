@@ -9,12 +9,9 @@ import { useShallow } from 'zustand/react/shallow';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
-import { getDailyQuota } from '../lib/utils';
+import { getDailyQuota, getLevelCode } from '../lib/utils';
 import { ensureMicPermission } from '../hooks/useMatch';
 import {
-  ShieldCheck,
-  RefreshCw,
-  SlidersHorizontal,
   Phone,
   Users,
 } from 'lucide-react';
@@ -72,7 +69,10 @@ export default function Home() {
     readyNow: [],
     onlinePartners: [],
   });
-  const [lobbyRefreshing, setLobbyRefreshing] = useState(false);
+  // Lobby chips from design-reference/2._home_lobby. They filter the list on the
+  // client only, from fields the lobby already returns (level, ratings).
+  const [lobbyFilter, setLobbyFilter] = useState<'mine' | 'all' | 'top'>('all');
+  const myLevel = user?.level || 3;
   const [connectingId, setConnectingId] = useState<string | null>(null);
   const [preview, setPreview] = useState<{ partner: LobbyPartner; ready: boolean } | null>(null);
 
@@ -85,6 +85,18 @@ export default function Home() {
       ...lobby.onlinePartners.filter((p) => !readyIds.has(p.id)).map((partner) => ({ partner, ready: false })),
     ];
   }, [lobby]);
+
+  const shownPartners = useMemo(() => {
+    if (lobbyFilter === 'mine') return lobbyPartners.filter(({ partner }) => partner.level === myLevel);
+    if (lobbyFilter === 'top') {
+      return lobbyPartners.filter(({ partner }) => {
+        const good = partner.goodCount ?? 0;
+        const total = good + (partner.badCount ?? 0);
+        return total > 0 && good / total >= 0.9;
+      });
+    }
+    return lobbyPartners;
+  }, [lobbyPartners, lobbyFilter, myLevel]);
 
   const { dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
 
@@ -134,8 +146,6 @@ export default function Home() {
   }, [screen]);
 
   async function refreshLobby() {
-    tapHaptic('light');
-    setLobbyRefreshing(true);
     try {
       const res = await getLobby();
       if (res) {
@@ -144,9 +154,7 @@ export default function Home() {
           onlinePartners: res.onlinePartners || [],
         });
       }
-    } catch { } finally {
-      setLobbyRefreshing(false);
-    }
+    } catch { }
   }
 
   async function handleLobbyConnect(partnerId: string) {
@@ -199,7 +207,25 @@ export default function Home() {
           {!isUnlimited && (
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="text-content-secondary">{t('home.dailyQuota')}</span>
+                <span className="text-content-secondary">
+                  {t('home.dailyQuota')}
+                  {' · '}
+                  <button
+                    type="button"
+                    onClick={() => { tapHaptic('light'); navigate('invite', { from: 'home' }); }}
+                    className="text-primary font-semibold"
+                  >
+                    {'+15m'}
+                  </button>
+                  {' · '}
+                  <button
+                    type="button"
+                    onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
+                    className="text-vip font-semibold"
+                  >
+                    {'VIP'}
+                  </button>
+                </span>
                 <span className="font-semibold text-content tabular-nums">
                   {t('home.minutesLeft', { left: availableMins, total: dailyLimit })}
                 </span>
@@ -238,37 +264,32 @@ export default function Home() {
           <div className="flex items-center justify-between gap-2">
             <h2 id="lobby-online-title" className="text-lg font-bold text-content">
               {"Online now"}
-              {lobbyPartners.length > 0 && (
-                <span className="ml-1.5 text-content-tertiary font-bold">{lobbyPartners.length}</span>
-              )}
             </h2>
-            <button
-              type="button"
-              onClick={refreshLobby}
-              className="btn-icon border border-border bg-surface-2"
-              aria-label={"Refresh list"}
-            >
-              <RefreshCw size={20} className={lobbyRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
-            </button>
           </div>
 
-          {/* Filter chips */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <button
-              type="button"
-              onClick={() => {
-                tapHaptic('light');
-                if (!isUnlimited && availableMins <= 0) {
-                  setLimitModalOpen(true);
-                } else {
-                  navigate('matching', { openSettings: true });
-                }
-              }}
-              className="shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-full bg-surface-2 border border-border text-sm font-semibold text-content-secondary active:scale-[0.98] transition-transform"
-            >
-              <SlidersHorizontal size={16} className="text-primary" aria-hidden="true" />
-              <span>{"Filter"}</span>
-            </button>
+          {/* Filter chips (design-reference/2._home_lobby) */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label={'Filter partners'}>
+            {([
+              { key: 'mine', label: `My level (${getLevelCode(myLevel)})` },
+              { key: 'all', label: 'All levels' },
+              { key: 'top', label: 'Top rated' },
+            ] as const).map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={() => {
+                  selectionHaptic();
+                  setLobbyFilter(chip.key);
+                }}
+                aria-pressed={lobbyFilter === chip.key}
+                className={`shrink-0 inline-flex items-center min-h-[36px] px-4 rounded-full text-sm font-semibold transition-colors ${
+                  lobbyFilter === chip.key ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
+                }`}
+              >
+                {chip.label}
+              </button>
+            ))}
+            {/* "Same gender" — the existing girls-only preference, so it shows for women only. */}
             {isFemale && (
               <button
                 type="button"
@@ -277,17 +298,16 @@ export default function Home() {
                   setPartnerPref(womenOnly ? 'any' : 'female');
                 }}
                 aria-pressed={womenOnly}
-                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-full text-sm font-semibold transition-colors ${
+                className={`shrink-0 inline-flex items-center min-h-[36px] px-4 rounded-full text-sm font-semibold transition-colors ${
                   womenOnly ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
                 }`}
               >
-                <ShieldCheck size={16} aria-hidden="true" />
-                <span>{t('match.pref.womenOnly')}</span>
+                {'Same gender'}
               </button>
             )}
           </div>
 
-          {lobbyPartners.length === 0 ? (
+          {shownPartners.length === 0 ? (
             <div className="empty-state">
               <div className="empty-state__icon">
                 <Users size={20} aria-hidden="true" />
@@ -298,19 +318,10 @@ export default function Home() {
               <p className="empty-state__text">
                 {'Tap “Find a partner” and wait a little. We connect you when someone at your level joins. Evenings are the busiest.'}
               </p>
-              {/* Yangi foydalanuvchi uchun: bo'sh ro'yxat "ilova ishlamayapti" deb o'qilmasin,
-                  birinchi suhbat qanday o'tishini qisqa aytamiz (docs/dizayn/audit.md). */}
-              {(stats?.total_sessions || 0) === 0 && (
-                <ol className="text-left text-sm text-content-secondary leading-relaxed space-y-1 pt-1 max-w-[300px]">
-                  <li><b className="text-content">1.</b> {"Voice only. No camera."}</li>
-                  <li><b className="text-content">2.</b> {"Questions on the screen help you start."}</li>
-                  <li><b className="text-content">3.</b> {"Mistakes are OK. Everyone here is learning."}</li>
-                </ol>
-              )}
             </div>
           ) : (
             <ul className="flex flex-col gap-2">
-              {lobbyPartners.map(({ partner, ready }) => (
+              {shownPartners.map(({ partner, ready }) => (
                 <LobbyPartnerRow
                   key={partner.id}
                   partner={partner}

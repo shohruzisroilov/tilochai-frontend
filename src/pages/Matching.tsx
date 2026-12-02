@@ -20,7 +20,6 @@ import { getDailyQuota } from '../lib/utils';
 import { getFriends, sendFriendCallInvite, sendFriendRequest } from '../api/endpoints';
 import { startOutgoingRingback, stopOutgoingRingback } from '../utils/audio';
 
-const LEVEL_BAR_HEIGHTS = [24, 14, 34, 48, 36, 18];
 
 function fmtElapsed(s: number): string {
   const mins = Math.floor(s / 60);
@@ -35,7 +34,6 @@ export default function Matching() {
   const {
     user,
     navigate,
-    waitingCount,
     screenParams,
     recentSessions,
     setAppError,
@@ -220,6 +218,7 @@ export default function Matching() {
   }, [matchingStatus]);
 
   const isTimeout = matchingStatus === 'timeout';
+  const myLevel = user?.level || 3;
   const { dailyLimit, isUnlimited, availableMinutes: availableMins } = getDailyQuota(user);
   const isLimitReached = matchingStatus === 'limit_reached' || (!isUnlimited && availableMins <= 0);
 
@@ -297,7 +296,7 @@ export default function Matching() {
       {/* Header: title + elapsed timer pill (design-reference/3._matching) */}
       <header className="mt-header">
         <span className="text-lg font-bold text-content truncate">
-          {isFriendRoom || isPrivateRoom ? 'Call a friend' : 'Find a partner'}
+          {isFriendRoom || isPrivateRoom ? 'Call a friend' : 'Finding a partner'}
         </span>
         <span className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-border text-sm font-semibold text-accent-cyan tabular-nums">
           <Timer size={16} aria-hidden="true" />
@@ -322,22 +321,17 @@ export default function Matching() {
               ? 'Calling your friend…'
               : isPrivateRoom
               ? 'Waiting for your friend…'
-              : 'Finding someone at your level…'}
+              : minLevel === maxLevel
+              ? `Looking for a ${t(`level.${minLevel}`)} partner…`
+              : 'Looking for a partner…'}
           </h1>
           <p className="text-sm text-content-secondary max-w-[280px] leading-relaxed">
             {isFriendRoom
               ? 'The call starts when they tap Answer.'
               : isPrivateRoom
               ? 'The call starts when your friend joins.'
-              : "Keep the app open while we search."}
+              : 'Keep your microphone ready.'}
           </p>
-          <span className="text-xs font-semibold text-content-tertiary">
-            {isFriendRoom
-              ? 'Ringing in Tiloch'
-              : waitingCount >= 2
-              ? `${waitingCount} people in queue`
-              : 'Waiting for a partner'}
-          </span>
         </div>
 
         {/* Active filter pill: tap to edit the search settings */}
@@ -354,8 +348,8 @@ export default function Matching() {
             aria-label={'Search settings'}
           >
             <span>
-              {t(`level.${minLevel}`)}–{t(`level.${maxLevel}`)}
-              {partnerPref === 'female' ? ` · ${t('match.pref.womenOnly')}` : ''}
+              {minLevel === maxLevel ? `Level ${t(`level.${minLevel}`)}` : `Level ${t(`level.${minLevel}`)}–${t(`level.${maxLevel}`)}`}
+              {partnerPref === 'female' ? ' · Same gender' : ' · Any gender'}
             </span>
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-full text-content-secondary">
               <SlidersHorizontal size={16} aria-hidden="true" />
@@ -363,7 +357,6 @@ export default function Matching() {
           </button>
         )}
 
-        {!isPrivateRoom && elapsed >= 10 && renderFriendReconnectCard()}
       </div>
 
       <footer className="mt-footer">
@@ -381,7 +374,7 @@ export default function Matching() {
         className="gap-5"
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-xl font-bold text-content">{"Search settings"}</h3>
+          <h3 className="text-xl font-bold text-content">{"Match preferences"}</h3>
           <button
             type="button"
             onClick={() => setFilterOpen(false)}
@@ -392,17 +385,51 @@ export default function Matching() {
           </button>
         </div>
 
+        {/* Partner English level — chips (design-reference/3b._match_filter_sheet) */}
+        <div className="flex flex-col gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner English level"}</span>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { label: 'Any level', min: 1, max: 6 },
+              { label: `My level (${t(`level.${myLevel}`)})`, min: myLevel, max: myLevel },
+              { label: 'A1–A2', min: 1, max: 2 },
+              { label: 'B1–B2', min: 3, max: 4 },
+              { label: 'C1–C2', min: 5, max: 6 },
+            ].map((opt) => {
+              const on = draftMinLvl === opt.min && draftMaxLvl === opt.max;
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    setDraftMinLvl(opt.min);
+                    setDraftMaxLvl(opt.max);
+                  }}
+                  className={`min-h-[40px] px-4 rounded-full text-sm font-semibold transition-colors ${
+                    on ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Partner gender — the existing girls-only preference, offered to women only. */}
         {user?.gender === 'female' && (
-          <div className="space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner gender"}</div>
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner gender"}</span>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { key: 'any', label: 'Everyone' },
-                { key: 'female', label: t('match.pref.womenOnly') },
+                { key: 'any', label: 'Any gender' },
+                { key: 'female', label: 'Same gender' },
               ].map((opt) => (
                 <button
                   key={opt.key}
                   type="button"
+                  aria-pressed={draftPref === opt.key}
                   onClick={() => setDraftPref(opt.key)}
                   className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
                     draftPref === opt.key ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
@@ -414,57 +441,6 @@ export default function Matching() {
             </div>
           </div>
         )}
-
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner English level"}</span>
-            <span className="text-sm font-bold text-primary">
-              {t(`level.${draftMinLvl}`)} – {t(`level.${draftMaxLvl}`)}
-            </span>
-          </div>
-
-          {/* SpeakPal-style level distribution bars */}
-          <div className="grid grid-cols-6 gap-2 items-end h-16 px-1">
-            {[1, 2, 3, 4, 5, 6].map((lvl, idx) => {
-              const inRange = lvl >= draftMinLvl && lvl <= draftMaxLvl;
-              return (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => {
-                    if (lvl < draftMinLvl) setDraftMinLvl(lvl);
-                    else if (lvl > draftMaxLvl) setDraftMaxLvl(lvl);
-                    else if (draftMinLvl === draftMaxLvl) {
-                      setDraftMinLvl(1);
-                      setDraftMaxLvl(6);
-                    } else {
-                      setDraftMinLvl(lvl);
-                      setDraftMaxLvl(lvl);
-                    }
-                  }}
-                  className="flex flex-col items-center justify-end gap-1.5 h-full"
-                >
-                  <span
-                    className={`w-full max-w-[26px] rounded-sm transition-colors ${
-                      inRange ? 'bg-brand' : 'bg-surface-3'
-                    }`}
-                    style={{ height: `${LEVEL_BAR_HEIGHTS[idx]}px` }}
-                  />
-                  <span
-                    className={`text-xs font-bold ${
-                      inRange ? 'text-primary' : 'text-content-secondary'
-                    }`}
-                  >
-                    {t(`level.${lvl}`)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-xs text-content-secondary">
-            {"Tap levels to choose. Tap again to reset."}
-          </p>
-        </div>
 
         <button
           type="button"
@@ -482,7 +458,7 @@ export default function Matching() {
             startSearch();
           }}
         >
-          {"Apply and keep searching"}
+          {"Apply & keep searching"}
         </button>
       </Modal>
 
