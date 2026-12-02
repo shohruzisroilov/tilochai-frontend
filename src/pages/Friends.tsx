@@ -33,6 +33,7 @@ interface FriendItem {
   online?: boolean;
   unreadCount?: number;
   lastMessage?: string | null;
+  lastSeen?: string | null;
   lastMessageAt?: string;
 }
 
@@ -45,12 +46,36 @@ interface RequestItem {
   isPremium?: boolean;
 }
 
+// "today" / "yesterday" / "on Nov 28"
+function relativeDay(iso?: string | null): string {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return 'recently';
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return 'today';
+  if (d.toDateString() === yesterday.toDateString()) return 'yesterday';
+  return `on ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+}
+
+// "Last seen 5m ago" / "2h ago" / "3d ago" for offline friends (backend lastSeen).
+function lastSeenLabel(iso?: string | null): string {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return 'Offline';
+  const mins = Math.max(1, Math.round((Date.now() - d.getTime()) / 60000));
+  if (mins < 60) return `Last seen ${mins}m ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `Last seen ${hours}h ago`;
+  return `Last seen ${Math.round(hours / 24)}d ago`;
+}
+
 export default function Friends() {
   const {
     screen,
     screenParams,
     friendsRefreshKey,
     bumpFriendsRefresh,
+    recentSessions,
     user,
     navigate,
     setAppError,
@@ -60,6 +85,7 @@ export default function Friends() {
       screenParams: s.screenParams,
       friendsRefreshKey: s.friendsRefreshKey,
       bumpFriendsRefresh: s.bumpFriendsRefresh,
+      recentSessions: s.recentSessions,
       user: s.user,
       navigate: s.navigate,
       setAppError: s.setAppError,
@@ -245,6 +271,15 @@ export default function Friends() {
   const sortedFriends = [...filteredFriends].sort((a, b) => Number(Boolean(b.online)) - Number(Boolean(a.online)));
   const onlineCount = friends.filter((f) => f.online).length;
 
+  // "Talked yesterday · 11m" under a friend request: the last ended talk with that person
+  // (from /me recentSessions, newest first) — design-reference/6._friends_chat.
+  const talkedLabel = (partnerId: string): string | null => {
+    const s = (recentSessions || []).find((x: any) => x.partner_id === partnerId);
+    if (!s) return null;
+    const mins = Math.max(1, Math.round((s.duration_seconds || 0) / 60));
+    return `Talked ${relativeDay(s.ended_at || s.started_at)} · ${mins}m`;
+  };
+
   // ── FULL-SCREEN FRIEND CHAT ──
   if (activeFriend) {
     return (
@@ -328,7 +363,12 @@ export default function Friends() {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <Avatar name={req.displayName} avatarUrl={req.avatarUrl} size={44} isPremium={req.isPremium} />
-                      {nameLine(req.displayName, req.level, req.isPremium)}
+                      <div className="flex flex-col min-w-0">
+                        {nameLine(req.displayName, req.level, req.isPremium)}
+                        {talkedLabel(req.userId) && (
+                          <span className="text-sm text-content-secondary truncate">{talkedLabel(req.userId)}</span>
+                        )}
+                      </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
@@ -388,7 +428,7 @@ export default function Friends() {
                       <div className="flex flex-col gap-0.5 min-w-0">
                         {nameLine(f.displayName, f.level, f.isPremium, f.unreadCount)}
                         <span className="text-sm text-content-secondary truncate">
-                          {f.lastMessage || (f.online ? 'Online' : 'Offline')}
+                          {f.lastMessage || (f.online ? 'Online' : lastSeenLabel(f.lastSeen))}
                         </span>
                       </div>
                     </button>

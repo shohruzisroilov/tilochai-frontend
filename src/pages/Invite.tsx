@@ -168,6 +168,21 @@ export default function Invite() {
                 <span className="text-base font-semibold text-success">{loaded ? `+${invite?.bonusMinutes ?? count * 15}${'m'}` : '-'}</span>
               </div>
             </section>
+
+            {/* Friends who joined with this link — design-reference/11._invite */}
+            {loaded && (invite?.recentReferrals?.length ?? 0) > 0 && (
+              <section className="rounded-2xl bg-surface border border-border overflow-hidden">
+                {(invite.recentReferrals as Array<{ name: string; minutes: number }>).map((r, i) => (
+                  <div
+                    key={`${r.name}-${i}`}
+                    className={`px-4 py-2.5 flex items-center justify-between gap-3 ${i > 0 ? 'border-t border-border' : ''}`}
+                  >
+                    <span className="text-base text-content truncate">{r.name}</span>
+                    <span className="text-xs font-semibold text-success tabular-nums shrink-0">{`+${r.minutes}m credited`}</span>
+                  </div>
+                ))}
+              </section>
+            )}
           </>
         )}
       </div>
