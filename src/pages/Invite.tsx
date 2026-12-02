@@ -90,7 +90,7 @@ export default function Invite() {
         >
           <ArrowLeft size={20} />
         </Button>
-        <h1 className="text-2xl font-bold tracking-tight text-content truncate">{t('im.title')}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-content truncate">{'Invite friends'}</h1>
       </header>
 
       <div className="flex-1 overflow-y-auto px-4 pt-3 pb-4 flex flex-col gap-5">
@@ -160,11 +160,11 @@ export default function Invite() {
             {/* Stats — 2 cells, label left, value right */}
             <section className="grid grid-cols-2 gap-2 tabular-nums">
               <div className="rounded-lg bg-surface border border-border px-4 py-2.5 flex items-center justify-between gap-2">
-                <span className="text-sm text-content-secondary truncate">{t('im.invited')}</span>
-                <span className="text-base font-semibold text-content">{loaded ? count : '-'}</span>
+                <span className="text-sm text-content-secondary truncate">{'Joined'}</span>
+                <span className="text-base font-semibold text-content">{loaded ? `${count} ${count === 1 ? 'friend' : 'friends'}` : '-'}</span>
               </div>
               <div className="rounded-lg bg-surface border border-border px-4 py-2.5 flex items-center justify-between gap-2">
-                <span className="text-sm text-content-secondary truncate">{t('im.daysEarned')}</span>
+                <span className="text-sm text-content-secondary truncate">{'Earned'}</span>
                 <span className="text-base font-semibold text-success">{loaded ? `+${invite?.bonusMinutes ?? count * 15}${'m'}` : '-'}</span>
               </div>
             </section>
@@ -176,7 +176,7 @@ export default function Invite() {
       <div className="px-4 pt-2 pb-[calc(16px+env(safe-area-inset-bottom,0px))] bg-bg shrink-0">
         <Button onClick={handleShare} disabled={!loaded || !link} className="w-full rounded-full" size="lg">
           <Send size={20} />
-          <span>{t('im.share')}</span>
+          <span>{'Share on Telegram'}</span>
         </Button>
       </div>
     </div>
