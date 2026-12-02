@@ -53,6 +53,10 @@ export default function SessionEnd() {
   const { user, session, screenParams, navigate, clearSession, setMatchingStatus } = useAppStore();
   const { dailyLimit } = getDailyQuota(user);
   const t = useT();
+  const sessionId = screenParams?.sessionId || session?.id;
+  const partnerName = session?.partnerName || t('common.yourPartner');
+  const reason = screenParams?.reason;
+  const [friendStatus, setFriendStatus] = useState<'idle' | 'sending' | 'pending' | 'accepted'>('idle');
   const [progress, setProgress] = useState<{ total_sessions: number; total_minutes: number; streakCount: number } | null>(null);
   const [progressError, setProgressError] = useState(false);
 
@@ -67,10 +71,16 @@ export default function SessionEnd() {
           streakCount: Number(d.stats.streakCount) || 0,
         });
       }
+      if (sessionId && Array.isArray(d?.recentSessions)) {
+        const match = d.recentSessions.find((s: any) => String(s.id) === String(sessionId));
+        if (match?.friendship_status === 'accepted' || match?.friendship_status === 'pending') {
+          setFriendStatus((prev) => (prev === 'idle' ? match.friendship_status : prev));
+        }
+      }
     } catch {
       setProgressError(true);
     }
-  }, []);
+  }, [sessionId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,11 +100,6 @@ export default function SessionEnd() {
   const [ratingError, setRatingError] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportDone, setReportDone] = useState<string | null>(null);
-
-  const sessionId = screenParams?.sessionId || session?.id;
-  const partnerName = session?.partnerName || t('common.yourPartner');
-  const reason = screenParams?.reason;
-  const [friendStatus, setFriendStatus] = useState<'idle' | 'sending' | 'pending' | 'accepted'>('idle');
   const setAppError = useAppStore((s) => s.setAppError);
   const bumpFriendsRefresh = useAppStore((s) => s.bumpFriendsRefresh);
 
