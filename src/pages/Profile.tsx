@@ -11,10 +11,6 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
-  Gift,
-  LifeBuoy,
-  MessageSquare,
-  Pencil,
   SlidersHorizontal,
   Star,
   Flame,
@@ -22,15 +18,6 @@ import {
   ThumbsUp,
   ThumbsDown,
 } from 'lucide-react';
-
-const SUPPORT_URL = 'https://t.me/Shohruz_Isroilov';
-
-
-function openSupport() {
-  const wa = window.Telegram?.WebApp;
-  if (wa?.openTelegramLink) wa.openTelegramLink(SUPPORT_URL);
-  else window.open(SUPPORT_URL, '_blank', 'noopener');
-}
 
 function formatDate(dateStr?: string | null): string | null {
   if (!dateStr) return null;
@@ -49,6 +36,25 @@ function formatPracticeTime(minutes: number): string {
   return `${h}${hs} ${m}${ms}`;
 }
 
+// "Today" / "Yesterday" / "Nov 28" for the recent-sessions list.
+function sessionDayLabel(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+// 522 → "08m 42s", as in the mockup.
+function formatDuration(seconds?: number | null): string {
+  const s = Math.max(0, Math.round(seconds || 0));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}m ${String(s % 60).padStart(2, '0')}s`;
+}
+
 function Chevron() {
   return <ChevronRight size={16} className="profile__chev" />;
 }
@@ -62,7 +68,7 @@ interface RatingItem {
 }
 
 export default function Profile() {
-  const { user, stats, setStats, setRecentSessions, setUser, navigate, setHomeLoaded, setAppError } = useAppStore();
+  const { user, stats, recentSessions, setStats, setRecentSessions, setUser, navigate, setHomeLoaded, setAppError } = useAppStore();
   const t = useT();
 
   const [viewMode, setViewMode] = useState<'profile' | 'ratings' | 'review'>('profile');
@@ -163,7 +169,7 @@ export default function Profile() {
 
 
 
-  const { isPremium, isUnlimited, availableMinutes } = getDailyQuota(user);
+  const { isPremium, isUnlimited, dailyLimit } = getDailyQuota(user);
   const premiumUntil = formatDate(user?.premiumUntil);
 
   const level = user?.level || 1;
@@ -171,10 +177,9 @@ export default function Profile() {
   const goodCount = Number(stats.good_count || 0);
   const badCount = Number(stats.bad_count || 0);
   const ratingsLabel = ratingCount > 0 ? `👍 ${goodCount} · 👎 ${badCount}` : null;
-  const uniquePartners = stats.unique_partners || 0;
   const totalMinutes = stats.total_minutes || 0;
   const streakCount = stats?.streakCount || user?.streakCount || 0;
-  const longestStreak = stats?.longestStreak || stats?.longest_streak || streakCount;
+const totalTalks = stats.total_sessions || 0;  const recentTalks = (recentSessions || []).filter((s: any) => s.kind !== 'ai' && s.partner_id).slice(0, 3);
 
   if (viewMode === 'review') {
     return (
@@ -354,7 +359,7 @@ export default function Profile() {
           </button>
         </header>
 
-        {/* User card: avatar, name + plan pill, level + gender pills, then the bio row */}
+        {/* User card — mockup 8._profile: avatar, name + plan pill, level + gender pills, "My goal" row */}
         <section className="rounded-2xl bg-surface border border-border p-5 flex flex-col gap-4 shrink-0">
           <div className="flex items-center gap-4 min-w-0">
             <div className="profile__avatar-ring shrink-0">
@@ -363,26 +368,14 @@ export default function Profile() {
             <div className="flex flex-col gap-1.5 min-w-0">
               <div className="flex items-center gap-2 min-w-0 flex-wrap">
                 <h2 className="text-xl font-bold text-content truncate">{user?.displayName || t('common.anonymous')}</h2>
-                {isPremium ? (
-                  <button
-                    type="button"
-                    className="profile__plan-pill profile__plan-pill--premium"
-                    onClick={() => { tapHaptic('light'); navigate('premium', { from: 'profile' }); }}
-                  >
-                    <Crown size={12} />
-                    <span>Premium {premiumUntil ? `• ${premiumUntil}` : ''}</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="profile__plan-pill"
-                    onClick={() => { tapHaptic('light'); navigate('premium', { from: 'profile' }); }}
-                  >
-                    <span>{isUnlimited ? t('home.getPremium') : `${t('home.getPremium')} • ${availableMinutes}${'m'}`}</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className={`profile__plan-pill ${isPremium ? 'profile__plan-pill--premium' : ''}`}
+                  onClick={() => { tapHaptic('light'); navigate('premium', { from: 'profile' }); }}
+                >
+                  {isPremium ? 'VIP' : isUnlimited ? 'Free' : `Free · ${dailyLimit}m/day`}
+                </button>
               </div>
-              {user?.username && <p className="text-sm text-content-secondary truncate -mt-1">@{user.username}</p>}
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
                   type="button"
@@ -390,7 +383,7 @@ export default function Profile() {
                   onClick={() => { tapHaptic('light'); navigate('settings', { from: 'profile', section: 'level' }); }}
                   aria-label={"English level"}
                 >
-                  {`${t(`level.${level}`)} · ${t(`levelName.${level}`)}`}
+                  {t(`level.${level}`)}
                 </button>
                 <button
                   type="button"
@@ -404,54 +397,48 @@ export default function Profile() {
             </div>
           </div>
 
-          {/* Editable topic / status line */}
+          {/* Personal goal (the user's bio field) */}
           <div className="pt-3 border-t border-border flex items-center justify-between gap-3">
-            {editingBio ? (
-              <>
+            <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+              <span className="text-xs text-content-secondary">{'My goal'}</span>
+              {editingBio ? (
                 <input
                   type="text"
                   maxLength={80}
                   value={bioDraft}
                   onChange={(e) => setBioDraft(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') saveBio(); }}
-                  placeholder={'Favourite topics?'}
-                  className="flex-1 min-w-0 min-h-[36px] rounded-md bg-surface-2 border border-primary px-3 text-sm text-content outline-none"
+                  placeholder={'IELTS 6.5, daily practice…'}
+                  className="w-full min-h-[36px] rounded-md bg-surface-2 border border-primary px-3 text-base text-content outline-none"
                   autoFocus
                 />
-                <button
-                  type="button"
-                  disabled={savingBio}
-                  onClick={saveBio}
-                  className="chip chip--active min-h-[36px] shrink-0"
-                >
-                  <Check size={16} />
-                  <span>{"Save"}</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <p className={`flex-1 min-w-0 text-base truncate ${user?.bio ? 'text-content' : 'text-content-tertiary'}`}>
-                  {user?.bio || 'Favourite topics?'}
+              ) : (
+                <p className={`text-base truncate ${user?.bio ? 'text-content' : 'text-content-tertiary'}`}>
+                  {user?.bio || 'Add your goal'}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    tapHaptic('light');
-                    setBioDraft(user?.bio || '');
-                    setEditingBio(true);
-                  }}
-                  className="chip min-h-[36px] shrink-0 text-primary"
-                >
-                  <Pencil size={14} />
-                  <span>{"Edit"}</span>
-                </button>
-              </>
-            )}
+              )}
+            </div>
+            <button
+              type="button"
+              disabled={savingBio}
+              onClick={() => {
+                tapHaptic('light');
+                if (editingBio) {
+                  saveBio();
+                } else {
+                  setBioDraft(user?.bio || '');
+                  setEditingBio(true);
+                }
+              }}
+              className="min-h-[36px] px-4 rounded-full bg-surface-2 border border-border text-primary text-sm font-semibold shrink-0 disabled:opacity-45"
+            >
+              {editingBio ? 'Save' : 'Edit'}
+            </button>
           </div>
         </section>
 
-        {/* Stats — 2×2 grid, label left, value right */}
-        <section className="grid grid-cols-2 gap-2 tabular-nums shrink-0" aria-label={'Progress'}>
+        {/* Stats — 2×2: Rating, Spoken, Talks, Streak */}
+        <section className="grid grid-cols-2 gap-2 tabular-nums shrink-0" aria-label={'Profile statistics'}>
           <button type="button" className="profile__stat" onClick={openRatings}>
             <span className="profile__stat-label">{"Rating"}</span>
             {/* design-reference/8._profile: thumbs icons instead of emoji so the cell fits at 375px. */}
@@ -471,17 +458,15 @@ export default function Profile() {
             )}
           </button>
           <div className="profile__stat">
-            <span className="profile__stat-label">{t('profile.timeTalked')}</span>
+            <span className="profile__stat-label">{'Spoken'}</span>
             <span className="profile__stat-value text-accent-cyan">{formatPracticeTime(totalMinutes)}</span>
           </div>
           <div className="profile__stat">
-            <span className="profile__stat-label">{t('profile.partners')}</span>
-            <span className="profile__stat-value">{uniquePartners}</span>
+            <span className="profile__stat-label">{'Talks'}</span>
+            <span className="profile__stat-value">{totalTalks}</span>
           </div>
           <div className="profile__stat">
-            <span className="profile__stat-label">
-              {longestStreak > streakCount ? `Days in a row (best ${longestStreak})` : 'Days in a row'}
-            </span>
+            <span className="profile__stat-label">{'Streak'}</span>
             <span className="profile__stat-value inline-flex items-center gap-1 text-vip">
               <Flame size={16} />
               {streakCount}
@@ -489,7 +474,7 @@ export default function Profile() {
           </div>
         </section>
 
-        {/* Premium entry — gold hairline card */}
+        {/* Tiloch VIP entry — gold hairline card */}
         <button
           type="button"
           className="rounded-2xl bg-surface border border-vip-border px-5 py-4 flex items-center justify-between gap-4 text-left active:bg-surface-2 transition-colors shrink-0"
@@ -500,8 +485,12 @@ export default function Profile() {
               <Crown size={20} />
             </span>
             <div className="flex flex-col min-w-0">
-              <span className="text-base font-semibold text-content">{'Premium'}</span>
-              <span className="text-sm text-content-secondary truncate">{isPremium ? 'Unlimited Premium Active' : 'Unlimited Speaking (26,000 UZS)'}</span>
+              <span className="text-base font-semibold text-content">{'Tiloch VIP'}</span>
+              <span className="text-sm text-content-secondary truncate">
+                {isPremium
+                  ? premiumUntil ? `Active until ${premiumUntil}` : 'Active'
+                  : 'Unlimited calls · From 26,000 UZS/mo'}
+              </span>
             </div>
           </div>
           <Chevron />
@@ -510,11 +499,8 @@ export default function Profile() {
         {/* Invite banner */}
         <section className="rounded-2xl bg-surface border border-border p-5 flex items-center justify-between gap-4 shrink-0">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-base font-semibold text-content inline-flex items-center gap-2">
-              <Gift size={18} className="text-success" />
-              {t('nav.invite')}
-            </span>
-            <span className="text-sm text-content-secondary">{t('profile.inviteSub')}</span>
+            <span className="text-base font-semibold text-content">{'Invite a friend'}</span>
+            <span className="text-sm text-content-secondary">{'Get +15 free minutes each'}</span>
           </div>
           <button
             type="button"
@@ -525,54 +511,34 @@ export default function Profile() {
           </button>
         </section>
 
-        {/* Rate Tiloch — full-width pill */}
+        {/* App review — full-width pill */}
         <button
           type="button"
           onClick={openReview}
-          className="w-full min-h-[48px] rounded-full bg-surface-2 border border-border text-content text-sm font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-transform shrink-0"
+          className="w-full min-h-[48px] rounded-full bg-surface-2 border border-border text-content text-base font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-transform shrink-0"
         >
-          <MessageSquare size={18} className="text-vip" />
-          <span>{'Rate Tiloch'} · {'Tell us what you think'}</span>
+          <Star size={18} className="text-vip fill-[var(--vip-text)]" />
+          <span>{'Read & leave app review'}</span>
         </button>
 
-        {/* Settings and help */}
-        <div className="profile__card">
-          <button
-            type="button"
-            className="profile__row"
-            onClick={() => {
-              tapHaptic('light');
-              navigate('settings', { from: 'profile' });
-            }}
-          >
-            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--slate">
-              <SlidersHorizontal size={20} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-title">{t('settings.title')}</span>
-              <span className="profile__row-sub">{t('profile.settingsSub')}</span>
-            </div>
-            <Chevron />
-          </button>
-
-          <button
-            type="button"
-            className="profile__row"
-            onClick={() => {
-              tapHaptic('light');
-              openSupport();
-            }}
-          >
-            <span className="profile__row-icon-wrapper profile__row-icon-wrapper--slate">
-              <LifeBuoy size={20} />
-            </span>
-            <div className="profile__row-text">
-              <span className="profile__row-title">{t('profile.support')}</span>
-              <span className="profile__row-sub">{t('profile.supportSub')}</span>
-            </div>
-            <Chevron />
-          </button>
-        </div>
+        {/* Recent sessions (from the /me payload; AI sessions are gone, skip any leftovers) */}
+        {recentTalks.length > 0 && (
+          <section className="flex flex-col gap-2 shrink-0">
+            <h2 className="text-base font-semibold text-content">{'Recent sessions'}</h2>
+            {recentTalks.map((s: any) => (
+              <article key={s.id} className="rounded-lg bg-surface border border-border p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Avatar name={s.partner_name || 'Partner'} avatarUrl={s.partner_avatar_url || undefined} size={40} isPremium={Boolean(s.partner_is_premium)} />
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-base font-semibold text-content truncate">{s.partner_name || 'Partner'}</span>
+                    <span className="text-sm text-content-secondary">{sessionDayLabel(s.ended_at || s.started_at)}</span>
+                  </div>
+                </div>
+                <span className="text-sm font-semibold text-accent-cyan tabular-nums shrink-0">{formatDuration(s.duration_seconds)}</span>
+              </article>
+            ))}
+          </section>
+        )}
 
         <div className="profile__footer" />
       </div>
