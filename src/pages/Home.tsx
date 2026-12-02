@@ -213,11 +213,8 @@ export default function Home() {
       <div className="lobby-scroll">
         {/* ── HERO: quick-match card (design-reference/2._home_lobby) ── */}
         <section className="rounded-2xl bg-surface border border-border p-4 flex flex-col gap-3.5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex flex-col gap-1 min-w-0">
-              <span className="text-sm font-semibold text-primary">{t('home.heroEyebrow')}</span>
-              <h1 className="text-xl font-bold text-content leading-tight">{t('home.heroTitle')}</h1>
-            </div>
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-xl font-bold text-content leading-tight min-w-0">{t('home.heroTitle')}</h1>
             {lobbyPartners.length > 0 && (
               <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-soft text-success text-xs font-semibold tabular-nums">
                 <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />

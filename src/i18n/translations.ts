@@ -78,8 +78,7 @@ export const TRANSLATIONS: Record<string, string> = {
 
     // home
     'home.getPremium': 'Get Premium',
-    'home.heroEyebrow': 'Live 1-on-1 voice call',
-    'home.heroTitle': 'Speak English with a real person',
+    'home.heroTitle': 'Speaking 1-on-1',
     'home.onlineCount': '{count} online',
     'home.dailyQuota': 'Free time today',
     'home.minutesLeft': '{left}m / {total}m left',
