@@ -11,10 +11,8 @@ import {
   Copy,
   Check,
   Send,
-  Users,
-  Sparkles,
   Zap,
-  ChevronDown,
+  Infinity as InfinityIcon,
 } from 'lucide-react';
 
 const CARD_NUMBER = '9860190110799466';
@@ -31,7 +29,6 @@ const PLANS = [
 ] as const;
 
 const formatUzs = (n: number) => `${n.toLocaleString('en-US')} UZS`;
-const MONTHLY_UZS = formatUzs(PLANS[0].amount);
 const ADMIN_USERNAME = 'Shohruz_Isroilov';
 
 export default function Premium() {
@@ -40,7 +37,6 @@ export default function Premium() {
   const AMOUNT_UZS = formatUzs(plan.amount);
   const { user, navigate, screenParams } = useAppStore();
   const [copied, setCopied] = useState(false);
-  const [showRenew, setShowRenew] = useState(false);
 
   const back = () => navigate(screenParams?.from || 'home');
   useTelegramBackButton(back);
@@ -90,241 +86,108 @@ export default function Premium() {
 
   return (
     <div className="prem-page">
-      {/* Top Bar */}
+      {/* Header — mockup 10._premium_paywall: round back button + "Tiloch VIP" */}
       <div className="prem-topbar">
         <button type="button" className="prem-back" onClick={() => { tapHaptic('light'); back(); }} aria-label={"Back"}>
           <ArrowLeft size={20} />
         </button>
-        <h1 className="prem-topbar-title flex-1">{'Premium'}</h1>
+        <h1 className="prem-topbar-title flex-1">{'Tiloch VIP'}</h1>
       </div>
 
       <div className="prem-scroll">
-        {/* Header Hero */}
-        <div className="prem-hero">
-          <div className={`prem-hero__badge ${isPremium ? 'prem-hero__badge--active' : ''}`}>
-            {isPremium ? (
-              <Crown size={16} className="text-vip" />
-            ) : (
-              <Sparkles size={16} className="prem-sparkle" />
-            )}
-            <span>{isPremium ? 'Premium is on' : 'Choose your plan'}</span>
-          </div>
+        {/* VIP hero. Only real Premium benefits are listed (docs/qarorlar.md):
+            no daily limit, priority matching, crown badge. */}
+        <section className="prem-hero">
           <h2 className="prem-hero__title">
-            {isPremium ? 'No limits for you' : 'Speak as much as you want'}
+            {isPremium ? 'No limits for you' : 'Unlimited talks & priority matching'}
           </h2>
-          <p className="prem-hero__sub">
-            {isPremium
-              ? expiryStr
-                ? `Your Premium is active until ${expiryStr}.`
-                : 'You can talk without limits and find partners faster.'
-              : isUnlimited
-                ? `Enjoy unlimited free speaking, or upgrade for priority matching (${MONTHLY_UZS}/month).`
-                : `The more you speak, the faster you grow. ${freeMins} minutes a day are free. Premium has no limit: ${MONTHLY_UZS}/month.`}
-          </p>
-        </div>
+          {isPremium && expiryStr ? (
+            <p className="prem-hero__sub">{`Your VIP is active until ${expiryStr}.`}</p>
+          ) : null}
+          <ul className="flex flex-col gap-1.5">
+            <li className="prem-hero__item">
+              <InfinityIcon size={17} className="text-accent-cyan shrink-0" />
+              <span>{isUnlimited && !isPremium ? 'No daily limit' : `No ${freeMins}m daily limit`}</span>
+            </li>
+            <li className="prem-hero__item">
+              <Zap size={17} className="text-success shrink-0" />
+              <span>{'Priority matching'}</span>
+            </li>
+            <li className="prem-hero__item">
+              <Crown size={17} className="text-vip shrink-0" />
+              <span>{'VIP crown badge'}</span>
+            </li>
+          </ul>
+        </section>
 
-        {/* Pricing Cards Grid */}
-        <div className="prem-cards-grid">
-          {/* FREE PLAN — shown only for non-premium users */}
-          {!isPremium && (
-            <div className="prem-tier-card prem-tier-card--free">
-              <div className="prem-tier-header">
-                <div>
-                  <span className="prem-tier-tag">{"Free Plan"}</span>
-                  <h3 className="prem-tier-name">{"Free"}</h3>
-                </div>
-                <div className="prem-tier-price">
-                  <span className="prem-tier-amount">0</span>
-                  <span className="prem-tier-period">{'UZS'}</span>
-                </div>
-              </div>
-
-              <ul className="prem-features-list">
-                <li>
-                  <CheckCircle2 size={16} className="prem-feat-icon text-success" />
-                  <span>
-                    {isUnlimited ? (
-                      <>{'Unlimited free speaking right now'}</>
-                    ) : (
-                      <><strong>{`${freeMins} free minutes`}</strong> {'every day'}</>
-                    )}
-                  </span>
-                </li>
-                <li>
-                  <CheckCircle2 size={16} className="prem-feat-icon text-success" />
-                  <span>{"Real people, not bots"}</span>
-                </li>
-                <li>
-                  <Users size={16} className="prem-feat-icon text-accent-cyan" />
-                  <span>{'Invite a friend: you both get +15 minutes'}</span>
-                </li>
-              </ul>
-
-              <button
-                type="button"
-                className="prem-tier-btn prem-tier-btn--free"
-                onClick={() => {
-                  tapHaptic('light');
-                  navigate('invite', { from: 'premium' });
-                }}
-              >
-                <Users size={16} />
-                <span>{"Invite a friend (+15 min)"}</span>
-              </button>
-            </div>
-          )}
-
-          {/* PREMIUM PLAN */}
-          <div className="prem-tier-card prem-tier-card--premium">
-            <div className="prem-premium-ribbon">
-              <Crown size={16} />
-              <span>{isPremium ? 'Active Plan' : 'Premium'}</span>
-            </div>
-
-            <div className="prem-tier-header">
-              <div>
-                <span className="prem-tier-tag prem-tier-tag--gold">{"Unlimited"}</span>
-                <h3 className="prem-tier-name text-vip flex items-center gap-1.5">
-                  <Crown size={20} className="text-vip" /> Premium
-                </h3>
-              </div>
-              <div className="prem-tier-price">
-                <span className="prem-tier-amount text-vip">26 000</span>
-                <span className="prem-tier-period">{"UZS / month"}</span>
-              </div>
-            </div>
-
-            <ul className="prem-features-list">
-              <li>
-                <Zap size={16} className="prem-feat-icon text-vip" />
-                <span><strong>{'Unlimited speaking time'}</strong> {'(no daily limit)'}</span>
-              </li>
-              <li>
-                <Zap size={16} className="prem-feat-icon text-vip" />
-                <span><strong>{'Priority matching'}</strong> {'— connect faster'}</span>
-              </li>
-              <li>
-                <Crown size={16} className="prem-feat-icon text-vip" />
-                <span><strong>{'Crown badge'}</strong> {'on your profile'}</span>
-              </li>
-              <li>
-                <CheckCircle2 size={16} className="prem-feat-icon text-vip" />
-                <span>{"Your talk never stops in the middle"}</span>
-              </li>
-            </ul>
-
-            {isPremium && (
-              <button
-                type="button"
-                className="prem-tier-btn prem-tier-btn--free"
-                onClick={() => {
-                  tapHaptic('light');
-                  setShowRenew((v) => !v);
-                }}
-              >
-                <span>{showRenew ? 'Hide' : 'Extend Premium'}</span>
-                <ChevronDown
-                  size={16}
-                  style={{
-                    transform: showRenew ? 'rotate(180deg)' : 'rotate(0deg)',
-                    transition: 'transform 0.2s ease',
-                  }}
-                />
-              </button>
-            )}
-
-            {(!isPremium || showRenew) && (
-              <>
-                {/* Paket tanlash: summa karta blokida va to'lov xabarida shu paketdan olinadi */}
-                <div role="radiogroup" aria-label={"Choose a plan"} className="grid grid-cols-3 gap-2">
-                  {PLANS.map((p, i) => (
-                    <button
-                      key={p.months}
-                      type="button"
-                      role="radio"
-                      aria-checked={planIdx === i}
-                      onClick={() => {
-                        tapHaptic('light');
-                        setPlanIdx(i);
-                      }}
-                      className={`relative min-h-[68px] rounded-xl px-2 py-2.5 text-left transition-colors ${
-                        planIdx === i
-                          ? 'border-2 border-vip-border bg-surface-2'
-                          : 'border border-border bg-surface'
-                      }`}
-                    >
-                      <div className={`text-2xs font-bold uppercase tracking-wide ${planIdx === i ? 'text-vip' : 'text-content-secondary'}`}>{p.label}</div>
-                      <div className="text-base font-bold text-content tabular-nums">
-                        {p.amount.toLocaleString('en-US')}
-                      </div>
-                      <div className="text-2xs font-bold text-accent-cyan min-h-[14px]">{p.save}</div>
-                    </button>
-                  ))}
-                </div>
-
-                {/* Bank Card Box */}
-                <div className="prem-bank-card" onClick={handleCopyCard}>
-                  <div className="prem-bank-card__top">
-                    <span className="prem-bank-card__chip">Uzcard / Humo</span>
-                    <span className="prem-bank-card__badge">{AMOUNT_UZS}</span>
-                  </div>
-
-                  <div className="prem-bank-card__num-row">
-                    <span className="prem-bank-card__num">
-                      {CARD_NUMBER.replace(/(\d{4})/g, '$1 ').trim()}
-                    </span>
-                  </div>
-
-                  <div className="prem-bank-card__bot">
-                    <div>
-                      <span className="prem-bank-card__sublabel">{"Card Holder"}</span>
-                      <p className="prem-bank-card__holder">{CARD_HOLDER}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleCopyCard();
-                      }}
-                      className={`prem-copy-btn ${copied ? 'copied' : ''}`}
-                    >
-                      {copied ? <Check size={16} /> : <Copy size={16} />}
-                      <span>{copied ? 'Copied!' : 'Copy Card'}</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Instruction Steps */}
-                <div className="prem-steps">
-                  <div className="prem-step">
-                    <span className="prem-step__num">1</span>
-                    <p>{'Transfer'} <strong>{AMOUNT_UZS}</strong> {'to the card above'}</p>
-                  </div>
-                  <div className="prem-step">
-                    <span className="prem-step__num">2</span>
-                    <p>{"Take a screenshot of your payment receipt"}</p>
-                  </div>
-                  <div className="prem-step">
-                    <span className="prem-step__num">3</span>
-                    <p>{'Send the receipt on Telegram to'} <strong>@{ADMIN_USERNAME}</strong></p>
-                  </div>
-                </div>
-
+        {/* 1. Choose plan — the chosen plan sets the amount and the receipt message */}
+        <section className="flex flex-col gap-2">
+          <h2 className="eyebrow px-1">{'1. Choose plan'}</h2>
+          <div role="radiogroup" aria-label={"Choose a plan"} className="grid grid-cols-2 gap-2">
+            {PLANS.map((p, i) => {
+              const on = planIdx === i;
+              return (
                 <button
+                  key={p.months}
                   type="button"
-                  className="prem-cta-btn"
-                  onClick={handleSendReceipt}
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => {
+                    tapHaptic('light');
+                    setPlanIdx(i);
+                  }}
+                  className={`relative rounded-xl p-4 flex flex-col items-start gap-0.5 text-left transition-colors ${
+                    on ? 'border-2 border-vip-border bg-surface-2' : 'border border-border bg-surface'
+                  }`}
                 >
-                  <Send size={20} />
-                  <span>{"Send Receipt to Admin"}</span>
+                  {on && <CheckCircle2 size={18} className="absolute top-2.5 right-2.5 text-vip" aria-hidden="true" />}
+                  <span className={`text-xs font-bold uppercase tracking-wide ${on || !p.save ? 'text-vip' : 'text-accent-cyan'}`}>
+                    {p.save ? `${p.label} · ${p.save}` : p.label}
+                  </span>
+                  <span className="text-lg font-bold text-content tabular-nums">{formatUzs(p.amount)}</span>
                 </button>
-                <p className="prem-note">
-                  {"Premium turns on after the admin checks your receipt (within 24 hours)."}
-                </p>
-              </>
-            )}
+              );
+            })}
           </div>
-        </div>
+        </section>
+
+        {/* 2. Pay & send receipt */}
+        <section className="flex flex-col gap-2">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="eyebrow">{'2. Pay & send receipt'}</h2>
+            <span className="text-sm font-semibold text-vip tabular-nums">{AMOUNT_UZS}</span>
+          </div>
+          <div className="rounded-xl bg-surface border border-border p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col min-w-0">
+                <span className="text-lg font-semibold text-content tabular-nums whitespace-nowrap">
+                  {CARD_NUMBER.replace(/(\d{4})/g, '$1 ').trim()}
+                </span>
+                <span className="text-sm text-content-secondary">{CARD_HOLDER}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyCard}
+                className={`prem-copy-btn ${copied ? 'copied' : ''}`}
+              >
+                {copied ? <Check size={16} /> : <Copy size={16} />}
+                <span>{copied ? 'Copied!' : 'Copy'}</span>
+              </button>
+            </div>
+            <p className="text-sm text-content-secondary pt-2 border-t border-border">
+              {'Send the receipt to'} <span className="text-accent-cyan font-semibold">@{ADMIN_USERNAME}</span>
+              {'. Premium turns on after the admin checks it (within 24 hours).'}
+            </p>
+          </div>
+        </section>
+      </div>
+
+      {/* Footer CTA */}
+      <div className="px-4 pt-2 pb-[calc(16px+env(safe-area-inset-bottom,0px))] bg-bg shrink-0 max-w-[480px] w-full mx-auto">
+        <button type="button" className="prem-cta-btn" onClick={handleSendReceipt}>
+          <Send size={20} />
+          <span>{`Send receipt · ${AMOUNT_UZS}`}</span>
+        </button>
       </div>
 
       <style>{`
@@ -354,14 +217,14 @@ export default function Premium() {
         .prem-scroll {
           flex: 1; overflow-y: auto;
           padding: var(--space-3) var(--space-4) calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
-          display: flex; flex-direction: column; gap: var(--space-5);
+          display: flex; flex-direction: column; gap: var(--space-4);
           max-width: 480px; margin: 0 auto; width: 100%;
         }
         /* VIP hero: indigo gradient + oltin chiziq. Ikkala uchi ham to'q indigo, shuning uchun
            oq matn yorug' temada ham o'qiladi. */
         .prem-hero {
           position: relative; overflow: hidden;
-          text-align: left; display: flex; flex-direction: column; align-items: flex-start;
+          text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
           padding: var(--space-5); border-radius: var(--radius-xl, 20px);
           background: linear-gradient(135deg, var(--brand), var(--brand-active));
           border: 1px solid var(--vip-border);
@@ -376,9 +239,12 @@ export default function Premium() {
           margin-bottom: var(--space-3); flex-shrink: 0;
         }
         .prem-hero__badge--active { color: var(--on-brand); }
-        .prem-sparkle { color: var(--vip-text); }
+        .prem-hero__item {
+          display: flex; align-items: center; gap: var(--space-2);
+          font-size: var(--text-sm); color: var(--on-brand); opacity: 0.92;
+        }
         .prem-hero__title {
-          font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.25; margin: 0 0 var(--space-2);
+          font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1.25; margin: 0;
           color: var(--on-brand);
         }
         .prem-hero__sub {
