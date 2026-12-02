@@ -11,7 +11,7 @@ import {
   Check,
   ChevronRight,
   RotateCcw,
-  SlidersHorizontal,
+  Settings,
   Star,
   Flame,
   Crown,
@@ -465,7 +465,7 @@ export default function Profile() {
             className="w-11 h-11 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content"
             aria-label={t('settings.title')}
           >
-            <SlidersHorizontal size={20} />
+            <Settings size={20} />
           </button>
         </header>
 
