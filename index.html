@@ -110,7 +110,7 @@
         height: 100%;
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         background: var(--tg-theme-bg-color, #09090B);
-        color: var(--tg-theme-text-color, #F8FAFC);
+        color: var(--tg-theme-text-color, #FAFAFA);
         overscroll-behavior: none;
       }
       @media (prefers-color-scheme: light) {
@@ -122,32 +122,47 @@
       .boot-loader {
         height: 100%;
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
+        padding: 20px;
+      }
+      .boot-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
         gap: 20px;
       }
-      @media (prefers-color-scheme: light) {
-        .boot-loader {
-          background: radial-gradient(circle at 50% 45%, rgba(var(--primary-rgb), 0.12) 0%, transparent 60%);
-        }
-      }
       .boot-lockup {
-        display: inline-flex;
-        align-items: baseline;
-        color: #FFFFFF;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        color: #FAFAFA;
         user-select: none;
       }
-      @media (prefers-color-scheme: light) {
-        .boot-lockup { color: #2E1065; }
+      .boot-badge {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: #4F46E5;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       .boot-wordmark {
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        font-size: 46px;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.045em;
-        margin-left: -1px;
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      .boot-sub {
+        font-size: 14px;
+        font-weight: 600;
+        color: #A1A1AA;
+        margin-top: -8px;
       }
       .boot-bubble {
         transform-box: fill-box;
@@ -156,9 +171,9 @@
       }
       .boot-loader__bar {
         width: 118px;
-        height: 3.5px;
+        height: 6px;
         border-radius: 999px;
-        background: rgba(var(--primary-rgb), 0.22);
+        background: #18181C;
         overflow: hidden;
         position: relative;
       }
@@ -168,8 +183,14 @@
         inset: 0;
         width: 45%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #4F46E5 0%, #38BDF8 100%);
+        background: linear-gradient(90deg, #818CF8, #38BDF8);
         animation: bootSlide 1.15s ease-in-out infinite;
+      }
+      @media (prefers-color-scheme: light) {
+        .boot-lockup { color: #0F172A; }
+        .boot-sub { color: #475569; }
+        .boot-loader__bar { background: #E2E8F0; }
+        .boot-loader__bar::after { background: linear-gradient(90deg, #4F46E5, #0284C7); }
       }
       @keyframes bootPulse {
         0%, 100% { transform: scale(1); opacity: 0.92; }
@@ -184,14 +205,19 @@
   <body>
     <div id="root">
       <div class="boot-loader" aria-label="Loading Tiloch">
-        <div class="boot-lockup">
-          <svg width="45" height="40" viewBox="0 2 52 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;flex-shrink:0">
-            <path d="M 6 5 H 26 Q 29 5 29 8 V 44 Q 29 48 25 48 H 20 Q 16 48 16 44 V 19.5 Q 16 17 13.5 17 H 6 Q 2 17 2 13 V 9 Q 2 5 6 5 Z" fill="currentColor" />
-            <path class="boot-bubble" d="M 35 5 H 46 Q 49 5 49 8 V 16 Q 49 19 46 19 H 38.5 L 33.2 24.2 Q 32 25.2 32 23.6 V 8 Q 32 5 35 5 Z" fill="#38BDF8" />
-          </svg>
-          <span class="boot-wordmark">iloch.</span>
+        <div class="boot-brand">
+          <div class="boot-lockup">
+            <span class="boot-badge">
+              <svg width="34" height="30" viewBox="0 2 52 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;flex-shrink:0">
+                <path d="M 6 5 H 26 Q 29 5 29 8 V 44 Q 29 48 25 48 H 20 Q 16 48 16 44 V 19.5 Q 16 17 13.5 17 H 6 Q 2 17 2 13 V 9 Q 2 5 6 5 Z" fill="currentColor" />
+                <path class="boot-bubble" d="M 35 5 H 46 Q 49 5 49 8 V 16 Q 49 19 46 19 H 38.5 L 33.2 24.2 Q 32 25.2 32 23.6 V 8 Q 32 5 35 5 Z" fill="#38BDF8" />
+              </svg>
+            </span>
+            <span class="boot-wordmark">Tiloch</span>
+          </div>
+          <span class="boot-sub">English Speaking Club</span>
+          <div class="boot-loader__bar"></div>
         </div>
-        <div class="boot-loader__bar"></div>
       </div>
     </div>
     <noscript>

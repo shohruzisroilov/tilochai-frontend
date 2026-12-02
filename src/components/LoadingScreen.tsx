@@ -102,7 +102,6 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           flex-direction: column;
           align-items: center;
           gap: var(--space-5);
-          animation: fadeIn 0.28s ease both;
         }
         .tiloch-lockup {
           display: flex;
