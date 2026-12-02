@@ -13,7 +13,7 @@ function Thumbs({ row, center = false, showMinutes = false }: { row: any; center
   const mins = row?.total_minutes != null ? Number(row.total_minutes) : null;
   if (!hasThumbs && mins == null) return null;
   return (
-    <span className={`flex items-center gap-2 text-xs tabular-nums ${center ? 'justify-center' : ''}`}>
+    <span className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs tabular-nums ${center ? 'justify-center' : ''}`}>
       {hasThumbs && (
         <>
           <span className="inline-flex items-center gap-0.5 text-success"><ThumbsUp size={12} aria-hidden="true" />{Number(row.good_count)}</span>
@@ -62,7 +62,7 @@ function PodiumCard({ row, rank, me, valueText, thumbs = false, showMinutes = fa
   const first = rank === 1;
   return (
     <div
-      className={`flex flex-col items-center text-center gap-1.5 px-2 py-4 min-w-0 border ${
+      className={`flex flex-col items-center text-center gap-1.5 px-1.5 sm:px-2 py-3.5 sm:py-4 min-w-0 border ${
         first ? 'rounded-2xl bg-surface-2 border-vip-border' : 'rounded-lg bg-surface border-border'
       } ${isMe ? '!border-primary' : ''}`}
     >
@@ -294,8 +294,8 @@ export default function Leaderboard() {
           height: 100%; overflow: hidden; background: var(--bg);
         }
         .lb-head {
-          display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-          padding: calc(var(--space-5) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-4);
+          display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3);
+          padding: calc(var(--space-5) + var(--safe-top)) var(--space-4) var(--space-4);
         }
         .lb-title { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--text-primary); letter-spacing: -0.01em; }
 
@@ -327,7 +327,12 @@ export default function Leaderboard() {
           background: var(--surface);
           border: 1px solid var(--border);
           border-radius: var(--radius-full);
+          white-space: nowrap;
           transition: background var(--t), color var(--t), border-color var(--t), transform var(--t);
+        }
+        @media (max-width: 359px) {
+          .lb-scope-btn { padding: 0 var(--space-2); font-size: var(--text-xs); }
+          .lb-scroll { padding-left: var(--space-3); padding-right: var(--space-3); }
         }
         .lb-scope-btn:active { transform: scale(0.97); }
         .lb-scope-btn.on {
@@ -338,7 +343,7 @@ export default function Leaderboard() {
 
         .lb-scroll {
           flex: 1; overflow-y: auto;
-          padding: 0 var(--space-4) calc(120px + env(safe-area-inset-bottom, 0px));
+          padding: 0 var(--space-4) calc(120px + var(--safe-bottom));
           display: flex; flex-direction: column; gap: var(--space-4);
         }
         .lb-list { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -389,7 +394,7 @@ export default function Leaderboard() {
           background: var(--surface); border: 1px solid var(--border);
           border-radius: var(--radius-lg);
         }
-        .lb-footer { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+        .lb-footer { padding-bottom: calc(92px + var(--safe-bottom)); }
       `}</style>
     </div>
   );

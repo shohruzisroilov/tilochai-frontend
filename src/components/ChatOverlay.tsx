@@ -42,8 +42,23 @@ export default function ChatOverlay({
 
   useEffect(() => {
     scrollToBottom(false);
-    setTimeout(() => inputRef.current?.focus(), 100);
+    const isTouch =
+      typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    if (!isTouch) {
+      setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 100);
+    }
   }, [scrollToBottom]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   useEffect(() => {
     scrollToBottom(true);
@@ -140,7 +155,7 @@ export default function ChatOverlay({
         )}
       </div>
 
-      <div className="px-3 pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] border-t border-border bg-surface flex flex-col gap-2 shrink-0">
+      <div className="chat-overlay__composer px-3 pt-2.5 pb-[calc(14px+var(--safe-bottom))] border-t border-border bg-surface flex flex-col gap-2 shrink-0">
         <div className="flex items-center gap-1.5 flex-wrap">
           {QUICK_PHRASES.map((phrase) => (
             <button
@@ -150,7 +165,7 @@ export default function ChatOverlay({
                 if (!sessionId) return;
                 sendMessage(sessionId, phrase);
               }}
-              className="min-h-[34px] px-3 rounded-full bg-surface border border-border text-xs font-medium text-content-secondary hover:text-content active:scale-95 transition-transform"
+              className="min-h-[36px] px-3 rounded-full bg-surface border border-border text-xs font-medium text-content-secondary hover:text-content active:scale-95 transition-transform"
             >
               {phrase}
             </button>
@@ -164,7 +179,9 @@ export default function ChatOverlay({
               value={input}
               onChange={handleInput}
               onKeyDown={handleKey}
+              onFocus={() => setTimeout(() => scrollToBottom(true), 240)}
               placeholder={'Send a quick word or note...'}
+              enterKeyHint="send"
               rows={1}
               maxLength={2000}
             />
@@ -188,7 +205,8 @@ export default function ChatOverlay({
         /* design-reference/4._voice_call: chat opens as a bottom sheet over the call. */
         .chat-overlay {
           position: fixed; left: 0; right: 0; bottom: 0;
-          height: min(75vh, 620px); height: min(75dvh, 620px);
+          height: min(75dvh, 620px);
+          max-height: calc(var(--visual-vh, 100dvh) - var(--safe-top) - 12px);
           max-width: 540px; margin: 0 auto;
           border-top-left-radius: var(--radius-xl); border-top-right-radius: var(--radius-xl);
           border-top: 1px solid var(--border-strong);
@@ -198,6 +216,12 @@ export default function ChatOverlay({
           display: flex; flex-direction: column;
           z-index: 50;
           animation: slideUp 0.26s var(--ease-out);
+        }
+        html.keyboard-open .chat-overlay {
+          height: calc(var(--visual-vh, 100dvh) - var(--safe-top) - 12px);
+        }
+        html.keyboard-open .chat-overlay__composer {
+          padding-bottom: 10px;
         }
 
         .chat-overlay__header {
@@ -269,16 +293,10 @@ export default function ChatOverlay({
           30%          { transform: translateY(-5px); }
         }
 
-        .chat-overlay__inputbar {
-          display: flex; align-items: flex-end; gap: var(--space-2);
-          padding: var(--space-3) var(--space-3) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
-          border-top: 1px solid var(--border);
-          flex-shrink: 0; background: var(--bg-secondary);
-        }
         .chat-overlay__input-wrap {
-          flex: 1; background: var(--surface-2);
+          flex: 1; min-width: 0; background: var(--surface-2);
           border: 1px solid var(--border); border-radius: var(--radius-full);
-          padding: var(--space-2) var(--space-5); min-height: 44px;
+          padding: var(--space-2) var(--space-4); min-height: 44px;
           display: flex; align-items: center;
           transition: border-color var(--t), box-shadow var(--t);
         }
@@ -288,7 +306,7 @@ export default function ChatOverlay({
         }
         .chat-overlay__input {
           width: 100%; background: transparent; color: var(--text-primary);
-          font-size: var(--text-base); resize: none; max-height: 100px; line-height: 1.4;
+          font-size: max(16px, var(--text-base)); resize: none; max-height: 100px; line-height: 1.4;
           border: none !important; outline: none !important; box-shadow: none !important;
           font-family: inherit; -webkit-tap-highlight-color: transparent;
         }

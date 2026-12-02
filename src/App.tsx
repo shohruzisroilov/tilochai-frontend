@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import useAppStore from './store/useAppStore';
 import { useAuth } from './hooks/useAuth';
 import { useSocket } from './hooks/useSocket';
+import { useTelegramViewport } from './hooks/useTelegramViewport';
 import LoadingScreen from './components/LoadingScreen';
 import ErrorBoundary from './components/ErrorBoundary';
 import ConnectionBanner from './components/ConnectionBanner';
@@ -117,6 +118,7 @@ function TelegramApp() {
     );
   useAuth();
   useSocket();
+  useTelegramViewport();
 
   // Ilova, landing va index.html faqat inglizcha (lang="en"). Bu yana bir bor qo'yiladi:
   // ekran o'quvchi to'g'ri talaffuz qilsin, brauzer keraksiz tarjima taklif qilmasin.

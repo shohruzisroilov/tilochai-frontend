@@ -17,6 +17,7 @@ import {
   RotateCcw,
   Search,
   Timer,
+  X,
 } from 'lucide-react';
 import { SavedQuestion } from '../types';
 
@@ -288,7 +289,7 @@ export default function SpeakingQuestions({
   ) : null;
 
   const renderContextualHeader = (title: string) => (
-    <header className="flex items-center justify-between gap-2 pt-[calc(10px+env(safe-area-inset-top,0px))]">
+    <header className="flex items-center justify-between gap-2 pt-[calc(10px+var(--safe-top))]">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
@@ -417,16 +418,27 @@ export default function SpeakingQuestions({
         <div className="relative flex items-center">
           <Search size={18} className="text-content-secondary absolute left-3.5 pointer-events-none" aria-hidden="true" />
           <input
-            className="w-full min-h-[44px] pl-10 pr-4 rounded-full bg-surface border border-border text-sm text-content placeholder:text-content-tertiary outline-none focus:border-primary"
+            className="input-base !min-h-[44px] !py-0 !pl-10 !pr-10 !rounded-full !bg-surface"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search saved questions..."
             aria-label="Search saved questions"
+            enterKeyHint="search"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
           />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Clear search"
+              className="absolute right-1 w-10 h-10 rounded-full flex items-center justify-center text-content-secondary"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {filteredSaved.length === 0 ? (
@@ -521,16 +533,27 @@ export default function SpeakingQuestions({
       <div className="relative flex items-center">
         <Search size={18} className="text-content-secondary absolute left-3.5 pointer-events-none" aria-hidden="true" />
         <input
-          className="w-full min-h-[44px] pl-10 pr-4 rounded-full bg-surface border border-border text-sm text-content placeholder:text-content-tertiary outline-none focus:border-primary"
+          className="input-base !min-h-[44px] !py-0 !pl-10 !pr-10 !rounded-full !bg-surface"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
+          enterKeyHint="search"
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
         />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery('')}
+            aria-label="Clear search"
+            className="absolute right-1 w-10 h-10 rounded-full flex items-center justify-center text-content-secondary"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -901,5 +924,10 @@ const css = `
     .sq { gap: var(--space-2); padding: 0 var(--space-3); }
     .sq-featured__question { font-size: var(--text-base); }
     .sq-card { min-height: 112px; }
+  }
+  @media (max-width: 359px) {
+    .sq-timer { gap: var(--space-2); }
+    .sq-tbtn--start,
+    .sq-tbtn--pause { min-width: 72px; }
   }
 `;

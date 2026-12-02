@@ -194,17 +194,17 @@ export default function Premium() {
                     tapHaptic('light');
                     setPlanIdx(i);
                   }}
-                  className={`relative rounded-xl p-4 flex flex-col items-start gap-0.5 text-left transition-colors ${
+                  className={`relative rounded-xl p-3.5 sm:p-4 flex flex-col items-start gap-0.5 text-left transition-colors min-w-0 ${
                     i === 2 ? 'col-span-2' : ''
                   } ${
                     on ? 'border-2 border-vip-border bg-surface-2' : 'border border-border bg-surface'
                   }`}
                 >
                   {on && <CheckCircle2 size={18} className="absolute top-2.5 right-2.5 text-vip" aria-hidden="true" />}
-                  <span className={`text-xs font-bold uppercase tracking-wide ${on || !p.save ? 'text-vip' : 'text-accent-cyan'}`}>
+                  <span className={`text-xs font-bold uppercase tracking-wide pr-5 ${on || !p.save ? 'text-vip' : 'text-accent-cyan'}`}>
                     {p.save ? `${p.label} · ${p.save}` : p.label}
                   </span>
-                  <span className="text-lg font-bold text-content tabular-nums">{formatUzs(p.amount)}</span>
+                  <span className="text-base sm:text-lg font-bold text-content tabular-nums">{formatUzs(p.amount)}</span>
                 </button>
               );
             })}
@@ -218,9 +218,9 @@ export default function Premium() {
             <span className="text-sm font-semibold text-vip tabular-nums">{AMOUNT_UZS}</span>
           </div>
           <div className="rounded-xl bg-surface border border-border p-4 flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-col min-w-0">
-                <span className="text-lg font-semibold text-content tabular-nums whitespace-nowrap">
+                <span className="text-base sm:text-lg font-semibold text-content tabular-nums whitespace-nowrap">
                   {CARD_NUMBER.replace(/(\d{4})/g, '$1 ').trim()}
                 </span>
                 <span className="text-sm text-content-secondary">{CARD_HOLDER}</span>
@@ -258,7 +258,7 @@ export default function Premium() {
       </div>
 
       {/* Footer CTA */}
-      <div className="px-4 pt-2 pb-[calc(16px+env(safe-area-inset-bottom,0px))] bg-bg shrink-0 max-w-[480px] w-full mx-auto">
+      <div className="px-4 pt-2 pb-[calc(16px+var(--safe-bottom))] bg-bg shrink-0 max-w-[480px] w-full mx-auto">
         <button type="button" className="prem-cta-btn" onClick={handleSendReceipt}>
           <Send size={20} />
           <span>{`Send receipt · ${AMOUNT_UZS}`}</span>
@@ -273,7 +273,7 @@ export default function Premium() {
         /* Yuqori panel — mockup 10._premium_paywall: dumaloq orqaga tugmasi + katta sarlavha, chegarasiz. */
         .prem-topbar {
           display: flex; align-items: center; gap: var(--space-3);
-          padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-2);
+          padding: calc(var(--space-4) + var(--safe-top)) var(--space-4) var(--space-2);
           background: var(--bg);
           flex-shrink: 0; z-index: 10;
         }
@@ -287,11 +287,11 @@ export default function Premium() {
         .prem-back:active { background: var(--surface-2); }
         .prem-topbar-title {
           font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--text-primary);
-          letter-spacing: -0.01em;
+          letter-spacing: -0.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
         .prem-scroll {
           flex: 1; overflow-y: auto;
-          padding: var(--space-3) var(--space-4) calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
+          padding: var(--space-3) var(--space-4) calc(var(--space-7) + var(--safe-bottom));
           display: flex; flex-direction: column; gap: var(--space-4);
           max-width: 480px; margin: 0 auto; width: 100%;
         }

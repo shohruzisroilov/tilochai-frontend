@@ -36,7 +36,7 @@ export default function ConnectionBanner() {
           position: relative;
           flex-shrink: 0;
           z-index: 9999;
-          padding: calc(env(safe-area-inset-top, 0px) + var(--space-2)) var(--space-4) var(--space-2);
+          padding: calc(var(--safe-top) + var(--space-2)) var(--space-4) var(--space-2);
           background: var(--bg);
           animation: fadeIn 0.2s ease both;
         }

@@ -106,7 +106,14 @@ export default function SessionEnd() {
     navigate('home');
   }
 
-  useTelegramBackButton(handleGoHome);
+  useTelegramBackButton(() => {
+    if (reportOpen) {
+      tapHaptic('light');
+      setReportOpen(false);
+    } else {
+      handleGoHome();
+    }
+  });
 
   useEffect(() => {
     trackEvent('call_ended', { reason: String(reason || 'ended') });
@@ -260,7 +267,7 @@ export default function SessionEnd() {
             <button
               type="button"
               disabled={friendStatus !== 'idle'}
-              className="w-full min-h-[44px] rounded-full bg-surface-2 border border-border inline-flex items-center justify-center gap-2 text-primary font-semibold active:scale-[0.98] transition-transform disabled:opacity-70"
+              className="w-full min-h-[44px] px-4 rounded-full bg-surface-2 border border-border inline-flex items-center justify-center gap-2 text-primary font-semibold active:scale-[0.98] transition-transform disabled:opacity-70"
               onClick={async () => {
                 tapHaptic('light');
                 setFriendStatus('sending');
@@ -276,18 +283,18 @@ export default function SessionEnd() {
             >
               {friendStatus === 'accepted' ? (
                 <>
-                  <Check size={16} />
-                  <span>{"Friend added"}</span>
+                  <Check size={16} className="shrink-0" />
+                  <span className="truncate">{"Friend added"}</span>
                 </>
               ) : friendStatus === 'pending' ? (
                 <>
-                  <Check size={16} />
-                  <span>{"Request sent"}</span>
+                  <Check size={16} className="shrink-0" />
+                  <span className="truncate">{"Request sent"}</span>
                 </>
               ) : (
                 <>
-                  <UserPlus size={16} />
-                  <span>{friendStatus === 'sending' ? t('se.submitting') : `Add ${partnerName} as friend`}</span>
+                  <UserPlus size={16} className="shrink-0" />
+                  <span className="truncate">{friendStatus === 'sending' ? t('se.submitting') : `Add ${partnerName} as friend`}</span>
                 </>
               )}
             </button>
@@ -342,7 +349,7 @@ export default function SessionEnd() {
       <style>{`
         .end-screen {
           display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-          padding: calc(var(--space-6) + env(safe-area-inset-top, 0px)) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+          padding: calc(var(--space-6) + var(--safe-top)) var(--space-4) calc(var(--space-6) + var(--safe-bottom));
           flex: 1; background: var(--bg);
           overflow-y: auto; overflow-x: hidden; width: 100%; position: relative;
         }

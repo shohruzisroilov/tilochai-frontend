@@ -8,6 +8,7 @@ import {
 import { useShallow } from 'zustand/react/shallow';
 import useAppStore from '../store/useAppStore';
 import { useT } from '../i18n';
+import { useTelegramBackButton } from '../hooks/useTelegramBackButton';
 import { tapHaptic, selectionHaptic } from '../utils/haptics';
 import { getDailyQuota, getLevelCode } from '../lib/utils';
 import { ensureMicPermission } from '../hooks/useMatch';
@@ -87,6 +88,12 @@ export default function Home() {
   const myLevel = user?.level || 3;
   const [connectingId, setConnectingId] = useState<string | null>(null);
   const [preview, setPreview] = useState<{ partner: LobbyPartner; ready: boolean } | null>(null);
+
+  useTelegramBackButton(() => {
+    tapHaptic('light');
+    if (preview) setPreview(null);
+    else if (limitModalOpen) setLimitModalOpen(false);
+  }, Boolean(preview || limitModalOpen));
 
   // The server can list the same person in both arrays (searching and online); show
   // them once, as "ready", because that is the faster way to reach them.
@@ -220,14 +227,14 @@ export default function Home() {
 
           {!isUnlimited && (
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-2 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm">
                 <span className="text-content-secondary inline-flex items-center flex-wrap">
                   {t('home.dailyQuota')}
                   {' · '}
                   <button
                     type="button"
                     onClick={() => { tapHaptic('light'); navigate('invite', { from: 'home' }); }}
-                    className="text-primary font-semibold min-h-[44px] px-1.5 inline-flex items-center"
+                    className="text-primary font-semibold min-h-[36px] px-1.5 inline-flex items-center"
                   >
                     {'+15m'}
                   </button>
@@ -235,12 +242,12 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => { tapHaptic('light'); navigate('premium', { from: 'home' }); }}
-                    className="text-vip font-semibold min-h-[44px] px-1.5 inline-flex items-center"
+                    className="text-vip font-semibold min-h-[36px] px-1.5 inline-flex items-center"
                   >
                     {'VIP'}
                   </button>
                 </span>
-                <span className="font-semibold text-content tabular-nums">
+                <span className="font-semibold text-content tabular-nums shrink-0">
                   {t('home.minutesLeft', { left: availableMins, total: dailyLimit })}
                 </span>
               </div>
@@ -507,10 +514,17 @@ export default function Home() {
         .lobby-scroll {
           flex: 1;
           overflow-y: auto;
-          padding: var(--space-4) var(--space-4) calc(96px + env(safe-area-inset-bottom, 0px));
+          padding: var(--space-4) var(--space-4) calc(96px + var(--safe-bottom));
           display: flex;
           flex-direction: column;
           gap: var(--space-5);
+        }
+        @media (max-width: 359px) {
+          .lobby-scroll {
+            padding-left: var(--space-3);
+            padding-right: var(--space-3);
+            gap: var(--space-4);
+          }
         }
       `}</style>
     </div>

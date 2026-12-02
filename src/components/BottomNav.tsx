@@ -100,7 +100,7 @@ export default function BottomNav({ active }: BottomNavProps) {
           z-index: 100;
           background: var(--bg-secondary);
           border-top: 1px solid var(--border);
-          padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+          padding: var(--space-2) var(--space-2) calc(var(--space-2) + var(--safe-bottom));
         }
         .bottom-nav__inner {
           display: grid;

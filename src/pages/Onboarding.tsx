@@ -164,12 +164,12 @@ export default function Onboarding() {
 
   return (
     <div className="flex flex-col h-full bg-bg text-content overflow-hidden">
-      <div className="flex-1 overflow-y-auto px-5 pt-[calc(24px+env(safe-area-inset-top,0px))] pb-6 flex flex-col gap-8">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-5 pt-[calc(20px+var(--safe-top))] pb-6 flex flex-col gap-6 sm:gap-8">
         {step === 1 ? (
           <>
             <StepHeader step={1} />
             <div className="flex flex-col gap-2 animate-in fade-in duration-200">
-              <h1 id="ob-level-heading" className="text-[28px] font-bold tracking-tight leading-tight text-content text-balance">
+              <h1 id="ob-level-heading" className="text-[24px] sm:text-[28px] font-bold tracking-tight leading-tight text-content text-balance">
                 {t('ob.chooseLevel')}
               </h1>
               <p className="text-base text-content-secondary text-pretty">
@@ -221,7 +221,7 @@ export default function Onboarding() {
           <>
             <StepHeader step={2} onBack={() => { tapHaptic('light'); setStep(1); }} />
             <div className="flex flex-col gap-2 animate-in fade-in duration-200">
-              <h1 className="text-[28px] font-bold tracking-tight leading-tight text-content text-balance">
+              <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight leading-tight text-content text-balance">
                 {'Gender & match preference'}
               </h1>
               <p className="text-base text-content-secondary text-pretty">
@@ -230,7 +230,7 @@ export default function Onboarding() {
             </div>
 
             <section className="flex flex-col gap-2" role="radiogroup" aria-labelledby="ob-gender-label">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="ob-gender-label" className="text-sm font-semibold uppercase tracking-wide text-content-secondary">
                   {'Your gender'}
                 </h2>
@@ -266,7 +266,7 @@ export default function Onboarding() {
             </section>
 
             <section className="flex flex-col gap-2" role="radiogroup" aria-labelledby="ob-pref-label">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="ob-pref-label" className="text-sm font-semibold uppercase tracking-wide text-content-secondary">
                   {'Who to match with'}
                 </h2>
@@ -279,6 +279,7 @@ export default function Onboarding() {
                 const active = matchPref === v;
                 const locked = v === 'same' && !isPremium;
                 const disabled = v === 'same' && !gender && isPremium;
+                const displaySub = disabled ? 'Select your gender above first' : sub;
                 return (
                   <button
                     key={v}
@@ -310,7 +311,7 @@ export default function Onboarding() {
                           </span>
                         )}
                       </span>
-                      <span className="text-sm text-content-secondary">{sub}</span>
+                      <span className="text-sm text-content-secondary">{displaySub}</span>
                     </div>
                     <span
                       className={`w-[22px] h-[22px] rounded-full flex items-center justify-center shrink-0 ${
@@ -334,7 +335,7 @@ export default function Onboarding() {
         )}
       </div>
 
-      <div className="px-5 pt-3 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shrink-0 bg-bg">
+      <div className="px-4 sm:px-5 pt-3 pb-[calc(20px+var(--safe-bottom))] shrink-0 bg-bg">
         {step === 1 ? (
           <button
             type="button"

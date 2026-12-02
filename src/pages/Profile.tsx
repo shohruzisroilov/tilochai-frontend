@@ -18,6 +18,7 @@ import {
   ThumbsUp,
   ThumbsDown,
   Pencil,
+  X,
 } from 'lucide-react';
 
 function formatDate(dateStr?: string | null): string | null {
@@ -262,7 +263,7 @@ export default function Profile() {
     return (
       <div className="flex flex-col h-full bg-bg text-content">
         {/* Header — mockup 14._app_reviews: round back button + large left-aligned title */}
-        <header className="flex items-center gap-3 px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-2 shrink-0">
+        <header className="flex items-center gap-3 px-4 pt-[calc(16px+var(--safe-top))] pb-2 shrink-0">
           <button
             type="button"
             className="w-11 h-11 rounded-full bg-surface border border-border text-content flex items-center justify-center shrink-0 active:scale-95 transition-transform"
@@ -271,7 +272,7 @@ export default function Profile() {
           >
             <ArrowLeft size={20} />
           </button>
-          <h1 className="flex-1 min-w-0 text-2xl font-bold text-content tracking-tight truncate">{'App Reviews'}</h1>
+          <h1 className="flex-1 min-w-0 text-xl sm:text-2xl font-bold text-content tracking-tight truncate">{'App Reviews'}</h1>
           {publicReviews?.rating.avg ? (
             <span className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface border border-border text-vip text-sm font-semibold tabular-nums">
               <Star size={16} className="fill-current" aria-hidden="true" />
@@ -280,7 +281,7 @@ export default function Profile() {
           ) : null}
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 pb-[calc(110px+env(safe-area-inset-bottom,0px))]">
+        <div className="profile__scroll !pt-3">
           {reviewLoading && (
             <div className="text-center py-4 text-content-secondary text-sm">
               {'Loading reviews…'}
@@ -306,33 +307,40 @@ export default function Profile() {
               </p>
             </div>
           ) : (
-            <section className="rounded-2xl bg-surface border border-border p-4 flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-content">{'Rate Tiloch'}</h2>
-              <div className="flex items-center" role="radiogroup" aria-label={'Rating'}>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    role="radio"
-                    aria-checked={reviewRating === n}
-                    aria-label={`${n} ${n === 1 ? 'star' : 'stars'}`}
-                    onClick={() => { tapHaptic('light'); setReviewRating(n); }}
-                    className="w-11 h-11 flex items-center justify-center"
-                  >
-                    <Star size={22} className="text-vip" fill={n <= reviewRating ? 'currentColor' : 'none'} aria-hidden="true" />
-                  </button>
-                ))}
+            <section className="rounded-2xl bg-surface border border-border p-4 flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-semibold text-content">{'Rate Tiloch'}</h2>
+                <div className="flex items-center" role="radiogroup" aria-label={'Rating'}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      role="radio"
+                      aria-checked={reviewRating === n}
+                      aria-label={`${n} ${n === 1 ? 'star' : 'stars'}`}
+                      onClick={() => { tapHaptic('light'); setReviewRating(n); }}
+                      className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center"
+                    >
+                      <Star size={22} className="text-vip" fill={n <= reviewRating ? 'currentColor' : 'none'} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
               </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="app-review-comment" className="text-xs font-medium text-content-secondary">
+                  {'Your review (optional · max 500 characters)'}
+                </label>
+                <textarea
+                  id="app-review-comment"
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  enterKeyHint="done"
+                  placeholder={'Share how Tiloch helps your English speaking...'}
+                  className="input-base resize-none bg-surface-2 rounded-lg"
+                />
               </div>
-              <textarea
-                value={reviewComment}
-                onChange={(e) => setReviewComment(e.target.value)}
-                maxLength={500}
-                rows={2}
-                placeholder={'Share how Tiloch helps your English speaking...'}
-                className="input-base resize-none bg-surface-2 rounded-lg"
-              />
               <button
                 type="button"
                 disabled={reviewRating < 1 || reviewSending}
@@ -392,7 +400,7 @@ export default function Profile() {
         </div>
 
         {/* Scrollable list */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3 pb-[calc(110px+env(safe-area-inset-bottom,0px))]">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3 pb-[calc(110px+var(--safe-bottom))]">
           {loadingRatings ? (
             <div className="text-center py-16 text-content-secondary text-sm">
               {'Loading ratings…'}
@@ -523,8 +531,8 @@ export default function Profile() {
           </div>
 
           {/* Personal goal (the user's bio field) */}
-          <div className="pt-3 border-t border-border flex items-center justify-between gap-3">
-            <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+          <div className="pt-3 border-t border-border flex items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex flex-col gap-1 min-w-0 flex-1">
               <span className="text-xs text-content-secondary">{'My goal'}</span>
               {editingBio ? (
                 <input
@@ -532,9 +540,14 @@ export default function Profile() {
                   maxLength={80}
                   value={bioDraft}
                   onChange={(e) => setBioDraft(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') saveBio(); }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') saveBio();
+                    else if (e.key === 'Escape') setEditingBio(false);
+                  }}
+                  enterKeyHint="done"
+                  aria-label={'My English speaking goal'}
                   placeholder={'IELTS 6.5, daily practice…'}
-                  className="w-full min-h-[36px] rounded-md bg-surface-2 border border-primary px-3 text-base text-content outline-none"
+                  className="input-base !min-h-[44px] !py-1.5 !px-3 !rounded-lg !border-primary"
                   autoFocus
                 />
               ) : (
@@ -543,22 +556,38 @@ export default function Profile() {
                 </p>
               )}
             </div>
-            <button
-              type="button"
-              disabled={savingBio}
-              onClick={() => {
-                tapHaptic('light');
-                if (editingBio) {
-                  saveBio();
-                } else {
-                  setBioDraft(user?.bio || '');
-                  setEditingBio(true);
-                }
-              }}
-              className="min-h-[44px] px-4 rounded-full bg-surface-2 border border-border text-primary text-sm font-semibold shrink-0 disabled:opacity-45"
-            >
-              {editingBio ? 'Save' : 'Edit'}
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {editingBio && (
+                <button
+                  type="button"
+                  disabled={savingBio}
+                  onClick={() => {
+                    tapHaptic('light');
+                    setEditingBio(false);
+                  }}
+                  aria-label={'Cancel editing goal'}
+                  className="w-11 h-11 rounded-full bg-surface-2 border border-border text-content-secondary inline-flex items-center justify-center disabled:opacity-45"
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={savingBio}
+                onClick={() => {
+                  tapHaptic('light');
+                  if (editingBio) {
+                    saveBio();
+                  } else {
+                    setBioDraft(user?.bio || '');
+                    setEditingBio(true);
+                  }
+                }}
+                className="min-h-[44px] px-4 rounded-full bg-surface-2 border border-border text-primary text-sm font-semibold shrink-0 disabled:opacity-45"
+              >
+                {editingBio ? 'Save' : 'Edit'}
+              </button>
+            </div>
           </div>
         </section>
 
@@ -680,7 +709,7 @@ export default function Profile() {
           min-height: 0;
           overflow-y: auto;
           -webkit-overflow-scrolling: touch;
-          padding: calc(var(--space-3) + env(safe-area-inset-top, 0px)) var(--space-4) calc(115px + env(safe-area-inset-bottom, 0px));
+          padding: calc(var(--space-3) + var(--safe-top)) var(--space-4) calc(115px + var(--safe-bottom));
           display: flex; flex-direction: column; gap: var(--space-4);
         }
         /* Avatar halqasi: bitta brend chizig'i, nur va gradientsiz. */
@@ -727,7 +756,14 @@ export default function Profile() {
         }
 
         .profile__chev { color: var(--text-tertiary); flex-shrink: 0; }
-        .profile__footer { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
+        .profile__footer { padding-bottom: calc(92px + var(--safe-bottom)); flex-shrink: 0; }
+        html.keyboard-open .profile__footer { padding-bottom: 0; }
+        @media (max-width: 359px) {
+          .profile__scroll { padding-left: var(--space-3); padding-right: var(--space-3); }
+          .profile__stat { padding: 10px 8px; gap: 4px; }
+          .profile__stat-value { font-size: var(--text-sm); }
+          .profile__stat-label { font-size: var(--text-xs); }
+        }
       `}</style>
     </div>
   );

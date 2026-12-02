@@ -298,7 +298,7 @@ export default function Friends() {
   // ── FULL-SCREEN FRIEND CHAT (including loading / error / not-found fallback) ──
   if (selectedFriendId && !activeFriend) {
     return (
-      <div className="fixed inset-0 w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
+      <div className="fixed top-0 left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
         <header className="app-bar gap-3 px-4 bg-bg">
           <button
             type="button"
@@ -353,7 +353,7 @@ export default function Friends() {
   if (activeFriend) {
     if (chatError && !chatLoading && messages.length === 0) {
       return (
-        <div className="fixed inset-0 w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
+        <div className="fixed top-0 left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
           <header className="app-bar gap-3 px-4 bg-bg">
             <button
               type="button"
@@ -408,7 +408,7 @@ export default function Friends() {
           onSend={handleSendText}
         />
         {chatError && (
-          <div className="fixed top-[calc(72px+env(safe-area-inset-top,0px))] left-4 right-4 z-50 max-w-[508px] mx-auto p-3 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text flex items-center justify-between gap-3">
+          <div className="fixed top-[calc(72px+var(--safe-top))] left-4 right-4 z-50 max-w-[508px] mx-auto p-3 rounded-2xl bg-danger-soft border border-danger-border text-sm text-danger-text flex items-center justify-between gap-3">
             <span className="truncate">{chatError}</span>
             <button
               type="button"
@@ -446,27 +446,42 @@ export default function Friends() {
   //    "Friend requests (N)", "Your speaking partners". ──
   return (
     <div className="flex flex-col h-full bg-bg">
-      <header className="px-4 pt-[calc(20px+env(safe-area-inset-top,0px))] pb-3 bg-bg shrink-0">
+      <header className="px-4 pt-[calc(20px+var(--safe-top))] pb-3 bg-bg shrink-0">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-2xl font-bold text-content leading-tight tracking-tight">{'Friends'}</h1>
           {onlineCount > 0 && (
-            <span className="px-3 py-1 rounded-full bg-surface-2 border border-border text-success text-xs font-semibold tabular-nums">
+            <span className="px-3 py-1 rounded-full bg-surface-2 border border-border text-success text-xs font-semibold tabular-nums shrink-0">
               {onlineCount} {'online'}
             </span>
           )}
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-4 pt-1 pb-[calc(96px+env(safe-area-inset-bottom,0px))] flex flex-col gap-6">
+      <div className="flex-1 overflow-y-auto px-3 sm:px-4 pt-1 pb-[calc(96px+var(--safe-bottom))] flex flex-col gap-5 sm:gap-6">
         <div className="relative">
-          <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-content-secondary pointer-events-none" />
+          <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-content-secondary pointer-events-none" aria-hidden="true" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={"Search friends..."}
-            className="w-full min-h-[44px] pl-10 pr-4 rounded-full bg-surface border border-border text-base text-content placeholder:text-content-secondary outline-none focus:border-primary"
+            aria-label={"Search friends"}
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            className="input-base !min-h-[44px] !py-0 !pl-10 !pr-10 !rounded-full !bg-surface"
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Clear search"
+              className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full inline-flex items-center justify-center text-content-secondary"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {loading ? (
@@ -553,15 +568,15 @@ export default function Friends() {
                 sortedFriends.map((f) => (
                   <article
                     key={f.userId}
-                    className="flex items-center justify-between gap-3 p-4 rounded-lg bg-surface border border-border"
+                    className="flex items-center justify-between gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-lg bg-surface border border-border"
                   >
                     <button
                       type="button"
                       onClick={() => openChatPage(f.userId)}
-                      className="flex items-center gap-3 min-w-0 flex-1 text-left"
+                      className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left"
                     >
                       <div className={`relative shrink-0 ${f.online ? '' : 'opacity-80'}`}>
-                        <Avatar name={f.displayName} avatarUrl={f.avatarUrl} size={48} isPremium={f.isPremium} />
+                        <Avatar name={f.displayName} avatarUrl={f.avatarUrl} size={46} isPremium={f.isPremium} />
                         {f.online && (
                           <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-success border-2 border-surface" />
                         )}
@@ -578,7 +593,7 @@ export default function Friends() {
                         type="button"
                         disabled={busyId === `call:${f.userId}`}
                         onClick={() => handleCallFriend(f.userId)}
-                        className="min-h-[40px] px-4 rounded-full bg-success-strong text-on-brand text-sm font-semibold inline-flex items-center gap-1 shrink-0 active:scale-[0.97] transition-transform disabled:opacity-45"
+                        className="min-h-[40px] sm:min-h-[44px] px-3.5 sm:px-4 rounded-full bg-success-strong text-on-brand text-sm font-semibold inline-flex items-center gap-1 shrink-0 active:scale-[0.97] transition-transform disabled:opacity-45"
                         aria-label={`Call ${f.displayName}`}
                       >
                         <PhoneCall size={16} />
@@ -588,7 +603,7 @@ export default function Friends() {
                       <button
                         type="button"
                         onClick={() => openChatPage(f.userId)}
-                        className="min-h-[40px] px-4 rounded-full bg-surface-2 border border-border text-content text-sm font-semibold shrink-0 active:scale-[0.97] transition-transform"
+                        className="min-h-[40px] sm:min-h-[44px] px-3.5 sm:px-4 rounded-full bg-surface-2 border border-border text-content text-sm font-semibold shrink-0 active:scale-[0.97] transition-transform"
                         aria-label={`Message ${f.displayName}`}
                       >
                         {'Chat'}

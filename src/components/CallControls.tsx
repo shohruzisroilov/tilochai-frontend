@@ -174,9 +174,13 @@ export default function CallControls({
           position: absolute;
           left: var(--space-4);
           right: var(--space-4);
-          bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+          bottom: calc(var(--space-3) + var(--safe-bottom));
           z-index: 25;
           transition: transform 0.24s var(--ease-out), opacity 0.24s ease;
+        }
+        @media (max-width: 359px) {
+          .cc-dock { left: var(--space-3); right: var(--space-3); }
+          .cc-dock__inner { gap: var(--space-1-5); padding: var(--space-2); }
         }
         .cc-bar--hidden {
           transform: translateY(140%);

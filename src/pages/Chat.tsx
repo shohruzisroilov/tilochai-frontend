@@ -756,7 +756,7 @@ export default function Chat() {
 
       {/* ── Top bar (design-reference/4._voice_call & 4a._video_call): timer pill + (camera switch) + report flag ── */}
       {((camOn && hasVideoTrack) || !speakingDetail) && (
-        <div className="flex items-center justify-between gap-2 px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-2 z-10 shrink-0">
+        <div className="flex items-center justify-between gap-2 px-4 pt-[calc(12px+var(--safe-top))] pb-2 z-10 shrink-0">
           <span
             className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold tabular-nums ${
               partnerConnected ? 'bg-success-soft text-success' : 'bg-surface-2 text-content-secondary'
@@ -802,7 +802,7 @@ export default function Chat() {
 
       {/* ── Middle: partner header + random question + IELTS part cards ── */}
       {(!camOn || !hasVideoTrack) && (
-        <div className="flex-1 overflow-y-auto px-4 pb-[calc(116px+env(safe-area-inset-bottom,0px))] z-10">
+        <div className="flex-1 overflow-y-auto px-4 pb-[calc(116px+var(--safe-bottom))] z-10">
           {!partnerConnected && (
             <div className="call-waiting-note mb-3">
               <span className="call-waiting-spinner" />
@@ -979,7 +979,7 @@ export default function Chat() {
         }
 
         .call-error-banner {
-          position: absolute; top: calc(env(safe-area-inset-top, 0px) + 68px); left: var(--space-3); right: var(--space-3);
+          position: absolute; top: calc(var(--safe-top) + 68px); left: var(--space-3); right: var(--space-3);
           display: flex; align-items: center; justify-content: space-between;
           background: var(--danger);
           border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
@@ -993,7 +993,7 @@ export default function Chat() {
         }
 
         .call-limit-banner {
-          position: absolute; top: calc(68px + env(safe-area-inset-top, 0px)); left: 16px; right: 16px;
+          position: absolute; top: calc(68px + var(--safe-top)); left: 16px; right: 16px;
           display: flex; align-items: center; justify-content: center; gap: var(--space-2);
           background: var(--surface);
           border: 1px solid var(--vip-border);
@@ -1073,7 +1073,7 @@ export default function Chat() {
         }
         .video-bottom-bar {
           position: absolute; left: 0; right: 0;
-          bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+          bottom: calc(108px + var(--safe-bottom));
           padding: 0 var(--space-4);
           display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2);
           z-index: 4; pointer-events: none;
@@ -1090,8 +1090,8 @@ export default function Chat() {
 
         .timeout-screen {
           display: flex; flex-direction: column; align-items: center; justify-content: center;
-          gap: var(--space-5); padding: var(--space-7) var(--space-5);
-          flex: 1; height: 100%; background: var(--bg); text-align: center;
+          gap: var(--space-5); padding: calc(var(--space-6) + var(--safe-top)) var(--space-5) calc(var(--space-6) + var(--safe-bottom));
+          flex: 1; height: 100%; overflow-y: auto; background: var(--bg); text-align: center;
         }
         .timeout-info { display: flex; flex-direction: column; gap: var(--space-2); }
         .timeout-info h2 { font-size: var(--text-lg); font-weight: var(--weight-bold); color: var(--text-primary); }

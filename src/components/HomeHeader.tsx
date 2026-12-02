@@ -103,9 +103,16 @@ export default function HomeHeader({
         /* Yuqori panel (design-reference/2._home_lobby): kanvas bilan bir xil fon, chegarasiz. */
         .hh {
           display: flex; align-items: center; gap: var(--space-3);
-          padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-2);
+          padding: calc(var(--space-4) + var(--safe-top)) var(--space-4) var(--space-2);
           background: var(--bg);
           flex-shrink: 0; z-index: 10;
+        }
+        @media (max-width: 359px) {
+          .hh {
+            gap: var(--space-2);
+            padding-left: var(--space-3);
+            padding-right: var(--space-3);
+          }
         }
         .hh__avatar-wrapper { position: relative; flex-shrink: 0; }
         .hh__avatar-btn {

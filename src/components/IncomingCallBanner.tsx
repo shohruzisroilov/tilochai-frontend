@@ -39,7 +39,7 @@ export default function IncomingCallBanner() {
 
   return (
     <div
-      className="fixed top-[calc(12px+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 z-[9998] w-[calc(100%-24px)] max-w-md rounded-2xl p-4 bg-surface border border-success shadow-lg flex items-center justify-between gap-3 fade-in"
+      className="fixed top-[calc(12px+var(--safe-top))] left-1/2 -translate-x-1/2 z-[9998] w-[calc(100%-24px)] max-w-md rounded-2xl p-3.5 sm:p-4 bg-surface border border-success shadow-lg flex items-center justify-between gap-2.5 sm:gap-3 fade-in"
       role="alert"
     >
       <div className="flex items-center gap-3 min-w-0">

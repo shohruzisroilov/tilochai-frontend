@@ -82,16 +82,16 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
 
   return (
     <div className="min-h-[100dvh] w-full overflow-y-auto bg-bg text-content flex flex-col justify-between">
-      <header className="max-w-5xl w-full mx-auto px-5 sm:px-8 py-6 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 select-none">
+      <header className="max-w-5xl w-full mx-auto px-4 sm:px-8 py-5 sm:py-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 select-none">
           <TilochBadge />
-          <span className="font-bold text-2xl tracking-tight">Tiloch</span>
+          <span className="font-bold text-xl sm:text-2xl tracking-tight">Tiloch</span>
         </div>
         <a
           href={telegramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 min-h-[44px] px-5 rounded-full bg-brand text-on-brand font-semibold text-sm inline-flex items-center gap-2 active:scale-[0.98] transition-transform"
+          className="shrink-0 min-h-[44px] px-4 sm:px-5 rounded-full bg-brand text-on-brand font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 active:scale-[0.98] transition-transform"
         >
           <Send size={18} aria-hidden="true" />
           <span>Open @{BOT_USERNAME}</span>

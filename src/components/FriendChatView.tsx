@@ -68,16 +68,16 @@ export default function FriendChatView({
   onSend,
 }: FriendChatViewProps) {
   return (
-    <div className="fixed inset-0 w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
-      <header className="app-bar gap-3 px-4 bg-bg">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+    <div className="fixed top-0 left-0 right-0 h-[var(--visual-vh,100dvh)] w-full max-w-[540px] mx-auto flex flex-col overflow-hidden bg-bg">
+      <header className="app-bar gap-2 sm:gap-3 px-3 sm:px-4 bg-bg">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           <button
             type="button"
             onClick={() => {
               tapHaptic('light');
               onClose();
             }}
-            className="w-11 h-11 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content shrink-0"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content shrink-0"
             aria-label={"Back to chats"}
           >
             <ArrowLeft size={20} aria-hidden="true" />
@@ -98,12 +98,12 @@ export default function FriendChatView({
             />
           </div>
 
-          <div className="min-w-0">
-            <div className="text-lg font-semibold text-content truncate leading-tight">
+          <div className="min-w-0 flex-1">
+            <div className="text-base sm:text-lg font-semibold text-content truncate leading-tight">
               {activeFriend.displayName}
             </div>
             {/* Mockup 6b: "B1 · Online" in one line */}
-            <div className={`text-xs font-semibold ${activeFriend.online ? 'text-success' : 'text-content-secondary'}`}>
+            <div className={`text-xs font-semibold truncate ${activeFriend.online ? 'text-success' : 'text-content-secondary'}`}>
               {[activeFriend.level ? LEVEL_CODES[activeFriend.level] : null, activeFriend.online ? 'Online' : 'Offline']
                 .filter(Boolean)
                 .join(' · ')}
@@ -111,13 +111,13 @@ export default function FriendChatView({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {activeFriend.online && (
             <button
               type="button"
               disabled={busyId === `call:${activeFriend.userId}`}
               onClick={() => onCall(activeFriend.userId)}
-              className="min-h-[44px] px-4 rounded-full bg-success-strong text-on-brand text-sm font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-transform disabled:opacity-45"
+              className="min-h-[40px] sm:min-h-[44px] px-3 sm:px-4 rounded-full bg-success-strong text-on-brand text-sm font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-transform disabled:opacity-45"
             >
               <PhoneCall size={16} aria-hidden="true" />
               <span>{"Call"}</span>
@@ -130,7 +130,7 @@ export default function FriendChatView({
               type="button"
               disabled={busyId === `unfriend:${activeFriend.userId}`}
               onClick={onUnfriend}
-              className="min-h-[44px] px-4 rounded-full bg-danger-soft border border-danger-border text-danger-text text-sm font-semibold disabled:opacity-45"
+              className="min-h-[40px] sm:min-h-[44px] px-3 sm:px-4 rounded-full bg-danger-soft border border-danger-border text-danger-text text-sm font-semibold disabled:opacity-45"
             >
               {"Remove?"}
             </button>
@@ -138,7 +138,7 @@ export default function FriendChatView({
             <button
               type="button"
               onClick={() => setConfirmUnfriend(true)}
-              className="w-11 h-11 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content-secondary"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content-secondary"
               aria-label={"Remove friend"}
             >
               <UserMinus size={16} aria-hidden="true" />
@@ -200,14 +200,14 @@ export default function FriendChatView({
       </div>
 
       {/* Quick Starter Chips + Composer */}
-      <div className="px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] border-t border-border bg-bg space-y-2 shrink-0">
-        <div className="flex items-center gap-1.5 flex-wrap">
+      <div className="px-3 sm:px-4 pt-2.5 pb-[calc(12px+var(--safe-bottom))] border-t border-border bg-bg space-y-2 shrink-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           {QUICK_STARTERS.map((q) => (
             <button
               key={q}
               type="button"
               onClick={() => onSend(q)}
-              className="min-h-[36px] px-4 rounded-full bg-surface border border-border text-xs font-semibold text-content-secondary"
+              className="shrink-0 min-h-[36px] px-3.5 rounded-full bg-surface border border-border text-xs font-semibold text-content-secondary active:scale-95 transition-transform"
             >
               {q}
             </button>
@@ -224,9 +224,18 @@ export default function FriendChatView({
             type="text"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            onFocus={() => {
+              window.setTimeout(() => {
+                if (scrollRef.current) {
+                  scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+                }
+              }, 240);
+            }}
             maxLength={1000}
+            enterKeyHint="send"
+            aria-label={`Message ${activeFriend.displayName}`}
             placeholder={`Message ${activeFriend.displayName}...`}
-            className="input-base flex-1 min-w-0 min-h-[44px] !rounded-full bg-surface py-0 px-5"
+            className="input-base flex-1 min-w-0 min-h-[44px] !rounded-full bg-surface py-0 px-4 sm:px-5"
           />
           <button
             type="submit"

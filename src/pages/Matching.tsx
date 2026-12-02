@@ -191,13 +191,21 @@ export default function Matching() {
 
   const cancelRef = useRef(handleCancel);
   cancelRef.current = handleCancel;
+  const filterOpenRef = useRef(filterOpen);
+  filterOpenRef.current = filterOpen;
 
   useEffect(() => {
     let cancelled = false;
     const backBtn = window.Telegram?.WebApp?.BackButton;
     let handleBack: (() => void) | undefined;
     if (backBtn) {
-      handleBack = () => cancelRef.current?.();
+      handleBack = () => {
+        if (filterOpenRef.current) {
+          setFilterOpen(false);
+          return;
+        }
+        cancelRef.current?.();
+      };
       backBtn.onClick(handleBack);
       backBtn.show();
     }
@@ -455,11 +463,11 @@ export default function Matching() {
               setDraftTopRated(isPremium ? Boolean(topRated) : false);
               setFilterOpen(true);
             }}
-            className="inline-flex items-center gap-2 min-h-[44px] pl-3.5 pr-2 rounded-full bg-surface-2 border border-border text-sm font-semibold text-content active:scale-[0.98] transition-transform"
+            className="inline-flex items-center justify-center gap-2 max-w-full min-h-[44px] pl-3.5 pr-2 py-1.5 rounded-full bg-surface-2 border border-border text-sm font-semibold text-content active:scale-[0.98] transition-transform"
             aria-label={`Search settings: ${filterSummary}`}
           >
-            <span>{filterSummary}</span>
-            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full text-content-secondary">
+            <span className="text-center leading-snug">{filterSummary}</span>
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full text-content-secondary shrink-0">
               <SlidersHorizontal size={16} aria-hidden="true" />
             </span>
           </button>
@@ -685,13 +693,15 @@ const Styles = React.memo(function Styles() {
         align-items: center;
         justify-content: space-between;
         gap: var(--space-3);
-        padding: calc(var(--space-5) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-2);
+        padding: calc(var(--space-5) + var(--safe-top)) var(--space-4) var(--space-2);
+        flex-shrink: 0;
       }
       .mt-footer {
         width: 100%;
         max-width: 440px;
         margin: 0 auto;
-        padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+        padding: var(--space-3) var(--space-4) calc(var(--space-6) + var(--safe-bottom));
+        flex-shrink: 0;
       }
       /* Radar: brend diski va undan tarqaluvchi ikki halqa (design-reference/3._matching). */
       .mt-radar {
@@ -735,13 +745,18 @@ const Styles = React.memo(function Styles() {
         flex: 1;
         width: 100%;
         max-width: 360px;
-        margin: 0 auto;
-        padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+        margin: auto;
+        padding: var(--space-3) var(--space-4) calc(var(--space-6) + var(--safe-bottom));
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: var(--space-5);
+      }
+      @media (max-height: 640px) {
+        .mt-radar { width: 168px; height: 168px; }
+        .mt-radar__core { width: 88px; height: 88px; }
+        .mt-center { gap: var(--space-3); }
       }
     `}</style>
   );

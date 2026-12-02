@@ -114,7 +114,7 @@ export default function Invite() {
   return (
     <div className="flex flex-col h-full bg-bg text-content overflow-hidden">
       {/* Header — mockup 11._invite: round back button + large left-aligned title */}
-      <header className="flex items-center gap-3 px-4 pt-[calc(16px+env(safe-area-inset-top,0px))] pb-2 shrink-0">
+      <header className="flex items-center gap-3 px-4 pt-[calc(16px+var(--safe-top))] pb-2 shrink-0">
         <Button
           variant="ghost"
           size="icon"
@@ -213,13 +213,13 @@ export default function Invite() {
 
             {/* Stats — 2 cells, label left, value right */}
             <section className="grid grid-cols-2 gap-2 tabular-nums">
-              <div className="rounded-lg bg-surface border border-border px-4 py-2.5 flex items-center justify-between gap-2">
+              <div className="rounded-lg bg-surface border border-border px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 min-w-0">
                 <span className="text-sm text-content-secondary truncate">{'Joined'}</span>
-                <span className="text-base font-semibold text-content">{loaded ? `${count} ${count === 1 ? 'friend' : 'friends'}` : '-'}</span>
+                <span className="text-sm sm:text-base font-semibold text-content whitespace-nowrap">{loaded ? `${count} ${count === 1 ? 'friend' : 'friends'}` : '-'}</span>
               </div>
-              <div className="rounded-lg bg-surface border border-border px-4 py-2.5 flex items-center justify-between gap-2">
+              <div className="rounded-lg bg-surface border border-border px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 min-w-0">
                 <span className="text-sm text-content-secondary truncate">{'Earned'}</span>
-                <span className="text-base font-semibold text-success">{loaded ? `+${invite?.bonusMinutes ?? count * 15}${'m'}` : '-'}</span>
+                <span className="text-sm sm:text-base font-semibold text-success whitespace-nowrap">{loaded ? `+${invite?.bonusMinutes ?? count * 15}${'m'}` : '-'}</span>
               </div>
             </section>
 
@@ -242,7 +242,7 @@ export default function Invite() {
       </div>
 
       {/* CTA */}
-      <div className="px-4 pt-2 pb-[calc(16px+env(safe-area-inset-bottom,0px))] bg-bg shrink-0">
+      <div className="px-4 pt-2 pb-[calc(16px+var(--safe-bottom))] bg-bg shrink-0">
         <Button onClick={handleShare} disabled={!loaded || !link} className="w-full rounded-full" size="lg">
           <Send size={20} />
           <span>{'Share on Telegram'}</span>

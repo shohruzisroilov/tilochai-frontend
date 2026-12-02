@@ -47,7 +47,7 @@ export default function Toast() {
         /* Toast: suzuvchi qatlam — yuza, chegara va soya boshqa suzuvchi qatlamlar bilan bir xil. */
         .toast-bar {
           position: fixed;
-          bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
+          bottom: calc(var(--safe-bottom) + 88px);
           left: 50%; transform: translateX(-50%);
           z-index: 9999;
           display: inline-flex; align-items: center; gap: var(--space-2);

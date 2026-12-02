@@ -87,7 +87,7 @@ export default function ReportSheet({ sessionId, partnerName, onClose, onDone }:
                   : 'bg-surface-2 border-border text-content'
               }`}
             >
-              <span>{opt.label}</span>
+              <span className="min-w-0 flex-1">{opt.label}</span>
               {active ? (
                 <CheckCircle2 size={20} className="shrink-0 text-primary" aria-hidden="true" />
               ) : (
@@ -98,15 +98,22 @@ export default function ReportSheet({ sessionId, partnerName, onClose, onDone }:
         })}
       </div>
 
-      <input
-        type="text"
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-        maxLength={300}
-        disabled={busy}
-        placeholder={'Add a short note (optional)...'}
-        className="w-full min-h-[44px] rounded-lg bg-surface-2 border border-border px-4 text-sm text-content placeholder:text-content-tertiary outline-none focus:border-primary"
-      />
+      <div className="flex flex-col gap-1">
+        <label htmlFor="report-note-input" className="text-xs font-medium text-content-secondary px-1">
+          {'Additional details (optional)'}
+        </label>
+        <input
+          id="report-note-input"
+          type="text"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          maxLength={300}
+          disabled={busy}
+          enterKeyHint="done"
+          placeholder={'Add a short note (optional)...'}
+          className="input-base !min-h-[44px] !py-2 !rounded-lg"
+        />
+      </div>
 
       <div className="flex flex-col gap-2 pt-1">
         <button

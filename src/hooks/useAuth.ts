@@ -84,6 +84,7 @@ export function useAuth() {
       try {
         // Telegram mini app'ni "tayyor" deb belgilaymiz — bu iOS da initData'ni unlock qiladi
         window.Telegram?.WebApp?.ready();
+        window.Telegram?.WebApp?.expand?.();
 
         const urlParams = new URLSearchParams(window.location.search);
 
