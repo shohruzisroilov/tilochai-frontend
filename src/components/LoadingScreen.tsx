@@ -80,7 +80,7 @@ export default function LoadingScreen({ compact = false, label }: LoadingScreenP
           <span className="tiloch-wordmark">Tiloch</span>
         </div>
 
-        <span className="loading-sub">{label || 'English Speaking Club'}</span>
+        <span className="loading-sub">{label || 'Speaking Practice'}</span>
 
         <div className="loading-track" aria-hidden="true">
           <div className="loading-track__bar" />

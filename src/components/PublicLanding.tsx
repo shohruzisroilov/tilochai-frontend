@@ -15,9 +15,9 @@ const BOT_USERNAME = 'tilochaibot';
  * kartasi, sharhlar va footer. Ilova va bot kabi faqat ingliz tilida (egasi qarori, 2026-12-01).
  */
 const COPY = {
-  title: 'Speak English Live 1-on-1 in Telegram',
-  sub: 'Shy to speak? Practice voice calls with real people at your exact level (A1–C2). Easy beginner topics & IELTS Speaking cards sit right on your screen — start free or talk unlimited with VIP!',
-  cta: 'Start speaking free',
+  title: 'Practice Speaking English with Real People',
+  sub: 'Tiloch matches you with a live 1-on-1 partner at your level — from A1 to C2. Free to start inside Telegram, with no download needed.',
+  cta: 'Start for free',
   ratingOf: (avg: string, total: number) => `${avg} ★ · ${total} reviews`,
   previewName: 'Speaking partner · B1',
   previewStatus: 'Live voice call',
