@@ -12,17 +12,30 @@ const BOT_USERNAME = 'tilochaibot';
 /**
  * Telegram'dan tashqarida ochilganda ko'rinadigan ochiq sahifa (reklama va qidiruvdan kelganlar).
  * Tuzilishi design-reference/12b._public_landing_web bilan bir xil: header, hero + qo'ng'iroq
- * kartasi, sharhlar va footer. Ilova va bot kabi faqat ingliz tilida (egasi qarori, 2026-12-01).
+ * kartasi, sharhlar va footer.
+ *
+ * Til: o'zbekcha (egasi qarori 2026-12-11). Ilova va bot inglizcha qoladi (2026-12-01 qarori),
+ * lekin bu sahifani Telegram'dan tashqarida yangi odam va ota-ona ochadi: ular qarorni ona
+ * tilida qabul qiladi. Namuna savol inglizcha qoladi — u ilova ichida qanday ko'rinishini ko'rsatadi.
  */
 const COPY = {
-  title: 'Practice Speaking English with Real People',
-  sub: 'Tiloch matches you with a live 1-on-1 partner at your level — from A1 to C2. Free to start inside Telegram, with no download needed.',
-  cta: 'Start for free',
-  ratingOf: (avg: string, total: number) => `${avg} ★ · ${total} reviews`,
-  previewName: 'Speaking partner · B1',
-  previewStatus: 'Live voice call',
-  previewLabel: 'Sample Topic · Part 2',
+  title: "Speaking imtihoningizga real odam bilan tayyorlaning",
+  sub: "Tiloch sizni darajangizga mos (A1–C2) jonli sherik bilan bog'laydi. IELTS va Multilevel formatida mock qiling, har kuni 20:00 da Speaking Hour'ga qo'shiling. Telegram ichida, yuklab olish shart emas, bepul boshlanadi.",
+  cta: 'Bepul boshlash',
+  ratingOf: (avg: string, total: number) => `${avg} ★ · ${total} ta sharh`,
+  previewName: 'Speaking sherik · B1',
+  previewStatus: "Jonli ovozli qo'ng'iroq",
+  previewLabel: 'Namuna mavzu · Part 2',
   previewQuestion: 'Describe a skill you learned recently that helped you in daily life.',
+  stepsTitle: 'Qanday ishlaydi',
+  steps: [
+    { title: 'Darajangizni tanlang', text: "A1 dan C2 gacha. Sherik sizga mos darajada bo'ladi." },
+    { title: 'Real odam bilan gaplashing', text: "Erkin suhbat yoki 11 daqiqalik Mock exam: Part 1, 2, 3 taymer bilan, oxirida sherikdan baho." },
+    { title: 'Har kuni 20:00 da Speaking Hour', text: "Hamma bir vaqtda keladi — sherik tez topiladi. Bot 15 daqiqa oldin eslatadi." },
+  ],
+  online: 'kishi hozir online',
+  reviews: "O'quvchilar fikri",
+  open: (bot: string) => `@${bot} ni ochish`,
 } as const;
 
 /**
@@ -58,7 +71,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
   const c = COPY;
 
   useEffect(() => {
-    document.documentElement.lang = 'en';
+    document.documentElement.lang = 'uz';
   }, []);
 
   const [proof, setProof] = useState<LandingProof | null>(null);
@@ -102,7 +115,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
           className="shrink-0 min-h-[44px] px-4 sm:px-5 rounded-full bg-brand text-on-brand font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap active:scale-[0.98] transition-transform"
         >
           <Send size={18} aria-hidden="true" />
-          <span>Open @{BOT_USERNAME}</span>
+          <span>{COPY.open(BOT_USERNAME)}</span>
         </a>
       </header>
 
@@ -126,7 +139,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
               {(proof?.online ?? 0) >= ONLINE_MIN && (
                 <span className="inline-flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true" />
-                  {proof?.online} online now
+                  {proof?.online} {c.online}
                 </span>
               )}
               {rating && <span className="text-vip">{c.ratingOf((rating.avg as number).toFixed(1), rating.total)}</span>}
@@ -154,18 +167,31 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
         </div>
       </main>
 
+      <section aria-labelledby="how-title" className="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-10 flex flex-col gap-3">
+        <h2 id="how-title" className="text-sm font-semibold uppercase tracking-wide text-content-secondary">{c.stepsTitle}</h2>
+        <ol className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {c.steps.map((step, i) => (
+            <li key={step.title} className="rounded-2xl bg-surface border border-border p-4 flex flex-col gap-1.5">
+              <span className="text-xs font-bold text-accent-cyan tabular-nums">{`0${i + 1}`}</span>
+              <span className="text-base font-semibold text-content">{step.title}</span>
+              <span className="text-sm text-content-secondary leading-relaxed">{step.text}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {reviews.length > 0 && (
-        <section aria-label="Learner reviews" className="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-10 pt-2 flex flex-col gap-3">
+        <section aria-label={COPY.reviews} className="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-10 pt-2 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-content-secondary">
-              {'Learner reviews'}
+              {COPY.reviews}
             </h2>
             {reviews.length > 1 && (
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => scrollReviews(-1)}
-                  aria-label="Previous reviews"
+                  aria-label="Oldingi sharhlar"
                   className="w-10 h-10 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content active:scale-95 transition-transform"
                 >
                   <ChevronLeft size={18} aria-hidden="true" />
@@ -173,7 +199,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
                 <button
                   type="button"
                   onClick={() => scrollReviews(1)}
-                  aria-label="Next reviews"
+                  aria-label="Keyingi sharhlar"
                   className="w-10 h-10 rounded-full bg-surface border border-border inline-flex items-center justify-center text-content active:scale-95 transition-transform"
                 >
                   <ChevronRight size={18} aria-hidden="true" />
@@ -213,10 +239,10 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
         <span>© {new Date().getFullYear()} Tiloch</span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <a href="/privacy" className="min-h-[44px] inline-flex items-center text-content-secondary hover:text-content transition-colors">
-            Privacy
+            Maxfiylik
           </a>
           <a href="/terms" className="min-h-[44px] inline-flex items-center text-content-secondary hover:text-content transition-colors">
-            Terms
+            Shartlar
           </a>
           <a
             href="https://t.me/Shohruz_Isroilov"
@@ -225,7 +251,7 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
             className="min-h-[44px] inline-flex items-center gap-1.5 text-content-secondary hover:text-content transition-colors"
           >
             <Headphones size={16} className="text-accent-cyan shrink-0" aria-hidden="true" />
-            <span>Support: @Shohruz_Isroilov</span>
+            <span>Yordam: @Shohruz_Isroilov</span>
           </a>
           <a
             href={telegramUrl}
