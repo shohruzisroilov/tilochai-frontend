@@ -61,7 +61,7 @@ export default function Matching() {
   const isPremium = Boolean(user?.isPremium);
   const [draftMinLvl, setDraftMinLvl] = useState(minLevel || 1);
   const [draftMaxLvl, setDraftMaxLvl] = useState(maxLevel || 6);
-  const [draftPref, setDraftPref] = useState(isPremium ? (partnerPref || 'any') : 'any');
+  const [draftPref, setDraftPref] = useState(partnerPref || 'any');
   const [draftTopRated, setDraftTopRated] = useState(isPremium ? Boolean(topRated) : false);
   const [radarAvatarErr, setRadarAvatarErr] = useState(false);
 
@@ -353,7 +353,7 @@ export default function Matching() {
             </p>
             {typeof user?.primeTimeHour === 'number' && (
               <p className="text-sm font-semibold text-primary max-w-[280px] mx-auto leading-relaxed">
-                {`Most people are here around ${String(user.primeTimeHour).padStart(2, '0')}:00. Come back then.`}
+                {`Speaking Hour is every day at ${String(user.primeTimeHour).padStart(2, '0')}:00. Most people are here then.`}
               </p>
             )}
           </div>
@@ -421,7 +421,7 @@ export default function Matching() {
     );
   }
 
-  const filterSummary = `${minLevel === maxLevel ? `Level ${t(`level.${minLevel}`)}` : `Level ${t(`level.${minLevel}`)}–${t(`level.${maxLevel}`)}`}${isPremium && partnerPref && partnerPref !== 'any' ? ' · Same gender' : ' · Any gender'}${isPremium && topRated ? ' · Top rated' : ''}`;
+  const filterSummary = `${minLevel === maxLevel ? `Level ${t(`level.${minLevel}`)}` : `Level ${t(`level.${minLevel}`)}–${t(`level.${maxLevel}`)}`}${partnerPref && partnerPref !== 'any' ? ' · Same gender' : ' · Any gender'}${isPremium && topRated ? ' · Top rated' : ''}`;
 
   return (
     <div className="mt-page">
@@ -482,7 +482,7 @@ export default function Matching() {
             onClick={() => {
               setDraftMinLvl(minLevel || 1);
               setDraftMaxLvl(maxLevel || 6);
-              setDraftPref(isPremium ? (partnerPref || 'any') : 'any');
+              setDraftPref(partnerPref || 'any');
               setDraftTopRated(isPremium ? Boolean(topRated) : false);
               setFilterOpen(true);
             }}
@@ -556,24 +556,11 @@ export default function Matching() {
           </div>
         </div>
 
-        {/* Partner gender — VIP-gated (design-reference/3b._match_filter_sheet & qarorlar.md) */}
+        {/* Partner gender — hamma uchun bepul (egasi qarori 2026-12-11: xavfsizlik funksiyasi,
+            pullik imtiyoz emas; qarorlar.md). "Top rated" esa VIP'da qoladi. */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{"Partner gender"}</span>
-            {!isPremium && (
-              <button
-                type="button"
-                onClick={() => {
-                  setFilterOpen(false);
-                  cancelMatching();
-                  navigate('premium', { from: 'matching' });
-                }}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-vip-soft text-vip text-[11px] font-semibold"
-              >
-                <Crown size={12} aria-hidden="true" />
-                {'VIP'}
-              </button>
-            )}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -588,14 +575,8 @@ export default function Matching() {
             </button>
             <button
               type="button"
-              aria-pressed={isPremium && draftPref !== 'any'}
+              aria-pressed={draftPref !== 'any'}
               onClick={() => {
-                if (!isPremium) {
-                  setFilterOpen(false);
-                  cancelMatching();
-                  navigate('premium', { from: 'matching' });
-                  return;
-                }
                 if (user?.gender !== 'male' && user?.gender !== 'female') {
                   setFilterOpen(false);
                   cancelMatching();
@@ -605,14 +586,9 @@ export default function Matching() {
                 setDraftPref(user.gender);
               }}
               className={`min-h-[44px] px-3 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
-                isPremium && draftPref !== 'any'
-                  ? 'bg-brand text-on-brand'
-                  : !isPremium
-                  ? 'bg-surface border border-vip-border text-content-secondary'
-                  : 'bg-surface-2 border border-border text-content-secondary'
+                draftPref !== 'any' ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
               }`}
             >
-              {!isPremium && <Lock size={14} className="text-vip shrink-0" aria-hidden="true" />}
               <span>{'Same gender'}</span>
             </button>
           </div>
@@ -678,7 +654,7 @@ export default function Matching() {
           type="button"
           className="btn-primary w-full"
           onClick={() => {
-            setPartnerPref(isPremium ? draftPref : 'any');
+            setPartnerPref(draftPref);
             setLevelRange(draftMinLvl, draftMaxLvl);
             setTopRated(isPremium ? draftTopRated : false);
             setFilterOpen(false);

@@ -55,6 +55,18 @@ export const reportSession = (id: string | number, reason: string, note?: string
 
 export const getPublicLanding = () => api.get('/public/landing').then((r) => r.data);
 
+export interface SpeakingHourInfo {
+  hour: number;
+  live: boolean;
+  startsInMinutes: number;
+  date: string;
+  topic: { title: string; questions: string[] };
+  onlineNow: number;
+}
+
+/** Kunlik Speaking Hour: soati, jonlimi, kunning mavzusi (backend services/speakingHour.ts). */
+export const getSpeakingHour = (): Promise<SpeakingHourInfo> => api.get('/public/speaking-hour').then((r) => r.data);
+
 export const getFriends = () => api.get('/friends').then((r) => r.data);
 
 export const sendFriendRequest = (payload: { partnerId?: string; sessionId?: string }) =>

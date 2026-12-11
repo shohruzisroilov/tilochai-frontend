@@ -64,7 +64,7 @@ export const TRANSLATIONS: Record<string, string> = {
     'settings.levelTitle': 'English level',
     'settings.levelSub': 'We connect you with partners near your level.',
     'settings.genderTitle': 'Gender',
-    'settings.genderSub': 'Shown on your profile. VIP users can filter by gender.',
+    'settings.genderSub': 'Shown on your profile. You can choose to talk only with the same gender.',
     'settings.genderNotSet': 'Not set',
     'gender.female': 'Female',
     'gender.male': 'Male',

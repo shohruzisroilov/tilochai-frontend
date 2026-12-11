@@ -178,7 +178,7 @@ export default function Premium() {
             </li>
             <li className="prem-hero__item">
               <SlidersHorizontal size={17} className="text-vip shrink-0" />
-              <span>{'Gender & rating filters'}</span>
+              <span>{'Top rated partners filter'}</span>
             </li>
             <li className="prem-hero__item">
               <Zap size={17} className="text-success shrink-0" />

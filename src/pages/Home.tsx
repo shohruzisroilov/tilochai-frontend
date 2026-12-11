@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import SpeakingHourCard from '../components/SpeakingHourCard';
 import {
   getMe,
   getLobby,
@@ -75,7 +76,7 @@ export default function Home() {
   // "Same gender" works for both genders (server: start_matching partnerPref = own gender).
   const isPremium = Boolean(user?.isPremium);
   const myGender = user?.gender === 'female' || user?.gender === 'male' ? user.gender : null;
-  const sameGender = isPremium && Boolean(myGender) && partnerPref === myGender;
+  const sameGender = Boolean(myGender) && partnerPref === myGender;
   const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [lobby, setLobby] = useState<{ readyNow: LobbyPartner[]; onlinePartners: LobbyPartner[] }>({
     readyNow: [],
@@ -275,6 +276,18 @@ export default function Home() {
           </button>
         </section>
 
+        {/* ── SPEAKING HOUR: kunlik bitta soat, hamma birga (SpeakingHourCard.tsx) ── */}
+        <SpeakingHourCard
+          onJoin={() => {
+            tapHaptic('heavy');
+            if (!isUnlimited && availableMins <= 0) {
+              setLimitModalOpen(true);
+            } else {
+              navigate('matching');
+            }
+          }}
+        />
+
         {/* ── ONLINE NOW ──
             One list instead of the old horizontal "ready" cards plus a separate list.
             People already searching come first with a green "Talk now" (pairs at
@@ -307,15 +320,11 @@ export default function Home() {
                 {chip.label}
               </button>
             ))}
-            {/* "Same gender" — VIP-only filter (design-reference/2._home_lobby) */}
+            {/* "Same gender" — hamma uchun bepul (egasi qarori 2026-12-11, qarorlar.md) */}
             <button
               type="button"
               onClick={() => {
                 selectionHaptic();
-                if (!isPremium) {
-                  navigate('premium', { from: 'home' });
-                  return;
-                }
                 if (!myGender) {
                   navigate('settings', { from: 'home', section: 'gender' });
                   return;
@@ -324,20 +333,10 @@ export default function Home() {
               }}
               aria-pressed={sameGender}
               className={`shrink-0 inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full text-sm font-semibold transition-colors ${
-                sameGender
-                  ? 'bg-brand text-on-brand'
-                  : !isPremium
-                  ? 'bg-surface border border-vip-border text-content-secondary'
-                  : 'bg-surface-2 border border-border text-content-secondary'
+                sameGender ? 'bg-brand text-on-brand' : 'bg-surface-2 border border-border text-content-secondary'
               }`}
             >
-              {!isPremium && <Lock size={13} className="text-vip shrink-0" aria-hidden="true" />}
               <span>{'Same gender'}</span>
-              {!isPremium && (
-                <span className="px-1.5 py-0.5 rounded bg-vip-soft text-vip text-xs font-semibold leading-none">
-                  {'VIP'}
-                </span>
-              )}
             </button>
             {/* "Top rated" — VIP-only filter (design-reference/2._home_lobby) */}
             <button
