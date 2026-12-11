@@ -15,7 +15,7 @@ loyihaning markaziy reposi: hujjatlar faqat shu yerda saqlanadi.
 - **Til:** ilova interfeysi hamma uchun faqat ingliz tilida (2026-12-01 dan; o'zbekcha interfeys va til sozlamasi
   olib tashlangan). Matnlar qisqa, A1–A2 so'zlarda, odamga qaratilgan (qo'rquvni kamaytiradi, yutuqni nishonlaydi):
   `src/i18n/translations.ts` boshidagi qoidalarga qara. Bot xabarlari va ochiq landing ham shu qoidalar bilan
-  inglizcha. Auditoriya o'zbek tilida so'zlashadi (admin panel va hujjatlar o'zbekcha qoladi).
+  inglizcha, faqat ochiq landing o'zbekcha (2026-12-11). Auditoriya o'zbek tilida so'zlashadi (admin panel va hujjatlar o'zbekcha qoladi).
 - **Asosiy maqsad:** reklama boshlashdan oldin ilovani to'liq tayyor holatga keltirish: yangi
   foydalanuvchi birinchi daqiqada qiymatni ko'rsin, qaytib kelsin va Premium sotib olsin.
 
@@ -24,8 +24,12 @@ loyihaning markaziy reposi: hujjatlar faqat shu yerda saqlanadi.
 - **Premium:** 26 000 so'm/oy, 65 000 so'm/3 oy, 199 000 so'm/yil. Cheksiz jonli suhbat,
   ustuvor juftlashtirish. To'lov faqat kartaga qo'lda o'tkazma (skrinshot @Shohruz_Isroilov ga,
   admin panelda yoqiladi). Telegram Stars yo'q.
-- **AI suhbatdosh** (2026-12-01) va **IELTS/CEFR mock** butunlay olib tashlangan: qimmat va foydalanuvchiga
+- **AI suhbatdosh** (2026-12-01) va **AI bilan IELTS/CEFR mock** butunlay olib tashlangan: qimmat va foydalanuvchiga
   qiziq emas. Qaytarmang va matnlarda va'da qilmang. OpenAI kaliti endi ishlatilmaydi.
+  **Odam bilan Mock exam** (2026-12-11, `components/ExamMode.tsx`) boshqa narsa: AI yo'q, ruxsat etilgan.
+- **Pozitsiya va o'sish (2026-12-11):** imtihon speaking'iga real odam bilan tayyorlanish; har kuni Speaking Hour
+  (`prime_time_hour`, default 20:00); online ambassadorlar (`src_amb_<ism>`, admin "O'sish"). "Same gender" filtri bepul,
+  "Top rated" Premium. Ochiq landing o'zbekcha, ilova va bot inglizcha. Tafsilot: `docs/qarorlar.md`.
 - Narx, limit va to'lov qarorlari: `docs/qarorlar.md`.
 - **Xarajatlar:** LiveKit (ovoz), server, Postgres.
 
