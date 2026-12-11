@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { SavedQuestion } from '../types';
+import ExamMode from './ExamMode';
 
 const PART_CARDS = [
   {
@@ -72,10 +73,10 @@ export default function SpeakingQuestions({
     savedQuestions,
     toggleSavedQuestion,
   } = useAppStore();
-  const { changeSpeakingTopic } = useSocket();
+  const { changeSpeakingTopic, sendMessage } = useSocket();
   const t = useT();
 
-  const [view, setView] = useState<'parts' | 'topics' | 'saved'>('parts');
+  const [view, setView] = useState<'parts' | 'topics' | 'saved' | 'exam'>('parts');
   const [browsePart, setBrowsePart] = useState(speakingPart || 1);
   const [expandedId, setExpandedId] = useState<string>(() => PART1[0]?.id || 'accommodation');
   const [query, setQuery] = useState('');
@@ -331,6 +332,21 @@ export default function SpeakingQuestions({
     </header>
   );
 
+  if (view === 'exam') {
+    return (
+      <div className="sq">
+        <ExamMode
+          partnerName={partnerName}
+          onBack={() => setView('parts')}
+          onShare={(topicId, part, qIdx) => applySelection(topicId, part, qIdx)}
+          onSendFeedback={(text) => {
+            if (session?.id) sendMessage(session.id, text);
+          }}
+        />
+      </div>
+    );
+  }
+
   if (view === 'parts') {
     return (
       <div className="sq sq--parts">
@@ -366,6 +382,19 @@ export default function SpeakingQuestions({
             </div>
           </div>
         </div>
+
+        {/* ── Mock exam: Part 1 → 2 → 3 taymer bilan, rollar almashadi (ExamMode.tsx) ── */}
+        <button
+          type="button"
+          className="w-full min-h-[52px] rounded-2xl bg-brand text-on-brand font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
+          onClick={() => {
+            selectionHaptic();
+            setView('exam');
+          }}
+        >
+          <Timer size={18} aria-hidden="true" />
+          <span>{'Mock exam · 11 min'}</span>
+        </button>
 
         {/* ── IELTS Speaking: Part 1, Part 2, Part 3, Saved ── */}
         <div className="sq-grid">
