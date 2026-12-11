@@ -21,7 +21,15 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!robots\\.txt$|sitemap\\.xml$|og\\.png$|favicon\\.svg$).*)",
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/((?!robots\\.txt$|sitemap\\.xml$|og\\.png$|favicon\\.svg$|privacy\\.html$|terms\\.html$).*)",
       "destination": "/index.html"
     }
   ]

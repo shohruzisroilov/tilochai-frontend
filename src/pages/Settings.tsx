@@ -11,10 +11,12 @@ import {
   Check,
   ChevronRight,
   Crown,
+  FileText,
   GraduationCap,
   Headphones,
   LogOut,
   RotateCcw,
+  Shield,
   User,
   Users,
 } from 'lucide-react';
@@ -23,6 +25,24 @@ import { Card } from '../components/ui/card';
 
 const SUPPORT_HANDLE = 'Shohruz_Isroilov';
 const SUPPORT_URL = `https://t.me/${SUPPORT_HANDLE}`;
+
+/**
+ * Privacy Policy va Terms — public/ dagi statik sahifalar (vercel.json /privacy, /terms).
+ * Telegram ToS maxfiylik siyosatini talab qiladi va u ilova ichidan topilishi kerak.
+ * openLink tashqi brauzerda ochadi: Mini App webview'i shu sahifaga o'tib ketsa, ilovaga
+ * qaytish uchun uni qayta ochish kerak bo'lardi.
+ */
+const LEGAL_LINKS = [
+  { path: '/privacy', label: 'Privacy policy', Icon: Shield },
+  { path: '/terms', label: 'Terms of use', Icon: FileText },
+] as const;
+
+function openLegalPage(path: string) {
+  const url = `${window.location.origin}${path}`;
+  const wa = window.Telegram?.WebApp;
+  if (wa?.openLink) wa.openLink(url);
+  else window.open(url, '_blank', 'noopener');
+}
 
 const LEVELS = [{ value: 1 }, { value: 2 }, { value: 3 }, { value: 4 }, { value: 5 }, { value: 6 }];
 
@@ -367,6 +387,23 @@ export default function Settings() {
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </button>
+              {LEGAL_LINKS.map(({ path, label, Icon }) => (
+                <button
+                  key={path}
+                  type="button"
+                  className="rounded-2xl bg-surface border border-border min-h-[54px] px-3.5 py-3.5 flex items-center justify-between gap-2 sm:gap-3 text-left active:bg-surface-2"
+                  onClick={() => {
+                    tapHaptic('light');
+                    openLegalPage(path);
+                  }}
+                >
+                  <span className="inline-flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <Icon size={20} className="text-content-secondary shrink-0" aria-hidden="true" />
+                    <span className="text-sm sm:text-base font-semibold text-content truncate">{label}</span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-content-secondary shrink-0" aria-hidden="true" />
+                </button>
+              ))}
             </section>
 
             {/* Log out (design-reference/9._settings) */}

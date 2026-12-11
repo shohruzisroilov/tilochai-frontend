@@ -212,6 +212,12 @@ export default function PublicLanding({ startParam }: PublicLandingProps) {
       <footer className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 border-t border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-content-secondary">
         <span>© {new Date().getFullYear()} Tiloch</span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a href="/privacy" className="min-h-[44px] inline-flex items-center text-content-secondary hover:text-content transition-colors">
+            Privacy
+          </a>
+          <a href="/terms" className="min-h-[44px] inline-flex items-center text-content-secondary hover:text-content transition-colors">
+            Terms
+          </a>
           <a
             href="https://t.me/Shohruz_Isroilov"
             target="_blank"

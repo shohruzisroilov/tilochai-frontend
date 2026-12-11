@@ -156,6 +156,8 @@ declare global {
         };
         openTelegramLink: (url: string) => void;
         openInvoice?: (url: string, callback?: (status: string) => void) => void;
+        /** Tashqi havolani Telegram ichidagi yoki tizim brauzerida ochadi (ilova yopilmaydi). */
+        openLink?: (url: string, options?: { try_instant_view?: boolean }) => void;
       };
     };
   }
